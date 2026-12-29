@@ -1,12 +1,29 @@
 # Changelog
 
-## [Unreleased] — Phase 07（v1.0.0 候选）
+## [1.0.0] — 2026-12-30（Phase 07：星岚生活圈扩展与第三片探索区预研）
 
 ### Added
 
 - **07-A 星岚生活圈扩展**：第二位原创 GLB 常驻 NPC 闻砚 `public/assets/models/npc-artisan.glb`（3,044 tris / 10 材质 / 23 骨骼 / 6 clip：Idle,Walk,Talk,Turn,Rest,Work / 529,204 B / sha256 `e4d1b936…ff81f0`），生成器 `tools/assetgen/build-artisan.mjs`；`src/game/artisanStory.ts`（支线「旧模的余温」、6 种日常物品赠礼每日 1 次/累计 6 点/原子拒绝、3 日轮换每日委托原子交付）；`npcData.ts` 闻砚四时段独立日程（西井台打水→工坊炉前 Work→东廊收工具→夜休 8.6,28.6）；`npcAsset.ts` `loadArtisanAsset/createArtisanAssetSkin`、`dialogues.ts` 支线/委托/赠礼节点、`app.ts` 预取/交互/存档/`artisanAction` QA；`SAVE_VERSION = 6` 内 additive `artisan` 字段。证据：`tests/phase07a.test.ts`、`scripts/browser-phase07a-e2e.mjs` 21/21、`docs/evidence/phase07a-*`、`PHASE_07_AUDIT.md`、`PHASE_07_A_REPORT.md`。
 - **07-B 湿地生态丰富化**：`enemyAsset.ts` `createMireMarauderSkin(source, variant)` 新增 `default/elite/alpha` 视觉变体（elite 1.14× 板岩紫、alpha 1.24× 锈红、头部 3 棘冠；共用原 2,320 tris / 8 clip / 23 骨骼 GLB 与 AI）；`enemySystem.ts` `mireVariantFor`（mire-1 default、mire-2/3 elite、mire-4 alpha）与 captain 三晶冠/双肩甲轮廓；`wetlandEvents.ts` 按 `(day-1)%3` 轮换 `still-mist / lantern-tide / reed-bloom`（每日一次原子领取、`SaveWetland.eventDay/eventClaims` v6 additive）；`wetlandEventMarker.ts` 2 draw-call 事件标记；`interactables/interactionRules` 新增 `tide` 交互；证据 `tests/phase07b.test.ts`（5 项）、`scripts/browser-phase07b-e2e.mjs` 14/14、`docs/evidence/phase07b-e2e.json`、`PHASE_07_B_REPORT.md`。
 - **07-C 第三片区域预研（不进入正式发布）**：`PHASE_07_C_REGION_CONCEPT.md` 对比三候选（A 霜垣盐原 / B 栖星梯田 / C 暮炉熔谷）并推荐 A（候选未批准）；隔离灰盒 `graybox.html` + `src/graybox/terrain.ts` + `src/graybox/main.ts`（180×150 m、13,500 tris、4 区、可行走/坡度/碰撞、第三人称相机、120 岩石/260 盐苇/27 拱构件实例化、2 draw-call 标记式风门/玩家占位）；Vite 多入口仅用于 dev-only 灰盒页面，`index.html` 不链接、不读写存档；`tests/phase07c.test.ts` 4 项、`scripts/graybox-phase07c.mjs` 10/10（有头 Edge 1920×1080 12 s：6 calls / 20,508 tris / p50 4.2 / p95 4.3 / p99 4.4 ms / >16.67 ms 0 帧 / 加载 674.1 ms / Heap 6.73 MB / localStorage 0），证据 `docs/evidence/phase07c-graybox.*`、`PHASE_07_C_GRAYBOX_REPORT.md`。
+
+### Added — 07-D
+- **KI-40 镜头遮挡**：`camera.ts` 新增 `setFocusPoint` / `shoulderOffset` / 纯函数 `computeOcclusionShoulder`（0.56–0.90 m 平滑肩位）；`app.ts` 主循环前扫描前方 12 m 敌人 / 9 m NPC 走廊并驱动肩位阻尼；`DebugSnapshot.cameraOcclusion`。
+- **质量档（软件限制模拟，非真实低端硬件）**：`qualityProfiles.ts` high/standard/low（pixelRatioScale 1.0/0.85/0.70、far 460/400/320、shadows on/on/off、bloom on/on/off、fogScale 1.0/1.05/1.12）；`app.ts` `applyQualityProfile` + DebugApi `setQualityProfile` + `DebugSnapshot.quality`；vegetationScale/lodBias 仅记录尚未接入植被/LOD。
+- **测试与证据**：`tests/phase07d.test.ts` 3 项；`scripts/browser-phase07d-e2e.mjs` 9/9；`scripts/perf-phase07d.mjs`（有头 1080p 三档 + NPC 聚集 + 切换 + 首屏）；`scripts/memory-phase07d.mjs`（300.99 s 无头 + CDP Heap Snapshot 前后对比 + DOM/Renderer/缓存采样）；`scripts/pages-phase07-live-probe.mjs`（19 项，含 graybox 404 检查）；证据 `docs/evidence/phase07d-*.json/png`。
+- **发布卫生**：`vite.config.ts` 默认生产构建排除 `graybox.html`（仅 `EVERWORLD_BUILD_GRAYBOX=1` 或 dev 可用）；`graybox-phase07c.mjs` 改走 dev server；默认构建 `dist/graybox.html` 不存在。
+
+### Changed — 07-D
+- **版本**：`package.json` / `package-lock.json` `0.9.0 → 1.0.0`；快照版本 `phase06-visual → phase07-visual`；`SAVE_VERSION` 保持 `6`（artisan / wetland.eventDay/eventClaims 均 additive 兼容）。脚本新增 `e2e:phase07a/b/d`、`perf:phase07`、`memory:phase07`、`graybox:phase07c`、`pages:probe:phase07`，默认 `perf`/`pages:probe` 切 Phase 07，保留全部历史入口；`browser-phase06-regression.mjs` 版本断言适配 `phase07-visual`。
+- **文档**：新增 `PHASE_07_D_REPORT.md`、`PHASE_07_FINAL_REPORT.md`；更新 README、CHANGELOG、GDD §20、ART_PIPELINE §14、docs/PERFORMANCE.md §0-E、KNOWN_ISSUES、TEST_REPORT、PROJECT_STATUS、TASK_BOARD、docs/SAVE_SYSTEM.md。
+
+### Fixed — 07-D
+- 修复 07-A/B/C 脚本与 graybox 的 15 处 ESLint 错误；`computeOcclusionShoulder` 浮点上界钳制（0.9000000000000001 → 0.9）。
+- 默认生产包不再携带未批准的灰盒页面（`dist/graybox.html` = 不存在，线上探针要求 404）。
+
+### Known limitations — 07-D
+- 运行时切换 low 档会触发一次 shader/render-target 重编译卡顿（settle 后仍有 2 帧 1000 ms / 189 帧，FPS 27，p50 4.2 / p95 4.3 ms）；植被密度/LOD 参数未接入；KI-38 QA 角色皮肤切换仍有 1 帧 ~933 ms；300 s 长跑强制 GC 后 Heap Snapshot +1.427 MB、Renderer geometries +104 / textures +121，对象级归因未验证，不宣称零泄漏。
 
 ## [0.9.0] — 2026-12-30（Phase 06：资产管线扩展与性能稳定化）
 

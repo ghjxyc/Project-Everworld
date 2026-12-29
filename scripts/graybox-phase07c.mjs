@@ -1,9 +1,10 @@
+/* global window */
 /**
  * Phase 07-C isolated graybox sampling script.
- * Serves the production build, opens /graybox.html (dev-only page) in a real
+ * Serves the Vite dev server (graybox is intentionally excluded from the release
+ * production build), opens /graybox.html in a real
  * headed Edge window at 1920×1080, checks terrain/walkability/input, samples
  * 12 s of frame times, and verifies the page never touches localStorage/save.
- * Run `npm run build` first.
  */
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -36,7 +37,7 @@ async function waitForServer(url, timeoutMs = 30_000) {
 }
 
 async function main() {
-  const server = spawn(process.execPath, [viteBin, 'preview', '--host', '127.0.0.1', '--port', '4173', '--strictPort'], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
+  const server = spawn(process.execPath, [viteBin, '--host', '127.0.0.1', '--port', '4173', '--strictPort'], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
   const consoleErrors = [];
   const pageErrors = [];
   const executablePath = browserCandidates.find((candidate) => existsSync(candidate));

@@ -206,3 +206,13 @@ public/assets/models/
 1. 云朔与普通 marauder/sentinel 可继续按本规范 GLB 化，保持每 NPC ≤ 4,000 tris、单物件 ≤ 10 材质。
 2. 第三片区域正式立项后，再按已批准的资产预算（见 `PHASE_07_C_REGION_CONCEPT.md` 推荐方案）分批制作；灰盒不产生正式资产。
 3. 特效与动画精细度受限于程序化关键帧，后续可在不改碰撞/判定的前提下升级 clip。
+
+---
+
+## 14. Phase 07 资产与画质档位补充（v1.0.0）
+
+- **新增原创 GLB（07-A）**：`public/assets/models/npc-artisan.glb`（闻砚），529,204 B，3,044 tris，10 primitives / 10 材质，23 骨骼，6 clip（Idle,Walk,Talk,Turn,Rest,Work），sha256 `e4d1b936c1c307faee14c76ea96e5fc37a5c5a32402f0f5d741ade2111ff81f0`；生成方式：`tools/assetgen/build-artisan.mjs`（零依赖程序化生成，`npm run assets:build` 输出），原创 author-owned，无第三方模型/贴图；接入沿用 Phase 05/06 的 `assetPipeline.ts`（预取 + 缓存 + GLTFLoader.parse）与 `npcAsset.ts` 皮肤路由；加载失败/缺 clip 回退程序化闻砚；QA `getAssetState().npcs.artisan`、`setNpcAssetMode('procedural')`。
+- **敌人视觉变体（07-B）**：不新增 GLB；复用 `mire-marauder.glb`（2,320 tris / 23 骨骼 / 8 clip），在 `enemyAsset.ts createMireMarauderSkin(source, variant)` 中做材质/缩放/附着装饰：elite（1.14×、板岩蓝 `#2f3b4a` + 紫 emissive、紫刃、3 紫晶棘冠）、alpha（1.24×、锈红 `#4a2f36` + 橙 emissive、锈红刃、3 大棘冠）；队长程序化视觉追加 3 晶冠 + 双肩甲；不改骨架、动画 clip、AI、碰撞与属性。
+- **灰盒资产（07-C，非正式发布）**：`src/graybox/` 基础几何体/低成本材质，180×150 m 地形 13,500 tris、260 盐苇 + 120 岩石（InstancedMesh）+ 27 拱构件（Box InstancedMesh）、1 Sprite + 1 Octahedron 风门；默认生产构建排除 `graybox.html`，不进入正式资产清单/存档。
+- **完整原创资产登记（6 个正式 GLB）**：旅者 `traveler-rigged.glb` 2,960 tris / 23 骨骼 / 14 clip；湿地芦苇 `wetland-reed-cluster.glb` 98 tris；湿地石灯 `wetland-stone-lantern.glb` 456 tris；岑岚 `npc-keeper.glb` 2,788 tris / 23 骨骼 / 5 clip；闻砚 `npc-artisan.glb` 3,044 tris / 23 骨骼 / 6 clip；湿地游荡者 `mire-marauder.glb` 2,320 tris / 23 骨骼 / 8 clip。路径、面数、骨骼、动画、字节数、sha256、许可、fallback 以 `public/assets/models/ASSET_SOURCES.md` 与 `asset-manifest.generated.json` 为准。
+- **画质档位（07-D，运行时）**：high 默认（dpr scale 1.0× / max 1.75，far 460，shadows+bloom，fog×1.0）；standard（0.85× / max 1.5，far 400，shadows+bloom，fog×1.05）；low（0.70× / max 1.0，far 320，shadows/bloom 关，fog×1.12）。`vegetationScale/lodBias` 字段已在 `qualityProfiles.ts` 定义但尚未接入植被实例/LOD 渲染管线，不是已完成视觉降级。

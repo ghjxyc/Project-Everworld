@@ -1,10 +1,12 @@
 # Project Status
 
 - 更新时间：2026-12-30（Asia/Shanghai）
-- 当前阶段：**Phase 06 — 资产管线扩展与性能稳定化（v0.9.0）**
-- 阶段状态：**VERIFIED / RELEASED（本地完整验证 + 远程 CI/Pages + 线上探针通过）**：26 测试文件 / 276 单测 / 06-B E2E 12/12 / 06-C E2E 15/15 / 全量回归 173/173 / 有头 1080p 13 阶段 + 185 s 长跑 `passed=true / budgetPassed=true`（wetlandCombat 654 calls / 699,028 tris，预算 933 / 878,000，10% 余量目标 ≤790,200 通过；idleOverview 735 / 542,764；npcGathering 364 / 295,304；longRun 662 / 700,768）/ 视觉补拍 2 张 / 5 个原创 GLB 全加载（预取 5/5 命中）；发布提交 `ccfe01e` → develop `b45556c` → main `2916db8` + tag `v0.9.0`；CI #52/#53 success、Deploy Pages #13 success，线上探针 16/16 `passed=true`（详见 `PHASE_06_FINAL_REPORT.md` §9）
-- 当前版本：`0.9.0` ｜ 存档：`SAVE_VERSION = 6`（**未升版**） ｜ 快照版本：`phase06-visual`
-- 可玩状态：**是**。`npm run dev` / `npm run preview` / GitHub Pages 可游玩星岚驿 + 沉星渡湿地全部既有内容，并新增：原创岑岚 NPC GLB（5 clip）与四时段日常/对话/任务、原创湿地游荡者敌人 GLB（4 实例 / 8 clip）与真实战斗 AI/动画同步、GLB 预取缓存与性能余量优化、全资产程序化回退（均保留）。
+- 当前阶段：**Phase 07 — 星岚生活圈扩展与第三片探索区预研（v1.0.0）**
+- 阶段状态：**本地验收完成；发布流程见 `PHASE_07_FINAL_REPORT.md` §发布记录**。07-A 闻砚 GLB/日程/支线/赠礼/委托轮换、07-B mire elite/alpha + 队长轮廓 + 按日湿地事件、07-C 三候选概念 + 隔离灰盒（默认生产构建排除）、07-D KI-40 肩位、质量档、300 s 内存长跑、完整回归与文档同步均已完成。
+- 当前版本：`1.0.0` ｜ 存档：`SAVE_VERSION = 6`（**未升版**，artisan / wetland.eventDay/eventClaims 为 additive）｜ 快照版本：`phase07-visual`
+- 可玩状态：**是**。正式可玩区域仍为星岚驿 + 沉星渡湿地（两片）；第三片「霜垣盐原」仅为候选概念 + 隔离灰盒，未获批准、不进入正式发布包。
+- 本地验证：ESLint 0 / tsc 0 / Vitest **30 文件 296 项** / Vite build v1.0.0；07-A E2E 21/21、07-B 14/14、07-D 9/9、灰盒 10/10、基线回归 173/173；有头 1080p 湿地战斗 high **616 calls / 689,602 tris**（预算内、10% 余量通过）；300.99 s 长跑 CDP 强制 GC 后 Heap Snapshot +1.427 MB、Renderer geo +104 / tex +121（可疑资源保留、对象级归因未验证、不宣称零泄漏）；GPU 帧时间/显存 `null`。
+- 关键证据：`PHASE_07_AUDIT.md`、`PHASE_07_A_REPORT.md`、`PHASE_07_B_REPORT.md`、`PHASE_07_C_REGION_CONCEPT.md`、`PHASE_07_C_GRAYBOX_REPORT.md`、`PHASE_07_D_REPORT.md`、`PHASE_07_FINAL_REPORT.md`；`docs/evidence/phase07a-*`、`phase07b-*`、`phase07c-*`、`phase07d-*`、`phase07-pages-live.*`。
 
 ## Phase 06 已完成并验证（本地）
 

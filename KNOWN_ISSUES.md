@@ -249,3 +249,14 @@
 - 严重度：低（验证/观感说明）
 - 现象：默认越肩视角下前方同类被玩家角色遮挡，常规性能截图 `wetland-combat` 易被营地棚架挡住；06-D 已用 `browser-phase06d-visual.mjs` 侧移+拖拽补拍清晰同框截图（`phase06-visual-keeper.png`、`phase06-visual-mire.png`）。185 s 长跑 Heap 初值 51.90 → 末值 39.98 MB，上半均值 44.92 → 下半均值 49.21 MB（+4.30 MB），存在周期性 GC 回落（41 次，最大 −21.49 MB）；本次未重跑 300 s CDP Heap Snapshot。
 - 处理：如实记录，不宣称零泄漏、不宣称全机位截图覆盖；后续可选在相机碰撞/肩位偏移上做可读性优化，并将 300 s 内存快照纳入定期门禁。
+
+---
+
+## Phase 07-D 复核（v1.0.0，2026-12-30）
+
+- **KI-40（镜头遮挡部分，部分处理）**：已实现前方 12 m 敌人 / 9 m NPC 走廊检测与越肩肩位 0.56→0.90 m 阻尼扩宽，`DebugSnapshot.cameraOcclusion` 可观测；本地无头 E2E 验证聚焦/回落。**未完成**：遮挡物淡化/局部透明化、SphereCast 选目标、真实建筑转角与全部机位的真人视觉验收；不能视为彻底关闭。
+- **KI-40（长跑内存部分，仍开放，不宣称零泄漏）**：300.99 s 无头 Edge 1280×720 + CDP Heap Snapshot：强制 GC 后 snapshot self size 31.964→33.391 MB（+1.427 MB），Heap 前后半均值 24.253→33.820 MB（+9.567 MB），Renderer geometries 435→539、textures 73→194、programs 89→92；Detached 16→16（启动即存在的 128×128 canvas）、JS 事件监听 69→69、GLB 缓存 6 项 / 2,146,092 B 稳定。判断：GC 周期波动存在，同时有**可疑资源保留/增长**，对象级 retaining tree 归因未验证。
+- **KI-27 编号说明**：本仓库 KNOWN_ISSUES 同时以 KI-27 记录「Heap 长跑锯齿（历史）」与「无真人完整试玩记录」；用户 07-D 指令所写「KI-27 内存」对应前者/已并入 KI-40 的内存观察。编号重叠是历史遗留，本阶段未改历史编号。
+- **KI-38（QA 切换皮肤，低优先级保留）**：`phase07d-e2e` 中 QA 句柄 detach/attach 同步耗时 ≤0.2 ms（无 GLB 重解析）；`phase07d-perf` 的 character 程序化↔GLB `assetSwitch` 阶段仍有 1 帧 933.3 ms（p50 4.2 / p95 4.3 / p99 4.3 ms）。仅 QA 路径触发，未再强改。
+- **新增：low 画质档运行中切换卡顿（软件模拟档）**：切换到 low 后触发 shader/render-target 重编译停顿；settle 2.8 s 后仍有 2 帧 1000 ms（189 帧窗口），FPS 27，p50 4.2 / p95 4.3 ms；low 下湿地战斗 545 calls / 635,049 tris。尚不具备开局前设置持久化；`vegetationScale/lodBias` 未接入植被/LOD 实际降级。
+- **仍开放**：无真人完整通关；Firefox/Safari/移动端未覆盖；真实低端 GPU/核显未覆盖（low 档仅为软件模拟）；GPU 帧时间/显存 `null`；缓存淘汰路径仅单测，300 s 长跑未触发 evictions；第三片区域正式世界观/主题/地图待用户批准，灰盒不进入默认生产构建（线上探针要求 `graybox.html` 404）。

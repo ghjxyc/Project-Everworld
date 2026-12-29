@@ -16,12 +16,46 @@ export interface CameraController {
   update(dt: number, target: THREE.Vector3, colliders: Collider[], immediate?: boolean): void;
   snap(): void;
   setView(yaw: number, pitch: number): void;
+  /** Phase 07-D (KI-40): optional aim point used to widen the shoulder offset smoothly. */
+  setFocusPoint(point: THREE.Vector3 | null): void;
+  readonly shoulderOffset: number;
 }
 
 const SHOULDER_OFFSET = 0.56;
+const SHOULDER_OCCLUSION_BOOST = 0.34;
 const PIVOT_HEIGHT = 1.48;
 const MIN_DISTANCE = 2.8;
 const MAX_DISTANCE = 6.4;
+
+/**
+ * Phase 07-D (KI-40): pure helper — widen the over-shoulder lateral offset when
+ * an aim target (NPC/enemy) sits close to the camera forward axis ahead of the
+ * player. Larger offset increases the angular separation between the player
+ * silhouette and the farther target, keeping the shoulder style intact and
+ * avoiding abrupt side swaps. Returns base 0.56..0.90.
+ */
+export function computeOcclusionShoulder(
+  playerX: number,
+  playerZ: number,
+  forwardX: number,
+  forwardZ: number,
+  focusX: number,
+  focusZ: number,
+  base = SHOULDER_OFFSET,
+): number {
+  const dx = focusX - playerX;
+  const dz = focusZ - playerZ;
+  const dist = Math.hypot(dx, dz);
+  if (!Number.isFinite(dist) || dist < 0.8 || dist > 12) return base;
+  const forwardDist = dx * forwardX + dz * forwardZ;
+  if (forwardDist <= 0.25) return base;
+  const cosAngle = Math.max(-1, Math.min(1, forwardDist / dist));
+  const angle = Math.acos(cosAngle);
+  if (angle >= 0.5) return base;
+  const angleWeight = 1 - smoothstep(0.1, 0.5, angle);
+  const distWeight = 1 - smoothstep(4, 12, dist);
+  return Math.round(Math.min(base + SHOULDER_OCCLUSION_BOOST, base + SHOULDER_OCCLUSION_BOOST * angleWeight * Math.max(0.35, distWeight)) * 1e6) / 1e6;
+}
 
 export function createThirdPersonCamera(): CameraController {
   const camera = new THREE.PerspectiveCamera(56, window.innerWidth / Math.max(window.innerHeight, 1), 0.1, 460);
@@ -36,12 +70,25 @@ export function createThirdPersonCamera(): CameraController {
   const pivot = new THREE.Vector3();
   const desired = new THREE.Vector3();
   const lookTarget = new THREE.Vector3();
+  let focusPoint: THREE.Vector3 | null = null;
+  let currentShoulder = SHOULDER_OFFSET;
 
   const controller: CameraController = {
     camera,
     yaw: 0,
     pitch: 0.24,
     distance: 4.35,
+    get shoulderOffset() {
+      return currentShoulder;
+    },
+    setFocusPoint(point) {
+      if (!point) {
+        focusPoint = null;
+        return;
+      }
+      if (!focusPoint) focusPoint = new THREE.Vector3();
+      focusPoint.copy(point);
+    },
     applyLook(dx, dy) {
       controller.yaw -= dx * 0.00235;
       controller.pitch = clamp(controller.pitch + dy * 0.00205, -0.2, 0.92);
@@ -67,10 +114,24 @@ export function createThirdPersonCamera(): CameraController {
       forward.set(-Math.sin(yaw), 0, -Math.cos(yaw));
       right.set(Math.cos(yaw), 0, -Math.sin(yaw));
 
+      let desiredShoulder = SHOULDER_OFFSET;
+      if (focusPoint) {
+        desiredShoulder = computeOcclusionShoulder(
+          target.x,
+          target.z,
+          forward.x,
+          forward.z,
+          focusPoint.x,
+          focusPoint.z,
+          SHOULDER_OFFSET,
+        );
+      }
+      currentShoulder = immediate || !hasPivot ? desiredShoulder : damp(currentShoulder, desiredShoulder, 7, dt);
+
       pivot.set(
-        target.x + right.x * SHOULDER_OFFSET,
+        target.x + right.x * currentShoulder,
         target.y + PIVOT_HEIGHT,
-        target.z + right.z * SHOULDER_OFFSET,
+        target.z + right.z * currentShoulder,
       );
 
       if (!hasPivot || immediate || smoothedPivot.distanceToSquared(pivot) > 64) {
@@ -140,6 +201,7 @@ export function createThirdPersonCamera(): CameraController {
       controller.pitch = clamp(pitch, -0.2, 0.92);
       hasPivot = false;
       currentDistance = targetDistance;
+      currentShoulder = SHOULDER_OFFSET;
     },
   };
 

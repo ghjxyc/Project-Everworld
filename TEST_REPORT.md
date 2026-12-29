@@ -1,5 +1,18 @@
 # Test Report
 
+## Phase 07-D — 技术债清理、完整回归与 v1.0.0 候选（2026-12-30）
+
+- 分支 `phase/07-d-quality-release`（基于 develop `79dfffa`）。本机实际执行：
+  - `npm run ci`（ESLint + tsc + Vitest + Vite build）：**PASS**；**30 个测试文件 / 296 项**；ESLint 0 错误 0 警告；构建 v1.0.0（three-vendor 632.92 kB、主入口 389.80 / gzip 132.47、gltf-loader 44.90 / gzip 13.16、CSS 35.82 / gzip 8.69）；`dist/graybox.html` 不存在。
+  - `node scripts/browser-phase07a-e2e.mjs`：**21/21 PASS**（2 条 console error 为主动 abort GLB 的预期 fallback 测试，无 pageErrors）。
+  - `node scripts/browser-phase07b-e2e.mjs`：**14/14 PASS**，consoleErrors 0；`node scripts/browser-phase07d-e2e.mjs`：**9/9 PASS**，consoleErrors 0。
+  - `node scripts/graybox-phase07c.mjs`（dev server，有头 Edge 1920×1080）：**10/10 PASS**，localStorage/sessionStorage 0，无 console/page error。
+  - `node scripts/browser-phase06-regression.mjs`：**173/173 PASS**，consoleErrors 0；覆盖 Phase 02→06 基线（启动/两片地图/移动相机/战斗/背包/装备/采集/制作/生活模拟/任务/昼夜/星门/环境叙事/宝箱/存档及 v1–v6 迁移/损坏/刷新恢复）；跑后已还原历史 `phase06-reg-*` 证据文件。
+  - `node scripts/perf-phase07d.mjs`（本地有头 Edge 1920×1080 DPR1，RTX 5060 Laptop）：**passed=true**；idleHigh 708 calls / 548,356 tris；wetlandCombatHigh **616 / 689,602**（预算 933 / 878,000，10% 目标 ≤790,200 通过）；standard 652 / 696,692；low（软件档）545 / 635,049 且 2 帧 1000 ms 停顿；npcGatheringHigh 375 / 300,860；assetSwitch max 933.3 ms；首屏 titleShown 1220.7 / firstFrame 2867.7 ms；GPU 帧时间/显存 `null`。证据 `docs/evidence/phase07d-perf.json` + 7 张截图。
+  - `node scripts/memory-phase07d.mjs`（EVERWORLD_LONGRUN_SEC=300 正式、40 s 冒烟）：无头 Edge 1280×720 + CDP，实际 **300.99 s**；Heap 前半 24.253→后半 33.820 MB（+9.567），GC 后 Snapshot self size 31.964→33.391 MB（+1.427），Detached 16→16，listeners 69→69，Renderer geometries 435→539 / textures 73→194，GLB 缓存 6/6 不变，console/page errors 0；证据 `docs/evidence/phase07d-longrun.json`。
+  - GitHub Actions / Pages 线上探针：见 `PHASE_07_FINAL_REPORT.md` 发布记录（未实际确认前不宣称通过）。
+- 未覆盖/边界：无头 E2E 非真人试玩；性能仅单机有头 1080p；low/standard 为软件限制模拟；长跑对象级快照归因未验证；植被密度/LOD 档位尚未接入；运行时切换 low 档有重编译停顿。
+
 ## Phase 06-D — 系统整合、验收与 v0.9.0 发布（2026-12-30）
 
 - 分支 `phase/06-d-integration`（基于 develop `9faeea3`）。本机实际执行：

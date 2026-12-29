@@ -1,6 +1,6 @@
 {
   "phase": "07-C",
-  "ranAt": "2026-12-29T18:08:08.216Z",
+  "ranAt": "2026-12-29T18:27:49.628Z",
   "mode": "local headed Edge 1920x1080 (actual machine)",
   "isolatedPage": "/graybox.html (dev-only; not linked from index.html)",
   "passed": true,
@@ -10,7 +10,7 @@
     {
       "name": "graybox page loaded isolated API",
       "ok": true,
-      "detail": "{\"region\":\"霜垣盐原 · Graybox Probe (Candidate A)\",\"loadMs\":674.0999999940395}"
+      "detail": "{\"region\":\"霜垣盐原 · Graybox Probe (Candidate A)\",\"loadMs\":564.5999999940395}"
     },
     {
       "name": "terrain is 180×150 m / 13,500 tris with 4 walkable samples and out-of-bounds rejected",
@@ -45,7 +45,7 @@
     {
       "name": "sampled at least 300 frames in 12 s",
       "ok": true,
-      "detail": "frames=2881"
+      "detail": "frames=2883"
     },
     {
       "name": "render stats captured",
@@ -90,18 +90,18 @@
       "programs": 3
     },
     "perf": {
-      "frames": 2881,
-      "fps": 239.997334288549,
+      "frames": 2883,
+      "fps": 240.00000000000173,
       "p50": 4.199999999998909,
-      "p95": 4.300000000001091,
-      "p99": 4.399999999999636,
-      "max": 4.599999999998545,
+      "p95": 4.300000000000182,
+      "p99": 4.300000000001091,
+      "max": 4.5,
       "over16_67": 0,
       "over33_33": 0,
-      "windowMs": 12004.699999988079
+      "windowMs": 12011.899999976158
     },
-    "heapMB": 6.7253522872924805,
-    "loadMs": 674.0999999940395,
+    "heapMB": 12.109281539916992,
+    "loadMs": 564.5999999940395,
     "resources": {
       "rockInstances": 120,
       "reedInstances": 260,

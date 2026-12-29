@@ -461,3 +461,32 @@ Phase 02 是验证未来完整游戏技术与核心体验的**样板**，不是�
 
 - 三候选：A 霜垣盐原（星岚北侧盐镜/风蚀拱，推荐）、B 栖星梯田（东北梯田水镜）、C 暮炉熔谷（残塔东南地热裂谷）；**均仅为候选，正式世界观/主题/建图需用户批准**。详见 `PHASE_07_C_REGION_CONCEPT.md`。
 - 仅实现候选 A 的 dev-only 灰盒 `graybox.html`（180×150 m、90×75 段、13,500 tris、4 区域、坡度/边界碰撞、第三人称占位相机）；独立于正式游戏与存档，`index.html` 不链接；有头 1920×1080 12 s 实测 6 calls / 20,508 tris / p50 4.20 ms / p95 4.30 ms / p99 4.40 ms / >16.67 ms 0 帧 / 加载 674.1 ms / Heap 6.73 MB；GPU 指标 null；非正式地图、非低端设备验证。详见 `PHASE_07_C_GRAYBOX_REPORT.md`。
+
+
+---
+
+## 20. Phase 07 — 星岚生活圈扩展、湿地生态与第三片区域预研（v1.0.0）
+
+### 20.1 07-A 星岚生活圈（已正式进入游戏）
+- 第二位原创 GLB 常驻 NPC **闻砚**（工匠，`npc-artisan.glb` 3,044 tris / 23 骨骼 / 6 clip：Idle,Walk,Talk,Turn,Rest,Work）。选角理由：与岑岚（守护者/渡口秩序）在职业、性格、动线、服饰配色上差异最大；既有工坊/强化/材料话题可自然扩展；不新增与既有设定冲突的角色关系。
+- 四时段独立日程（`npcData.ts`）：清晨西井台打水巡逻（约 -2.6,34.35 → -1.5,35.6 → -0.1,36.1 → 回）；白天工坊炉前 Work；黄昏东廊收工具巡逻（-2.6,34.35 → 2.8,32.4 → 6.2,30.2 → 8.6,28.6）；夜晚东廊工坊间休息（8.6,28.6）。与岑岚日程不重叠；对话中锁定行为；刷新/读档恢复。
+- 支线「旧模的余温」：接取 → 工作台真实制作 → 进入湿地 → 交付一次性奖励 `lamp-oil ×1 + healing-potion ×2`；完成后 NPC 对话变化；防重复领取。
+- 轻量赠礼：可赠 6 种日常物品——`starlight-grass / frostwood / healing-potion`（+1 好感），`star-ore / sunken-sand / lamp-oil`（+2 好感）；每日 1 次（按 `worldTime.day`），累计上限 6 点；装备/未知物品/已满/当日已赠拒绝；**消耗赠礼物品**；先校验后同事务提交，失败零扣除；状态存于 `SaveArtisan`。
+- 闻砚每日委托 3 日轮换 `(day-1)%3`：`flue-ore`（star-ore×2 → lamp-oil×1）、`herb-bundle`（starlight-grass×3 → healing-potion×1）、`sand-polish`（sunken-sand×1 → lamp-oil×1）；原子交付、缺料不扣、同日不重复领奖、跨日重置且保留支线/赠礼状态。
+- 存档：`SAVE_VERSION = 6` 未升版；`SaveGame.artisan` 为 additive 字段，旧 v6 缺省默认；v1–v6 迁移兼容。
+
+### 20.2 07-B 湿地生态（已正式进入游戏）
+- 湿地游荡者复用 `mire-marauder.glb`（2,320 tris / 23 骨骼 / 8 clip），新增 `MireMarauderVariant = default | elite | alpha`：mire-1 default；mire-2/3 elite（1.14×、板岩蓝甲 `#2f3b4a`、紫光、紫刃、头部 3 紫晶棘冠）；mire-4 alpha（1.24×、锈红甲 `#4a2f36`、橙光、锈红刃、头部 3 大棘冠）。基础属性/奖励/AI/状态机/判定/碰撞均未改。
+- 湿地队长程序化视觉追加 3 晶冠 + 双肩甲（仅视觉，不改属性/AI/碰撞）。
+- 湿地事件 `(day-1)%3` 轮换：`still-mist`（site 4,88，starlight-grass×2，色 #9fe8ff）、`lantern-tide`（-19.5,88.6，lamp-oil×1，#ffd08a）、`reed-bloom`（9,86，frostwood×2，#a6efcf）；仅 `wetland.visited` 后可交互（kind `tide`）；每日一次原子领取，同日重复不重复奖励；`SaveWetland.eventDay/eventClaims` additive；标记为 1 Sprite + 1 Octahedron（湿地可见时 2 draw calls，无新增点光源）。
+
+### 20.3 07-C 第三片区域（仅候选 + 隔离灰盒，未批准、未进入正式发布）
+- 三候选：**A 霜垣盐原 Frostwall Salt Flats**（推荐；星岚北侧，白盐台地/盐镜盆地/风蚀拱/听风脊/旧观星台，中低资产、低–中性能风险）、B 栖星梯田 Starfall Terraces（东北坡水田/水车/索桥，水 shader/垂直风险中高）、C 暮炉熔谷 Duskforge Caldera（东南熔岩/地热，粒子/后效/新环境伤害风险高）。
+- 灰盒：`graybox.html` + `src/graybox/{terrain,main}.ts`，180×150 m / 90×75 段 / 13,500 tris / 4 区 / 坡度与边界碰撞 / 第三人称占位相机 / 260 盐苇 + 120 岩石 + 27 拱构件实例；无存档读写；默认生产构建不包含 `graybox.html`；有头 1920×1080 12 s 实测 6 draw calls / 20,508 tris / p50 4.2 ms / p95 4.3 / p99 4.4 / >16.67ms 0 帧 / 加载 674.1 ms / Heap 6.73 MB / localStorage 0。
+- **世界设定与正式建图等待用户确认**；不得把灰盒视为已上线可玩区域。
+
+### 20.4 07-D 技术债与质量（v1.0.0 口径）
+- KI-40：越肩肩位自适应 0.56–0.90 m（前方走廊目标触发、阻尼平滑、无目标回落）；未实现遮挡物透明化/SphereCast 选目标，真人视觉验收未做。
+- 画质档：high / standard / low 为软件限制档位（分辨率比例、far、阴影、bloom、雾密度）；vegetationScale/lodBias 尚未接入植被/LOD；low 为模拟档，不是真实低端硬件验证；运行中切换低档仍有一次重编译停顿。
+- 长跑：300.99 s 无头 + CDP 快照；强制 GC 后 +1.427 MB、Renderer geometries +104 / textures +121、Detached 16→16、监听 69→69；判定为可疑资源保留、对象级归因未验证、不宣称零泄漏。
+- 详见 `PHASE_07_D_REPORT.md`、`PHASE_07_FINAL_REPORT.md`。

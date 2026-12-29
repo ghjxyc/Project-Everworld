@@ -1,6 +1,6 @@
 {
   "name": "project-everworld",
-  "version": "0.9.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Project Everworld - browser-first 3D open-world game.",
   "type": "module",
@@ -32,13 +32,13 @@
     "regression:phase04a": "node scripts/browser-phase04a-regression.mjs",
     "regression:phase03d": "node scripts/browser-phase03d-regression.mjs",
     "regression:phase03c": "node scripts/browser-phase03c-regression.mjs",
-    "perf": "node scripts/perf-phase06.mjs after",
+    "perf": "node scripts/perf-phase07d.mjs",
     "perf:phase05": "node scripts/perf-phase05.mjs after",
     "perf:phase06": "node scripts/perf-phase06.mjs after",
     "perf:phase04c": "node scripts/perf-phase04c.mjs after",
     "perf:phase04b": "node scripts/perf-phase04b.mjs after",
     "perf:phase04a": "node scripts/perf-phase04a.mjs after",
-    "pages:probe": "node scripts/pages-phase06-live-probe.mjs",
+    "pages:probe": "node scripts/pages-phase07-live-probe.mjs",
     "pages:probe:phase05": "node scripts/pages-phase05-live-probe.mjs",
     "pages:probe:phase04c": "node scripts/pages-phase04c-live-probe.mjs",
     "pages:probe:phase04b": "node scripts/pages-phase04b-live-probe.mjs",
@@ -49,7 +49,14 @@
     "perf:phase03b": "node scripts/perf-sample.mjs",
     "verify": "npm run ci && npm run smoke && npm run regression",
     "regression:phase06": "node scripts/browser-phase06-regression.mjs",
-    "pages:probe:phase06": "node scripts/pages-phase06-live-probe.mjs"
+    "pages:probe:phase06": "node scripts/pages-phase06-live-probe.mjs",
+    "e2e:phase07a": "node scripts/browser-phase07a-e2e.mjs",
+    "e2e:phase07b": "node scripts/browser-phase07b-e2e.mjs",
+    "e2e:phase07d": "node scripts/browser-phase07d-e2e.mjs",
+    "graybox:phase07c": "node scripts/graybox-phase07c.mjs",
+    "perf:phase07": "node scripts/perf-phase07d.mjs",
+    "memory:phase07": "node scripts/memory-phase07d.mjs",
+    "pages:probe:phase07": "node scripts/pages-phase07-live-probe.mjs"
   },
   "dependencies": {
     "three": "^0.188.0"

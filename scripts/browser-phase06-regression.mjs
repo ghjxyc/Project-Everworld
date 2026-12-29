@@ -719,7 +719,7 @@ async function main() {
     let s = await snap();
     check(
       'phase03b: baseline exposes life slice, 10 resource nodes (7 original + 3 wetland), 2 stations and shared ECS entities',
-      s.version === 'phase06-visual' &&
+      s.version === 'phase07-visual' &&
         s.inventory.capacity === 12 &&
         s.inventory.usedSlots === 0 &&
         s.world.nodes.length === 10 &&
