@@ -47,6 +47,7 @@ describe('Phase 05-B GLB asset deliverables', () => {
     expect(validateAssetManifest(ASSET_MANIFEST)).toEqual([]);
     const gltfEntries = ASSET_MANIFEST.entries.filter((entry) => entry.kind === 'gltf');
     expect(gltfEntries.map((entry) => entry.url).sort()).toEqual([
+      'assets/models/npc-keeper.glb',
       'assets/models/traveler-rigged.glb',
       'assets/models/wetland-reed-cluster.glb',
       'assets/models/wetland-stone-lantern.glb',
@@ -87,6 +88,7 @@ describe('Phase 05-B GLB asset deliverables', () => {
     ) as { assets: Record<string, GeneratedAsset> };
     const files = Object.keys(generated.assets).sort();
     expect(files).toEqual([
+      'npc-keeper.glb',
       'traveler-rigged.glb',
       'wetland-reed-cluster.glb',
       'wetland-stone-lantern.glb',
@@ -103,6 +105,7 @@ describe('Phase 05-B GLB asset deliverables', () => {
     expect(generated.assets['wetland-reed-cluster.glb']?.triangles).toBe(98);
     expect(generated.assets['wetland-stone-lantern.glb']?.triangles).toBe(456);
     expect(generated.assets['traveler-rigged.glb']?.triangles).toBe(2960);
+    expect(generated.assets['npc-keeper.glb']?.triangles).toBe(2788);
   });
 });
 

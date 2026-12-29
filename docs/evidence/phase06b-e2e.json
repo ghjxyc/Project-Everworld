@@ -1,0 +1,124 @@
+{
+  "phase": "06-b",
+  "startedAt": "2026-12-29T16:49:44.249Z",
+  "timestamp": "2026-12-29T16:50:03.625Z",
+  "passed": true,
+  "fatal": null,
+  "checks": [
+    {
+      "name": "keeper GLB loaded (not fallback)",
+      "passed": true,
+      "detail": "loaded / null"
+    },
+    {
+      "name": "keeper uses GLB mode",
+      "passed": true,
+      "detail": "glb"
+    },
+    {
+      "name": "keeper has 5 clips and no missing clip",
+      "passed": true,
+      "detail": {
+        "clips": [
+          "Idle",
+          "Walk",
+          "Talk",
+          "Turn",
+          "Rest"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "name": "keeper triangle count within budget",
+      "passed": true,
+      "detail": 2788
+    },
+    {
+      "name": "keeper idle clip active near player",
+      "passed": true,
+      "detail": "rest"
+    },
+    {
+      "name": "keeper dialogue opens with E",
+      "passed": true,
+      "detail": true
+    },
+    {
+      "name": "keeper Talk clip active during dialogue",
+      "passed": true,
+      "detail": "talk"
+    },
+    {
+      "name": "setNpcAssetMode(procedural) switches to procedural fallback",
+      "passed": true,
+      "detail": "procedural"
+    },
+    {
+      "name": "setNpcAssetMode(auto) restores GLB mode",
+      "passed": true,
+      "detail": "glb"
+    },
+    {
+      "name": "aborted keeper GLB falls back to procedural",
+      "passed": true,
+      "detail": {
+        "status": "fallback",
+        "mode": "procedural"
+      }
+    },
+    {
+      "name": "fallback keeper still talkable",
+      "passed": true,
+      "detail": true
+    },
+    {
+      "name": "fallback path has no page errors",
+      "passed": true,
+      "detail": []
+    }
+  ],
+  "consoleErrors": [],
+  "result": {
+    "normal": {
+      "keeper": {
+        "status": "loaded",
+        "mode": "glb",
+        "preference": "auto",
+        "clips": [
+          "Idle",
+          "Walk",
+          "Talk",
+          "Turn",
+          "Rest"
+        ],
+        "missingClips": [],
+        "triangles": 2788,
+        "meshes": 10,
+        "loadMs": 4.6,
+        "activeClip": "rest",
+        "error": null
+      },
+      "idleClip": "rest",
+      "talkClip": "talk",
+      "dialogueOpen": true,
+      "modeAfterAuto": "glb"
+    },
+    "fallback": {
+      "keeper": {
+        "status": "fallback",
+        "mode": "procedural",
+        "preference": "auto",
+        "clips": [],
+        "missingClips": [],
+        "triangles": 0,
+        "meshes": 0,
+        "loadMs": 0,
+        "activeClip": "none",
+        "error": "Failed to fetch"
+      },
+      "dialogueOpen": true,
+      "pageErrors": []
+    }
+  }
+}
