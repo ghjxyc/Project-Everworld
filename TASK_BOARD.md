@@ -56,7 +56,7 @@
 | P03B-06 | 存档 v3、v1/v2→v3 迁移、背包/生活字段清洗与损坏存档回退 | `VERIFIED` | `save.ts`、`state.ts`、`tests/save.test.ts` 10 项；浏览器 v3 刷新恢复（背包/装备/HP/灯油/耗尽/计数）、注入 v2 迁移、损坏存档安全新开局 |
 | P03B-07 | 生活场景与表现：节点/站点程序化模型 + 静态烘焙合批、角色姿态/提灯点光、背包/工坊 UI、生活音效 | `VERIFIED` | `resourceNodes.ts`、`lifeStations.ts`、`character.ts`、`ui.ts`、`style.css`、`audio.ts`；48 张 `phase03b-*.png`；draw calls 1318→1046（同视角探针） |
 | P03B-08 | 自动化与真实浏览器验证：≥20 新单测、173 项 E2E、有头 1080p 5 阶段性能采样 | `VERIFIED` | `npm run ci` 0；Vitest 71/71（+30）；`phase03b-smoke.json` 173/173；`phase03b-perf-headed.json`（217–240 fps、sceneLoad 2645.7 ms、GPU null） |
-| P03B-09 | 文档更新、Git 提交、推送 GitHub、合并 develop/main 与 Actions 核验 | `VERIFIED` | 提交/合并/远程核验记录见 `PROJECT_STATUS.md`、`TEST_REPORT.md` §7 |
+| P03B-09 | 文档更新、Git 提交、推送 GitHub、合并 develop/main 与 Actions 核验 | `VERIFIED` | `087407b` / `992e9e3` / `7731d07`；`develop 0f9d38c`（CI #11 success）、`main bc938be`（CI #12 success）；远程分支追踪一致；详见 `PROJECT_STATUS.md`、`TEST_REPORT.md` §7 |
 
 ## Phase 03-C/D（`PLANNED`）
 
