@@ -164,5 +164,8 @@
 
 - 仓库：`ghjxyc/Project-Everworld`（Public，id `1516072932`）。
 - 历史：Phase 02 收尾时 Actions `#1–#6` 均 completed successfully（`main` `b901e91`、`develop` `887a255`）。
-- Phase 03-A：开发分支 `feature/phase03a-character-combat` 基于 `887a255`；推送后合并 `develop` → `main` 并核验远程 Actions（结论见阶段汇报与本节后续记录）。
+- Phase 03-A：开发分支 `feature/phase03a-character-combat`（`6f27776` feat → `ccc692a` docs）已推送并设置 upstream；`--no-ff` 合并入 `develop` `4154048`、`main` `237b5a4` 并推送。Actions 页面实测：
+  - **CI #7**（develop，`4154048`，run `52458074796`）：**Success**，总耗时 44 s（verify job 26 s）。
+  - **CI #8**（main，`237b5a4`，run `52458099529`）：**Success**，总耗时 22 s（verify job 16 s）。
+  - 远程分支追踪经 `git fetch origin` + `git branch -vv` + `git ls-remote --heads origin` 核验一致；远程 CI 只跑 lint/typecheck/test/build（无本机 Edge 的 smoke/perf 仍为本地门）。
 - 敏感信息：提交前执行 `git diff --cached --check` 与密钥模式扫描（`sk-*`、`ghp_*`、`github_pat_*`、`AKIA*`、`PRIVATE KEY`），无匹配；未提交 `.env`、令牌、密码或本机凭证。

@@ -2,7 +2,7 @@
 
 - 更新时间：2026-12-29 13:55（Asia/Shanghai）
 - 当前阶段：**Phase 03-A — 角色、动画与战斗基础**
-- 阶段状态：**VERIFIED（本地完整验证通过；收尾提交/推送/合并执行中）**
+- 阶段状态：**VERIFIED（本地完整验证 + 已合并推送 + 远程 Actions #7/#8 成功）**
 - 当前版本：`0.3.0`
 - 可玩状态：**是**。`npm run dev` / `npm run preview` 可在浏览器游玩星岚驿探索闭环、第三人称战斗与敌人营地遭遇。
 
@@ -23,7 +23,7 @@
 | 单元测试 | `VERIFIED` | 7 个文件、41 个测试通过（Vitest 5.1.2） |
 | 静态检查 / 类型 / 构建 | `VERIFIED` | ESLint 0 错误；`tsc --noEmit` 0；Vite 构建通过（JS 730.91 kB / gzip 195.44 kB） |
 | 真实浏览器端到端冒烟 | `VERIFIED` | `scripts/browser-smoke.mjs`；无头 Edge 1440×900，**90/90** 通过（Phase 02 回归 62 + Phase 03-A 28），控制台错误 0；`docs/evidence/phase03a-smoke.json` |
-| 远程 CI / 分支合并 | `IN_PROGRESS` | 收尾步骤：提交、推送 feature 分支、合并 develop/main 并核验 Actions #7+ |
+| 远程 CI / 分支合并 | `VERIFIED` | feature `ccc692a` 已推送；`develop` `4154048`（CI #7 success，44 s）、`main` `237b5a4`（CI #8 success，22 s）；远程分支追踪已核验 |
 
 ## 关键实测数据
 
@@ -53,8 +53,15 @@
 
 - 账户：`ghjxyc`；仓库：`ghjxyc/Project-Everworld`（Public，repo id `1516072932`）
 - 分支基线：`main` `b901e91`、`develop` `887a255`（Phase 02 已合并推送，Actions #1–#6 success）
-- Phase 03-A 开发分支：`feature/phase03a-character-combat`（起点 `887a255`），收尾时提交、推送并合并入 `develop` → `main`，随后核验 Actions 并记录精确哈希
-- 敏感信息：新增代码/脚本/文档未包含 API Key、密码、令牌或个人凭证
+- Phase 03-A 提交（2026-12-29）：
+  - `6f27776` `feat: implement Phase 03-A character, animation and combat foundation`（25 files, +5613/−282）
+  - `ccc692a` `docs: record Phase 03-A design rules, architecture and test evidence`（42 files, +4973/−638）
+- 合并与远程（均 `--no-ff`，保留 feature 历史）：
+  - `feature/phase03a-character-combat` → `origin/feature/phase03a-character-combat` `ccc692a`（upstream 已设置）
+  - `develop` `4154048` `merge: Phase 03-A character, animation and combat foundation into develop` → `origin/develop`（upstream 已设置）；GitHub Actions **CI #7**（run `52458074796`）**Success**，44 s
+  - `main` `237b5a4` `merge: Phase 03-A character, animation and combat foundation into main` → `origin/main`（upstream 已设置）；GitHub Actions **CI #8**（run `52458099529`）**Success**，22 s
+- 远程追踪：`git fetch origin` 后 `git branch -vv` 与 `git ls-remote --heads origin` 一致（`main 237b5a4`、`develop 4154048`、feature `ccc692a`）
+- 敏感信息：新增代码/脚本/文档未包含 API Key、密码、令牌或个人凭证（提交前密钥模式扫描仅命中文档中描述扫描规则的字面文本，非凭证）
 
 ## 已锁定的项目约束
 
