@@ -267,7 +267,7 @@ interface DebugSnapshot {
     capacity: number;
     usedSlots: number;
     slots: Array<{ itemId: string; count: number } | null>;
-    equipment: { charm: string | null };
+    equipment: { weapon: string | null; charm: string | null };
     selectedIndex: number | null;
     open: boolean;
   };
@@ -804,6 +804,12 @@ function boot(ui: ReturnType<typeof createUI>): void {
     const attrs = getDerivedAttributes();
     const previousMax = playerCombat.maxHp;
     playerCombat.setMaxHp(attrs.maxHp, healDelta);
+    // Phase 03-D: stamina ceiling is part of the same derived attribute chain
+    // (exploration proficiency + steadfast charm affix), so keep the controller in sync.
+    const previousMaxStamina = player.maxStamina;
+    if (Math.abs(previousMaxStamina - attrs.maxStamina) > 0.001) {
+      player.setMaxStamina(attrs.maxStamina, healDelta);
+    }
     if (previousMax !== playerCombat.maxHp) {
       commitState('equipment-max-hp', (state) => ({
         ...state,
@@ -1869,7 +1875,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
   function finishRest(): void {
     restState = null;
     input.clearTransient();
-    player.stamina = 100;
+    player.stamina = player.maxStamina;
     player.exhausted = false;
     playerCombat.refillHp();
     commitState('rest-complete', (current) => ({
@@ -2035,7 +2041,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
     playerRespawnTimer = 0;
     closeLifePanels();
     resetQaView(START_POSITION.x, START_POSITION.z, START_POSITION.yaw);
-    player.stamina = 100;
+    player.stamina = player.maxStamina;
     player.exhausted = false;
     playerCombat.revive(Math.round(playerCombat.maxHp * 0.6));
     enemySystem.resetAll();
@@ -2324,11 +2330,11 @@ function boot(ui: ReturnType<typeof createUI>): void {
     audio.setEnabled(save.settings.soundEnabled);
     updateSoundUI();
     player.placeAt(save.player.x, save.player.z, save.player.yaw);
-    player.stamina = 100;
     player.exhausted = false;
     playerRespawnTimer = 0;
-    // Equipment-derived max HP is applied before restoring the saved HP value.
+    // Equipment/growth-derived max HP and stamina ceiling are applied before restoring saved HP.
     syncEquipmentStats(false);
+    player.stamina = player.maxStamina;
     playerCombat.refillHp();
     playerCombat.setHp(save.combat.playerHp);
     enemySystem.resetAll();
@@ -2395,10 +2401,10 @@ function boot(ui: ReturnType<typeof createUI>): void {
     npcSystem.snapToSchedule(gameStore.getState().worldTime.minuteOfDay);
     autoSaveTimer = 0;
     player.placeAt(START_POSITION.x, START_POSITION.z, START_POSITION.yaw);
-    player.stamina = 100;
     player.exhausted = false;
     playerRespawnTimer = 0;
     syncEquipmentStats(false);
+    player.stamina = player.maxStamina;
     playerCombat.refillHp();
     enemySystem.resetAll();
     cameraController.setView(START_POSITION.yaw, 0.24);
@@ -3302,7 +3308,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
   function resetQaView(x: number, z: number, yaw: number): void {
     cancelLifeChannel();
     player.teleport(x, z, yaw);
-    player.stamina = 100;
+    player.stamina = player.maxStamina;
     player.exhausted = false;
     cameraController.setView(yaw, 0.24);
     cameraController.setDistance(4.35);
