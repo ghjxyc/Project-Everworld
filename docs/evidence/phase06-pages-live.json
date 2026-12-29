@@ -1,0 +1,261 @@
+{
+  "phase": "06",
+  "url": "https://ghjxyc.github.io/Project-Everworld/",
+  "startedAt": "2026-12-29T17:23:31.985Z",
+  "httpStatus": 200,
+  "title": "Project Everworld · 星岚驿",
+  "titleSnapshot": {
+    "mode": "title",
+    "version": "phase06-visual",
+    "schemaVersion": null,
+    "assetState": {
+      "character": {
+        "status": "loaded",
+        "mode": "external",
+        "preference": "auto",
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Jump",
+          "Dodge",
+          "Attack1",
+          "Attack2",
+          "Attack3",
+          "Heavy",
+          "Hurt",
+          "Dead",
+          "Gather",
+          "Craft",
+          "Rest"
+        ],
+        "missingClips": [],
+        "triangles": 2960,
+        "meshes": 11,
+        "loadMs": 232.6,
+        "activeClip": "none",
+        "error": null
+      },
+      "environment": {
+        "status": "glb",
+        "reedStatus": "glb",
+        "lanternStatus": "glb",
+        "lanternCount": 5,
+        "lanternInstancedMeshes": 3,
+        "reedSource": "glb",
+        "reedTrianglesPerClump": 98,
+        "loadMs": 233.6,
+        "error": null
+      },
+      "npcs": {
+        "keeper": {
+          "status": "loaded",
+          "mode": "glb",
+          "preference": "auto",
+          "clips": [
+            "Idle",
+            "Walk",
+            "Talk",
+            "Turn",
+            "Rest"
+          ],
+          "missingClips": [],
+          "triangles": 2788,
+          "meshes": 10,
+          "loadMs": 3.7,
+          "activeClip": "rest",
+          "error": null
+        }
+      },
+      "enemies": {
+        "mireMarauder": {
+          "status": "loaded",
+          "mode": "glb",
+          "preference": "auto",
+          "clips": [
+            "Idle",
+            "Walk",
+            "Chase",
+            "Alert",
+            "Attack",
+            "Hit",
+            "Stagger",
+            "Death"
+          ],
+          "missingClips": [],
+          "triangles": 2320,
+          "meshes": 10,
+          "loadMs": 4.3,
+          "activeClips": {
+            "mire-1": "none",
+            "mire-2": "none",
+            "mire-3": "none",
+            "mire-4": "none"
+          },
+          "error": null
+        }
+      }
+    }
+  },
+  "beforeWalk": {
+    "x": 0,
+    "z": 35
+  },
+  "snapshot": {
+    "mode": "playing",
+    "version": "phase06-visual",
+    "schemaVersion": 6,
+    "position": {
+      "x": 17,
+      "z": 93.2
+    },
+    "assetState": {
+      "character": {
+        "status": "loaded",
+        "mode": "external",
+        "preference": "auto",
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Jump",
+          "Dodge",
+          "Attack1",
+          "Attack2",
+          "Attack3",
+          "Heavy",
+          "Hurt",
+          "Dead",
+          "Gather",
+          "Craft",
+          "Rest"
+        ],
+        "missingClips": [],
+        "triangles": 2960,
+        "meshes": 11,
+        "loadMs": 232.6,
+        "activeClip": "idle",
+        "error": null
+      },
+      "environment": {
+        "status": "glb",
+        "reedStatus": "glb",
+        "lanternStatus": "glb",
+        "lanternCount": 5,
+        "lanternInstancedMeshes": 3,
+        "reedSource": "glb",
+        "reedTrianglesPerClump": 98,
+        "loadMs": 233.6,
+        "error": null
+      },
+      "npcs": {
+        "keeper": {
+          "status": "loaded",
+          "mode": "glb",
+          "preference": "auto",
+          "clips": [
+            "Idle",
+            "Walk",
+            "Talk",
+            "Turn",
+            "Rest"
+          ],
+          "missingClips": [],
+          "triangles": 2788,
+          "meshes": 10,
+          "loadMs": 3.7,
+          "activeClip": "idle",
+          "error": null
+        }
+      },
+      "enemies": {
+        "mireMarauder": {
+          "status": "loaded",
+          "mode": "glb",
+          "preference": "auto",
+          "clips": [
+            "Idle",
+            "Walk",
+            "Chase",
+            "Alert",
+            "Attack",
+            "Hit",
+            "Stagger",
+            "Death"
+          ],
+          "missingClips": [],
+          "triangles": 2320,
+          "meshes": 10,
+          "loadMs": 4.3,
+          "activeClips": {
+            "mire-1": "chase",
+            "mire-2": "idle",
+            "mire-3": "idle",
+            "mire-4": "idle"
+          },
+          "error": null
+        }
+      }
+    },
+    "wetlandVisited": true,
+    "objectiveTitle": "唤醒星辉信标（0 / 3）",
+    "canvas": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  "glbResponses": [
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/wetland-reed-cluster.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/traveler-rigged.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/mire-marauder.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/npc-keeper.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/wetland-stone-lantern.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    }
+  ],
+  "checks": {
+    "httpOk": true,
+    "noConsoleErrors": true,
+    "noFailedRequests": true,
+    "titleMode": true,
+    "deployedVersion": true,
+    "deployedSchema": true,
+    "playing": true,
+    "movedWithKeyboard": true,
+    "objectiveHud": true,
+    "glbHttp200AllFive": true,
+    "travelerExternalLoaded": true,
+    "environmentGlbLoaded": true,
+    "keeperGlbLoaded": true,
+    "mireGlbLoaded": true,
+    "noAssetErrors": true,
+    "wetlandVisited": true
+  },
+  "consoleErrors": [],
+  "failedRequests": [],
+  "screenshots": [
+    "phase06-pages-live-title.png",
+    "phase06-pages-live-playing.png",
+    "phase06-pages-live-wetland.png",
+    "phase06-pages-live-mire.png"
+  ],
+  "passed": true
+}

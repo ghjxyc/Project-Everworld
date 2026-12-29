@@ -173,12 +173,23 @@ Phase 06 在 Phase 05（v0.8.0，3 个 GLB）基础上，把原创 GLB 管线从
 
 ---
 
-## 9. 发布记录（v0.9.0，合并后回填）
+## 9. 发布记录（v0.9.0）
 
-- 06-D 分支 `phase/06-d-integration` 提交：`（待提交）` → 合并 `develop` → 合并 `main` → 推送。
-- GitHub Actions（CI / Deploy Pages）与 Pages 线上探针结果：`（待部署完成后回填）`。
-- 发布标签/版本：`package.json` / `package-lock.json` **0.9.0**；快照 `phase06-visual`；`SAVE_VERSION = 6` 未改。
-- 回滚方案：保留 `v0.8.0` 发布提交 `58c4777` 与历史阶段分支；如线上异常可 revert 合并提交并重新部署，不删除旧存档结构。
+- **提交与合并（已推送，未 force push）**：
+  - 06-D 分支提交：`ccfe01e`（`feat(phase06-d): integrate v0.9.0 regression, 1080p perf, visual acceptance and docs`），`phase/06-d-integration` 推送至 origin。
+  - `develop` 合并提交：`b45556c`（`merge: Phase 06-D integration (v0.9.0) into develop`）。
+  - `main` 合并提交：`2916db8`（`merge: Phase 06 v0.9.0 into main`）；附标签 `v0.9.0` 已推送。
+  - 历史阶段分支（`phase/06-a-performance=cd9bcd1`、`phase/06-b-npc-assets=9be0389`、`phase/06-c-enemy-assets=18819a2`）保留未删除；`develop`/`main` 线性核对一致。
+- **GitHub Actions（实际线上查询 github.com/ghjxyc/Project-Everworld/actions）**：
+  - CI #50（06-B 合并 `ff881b8`）success；CI #51（06-C 合并 `9faeea3`）success。
+  - CI #52（06-D 合并 develop `b45556c`）success；CI #53（v0.9.0 合并 main `2916db8`）success。
+  - Deploy Pages #13（main `2916db8`）**success**，部署完成后才进行线上探针。
+- **线上实际探针（`npm run pages:probe` → `scripts/pages-phase06-live-probe.mjs`，2026-12-29T17:23:31Z = 2026-12-30 01:23 北京时间）**：
+  - URL：<https://ghjxyc.github.io/Project-Everworld/>，HTTP **200**，页面标题 `Project Everworld · 星岚驿`。
+  - 16/16 检查通过，`passed=true`，`consoleErrors=[]`、`failedRequests=[]`：`httpOk`、`noConsoleErrors`、`noFailedRequests`、`titleMode`、`deployedVersion`（`phase06-visual`）、`deployedSchema`（6）、`playing`、`movedWithKeyboard`、`objectiveHud`、`glbHttp200AllFive`（`traveler-rigged.glb`、`wetland-reed-cluster.glb`、`wetland-stone-lantern.glb`、`npc-keeper.glb`、`mire-marauder.glb` 全部 HTTP 200）、`travelerExternalLoaded`（2960 tris / 14 clip）、`environmentGlbLoaded`（芦苇 glb / 石灯 5 实例 3 InstancedMesh）、`keeperGlbLoaded`（loaded/glb / 2788 tris / 5 clip / missing []）、`mireGlbLoaded`（loaded/glb / 2320 tris / 8 clip / 4 实例 activeClips）、`noAssetErrors`、`wetlandVisited`。
+  - 证据：`docs/evidence/phase06-pages-live.json`、`phase06-pages-live-run.log` 与 4 张截图 `phase06-pages-live-{title,playing,wetland,mire}.png`。
+- **版本与回滚**：`package.json` / `package-lock.json` **0.9.0**；快照 `phase06-visual`；`SAVE_VERSION = 6` 未改。回滚方案：保留 `v0.8.0` 发布提交 `58c4777` 与历史阶段分支；如线上异常可 revert 合并提交并重新部署，不删除旧存档结构。
+- 说明：发布记录/文档回填提交会在其后触发一次仅文档变更的 CI 与 Pages 部署；功能构建内容与 `2916db8` 相同。
 
 ---
 
