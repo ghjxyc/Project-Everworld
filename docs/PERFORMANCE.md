@@ -1,4 +1,4 @@
-# 性能基准与优化记录（Performance）— Phase 06（v0.9.0）最新基准
+# 性能基准与优化记录（Performance）— Phase 07（v1.0.0）最新基准
 
 > 本文记录 **真实有头浏览器采样** 的基准、逐项优化、优化前后对比、未优化原因与后续建议。
 > **当前最新证据（Phase 06-D 终测，5 GLB 全资产）**：`docs/evidence/phase06-perf-after.json`、`docs/evidence/phase06-perf-final-run.log` 与 13 张 `phase06-perf-after-*.png`（2026-12-30，`npm run perf` → `scripts/perf-phase06.mjs after`，13 阶段 + 185 s 湿地战斗长跑；覆盖 06-A 同名证据的旧版本，以下 §0 为终测；06-A/B/C 中间数值见 `PHASE_06_A_REPORT.md` / `PHASE_06_B_REPORT.md` / `PHASE_06_C_REPORT.md`）。
@@ -6,6 +6,26 @@
 > 结论适用边界：单台开发机（Windows 11，NVIDIA GeForce RTX 5060 Laptop GPU，ANGLE/D3D11，Edge 159.0.4402.78，1920×1080，dpr 1，非 headless 有头窗口，Playwright 驱动）。**不外推到低端 GPU、核显、Firefox/Safari 或移动端。** GPU 帧时间与显存为 `null`（无 `EXT_disjoint_timer_query_webgl2` / 无可靠显存查询），表中帧时间为 rAF 间隔与 CPU/渲染提交耗时。
 
 ---
+
+## 0-E. 最新基准：Phase 07-D（v1.0.0 / 存档 v6 / 6 GLB）
+
+> 证据：`docs/evidence/phase07d-perf.json`（本地有头 Edge 1920×1080 DPR1，RTX 5060 Laptop，Playwright 驱动；三档软件画质 + 湿地战斗 + NPC 聚集 + 切换 + 首屏）、`phase07d-longrun.json`（本地无头 Edge 1280×720 DPR1，300.99 s + CDP Heap Snapshot）；截图 `phase07d-*.png`。历史 Phase 06 基准保留在下文 §0。GPU 帧时间/显存仍为 `null`。
+
+| 阶段 | 档位 | FPS | 平均 ms | p50 | p95 | p99 | max | >16.67 帧 | Calls | Tris | Heap MB |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| idleHigh | high | 227.6 | 4.26 | 4.2 | 4.3 | 8.3 | 8.4 | 0 | 708 | 548,356 | 52.27 |
+| wetlandCombatHigh | high | 106.9 | 5.03 | 4.2 | 8.4 | 8.5 | 8.5 | 0 | **616** | **689,602** | 36.89 |
+| wetlandCombatStandard | standard | 181.4 | 5.53 | 4.2 | 8.4 | 12.5 | 16.6 | 0 | 652 | 696,692 | 40.97 |
+| wetlandCombatLow | low（软件模拟） | 27.0 | 14.84 | 4.2 | 4.3 | 1000 | 1000 | 2 | 545 | 635,049 | 44.54 |
+| npcGatheringHigh | high | 217.4 | 4.17 | 4.2 | 4.3 | 4.3 | 4.4 | 0 | 375 | 300,860 | 34.18 |
+| assetSwitch（QA） | high | 151.6 | 6.61 | 4.2 | 4.3 | 4.3 | 933.3 | 1 | 394 | 300,862 | 38.90 |
+
+- 预算门禁不变：`drawCalls ≤ 933`、`triangles ≤ 878,000`；10% 三角面余量目标 `≤ 790,200`。`wetlandCombatHigh` 689,602 tris（余量 188,398；10% 目标富余 100,598）、616 calls，均低于 Phase 06-D 的 699,028 / 654。
+- 首屏（有头 1080p）：apiReady 1267 ms、titleReady 1273 ms、bootProfile.titleShownMs 1220.7 ms、firstFrameMs 2867.7 ms、sceneLoadMs 2704.3 ms、wallTimeToPlayingMs 5942 ms；prefetch 6/6（2,146,092 B，命中 6、misses 6、hits 6、evictions 0、容量 16 项 / 24 MiB）。
+- 有头 JS bundle：5 chunks、JS 1077.44 kB / gzip 303.92 kB（three-vendor 632.92 kB、主入口 389.80、gltf-loader 44.90、CSS 35.82）。
+- 300 s 长跑（无头）：FPS 226、p50 4.2 / p95 4.3 / p99 8.3 / max 962.4 ms、>16.67 ms 2 帧（0.33%，68,773 帧）、draw calls 602 / tris 660,788；Heap 前后半均值 24.253→33.820 MB（+9.567 MB）、峰值 46.644 / 最低 17.664 MB；CDP Heap Snapshot 强制 GC 后 self size 31.964→33.391 MB（+1.427 MB）、节点 462,328→479,870；Detached 16→16（均为启动即存在的 128×128 canvas）、DOM listeners 69→69、nodes 757→803；Renderer geometries 435→539、textures 73→194、programs 89→92；GLB 缓存 6 项 / 2,146,092 B 前后不变。**结论：存在 GC 周期波动，也有强制 GC 后持续保留与渲染资源增长，对象级归因未验证，不宣称零泄漏。**
+- 低档警告：low 为软件限制模拟（非真实低端硬件）；运行中切换档位会触发一次重编译停顿，settle 2.8 s 后仍观察到 2 帧 1000 ms（189 帧窗口），p50/p95 正常但 FPS 被长帧拉低；推荐开局前选档，后续需补设置 UI 持久化与植被密度/LOD 实际降级。
+- 结论边界：仅本机有头 RTX 5060 Laptop / Edge / 1080p；不外推低端 GPU、核显、Firefox/Safari、移动端；未做真人视觉验收。
 
 ## 0. 最新基准：Phase 06-D 全资产终测（v0.9.0 / 存档 v6）
 

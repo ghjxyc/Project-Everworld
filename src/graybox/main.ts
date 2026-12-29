@@ -351,7 +351,6 @@ let frameTimes: number[] = [];
 let lastFrameAt = performance.now();
 let loadMs = 0;
 let perfWindowStart = performance.now();
-let perfWindowFrames = 0;
 const NOTES = { rockInstances: rockPlaced, reedInstances: reedPlaced, archInstances: archIndex };
 
 function percentile(sorted: number[], p: number): number {
@@ -428,7 +427,6 @@ function getSnapshot(): GrayboxSnapshot {
 function resetPerf(): void {
   frameTimes = [];
   perfWindowStart = performance.now();
-  perfWindowFrames = 0;
 }
 
 window.__GRAYBOX__ = {
@@ -464,7 +462,6 @@ function animate(now: number): void {
   if (loadMs > 0) {
     frameTimes.push(dt * 1000);
     if (frameTimes.length > 24000) frameTimes.splice(0, 4000);
-    perfWindowFrames += 1;
   } else {
     loadMs = Math.max(1, performance.now() - loadStart);
   }

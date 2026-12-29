@@ -1,0 +1,1391 @@
+{
+  "phase": "07-D",
+  "ranAt": "2026-12-29T18:20:35.418Z",
+  "mode": "local headless Edge 1280x720 DPR1 (software environment, not a low-end device/human playtest)",
+  "requestedDurationSec": 300,
+  "actualDurationSec": 300.99,
+  "heapSeries": [
+    {
+      "tSec": 0,
+      "usedMB": 17.664,
+      "totalMB": 22.641,
+      "embedderMB": 3.517,
+      "backingMB": 13.227,
+      "nodes": 1027,
+      "listeners": 69,
+      "documents": 1
+    },
+    {
+      "tSec": 10.2,
+      "usedMB": 19.991,
+      "totalMB": 28.891,
+      "embedderMB": 8.986,
+      "backingMB": 13.233,
+      "nodes": 2149,
+      "listeners": 69,
+      "documents": 1
+    },
+    {
+      "tSec": 20.4,
+      "usedMB": 18.79,
+      "totalMB": 39.641,
+      "embedderMB": 3.831,
+      "backingMB": 13.227,
+      "nodes": 1073,
+      "listeners": 69,
+      "documents": 1
+    },
+    {
+      "tSec": 30.6,
+      "usedMB": 22.38,
+      "totalMB": 39.641,
+      "embedderMB": 12.975,
+      "backingMB": 13.235,
+      "nodes": 3102,
+      "listeners": 69,
+      "documents": 1
+    },
+    {
+      "tSec": 40.8,
+      "usedMB": 23.176,
+      "totalMB": 40.141,
+      "embedderMB": 4.679,
+      "backingMB": 13.228,
+      "nodes": 1228,
+      "listeners": 69,
+      "documents": 1
+    },
+    {
+      "tSec": 51,
+      "usedMB": 23.572,
+      "totalMB": 40.141,
+      "embedderMB": 13.7,
+      "backingMB": 13.235,
+      "nodes": 3223,
+      "listeners": 69,
+      "documents": 1
+    },
+    {
+      "tSec": 61.2,
+      "usedMB": 21.634,
+      "totalMB": 39.891,
+      "embedderMB": 7.29,
+      "backingMB": 13.23,
+      "nodes": 1810,
+      "listeners": 76,
+      "documents": 1
+    },
+    {
+      "tSec": 71.3,
+      "usedMB": 26.195,
+      "totalMB": 52.391,
+      "embedderMB": 9.814,
+      "backingMB": 13.232,
+      "nodes": 2335,
+      "listeners": 69,
+      "documents": 1
+    },
+    {
+      "tSec": 81.4,
+      "usedMB": 26.678,
+      "totalMB": 54.891,
+      "embedderMB": 2.815,
+      "backingMB": 13.226,
+      "nodes": 803,
+      "listeners": 69,
+      "documents": 1
+    },
+    {
+      "tSec": 91.7,
+      "usedMB": 23.18,
+      "totalMB": 54.891,
+      "embedderMB": 12.397,
+      "backingMB": 13.313,
+      "nodes": 2866,
+      "listeners": 69,
+      "documents": 1
+    },
+    {
+      "tSec": 101.8,
+      "usedMB": 26.832,
+      "totalMB": 56.141,
+      "embedderMB": 10.652,
+      "backingMB": 13.237,
+      "nodes": 2492,
+      "listeners": 76,
+      "documents": 1
+    },
+    {
+      "tSec": 112,
+      "usedMB": 25.532,
+      "totalMB": 57.391,
+      "embedderMB": 4.856,
+      "backingMB": 13.233,
+      "nodes": 1244,
+      "listeners": 69,
+      "documents": 1
+    },
+    {
+      "tSec": 122.1,
+      "usedMB": 29.566,
+      "totalMB": 57.891,
+      "embedderMB": 14.821,
+      "backingMB": 13.241,
+      "nodes": 3314,
+      "listeners": 76,
+      "documents": 1
+    },
+    {
+      "tSec": 132.3,
+      "usedMB": 24.287,
+      "totalMB": 57.141,
+      "embedderMB": 11.197,
+      "backingMB": 13.238,
+      "nodes": 2603,
+      "listeners": 69,
+      "documents": 1
+    },
+    {
+      "tSec": 142.4,
+      "usedMB": 27.474,
+      "totalMB": 57.641,
+      "embedderMB": 6.071,
+      "backingMB": 13.234,
+      "nodes": 1511,
+      "listeners": 69,
+      "documents": 1
+    },
+    {
+      "tSec": 152.6,
+      "usedMB": 31.097,
+      "totalMB": 57.641,
+      "embedderMB": 16.03,
+      "backingMB": 13.242,
+      "nodes": 3583,
+      "listeners": 69,
+      "documents": 1
+    },
+    {
+      "tSec": 162.7,
+      "usedMB": 27.144,
+      "totalMB": 58.891,
+      "embedderMB": 7.624,
+      "backingMB": 13.235,
+      "nodes": 1881,
+      "listeners": 69,
+      "documents": 1
+    },
+    {
+      "tSec": 172.8,
+      "usedMB": 19.422,
+      "totalMB": 68.391,
+      "embedderMB": 2.979,
+      "backingMB": 13.231,
+      "nodes": 789,
+      "listeners": 69,
+      "documents": 1
+    },
+    {
+      "tSec": 183.1,
+      "usedMB": 29.46,
+      "totalMB": 79.391,
+      "embedderMB": 12.52,
+      "backingMB": 13.351,
+      "nodes": 2888,
+      "listeners": 76,
+      "documents": 1
+    },
+    {
+      "tSec": 193.3,
+      "usedMB": 33.773,
+      "totalMB": 80.141,
+      "embedderMB": 9.114,
+      "backingMB": 13.24,
+      "nodes": 2137,
+      "listeners": 69,
+      "documents": 1
+    },
+    {
+      "tSec": 203.4,
+      "usedMB": 28.328,
+      "totalMB": 82.641,
+      "embedderMB": 19.044,
+      "backingMB": 13.247,
+      "nodes": 4208,
+      "listeners": 76,
+      "documents": 1
+    },
+    {
+      "tSec": 213.6,
+      "usedMB": 44.935,
+      "totalMB": 90.391,
+      "embedderMB": 10.472,
+      "backingMB": 13.241,
+      "nodes": 2458,
+      "listeners": 69,
+      "documents": 1
+    },
+    {
+      "tSec": 223.7,
+      "usedMB": 21.114,
+      "totalMB": 90.641,
+      "embedderMB": 2.978,
+      "backingMB": 13.235,
+      "nodes": 803,
+      "listeners": 69,
+      "documents": 1
+    },
+    {
+      "tSec": 233.9,
+      "usedMB": 42.993,
+      "totalMB": 90.641,
+      "embedderMB": 12.229,
+      "backingMB": 13.242,
+      "nodes": 2857,
+      "listeners": 69,
+      "documents": 1
+    },
+    {
+      "tSec": 244,
+      "usedMB": 42.556,
+      "totalMB": 89.641,
+      "embedderMB": 11.763,
+      "backingMB": 13.242,
+      "nodes": 2689,
+      "listeners": 76,
+      "documents": 1
+    },
+    {
+      "tSec": 254.2,
+      "usedMB": 35.51,
+      "totalMB": 89.641,
+      "embedderMB": 7.542,
+      "backingMB": 13.238,
+      "nodes": 1791,
+      "listeners": 69,
+      "documents": 1
+    },
+    {
+      "tSec": 264.3,
+      "usedMB": 46.644,
+      "totalMB": 89.891,
+      "embedderMB": 17.055,
+      "backingMB": 13.246,
+      "nodes": 3845,
+      "listeners": 76,
+      "documents": 1
+    },
+    {
+      "tSec": 274.6,
+      "usedMB": 24.486,
+      "totalMB": 90.141,
+      "embedderMB": 12.225,
+      "backingMB": 13.353,
+      "nodes": 2761,
+      "listeners": 69,
+      "documents": 1
+    },
+    {
+      "tSec": 284.7,
+      "usedMB": 28.663,
+      "totalMB": 90.891,
+      "embedderMB": 6.599,
+      "backingMB": 13.243,
+      "nodes": 1613,
+      "listeners": 69,
+      "documents": 1
+    },
+    {
+      "tSec": 294.9,
+      "usedMB": 45.018,
+      "totalMB": 90.891,
+      "embedderMB": 16.449,
+      "backingMB": 13.25,
+      "nodes": 3648,
+      "listeners": 69,
+      "documents": 1
+    },
+    {
+      "tSec": 299,
+      "usedMB": 33.78,
+      "totalMB": 90.891,
+      "embedderMB": 20.31,
+      "backingMB": 13.254,
+      "nodes": 4490,
+      "listeners": 76,
+      "documents": 1
+    },
+    {
+      "tSec": 300,
+      "usedMB": 37.296,
+      "totalMB": 91.141,
+      "embedderMB": 3.022,
+      "backingMB": 13.24,
+      "nodes": 775,
+      "listeners": 69,
+      "documents": 1
+    }
+  ],
+  "frontHalfAvgUsedMB": 24.253,
+  "backHalfAvgUsedMB": 33.82,
+  "backMinusFrontMB": 9.567,
+  "peakUsedMB": 46.644,
+  "minUsedMB": 17.664,
+  "heapSnapshots": {
+    "before": {
+      "bytesTextApprox": 37397680,
+      "nodeCount": 462328,
+      "totalSelfSizeBytes": 33517120,
+      "totalSelfSizeMB": 31.964,
+      "detachedCount": 16,
+      "detachedNamed": 16,
+      "detachedSamples": [
+        "<canvas width=\"128\" height=\"128\">",
+        "<canvas width=\"128\" height=\"128\">",
+        "<canvas width=\"128\" height=\"128\">",
+        "<canvas width=\"128\" height=\"128\">",
+        "<canvas width=\"128\" height=\"128\">",
+        "<canvas width=\"128\" height=\"128\">",
+        "<canvas width=\"128\" height=\"128\">",
+        "<canvas width=\"128\" height=\"128\">",
+        "<canvas width=\"128\" height=\"128\">",
+        "<canvas width=\"128\" height=\"128\">",
+        "<canvas width=\"320\" height=\"320\">",
+        "<canvas width=\"128\" height=\"128\">",
+        "<canvas width=\"512\" height=\"512\">",
+        "<canvas width=\"512\" height=\"512\">",
+        "<canvas width=\"256\" height=\"256\">",
+        "<canvas width=\"128\" height=\"128\">"
+      ],
+      "typeCounts": {
+        "synthetic": 31,
+        "native": 52264,
+        "string": 104340,
+        "object shape": 12245,
+        "code": 47170,
+        "array": 24995,
+        "number": 85861,
+        "symbol": 65,
+        "object": 123043,
+        "closure": 10924,
+        "concatenated string": 1380,
+        "sliced string": 4,
+        "regexp": 6
+      },
+      "stringCount": 89902
+    },
+    "after": {
+      "bytesTextApprox": 39140372,
+      "nodeCount": 479870,
+      "totalSelfSizeBytes": 35013367,
+      "totalSelfSizeMB": 33.391,
+      "detachedCount": 16,
+      "detachedNamed": 16,
+      "detachedSamples": [
+        "<canvas width=\"128\" height=\"128\">",
+        "<canvas width=\"128\" height=\"128\">",
+        "<canvas width=\"128\" height=\"128\">",
+        "<canvas width=\"128\" height=\"128\">",
+        "<canvas width=\"128\" height=\"128\">",
+        "<canvas width=\"128\" height=\"128\">",
+        "<canvas width=\"256\" height=\"256\">",
+        "<canvas width=\"128\" height=\"128\">",
+        "<canvas width=\"128\" height=\"128\">",
+        "<canvas width=\"512\" height=\"512\">",
+        "<canvas width=\"512\" height=\"512\">",
+        "<canvas width=\"128\" height=\"128\">",
+        "<canvas width=\"128\" height=\"128\">",
+        "<canvas width=\"128\" height=\"128\">",
+        "<canvas width=\"128\" height=\"128\">",
+        "<canvas width=\"320\" height=\"320\">"
+      ],
+      "typeCounts": {
+        "synthetic": 31,
+        "native": 55388,
+        "string": 105557,
+        "object shape": 12548,
+        "code": 46202,
+        "array": 27585,
+        "number": 87479,
+        "symbol": 65,
+        "object": 132814,
+        "closure": 10940,
+        "concatenated string": 1251,
+        "sliced string": 4,
+        "regexp": 6
+      },
+      "stringCount": 91183
+    },
+    "deltaNodes": 17542,
+    "deltaSelfSizeMB": 1.427
+  },
+  "domCounters": {
+    "before": {
+      "documents": 1,
+      "nodes": 757,
+      "jsEventListeners": 69
+    },
+    "after": {
+      "documents": 1,
+      "nodes": 803,
+      "jsEventListeners": 69
+    }
+  },
+  "rendererMemory": {
+    "before": {
+      "geometries": 435,
+      "textures": 73,
+      "programs": 89
+    },
+    "after": {
+      "geometries": 539,
+      "textures": 194,
+      "programs": 92
+    }
+  },
+  "assetPipeline": {
+    "before": {
+      "cachedBuffers": 6,
+      "cachedBytes": 2146092,
+      "hits": 6,
+      "misses": 6,
+      "prefetches": 6,
+      "evictions": 0,
+      "loaderPreloaded": true,
+      "cacheMaxEntries": 16,
+      "cacheMaxBytes": 25165824
+    },
+    "after": {
+      "cachedBuffers": 6,
+      "cachedBytes": 2146092,
+      "hits": 6,
+      "misses": 6,
+      "prefetches": 6,
+      "evictions": 0,
+      "loaderPreloaded": true,
+      "cacheMaxEntries": 16,
+      "cacheMaxBytes": 25165824
+    }
+  },
+  "perf": {
+    "sampleCount": 68773,
+    "elapsedSeconds": 304.33,
+    "fps": 226,
+    "frameMsAvg": 5.99,
+    "frameMsP50": 4.2,
+    "frameMsP95": 4.3,
+    "frameMsP99": 8.3,
+    "frameMsMax": 962.4,
+    "framesOver16_67": 2,
+    "framesOver33_33": 2,
+    "framesOver16_67Ratio": 0.0033,
+    "framesOver33_33Ratio": 0.0033,
+    "cpuFrameMsAvg": 2.93,
+    "cpuFrameMsP95": 4.4,
+    "renderMsAvg": 2.49,
+    "renderMsP95": 3.8,
+    "drawCalls": 602,
+    "triangles": 660788,
+    "points": 260,
+    "geometries": 539,
+    "textures": 194,
+    "jsHeapMb": 32.04,
+    "jsHeapLimitMb": 4192,
+    "heapSamples": 298,
+    "heapTrendMb": {
+      "first": 39.43,
+      "last": 31.47,
+      "min": 28.9,
+      "max": 62.97,
+      "delta": -7.96
+    },
+    "gpuFrameMs": null,
+    "gpuTimerSupported": false,
+    "gpuMemoryMb": null,
+    "sceneLoadMs": 3039.0999999940395,
+    "notes": {
+      "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+      "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+      "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+    }
+  },
+  "snapshot": {
+    "sampleCount": 68773,
+    "elapsedSeconds": 304.33,
+    "fps": 226,
+    "frameMsAvg": 5.99,
+    "frameMsP50": 4.2,
+    "frameMsP95": 4.3,
+    "frameMsP99": 8.3,
+    "frameMsMax": 962.4,
+    "framesOver16_67": 2,
+    "framesOver33_33": 2,
+    "framesOver16_67Ratio": 0.0033,
+    "framesOver33_33Ratio": 0.0033,
+    "cpuFrameMsAvg": 2.93,
+    "cpuFrameMsP95": 4.4,
+    "renderMsAvg": 2.49,
+    "renderMsP95": 3.8,
+    "drawCalls": 602,
+    "triangles": 660788,
+    "points": 260,
+    "geometries": 539,
+    "textures": 194,
+    "jsHeapMb": 32.04,
+    "jsHeapLimitMb": 4192,
+    "heapSamples": 298,
+    "heapTrendMb": {
+      "first": 39.43,
+      "last": 31.47,
+      "min": 28.9,
+      "max": 62.97,
+      "delta": -7.96
+    },
+    "gpuFrameMs": null,
+    "gpuTimerSupported": false,
+    "gpuMemoryMb": null,
+    "sceneLoadMs": 3039.0999999940395,
+    "notes": {
+      "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+      "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+      "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+    }
+  },
+  "renderBreakdown": {
+    "groups": [
+      {
+        "name": "enemySystem",
+        "meshes": 245,
+        "visibleMeshes": 50,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 6,
+        "visibleTriangles": 3860
+      },
+      {
+        "name": "resource-nodes",
+        "meshes": 66,
+        "visibleMeshes": 46,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 36,
+        "visibleTriangles": 5988
+      },
+      {
+        "name": "npc-ranger",
+        "meshes": 24,
+        "visibleMeshes": 24,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 1358
+      },
+      {
+        "name": "station-rest",
+        "meshes": 15,
+        "visibleMeshes": 15,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 7,
+        "visibleTriangles": 1512
+      },
+      {
+        "name": "character",
+        "meshes": 69,
+        "visibleMeshes": 14,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 49,
+        "visibleTriangles": 3154
+      },
+      {
+        "name": "Group#42",
+        "meshes": 14,
+        "visibleMeshes": 14,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 8,
+        "visibleTriangles": 4650
+      },
+      {
+        "name": "station-workbench",
+        "meshes": 14,
+        "visibleMeshes": 14,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 6,
+        "visibleTriangles": 1812
+      },
+      {
+        "name": "wetland-structures",
+        "meshes": 9,
+        "visibleMeshes": 9,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 9,
+        "visibleTriangles": 4240
+      },
+      {
+        "name": "wetland-chests",
+        "meshes": 9,
+        "visibleMeshes": 9,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 4,
+        "visibleTriangles": 200
+      },
+      {
+        "name": "Group#38",
+        "meshes": 9,
+        "visibleMeshes": 8,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 5,
+        "visibleTriangles": 1738
+      },
+      {
+        "name": "Group#39",
+        "meshes": 9,
+        "visibleMeshes": 8,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 5,
+        "visibleTriangles": 1738
+      },
+      {
+        "name": "Group#40",
+        "meshes": 9,
+        "visibleMeshes": 8,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 5,
+        "visibleTriangles": 1738
+      },
+      {
+        "name": "Group#41",
+        "meshes": 9,
+        "visibleMeshes": 8,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 5,
+        "visibleTriangles": 1738
+      },
+      {
+        "name": "Group#29",
+        "meshes": 8,
+        "visibleMeshes": 8,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 7,
+        "visibleTriangles": 916
+      },
+      {
+        "name": "Group#30",
+        "meshes": 8,
+        "visibleMeshes": 8,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 7,
+        "visibleTriangles": 1776
+      },
+      {
+        "name": "Group#31",
+        "meshes": 8,
+        "visibleMeshes": 8,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 7,
+        "visibleTriangles": 4128
+      },
+      {
+        "name": "Group#33",
+        "meshes": 5,
+        "visibleMeshes": 5,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 4,
+        "visibleTriangles": 204
+      },
+      {
+        "name": "Group#34",
+        "meshes": 5,
+        "visibleMeshes": 5,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 4,
+        "visibleTriangles": 204
+      },
+      {
+        "name": "Group#35",
+        "meshes": 5,
+        "visibleMeshes": 5,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 4,
+        "visibleTriangles": 204
+      },
+      {
+        "name": "Group#36",
+        "meshes": 5,
+        "visibleMeshes": 5,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 4,
+        "visibleTriangles": 204
+      },
+      {
+        "name": "Group#37",
+        "meshes": 5,
+        "visibleMeshes": 5,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 4,
+        "visibleTriangles": 204
+      },
+      {
+        "name": "wetland-stone-lanterns",
+        "meshes": 3,
+        "visibleMeshes": 3,
+        "instancedMeshes": 3,
+        "instances": 15,
+        "shadowCasters": 3,
+        "visibleTriangles": 2280
+      },
+      {
+        "name": "xinglan-terrain",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 83168
+      },
+      {
+        "name": "mountain-ring",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 1408
+      },
+      {
+        "name": "mountain-ring",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 1408
+      },
+      {
+        "name": "mountain-ring",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 1152
+      },
+      {
+        "name": "Mesh#4",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 2976
+      },
+      {
+        "name": "mirror-pool-water",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 2
+      },
+      {
+        "name": "sunken-wetland-water",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 2
+      },
+      {
+        "name": "trees-ginkgo",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 23,
+        "shadowCasters": 1,
+        "visibleTriangles": 19780
+      },
+      {
+        "name": "trees-pine",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 45,
+        "shadowCasters": 1,
+        "visibleTriangles": 8820
+      },
+      {
+        "name": "trees-blossom",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 8,
+        "shadowCasters": 1,
+        "visibleTriangles": 6240
+      },
+      {
+        "name": "meadow-grass",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 14500,
+        "shadowCasters": 0,
+        "visibleTriangles": 43500
+      },
+      {
+        "name": "wildflowers-0",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 108,
+        "shadowCasters": 0,
+        "visibleTriangles": 4536
+      },
+      {
+        "name": "wildflowers-1",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 127,
+        "shadowCasters": 0,
+        "visibleTriangles": 5334
+      },
+      {
+        "name": "wildflowers-2",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 125,
+        "shadowCasters": 0,
+        "visibleTriangles": 5250
+      },
+      {
+        "name": "boulders-0",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 13,
+        "shadowCasters": 1,
+        "visibleTriangles": 1404
+      },
+      {
+        "name": "boulders-1",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 14,
+        "shadowCasters": 1,
+        "visibleTriangles": 1512
+      },
+      {
+        "name": "boulders-2",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 19,
+        "shadowCasters": 1,
+        "visibleTriangles": 2052
+      },
+      {
+        "name": "mirror-pool-reeds",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 49,
+        "shadowCasters": 1,
+        "visibleTriangles": 1176
+      },
+      {
+        "name": "wetland-reeds",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 680,
+        "shadowCasters": 0,
+        "visibleTriangles": 66640
+      },
+      {
+        "name": "wetland-sedge",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 3600,
+        "shadowCasters": 0,
+        "visibleTriangles": 10800
+      },
+      {
+        "name": "waystation-plaza",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 72
+      },
+      {
+        "name": "Mesh#27",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 160
+      },
+      {
+        "name": "Mesh#28",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 160
+      },
+      {
+        "name": "wetland-event-marker",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 8
+      },
+      {
+        "name": "npc-artisan",
+        "meshes": 34,
+        "visibleMeshes": 0,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 0
+      },
+      {
+        "name": "npc-keeper",
+        "meshes": 33,
+        "visibleMeshes": 0,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 0
+      },
+      {
+        "name": "wetland-reeds-shadow",
+        "meshes": 1,
+        "visibleMeshes": 0,
+        "instancedMeshes": 1,
+        "instances": 680,
+        "shadowCasters": 1,
+        "visibleTriangles": 0
+      },
+      {
+        "name": "HemisphereLight#5",
+        "meshes": 0,
+        "visibleMeshes": 0,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 0
+      },
+      {
+        "name": "DirectionalLight#6",
+        "meshes": 0,
+        "visibleMeshes": 0,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 0
+      },
+      {
+        "name": "Object3D#7",
+        "meshes": 0,
+        "visibleMeshes": 0,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 0
+      },
+      {
+        "name": "DirectionalLight#8",
+        "meshes": 0,
+        "visibleMeshes": 0,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 0
+      },
+      {
+        "name": "Points#11",
+        "meshes": 0,
+        "visibleMeshes": 0,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 0
+      },
+      {
+        "name": "wetland-ferry-lamp-glow",
+        "meshes": 0,
+        "visibleMeshes": 0,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 0
+      },
+      {
+        "name": "life-stations",
+        "meshes": 0,
+        "visibleMeshes": 0,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 0
+      }
+    ],
+    "totals": {
+      "meshes": 645,
+      "visibleMeshes": 303,
+      "shadowCasters": 197,
+      "visibleTriangles": 311406,
+      "materials": 269,
+      "geometries": 587,
+      "textures": 4
+    }
+  },
+  "lodStates": {
+    "enemies": [
+      {
+        "id": "marauder-1",
+        "visible": false,
+        "scale": 0,
+        "wantedVisible": false,
+        "shadowTier": "hidden"
+      },
+      {
+        "id": "marauder-2",
+        "visible": true,
+        "scale": 1,
+        "wantedVisible": true,
+        "shadowTier": "hidden"
+      },
+      {
+        "id": "sentinel-1",
+        "visible": true,
+        "scale": 1,
+        "wantedVisible": true,
+        "shadowTier": "reduced"
+      },
+      {
+        "id": "mire-1",
+        "visible": false,
+        "scale": 0,
+        "wantedVisible": false,
+        "shadowTier": "hidden"
+      },
+      {
+        "id": "mire-2",
+        "visible": false,
+        "scale": 0,
+        "wantedVisible": false,
+        "shadowTier": "hidden"
+      },
+      {
+        "id": "mire-3",
+        "visible": false,
+        "scale": 0,
+        "wantedVisible": false,
+        "shadowTier": "hidden"
+      },
+      {
+        "id": "sentinel-2",
+        "visible": false,
+        "scale": 0,
+        "wantedVisible": false,
+        "shadowTier": "hidden"
+      },
+      {
+        "id": "captain-1",
+        "visible": false,
+        "scale": 0,
+        "wantedVisible": false,
+        "shadowTier": "hidden"
+      },
+      {
+        "id": "mire-4",
+        "visible": false,
+        "scale": 0,
+        "wantedVisible": false,
+        "shadowTier": "hidden"
+      }
+    ],
+    "npcs": [
+      {
+        "id": "keeper",
+        "visible": false,
+        "scale": 0,
+        "wantedVisible": false,
+        "shadowTier": "hidden"
+      },
+      {
+        "id": "artisan",
+        "visible": false,
+        "scale": 0,
+        "wantedVisible": false,
+        "shadowTier": "hidden"
+      },
+      {
+        "id": "ranger",
+        "visible": true,
+        "scale": 1,
+        "wantedVisible": true,
+        "shadowTier": "hidden"
+      }
+    ],
+    "nature": {
+      "wetlandReedsCastShadow": false,
+      "wetlandReedInstances": 680,
+      "wetlandSedgeInstances": 3600,
+      "reedSource": "glb",
+      "reedTrianglesPerClump": 98,
+      "reedShadowProxy": true,
+      "reedShadowTrianglesPerClump": 6
+    }
+  },
+  "bootMs": {
+    "stages": [
+      {
+        "name": "entry",
+        "atMs": 66.1,
+        "deltaMs": 66.1
+      },
+      {
+        "name": "ui-init",
+        "atMs": 66.7,
+        "deltaMs": 0.6
+      },
+      {
+        "name": "renderer-init",
+        "atMs": 565.7,
+        "deltaMs": 499
+      },
+      {
+        "name": "world:terrain",
+        "atMs": 781.8,
+        "deltaMs": 216.1
+      },
+      {
+        "name": "world:peaks",
+        "atMs": 785.2,
+        "deltaMs": 3.4
+      },
+      {
+        "name": "world:sky",
+        "atMs": 787.8,
+        "deltaMs": 2.6
+      },
+      {
+        "name": "world:nature",
+        "atMs": 919,
+        "deltaMs": 131.2
+      },
+      {
+        "name": "world:structures",
+        "atMs": 952.3,
+        "deltaMs": 33.3
+      },
+      {
+        "name": "world-create",
+        "atMs": 952.3,
+        "deltaMs": 0
+      },
+      {
+        "name": "environment-pmrem",
+        "atMs": 1154.2,
+        "deltaMs": 201.9
+      },
+      {
+        "name": "character-create",
+        "atMs": 1166.1,
+        "deltaMs": 11.9
+      },
+      {
+        "name": "enemies-create",
+        "atMs": 1355.7,
+        "deltaMs": 189.6
+      },
+      {
+        "name": "npcs-create",
+        "atMs": 1372.6,
+        "deltaMs": 16.9
+      },
+      {
+        "name": "systems-init",
+        "atMs": 1372.6,
+        "deltaMs": 0
+      },
+      {
+        "name": "save-load",
+        "atMs": 1390.3,
+        "deltaMs": 17.7
+      },
+      {
+        "name": "title-shown",
+        "atMs": 1390.6,
+        "deltaMs": 0.3
+      },
+      {
+        "name": "asset-prefetch-start",
+        "atMs": 1390.6,
+        "deltaMs": 0
+      },
+      {
+        "name": "shader-compile-start",
+        "atMs": 1392.4,
+        "deltaMs": 1.8
+      },
+      {
+        "name": "shader-compile-ready",
+        "atMs": 1392.4,
+        "deltaMs": 0
+      },
+      {
+        "name": "first-frame",
+        "atMs": 3106.2,
+        "deltaMs": 1713.8
+      }
+    ],
+    "navigation": {
+      "domInteractiveMs": 19.6,
+      "domContentLoadedMs": 1373.7,
+      "loadEventEndMs": 1374,
+      "responseEndMs": 8.5
+    },
+    "resources": [
+      {
+        "name": "main-DAPSddOA.js",
+        "initiatorType": "script",
+        "durationMs": 35.7,
+        "transferSize": 131442,
+        "encodedBodySize": 131142
+      },
+      {
+        "name": "main-e1GGJlkE.css",
+        "initiatorType": "link",
+        "durationMs": 23.4,
+        "transferSize": 8898,
+        "encodedBodySize": 8598
+      },
+      {
+        "name": "modulepreload-polyfill-BnyTyFZV.js",
+        "initiatorType": "other",
+        "durationMs": 22.3,
+        "transferSize": 962,
+        "encodedBodySize": 662
+      },
+      {
+        "name": "three-vendor-8R4d_FIc.js",
+        "initiatorType": "other",
+        "durationMs": 41.6,
+        "transferSize": 155771,
+        "encodedBodySize": 155471
+      },
+      {
+        "name": "gltf-loader-BKrMjORl.js",
+        "initiatorType": "script",
+        "durationMs": 19.1,
+        "transferSize": 13356,
+        "encodedBodySize": 13056
+      },
+      {
+        "name": "traveler-rigged.glb",
+        "initiatorType": "fetch",
+        "durationMs": 25.2,
+        "transferSize": 627800,
+        "encodedBodySize": 627500
+      },
+      {
+        "name": "npc-keeper.glb",
+        "initiatorType": "fetch",
+        "durationMs": 21.5,
+        "transferSize": 480276,
+        "encodedBodySize": 479976
+      },
+      {
+        "name": "mire-marauder.glb",
+        "initiatorType": "fetch",
+        "durationMs": 21.2,
+        "transferSize": 448380,
+        "encodedBodySize": 448080
+      },
+      {
+        "name": "wetland-stone-lantern.glb",
+        "initiatorType": "fetch",
+        "durationMs": 19,
+        "transferSize": 48660,
+        "encodedBodySize": 48360
+      },
+      {
+        "name": "npc-artisan.glb",
+        "initiatorType": "fetch",
+        "durationMs": 24.7,
+        "transferSize": 529504,
+        "encodedBodySize": 529204
+      },
+      {
+        "name": "wetland-reed-cluster.glb",
+        "initiatorType": "fetch",
+        "durationMs": 25.7,
+        "transferSize": 13272,
+        "encodedBodySize": 12972
+      }
+    ],
+    "firstFrameMs": 3106.2,
+    "titleShownMs": 1390.6,
+    "sceneLoadMs": 3106.2,
+    "uiInitMs": 0.6,
+    "rendererInitMs": 499,
+    "worldCreateMs": 386.6,
+    "environmentMs": 201.9,
+    "systemsInitMs": 218.4,
+    "saveLoadMs": 17.7,
+    "firstRenderMs": 1715.6
+  },
+  "finalMode": "playing",
+  "finalQuality": {
+    "profile": "high",
+    "pixelRatio": 1,
+    "cameraFar": 460,
+    "shadows": true,
+    "bloom": true,
+    "fogDensity": 0.0085,
+    "vegetationScale": 1,
+    "lodBias": 1
+  },
+  "finalCameraOcclusion": {
+    "shoulderOffset": 0.56,
+    "focusActive": false
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "notes": [
+    "CDP HeapProfiler snapshots taken before and after 300 s loop with GC forced; aggregate node/self-size/detached counters analyzed, detailed retaining-tree/object-level attribution NOT verified.",
+    "Three.js geometry/material/texture counts are renderer.info.memory counters (before/after); animation mixer/action counts per asset are from asset pipeline state, not per-object heap attribution.",
+    "GPU frame time and VRAM are unavailable on this device: null."
+  ]
+}

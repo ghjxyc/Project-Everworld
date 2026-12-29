@@ -1,4 +1,4 @@
-/* global window, document */
+/* global window */
 /**
  * Phase 07-B E2E: mire elite/alpha visual variants share the GLB clips/AI,
  * wetland event rotates by world day, claim is once per day and atomic,

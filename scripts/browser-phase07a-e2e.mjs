@@ -1,4 +1,4 @@
-/* global window, document */
+/* global window */
 /**
  * Phase 07-A E2E: original artisan GLB 闻砚, Work/Idle/Talk/Rest clip routing,
  * independent four-phase schedule, side quest (craft -> wetland -> turn-in),
@@ -152,7 +152,7 @@ async function main() {
     check('day 2 commission rolls to herb-bundle and resets acceptance', snap.artisan.commissionDay === 2 && snap.artisan.commissionAccepted === false && snap.artisan.commissionCompleted === false, JSON.stringify(snap.artisan));
 
     // Persistence across reload.
-    const beforeReload = await page.evaluate(async () => { await window.__EVERWORLD__.saveNow(); return window.__EVERWORLD__.getSnapshot(); });
+    await page.evaluate(async () => { await window.__EVERWORLD__.saveNow(); return window.__EVERWORLD__.getSnapshot(); });
     await page.reload({ waitUntil: 'networkidle', timeout: 60_000 });
     await page.waitForFunction(() => window.__EVERWORLD__?.getSnapshot().mode === 'title', null, { timeout: 30_000 });
     await page.click('#btn-continue');

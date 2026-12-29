@@ -1,6 +1,6 @@
 {
   "phase": "07-A",
-  "timestamp": "2026-12-29T17:57:49.007Z",
+  "timestamp": "2026-12-29T18:26:43.156Z",
   "checks": [
     {
       "name": "artisan GLB loaded/glb with 6 clips and no missing clips",
@@ -10,7 +10,7 @@
     {
       "name": "artisan dawn patrol at water path",
       "ok": true,
-      "detail": "{\"id\":\"artisan\",\"name\":\"闻砚\",\"role\":\"星岚工坊匠人\",\"x\":-2.417991244218284,\"z\":34.477406129047196,\"activity\":\"patrol\",\"activityLabel\":\"去工坊西侧井台打水\",\"phase\":\"dawn\",\"moving\":true,\"entityId\":23}"
+      "detail": "{\"id\":\"artisan\",\"name\":\"闻砚\",\"role\":\"星岚工坊匠人\",\"x\":-2.4447227817848223,\"z\":34.45869405275062,\"activity\":\"patrol\",\"activityLabel\":\"去工坊西侧井台打水\",\"phase\":\"dawn\",\"moving\":true,\"entityId\":23}"
     },
     {
       "name": "artisan daytime works at forge with work clip",

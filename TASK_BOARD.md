@@ -1,7 +1,25 @@
 # Task Board
 
 - 更新时间：2026-12-30（Asia/Shanghai）
-- 当前阶段：**Phase 06 — 资产管线扩展与性能稳定化（v0.9.0）**（`VERIFIED / RELEASED`；`ccfe01e` → develop `b45556c` → main `2916db8` + tag `v0.9.0`；CI #52/#53 success、Deploy Pages #13 success；线上探针 16/16 `passed=true`；详见 `PHASE_06_FINAL_REPORT.md` §9；文档 `PHASE_06_AUDIT.md`、`PHASE_06_A_REPORT.md`、`PHASE_06_B_REPORT.md`、`PHASE_06_C_REPORT.md`、`PHASE_06_FINAL_REPORT.md`、`ART_PIPELINE.md`）→ 下一阶段建议见 `PHASE_06_FINAL_REPORT.md` §11（待用户确认后启动，不视为已批准）
+- 当前阶段：**Phase 07 — 星岚生活圈扩展与第三片探索区预研（v1.0.0）**（本地验收完成；发布记录见 `PHASE_07_FINAL_REPORT.md`；下一阶段建议见 Phase 07 最终报告，待用户确认后才启动）
+
+## Phase 07（v1.0.0）
+
+| ID | 任务 | 状态 | 证据 / 备注 |
+| --- | --- | --- | --- |
+| P07-00 | 仓库审计 | `VERIFIED` | `PHASE_07_AUDIT.md`；提交 `c4dac4a` 分支链起点 |
+| P07-A1 | 第二位原创 GLB 常驻 NPC 闻砚 `npc-artisan.glb`（3,044 tris / 23 骨骼 / 6 clip） | `VERIFIED` | `tools/assetgen/build-artisan.mjs`、`src/game/npcAsset.ts`、`tests/phase07a.test.ts`；提交 `c4dac4a` → develop `d78ba58` |
+| P07-A2 | 闻砚四时段日程 / 支线「旧模的余温」/ 6 类赠礼（每日 1 次、原子）/ 3 日委托轮换 / 存档 v6 additive | `VERIFIED` | `artisanStory.ts`、`npcData.ts`、`dialogues.ts`、`state.ts`、`save.ts`；E2E 21/21；`PHASE_07_A_REPORT.md` |
+| P07-B1 | mire elite/alpha 视觉变体（复用 GLB/骨骼/AI）+ 队长轮廓强化 | `VERIFIED` | `enemyAsset.ts`、`enemySystem.ts`；不改属性/奖励/AI；提交 `5cc1ff6` → develop `4014140` |
+| P07-B2 | 按日湿地事件轮换（still-mist / lantern-tide / reed-bloom）+ 每日一次原子领取 + 存档 additive | `VERIFIED` | `wetlandEvents.ts`、`wetlandEventMarker.ts`、`interactables.ts`；`tests/phase07b.test.ts` 5 项 + E2E 14/14；`PHASE_07_B_REPORT.md` |
+| P07-C1 | 第三片区域三候选概念对比（推荐 A 霜垣盐原，候选未批准） | `VERIFIED`（仅设计） | `PHASE_07_C_REGION_CONCEPT.md`；提交 `5850126` → develop `79dfffa` |
+| P07-C2 | 隔离灰盒（180×150 m / 13,500 tris / 4 区 / 碰撞 / 相机 / 2 个标记 mesh） | `VERIFIED`（仅预研） | `graybox.html`、`src/graybox/*`；`tests/phase07c.test.ts` 4 项 + `graybox-phase07c.mjs` 10/10；`PHASE_07_C_GRAYBOX_REPORT.md` |
+| P07-D1 | KI-40 越肩肩位自适应（0.56–0.90 m）+ DebugSnapshot 曝光 | `PARTIAL` | `camera.ts`、`app.ts`；E2E 9/9；未做遮挡物透明/SphereCast/真人视觉验收 |
+| P07-D2 | high/standard/low 软件画质档 + DebugApi + 有头 1080p 实测 | `VERIFIED`（低档有已知停顿） | `qualityProfiles.ts`、`phase07d-perf.json`；low 运行中切换 2 帧 1000 ms，vegetationScale/lodBias 未接入，非真实低端硬件 |
+| P07-D3 | 300 s 长跑 + CDP Heap Snapshot + DOM/Renderer/缓存采样 | `VERIFIED`（对象级归因未验证） | `scripts/memory-phase07d.mjs`、`phase07d-longrun.json`（300.99 s，GC 后 +1.427 MB，geo +104 / tex +121，不宣称零泄漏） |
+| P07-D4 | 发布卫生：默认构建排除 `graybox.html` | `VERIFIED` | `vite.config.ts`、`dist/graybox.html` 不存在；线上探针要求 404 |
+| P07-D5 | 全量回归 / CI / 文档 / v1.0.0 版本与快照 | `VERIFIED`（本地） | lint 0 / tsc 0 / Vitest 30 文件 296 项 / build；07-A 21/21、07-B 14/14、07-D 9/9、灰盒 10/10、回归 173/173；版本 1.0.0、快照 phase07-visual；`PHASE_07_D_REPORT.md`、`PHASE_07_FINAL_REPORT.md` |
+| P07-D6 | 提交、合并 develop、CI、合并 main、Deploy Pages、线上探针 | `PENDING` | 记录见 `PHASE_07_FINAL_REPORT.md` §发布记录（执行后更新为 VERIFIED） |
 
 ## Phase 06（v0.9.0）
 

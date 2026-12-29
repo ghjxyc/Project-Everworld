@@ -164,6 +164,7 @@ import {
 } from './enemyAsset';
 import { createWetlandChests } from './wetlandChests';
 import { createWetlandLampGlow } from './wetlandLamp';
+import { getQualityProfile, type QualityProfileName } from './qualityProfiles';
 import {
   claimWetlandEvent,
   isWetlandEventClaimed,
@@ -332,6 +333,18 @@ interface DebugSnapshot {
     pitch: number;
     distance: number;
     fov: number;
+  };
+  /** Phase 07-D (KI-40): over-shoulder occlusion adaptation diagnostics. */
+  cameraOcclusion: { shoulderOffset: number; focusActive: boolean };
+  quality: {
+    profile: QualityProfileName;
+    pixelRatio: number;
+    cameraFar: number;
+    shadows: boolean;
+    bloom: boolean;
+    fogDensity: number;
+    vegetationScale: number;
+    lodBias: number;
   };
   progress: GameProgress;
   stats: {
@@ -641,6 +654,7 @@ interface EverworldDebugApi {
   setCharacterAssetMode(mode: 'auto' | 'procedural'): AssetStateView;
   setNpcAssetMode(mode: 'auto' | 'procedural'): AssetStateView;
   setEnemyAssetMode(mode: 'auto' | 'procedural'): AssetStateView;
+  setQualityProfile(name: QualityProfileName): DebugSnapshot;
   skipIntro(): DebugSnapshot;
   artisanAction(action: 'accept-side' | 'turnin-side' | 'accept-commission' | 'turnin-commission' | 'gift', itemId?: string): DebugSnapshot;
   saveNow(): Promise<DebugSnapshot>;
@@ -1002,6 +1016,29 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
   composer.addPass(renderPass);
   composer.addPass(bloomPass);
   composer.addPass(outputPass);
+
+  // Phase 07-D: selectable quality tier (applied at runtime; default high).
+  let qualityProfileName: QualityProfileName = 'high';
+  const baseFogDensity = (() => {
+    const fog = world.scene.fog;
+    return fog && 'density' in fog ? (fog as THREE.FogExp2).density : 0;
+  })();
+  function applyQualityProfile(name: QualityProfileName): void {
+    qualityProfileName = name;
+    const profile = getQualityProfile(name);
+    const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
+    const nextRatio = Math.min(profile.maxPixelRatio, dpr * profile.pixelRatioScale);
+    renderer.setPixelRatio(nextRatio);
+    composer.setPixelRatio(nextRatio);
+    composer.setSize(window.innerWidth, window.innerHeight);
+    cameraController.camera.far = profile.cameraFar;
+    cameraController.camera.updateProjectionMatrix();
+    renderer.shadowMap.enabled = profile.shadows;
+    bloomPass.enabled = profile.bloom;
+    if (baseFogDensity > 0 && world.scene.fog && 'density' in world.scene.fog) {
+      (world.scene.fog as THREE.FogExp2).density = baseFogDensity * profile.fogScale;
+    }
+  }
 
   // Unified state store. `mode`, `progress` and `stats` below are synchronized
   // mirrors for legacy call-sites; every write funnels through the helpers
@@ -3403,6 +3440,52 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     };
   }
 
+  let cameraFocusActive = false;
+  const cameraFocusScratch = new THREE.Vector3();
+  /** Phase 07-D (KI-40): pick the nearest forward aim target so the camera can widen its shoulder offset smoothly. */
+  function updateCameraOcclusionFocus(): void {
+    const fx = -Math.sin(cameraController.yaw);
+    const fz = -Math.cos(cameraController.yaw);
+    const px = player.position.x;
+    const pz = player.position.z;
+    let bestScore = Number.POSITIVE_INFINITY;
+    let bestX = 0;
+    let bestZ = 0;
+    let found = false;
+    const consider = (x: number, z: number, maxDist: number, weight: number): void => {
+      const dx = x - px;
+      const dz = z - pz;
+      const dist = Math.hypot(dx, dz);
+      if (dist < 0.8 || dist > maxDist) return;
+      const forwardDist = dx * fx + dz * fz;
+      if (forwardDist <= 0.25) return;
+      const lateral = Math.abs(dx * fz - dz * fx);
+      const corridor = 0.95 + dist * 0.14;
+      if (lateral > corridor) return;
+      const score = dist + lateral * 3 - weight;
+      if (score < bestScore) {
+        bestScore = score;
+        bestX = x;
+        bestZ = z;
+        found = true;
+      }
+    };
+    for (const enemy of enemySystem.getEnemies()) {
+      if (!enemy.alive) continue;
+      consider(enemy.x, enemy.z, 12, enemy.aggro ? 2.5 : 0.8);
+    }
+    for (const npc of npcSystem.getNpcs()) {
+      consider(npc.x, npc.z, 9, 0.6);
+    }
+    cameraFocusActive = found;
+    if (found) {
+      cameraFocusScratch.set(bestX, player.position.y + 1.15, bestZ);
+      cameraController.setFocusPoint(cameraFocusScratch);
+    } else {
+      cameraController.setFocusPoint(null);
+    }
+  }
+
   function currentInteractionContext(): InteractionCombatContext {
     return {
       playerPhase: playerCombat.phase,
@@ -4178,6 +4261,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       weaponDrawn: combatFrame.weaponDrawn,
       lanternBoost: getLanternBoost(),
     });
+    updateCameraOcclusionFocus();
     cameraController.update(dt, player.position, world.colliders);
     audio.update(worldTime, dt, {
       speed: player.speed,
@@ -4505,7 +4589,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     const lanternRemainingMs = Math.max(0, state.life.lanternOilUntil - now);
     const inventory = state.inventory;
     return {
-      version: 'phase06-visual',
+      version: 'phase07-visual',
       mode: state.mode,
       player: {
         x: player.position.x,
@@ -4528,6 +4612,24 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         distance: cameraController.distance,
         fov: camera.fov,
       },
+      cameraOcclusion: {
+        shoulderOffset: cameraController.shoulderOffset,
+        focusActive: cameraFocusActive,
+      },
+      quality: (() => {
+        const profile = getQualityProfile(qualityProfileName);
+        const fog = world.scene.fog;
+        return {
+          profile: qualityProfileName,
+          pixelRatio: renderer.getPixelRatio(),
+          cameraFar: cameraController.camera.far,
+          shadows: renderer.shadowMap.enabled,
+          bloom: bloomPass.enabled,
+          fogDensity: fog && 'density' in fog ? (fog as THREE.FogExp2).density : 0,
+          vegetationScale: profile.vegetationScale,
+          lodBias: profile.lodBias,
+        };
+      })(),
       progress: {
         activatedBeacons: [...progress.activatedBeacons],
         gateCompleted: progress.gateCompleted,
@@ -5080,6 +5182,10 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         void loadMireMarauderAsset();
       }
       return collectAssetState();
+    },
+    setQualityProfile(name: QualityProfileName) {
+      applyQualityProfile(name);
+      return getSnapshot();
     },
     artisanAction(action, itemId) {
       if (action === 'accept-side') handleArtisanSide('accept');
