@@ -2,44 +2,46 @@
 
 浏览器首发的原创 3D 开放世界游戏：**3D 开放世界动作 RPG + 生活模拟 + 沙盒冒险**。原创东西方融合幻想世界，第三人称越肩视角，TypeScript + Three.js + WebGL。
 
-> **当前状态：Phase 04-C — 沉星渡湿地故事与日常（v0.7.0，存档 v6）已完成并验证，Phase 04（04-A/04-B/04-C）功能阶段全部收尾；在 04-A/04-B 基础上新增统一最近目标 E 键交互、5 处环境叙事阅读（首次 +15 探索 XP）、3 处湿地地标发现（首次 +25 探索 XP）、岑岚/闻砚/云朔状态化问候与分支话题及 Lv.7 话题（一次性 +20 对应熟练度）、2 条日常委托（渡口换灯 / 浅滩取样，真实消耗材料、原子交付领奖、按世界日重置）、舆图目标箭头（优先当前追踪日常，否则最近未激活星门信标）、存档 v6 增量 `daily`/`npcChoices`/`wetland.loreRead`（不升 v7，兼容 v1–v5 与 04-A/04-B v6 旧档，旧档星门完成状态不降级）。详见 `PHASE_04C_PLAN.md`、`PHASE_04C_REPORT.md` 与 `PHASE_04_REPORT.md`（Phase 04 全面验收与 v0.7.0 发布报告）。**
+> **当前状态：Phase 05 — 世界品质与视觉进化（v0.8.0，存档 v6）已完成并验证。** 在 v0.7.0（星岚驿 + 沉星渡湿地、统一 E 交互、环境叙事、日常委托）基础上：**05-A 系统质量**修复战斗中 E 交互门控（KI-33：战斗策略分类、HUD 与执行同源）、LOD 硬切换改为滞回 + 阴影分级 + 缩放过渡（KI-32）、新增首屏加载分段剖析（KI-30）与 300 s 内存长跑 + CDP Heap Snapshot（KI-27）；**05-B 原创 3D 美术资产**新增零依赖 GLB 生成器与正式美术规范 `ART_PIPELINE.md`，将原创 **旅者骨骼蒙皮角色（`traveler-rigged.glb`，14 clip）**、**沉星渡湿地芦苇簇（`wetland-reed-cluster.glb`，680 实例 InstancedMesh）**、**湿地石灯（`wetland-stone-lantern.glb`，5 实例）**接入实际游戏，保留程序化回退与手动切换；**05-C 整合验收**完成有头 1920×1080 性能复测（预算 933 calls / 878,000 tris 内通过）、存档 v6 兼容与全功能回归；**05-D** 完成 v0.8.0 文档、CI 与 GitHub Pages 发布。详见 `PHASE_05_AUDIT_REPORT.md`、`PHASE_05A_REPORT.md`、`PHASE_05B_REPORT.md`、`PHASE_05C_REPORT.md`、`PHASE_05_FINAL_REPORT.md` 与 `ART_PIPELINE.md`。
 
 - 公开仓库：<https://github.com/ghjxyc/Project-Everworld>
 - 远程 CI：<https://github.com/ghjxyc/Project-Everworld/actions>
 - 在线游玩（GitHub Pages）：<https://ghjxyc.github.io/Project-Everworld/>（随 `main` 更新自动部署；线上存档与本地存档互不影响）
 
-> **Phase 04 进展**：方案 A「内容纵深」与五项修订已写入 `PHASE_04_OUTLINE.md`（v0.7.0-r1）；04-0 在线试玩入口上线；**04-A 完成**（湿地地形/浅滩/水面/建筑/第四信标/采集/舆图/碰撞/存档 v6）；**04-B 完成**（湿地敌人与掉落、工坊强化、渡灯坠唯一与重制继承、熟练度里程碑、每日战斗 XP）；**04-C 完成并升 v0.7.0**（环境叙事、地标、NPC 分支与问候、两条日常、舆图目标联动、统一 E 交互）。详见 `PHASE_04_REPORT.md`。
+> **Phase 05 进展**：审计 `PHASE_05_AUDIT_REPORT.md` → 05-A 质量打磨（提交 `b0285a7`）→ 05-B 原创 GLB 资产与视觉升级（提交 `338579b`）→ 05-C 整合验收 → 05-D v0.8.0 发布（分支 `phase/05-a-quality` / `phase/05-b-visual` / `phase/05-c-integration` → `develop` → `main`）。
 
 ## 当前阶段
 
-- 阶段：**Phase 04-C — 沉星渡湿地故事与日常（Phase 04 最后功能阶段）**（本地 `VERIFIED`；feature → develop → main 合并、CI/Pages 与线上探针核验结果见 `PHASE_04C_REPORT.md` §8 与 `PHASE_04_REPORT.md`）
-- 版本：`0.7.0` ｜ 存档：`SAVE_VERSION = 6`（不升 v7） ｜ 快照版本：`phase04c-wetland`
+- 阶段：**Phase 05 — 世界品质与视觉进化（v0.8.0）**
+- 版本：`0.8.0` ｜ 存档：`SAVE_VERSION = 6`（未改 schema，兼容 v1–v6 旧档；损坏存档安全回退） ｜ 快照版本：`phase05-visual`
 - 核心内容：
-  - **统一 E 键交互（04-C）**：新增 `interactables.ts` 统一最近目标选择（半径过滤 → 最近距离 → 0.05 m 并列桶内按 `priority` → `id` 码点稳定排序）；优先级：信标/星门 10、NPC/工坊/休憩 20、叙事物件/旧灯柱 30、宝箱 40、采集点 50；任一时刻只存在一个当前交互目标，HUD 提示与实际 `E` 执行对象来自同一解析结果。E2E 验证叙事物件、灯柱、宝箱、采集点、NPC 相邻时不会误交互。
-  - **5 处环境叙事（04-C）**：古渡口石碑（`lore-ferry-stone`）、半截航簿（`lore-ferry-log`）、落星台残塔铭牌（`lore-tower-plate`）、观测塔日志页（`lore-tower-page`）、渡口旧灯柱刻字（`lore-reed-post`）；按 `E` 打开暖纸色 `.is-lore` 阅读面板，标题/分类/正文与“合上”提示；首次阅读写入 `wetland.loreRead` 并一次性奖励 `lore:<id>` +15 探索 XP，重读不重复；文本保持地方志/航行日志/观测记录/民间刻字风格，不揭示星门/镜界/世界观终极真相。
-  - **3 处湿地地标发现（04-C）**：新增 `landmark:wetland`（沉星渡湿地）、`landmark:ancient-ferry`（古渡口）、`landmark:lost-tower`（落星台）并计入探索熟练度一次性 +25 XP；与 04-A/B 已有地标共用幂等账本（新开局出生点自动覆盖 `landmark:square` 的既有行为保持不变）。
-  - **NPC 状态化问候与分支话题（04-C）**：岑岚（`keeper:ferry`：先守好驿火 / 我去看看旧渡）、闻砚（`artisan:material`：求稳 / 求快）、云朔（`ranger:lamp`：白天 / 夜里）各有分支话题，选择存入 `npcChoices`；再次交谈时问候语优先显示对应分支台词的问候，但所有玩法选项（接取/交付/强化/日常等）保持可见，不锁定任何内容；主线任务流程与状态机未改。探索 Lv.7 解锁岑岚「让我去看看落星台。」、生活 Lv.7 解锁闻砚「沉星砂怎么磨」、战斗 Lv.7 解锁云朔「落星台那个队长」；首次完成各一次性 +20 对应熟练度（`npc:keeper:ferry-lore` / `npc:artisan:sand-lore` / `npc:ranger:captain-lore`），重复对话不重复发放。
-  - **2 条日常委托（04-C）**：岑岚「渡口换灯」——接取后需携带灯油在古渡口红柱灯柱按 `E` 真实消耗灯油×1 并点亮灯柱（新增 CanvasTexture + Sprite 加色光点 `wetlandLamp.ts`，不新增实时点光源），再回岑岚交付，奖励基础恢复药剂×1 + 生活熟练度 +25（直发，不占每日桶）；闻砚「浅滩取样」——接取后交付真实消耗沉星砂×1 + 星辉草×3，奖励灯油×1 + 生活熟练度 +25；缺料/部分材料时整笔失败不扣料不完成；完成标记与奖励原子化；同日重复交付无选项，跨日按 `worldTime.day` 重置接取/添灯/完成状态并熄灭旧灯；覆盖刷新、退出、读档、跨日。
-  - **舆图目标箭头（04-C）**：`resolveMinimapObjective` 优先指向当前追踪的日常委托目标（接取渡口换灯→灯柱、交付→岑岚；接取浅滩取样→闻砚/交付点），无日常时回退最近未激活星门信标；两者皆无时 `source='none'`。
-  - **存档 v6 增量（04-C）**：保持 `SAVE_VERSION = 6` 与 `version: 6`；新增 `daily`（`day/accepted/lit/completed`）、`npcChoices`、`wetland.loreRead` 白名单清洗；04-A/04-B v6 缺字段读取为默认值，v1–v5 迁移链与旧档 `gateCompleted` 不降级；第四信标独立处理；`beacon:wetland` 保留一次性 +50 探索 XP 不并入新里程碑表。
-  - **保持 04-A / 04-B / 03-D 全部**：湿地地形/浅滩/水面/建筑/芦苇/古渡口/残塔/第四信标/3 采集节点/扩展舆图/统一水深与碰撞；湿地敌人变体与布点、确定性掉落与两只旧箱、每日战斗 XP/每日沉星砂、工坊强化 0–3、唯一护符渡灯坠与重制强化继承、9 条熟练度里程碑；三线熟练度逐级加成、双槽装备与确定性词缀、既有 7 配方、三条主线任务链、3 位 NPC、昼夜、v1–v6 单管线迁移。
-  - **明确未做**：未提前进入 Phase 05；未改 04-B 数值、渡灯坠唯一性/强化继承与主线任务状态机；未新增实时点光源。
-- 实测（本机真实执行，详见 `PHASE_04C_REPORT.md`、`PHASE_04_REPORT.md`、`TEST_REPORT.md`、`docs/PERFORMANCE.md`）：
-  - `npm run ci`：ESLint 0 错误 0 警告、`tsc --noEmit` 0、Vitest **21 文件 / 244 测试**通过（新增 `tests/phase04c.test.ts` 20 项）、Vite 生产构建成功（v0.7.0：vendor 594.90 kB / gz 144.84；app 334.13 / gz 112.58；CSS 35.82 / gz 8.55，Node zlib 统计）
-  - `npm run smoke`（Phase 04-C E2E，`scripts/browser-phase04c-e2e.mjs`）：无头 Edge 1600×900 **64/64** 通过，控制台错误 0；`docs/evidence/phase04c-e2e.json` 与 8 张 `phase04c-e2e-*.png`（lore 面板、灯柱点亮、交付、日常完成问候、跨日灯灭、04-B v6 与 v5 旧档迁移）
-  - `npm run regression`（`scripts/browser-phase04c-regression.mjs`）：无头 Edge 1440×900 **173/173** 通过；`docs/evidence/phase04c-regression.json` + 43 张 `phase04c-reg-*.png`；旧 04-A/04-B 脚本与历史证据未改
-  - `npm run perf`（有头 GUI Edge 1920×1080，11 阶段含 7 s 湿地战斗与 185 s 长跑）：`passed=true` / `budgetPassed=true`；默认视角 Draw Calls **836**（上限 933）、Triangles **673,486**（上限 878,000）；湿地战斗 **776 calls / 737,892 tris**（较 04-B +22 / +1,604，仍通过）；新增 `lorePanel` 637 calls / 726,028 tris；185 s 长跑 90 个 2 s 样本：初始 35.10 MB → 结束 36.02 MB、范围 26.74–53.04 MB、前半均值 40.17 → 后半 40.74 MB（**+0.57 MB**）、最后 30 s 均值 41.21 MB、49 次 ≥0.25 MB 回落（累计 332.73 MB、最大 18.40 MB）；未见持续单调累积但 **不宣称无内存泄漏**（无对象级快照，见 KI-27）；`gpuFrameMs`/`gpuMemoryMb = null`；证据 `docs/evidence/phase04c-perf-after.json` + 11 张 `phase04c-perf-after-*.png`
-  - 重要声明：无头 E2E 只验证功能链路；性能只代表上述单台有头设备，**不外推到低端机/其他浏览器/移动端**；本阶段没有真人完整试玩记录（见 `KNOWN_ISSUES.md`）
+  - **05-A 战斗交互规则（KI-33）**：新增 `interactionRules.ts`。`instant`（信标/星门）与 `read`（环境叙事 lore）在未倒地/未处于动作中时可交互，即使 8.5 m 内有敌对威胁；`service`（NPC / 工坊 / 休憩 / 采集 / 宝箱 / 渡口灯柱）在战斗威胁内阻断，杜绝借交互绕过战斗；HUD 提示后缀（`（战斗中不可用）` 等）与 `E` 执行共用同一判定；交互优先级/距离/id 排序保持不变。
+  - **05-A LOD 滞回（KI-32）**：`lod.ts` + `lodScene.ts` 提供 show/hide 双阈值、三级 LOD/阴影档位与缩放过渡；敌人 show 48 / hide 58 m、阴影 36/44 m；NPC show 50 / hide 60 m、阴影 32/46 m；湿地芦苇阴影 <26 m 开 / >34 m 关；逻辑/AI/碰撞不变。
+  - **05-A 首屏分段（KI-30）**：`bootProfile.ts` 记录 title / renderer-init / world-create / environment / systems / save-load / first-frame 与资源计时；实测主耗时为标题后首帧渲染准备（约 1.5 s）与渲染器初始化（约 0.3–0.4 s）；GLTFLoader 拆为 44.90 kB 懒加载 chunk，GLB 首帧后加载（约 0.5 s），不阻塞可操作。
+  - **05-A 内存归因（KI-27）**：`browser-memory-phase05.mjs` 300 s / 150 循环：Heap 23.17→25.82 MB（+2.65 MB），渲染器资源约 210 s 后平台期（geo 497 / programs 107 / DOM 892），两次 Heap Snapshot 总大小 +4.31 MB、detached delta 0；仍**不宣称零泄漏**。
+  - **05-B 原创 GLB 资产**：`tools/assetgen/` 零依赖生成器 → `traveler-rigged.glb`（627,500 B / 2,960 tris / 23 骨骼 / 14 clip：Idle/Walk/Run/Jump/Dodge/Attack1–3/Heavy/Hurt/Dead/Gather/Craft/Rest）、`wetland-reed-cluster.glb`（12,972 B / 98 tris / vertexColors，替换 680 实例 InstancedMesh 几何）、`wetland-stone-lantern.glb`（48,360 B / 456 tris / 3 材质，5 实例 3 InstancedMesh：渡口两端 2 + 栈道两端 2 + 塔前 1）；全部原创 author-owned，记录于 `ASSET_SOURCES.md`、`ART_PIPELINE.md`。
+  - **可回退接入**：`CharacterSkin` + `travelerAsset.ts` 外部皮肤挂到 `character.group`（保留灯笼 PointLight），加载失败自动回退程序化旅者；环境 GLB 失败保持程序化芦苇与 5 个程序化石灯；QA `getAssetState()` / `setCharacterAssetMode('auto'|'procedural')` 可验证双向切换；未改存档 schema、玩家物理/战斗时序/数值。
+  - **05-C 整合与性能**：有头 Edge 1920×1080 DPR1 11 阶段 + 185 s 长跑 `passed=true`：默认视角 742 calls / 649,516 tris（较 04-C 836 / 673,486 下降）；湿地战斗 629 / 853,696（预算 933 / 878,000 内，余量 304 / 24,304）；长跑 673 / 858,730；185 s Heap 36.05→36.82 MB，仍不宣称无泄漏；GPU 帧时间/显存 `null`（本机不暴露扩展）。
+  - **保持 04-A/B/C 全部**：星岚驿与沉星渡湿地、敌人/宝箱/强化/里程碑、统一 E 交互与 5 lore / 3 地标 / NPC 分支 / 2 日常、昼夜/舆图、v1–v6 存档迁移；Phase 05 未扩大地图、未新增天气/大型世界事件/联机/经济系统。
+- 实测（本机真实执行，详见 `PHASE_05C_REPORT.md`、`PHASE_05_FINAL_REPORT.md`、`TEST_REPORT.md`、`docs/PERFORMANCE.md`）：
+  - `npm run ci`：ESLint 0 错误 0 警告、`tsc --noEmit` 0、Vitest **23 文件 / 264 测试**通过（新增 `tests/phase05a.test.ts` 14 项、`tests/phase05b.test.ts` 6 项）、Vite 生产构建成功（v0.8.0：three-vendor 632.92 kB / gz 154.84；app 352.43 / gz 119.45；gltf-loader 44.90 / gz 13.03；CSS 35.82 / gz 8.55，Node zlib）
+  - `npm run smoke`（Phase 05-A E2E，`scripts/browser-phase05a-e2e.mjs`）：无头 Edge **44/44** 通过（`phase05a-e2e.json`）
+  - `npm run visual:phase05b`（`scripts/browser-phase05b-visual-e2e.mjs`）：**31/31** 通过（真实 GLB 角色 14 clip、芦苇/石灯实例、procedural↔external、GLB abort fallback、16 张截图）
+  - `npm run regression`（`scripts/browser-phase05-regression.mjs`）：**173/173** 通过（Phase 02→04-C 历史功能 + v1–v6 迁移/损坏存档回退，`phase05-regression.json`）
+  - `npm run perf`（有头 GUI Edge 1920×1080，11 阶段 + 185 s 长跑）：`passed=true` / `budgetPassed=true`，`docs/evidence/phase05-perf-after.json` + 11 张 `phase05-perf-after-*.png`
+  - `npm run pages:probe`（线上探针）：见 `PHASE_05_FINAL_REPORT.md` / `docs/evidence/phase05-pages-live.json`；未实际打开线上页面验证时不会宣称线上通过
+  - 重要声明：无头 E2E 只验证功能链路；性能只代表上述单台有头设备，**不外推到低端机/其他浏览器/移动端**；无真人完整试玩记录（见 `KNOWN_ISSUES.md`）
 
 ## 快速开始
 
 ```powershell
 npm install
+npm run assets:build # 重新生成 3 个原创 GLB + asset-manifest.generated.json
 npm run dev         # 本地开发预览
-npm run verify      # lint + typecheck + test + build + Phase 04-C 无头 E2E
-npm run regression  # Phase 02/03-A/B/C/D/04-A/04-B 全量回归（173 项，Phase 04-C 适配）
+npm run verify      # lint + typecheck + test + build + Phase 05-A E2E + Phase 05 全量回归
+npm run regression  # Phase 02→04-C 历史功能全量回归（173 项，Phase 05 版本断言适配）
 npm run perf        # 有头 GUI Edge 1080p 11 阶段性能采样（含湿地战斗/lore 面板 + 185 s 长跑，约 4.5 分钟，会弹出浏览器窗口）
-npm run pages:probe # GitHub Pages 线上探针（Phase 04-C，需先部署）
+npm run pages:probe # GitHub Pages 线上探针（Phase 05：版本/GLB 资产/核心操作，需先部署）
 ```
 
 单独使用：
@@ -50,10 +52,15 @@ npm run typecheck
 npm run test
 npm run build
 npm run preview
-npm run smoke       # Phase 04-C E2E（64 项）
+npm run smoke       # Phase 05-A E2E（44 项：战斗交互规则 / LOD 滞回 / 首屏分段）
+npm run visual:phase05b # Phase 05-B 视觉 E2E（31 项：GLB 角色动作 / 芦苇石灯 / fallback）
+npm run memory:phase05  # 300 s 内存长跑 + CDP Heap Snapshot
 npm run regression  # 全量回归（173 项）
 npm run perf        # 有头性能采样（label=after，11 阶段 + 185 s 长跑）
-npm run pages:probe # 线上探针（scripts/pages-phase04c-live-probe.mjs）
+npm run pages:probe # 线上探针（scripts/pages-phase05-live-probe.mjs）
+npm run smoke:phase04c    # 旧 Phase 04-C E2E（历史脚本，保留不删）
+npm run regression:phase04c # 旧 Phase 04-C 回归（历史脚本，保留不删）
+npm run perf:phase04c     # 旧 Phase 04-C 性能脚本
 npm run smoke:phase04b    # 旧 Phase 04-B E2E（历史脚本，保留不删）
 npm run regression:phase04b # 旧 Phase 04-B 回归（历史脚本）
 npm run perf:phase04b     # 旧 Phase 04-B 性能脚本
@@ -66,7 +73,7 @@ npm run perf:baseline   # 有头性能采样（label=baseline，旧构建基线�
 npm run perf:probe      # 快速 Draw Calls 探针（probe-phase03d.mjs）
 ```
 
-## 玩法（当前 Phase 04-C / v0.7.0）
+## 玩法（当前 Phase 05 / v0.8.0）
 
 - **移动**：WASD / 方向键；**Shift** 疾行；**Space** 跳跃；**鼠标** 转动越肩视角（点击画面锁定指针）；**滚轮** 缩放；**E** 交互/对话推进；**Esc / P** 暂停。
 - **战斗**：**鼠标左键 / J** 轻击（横斩 → 回锋 → 星坠）；**鼠标右键 / K** 重击（断星重斩）；**F** 翻滚闪避（无敌帧，消耗体力）；**F3** 开关性能面板。

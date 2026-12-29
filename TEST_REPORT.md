@@ -1,5 +1,39 @@
 # Test Report
 
+## Phase 05 — 世界品质与视觉进化（v0.8.0，`SAVE_VERSION = 6`）
+
+- 测试对象：Project Everworld Phase 05 — 05-A 战斗交互规则（KI-33）/ LOD 滞回与阴影分级（KI-32）/ 首屏分段（KI-30）/ 300 s 内存长跑 + Heap Snapshot（KI-27）；05-B 原创 GLB 旅者（14 clip）与湿地芦苇/石灯（5 实例）接入、程序化回退与切换；05-C 整合回归（星岚驿、沉星渡湿地、移动/跳跃/战斗/死亡复活、敌人 AI、背包/采集/制作/装备强化、熟练度、NPC 对话/主线与日常、昼夜、地图、宝箱、信标与星门、自动/手动存档、旧档迁移、损坏存档）；05-D v0.8.0 发布。
+- 测试时间：2026-12-29（Asia/Shanghai）；证据时间（JSON 为 UTC）：`npm run ci` 本地日志 `docs/evidence/phase05-ci.log`；有头性能 `phase05-perf-after.json` startedAt 15:23:46Z / timestamp 15:28:17Z；最终门禁 `phase05a-e2e.json` 15:28:45Z 起、`phase05b-e2e.json` 15:29:12Z 起、`phase05-regression.json` 15:30:04Z→15:32:24Z；300 s 内存 `phase05-memory.json`；线上探针 `phase05-pages-live.json` 见 `PHASE_05_FINAL_REPORT.md`。
+- 测试环境：Windows 11；PowerShell 7.6.4；Node v22.23.2；Microsoft Edge 159.0.4402.78；NVIDIA GeForce RTX 5060 Laptop GPU（ANGLE D3D11）；工作目录 `E:\开放世界`（当前环境 `client:582478:1061505493400883`）。
+- 开发分支：`phase/05-a-quality`（`5639c53` 审计、`b0285a7` 05-A 实现）→ `phase/05-b-visual`（`338579b` 05-B 资产）→ `phase/05-c-integration`（文档/版本/发布），最终合并 `develop` → `main` 见 `PHASE_05_FINAL_REPORT.md`。
+- 原则：以下均为本机实际执行输出；未执行/不可得项明确标注。历史 `phase02/03a/03b/03c/03d/04a/04b/04c-*` 脚本与证据未改动（回归重跑到的 `phase04c-reg-*` 已恢复）；当前门禁切换为 Phase 05 脚本（KI-31）。
+
+### 1. 最终验证结果（Phase 05，本地 v0.8.0 构建）
+
+| 步骤 | 命令 | 结果 | 实测证据 |
+| --- | --- | --- | --- |
+| Lint | `npm run lint` | **PASS**：0 错误 0 警告 | `docs/evidence/phase05-ci.log` |
+| TypeScript | `npm run typecheck` | **PASS**：`tsc --noEmit` 0 错误 | 同上 |
+| Vitest | `npm run test` | **PASS**：**23 文件 / 264 项**（新增 `tests/phase05a.test.ts` 14 项、`tests/phase05b.test.ts` 6 项） | 同上 |
+| Vite build | `npm run build` | **PASS**（v0.8.0）：`index-DydQFTDU.js` 352.42 kB / gz 120.58；`three-vendor-8R4d_FIc.js` 632.92 / gz 156.63；`gltf-loader-BKrMjORl.js` 44.90 / gz 13.16；CSS 35.82 / gz 8.69（Vite 报告） | 同上 |
+| Phase 05-A E2E | `node scripts/browser-phase05a-e2e.mjs` | **PASS 44/44**（consoleErrors 0）；战斗交互策略/HUD 同源、LOD 滞回与阴影分级、9 个启动阶段与分段指标 | `docs/evidence/phase05a-e2e.json`、`phase05a-e2e-run.log`、4 张截图 |
+| Phase 05-B 视觉 E2E | `node scripts/browser-phase05b-visual-e2e.mjs` | **PASS 31/31**（主流程 0 console/page error）；旅者 14 clip、芦苇/石灯 GLB、真实按键动作、procedural↔external 切换（截图 MD5 不同）、GLB abort fallback | `docs/evidence/phase05b-e2e.json`、`phase05b-e2e-run.log`、16 张截图 |
+| Phase 05 全量回归 | `node scripts/browser-phase05-regression.mjs` | **PASS 173/173**（failures 0，consoleErrors 0）；覆盖 Phase 02→04-C 全功能 + 存档 v1–v6 迁移/损坏存档拒绝/刷新恢复（仅改快照版本断言与证据前缀，业务断言与 04-C 脚本一致） | `docs/evidence/phase05-regression.json`、`phase05-regression-run.log`、43 张 `phase05-reg-*.png` |
+| 300 s 内存长跑 | `node scripts/browser-memory-phase05.mjs --seconds=300` | 完成：Heap 23.17→25.82 MB（+2.65，范围 23.17–50.37）；renderer geo 356→497 / tex 29→31 / prog 61→107，约 210 s 后平台期；DOM 284→892；两次 Heap Snapshot 总大小 +4,306,285 B、detached delta 0 | `docs/evidence/phase05-memory.json` |
+| 有头性能（正式） | `node scripts/perf-phase05.mjs after` | **PASS**（`passed=true` / `budgetPassed=true`，consoleErrors 0）：idle 742 calls / 649,516 tris；湿地遍历 205 / 387,192；湿地战斗 629 / 853,696；185 s 长跑 673 / 858,730；185 s Heap 36.05→36.82 MB（前半 40.48→后半 41.15，+0.67）；GPU 帧时间/显存 `null` | `docs/evidence/phase05-perf-after.json` + 11 张 `phase05-perf-after-*.png` |
+| 存档兼容 | 回归脚本 + `tests/save.test.ts` 等 | **PASS**：`SAVE_VERSION=6` 未变；v1–v6 迁移链、损坏存档安全拒绝/新开局、刷新恢复全部通过（回归 173 项中 save/migration/corrupt 断言全绿） | `phase05-regression.json`、Vitest |
+| 线上探针 | `npm run pages:probe` | 见 `PHASE_05_FINAL_REPORT.md` / `docs/evidence/phase05-pages-live.json`（未打开线上页面验证前不宣称通过） | 线上证据 |
+
+**Phase 05 实测要点与限制**
+
+- 战斗交互（KI-33）：`mire-1` 威胁内 service 交互阻断（HUD `（战斗中不可用）` 与执行一致、E 不触发采集），lore 仍可读，威胁解除后采集恢复；`tests/phase05a.test.ts` 锁定 `instant/read/service` 策略与 8.5 m 威胁半径。
+- LOD（KI-32）：敌人 64/54/42/54 m 滞回与 36/44 m 阴影往返、NPC 远距隐藏/广场恢复、芦苇阴影 <26/>34 m 滞回全部通过；敌人/NPC 逻辑与碰撞不变。
+- 原创 GLB（05-B）：角色 `loaded/external/14 clips/missing 0/2960 tris`；芦苇 `glb/98 tris per clump`；石灯 `glb/5 实例/3 InstancedMesh`；3 个 GLB HTTP 200；GLB abort 时角色回退程序化、环境保持程序化芦苇 + 5 个 fallback 石灯且游戏可移动/攻击。
+- 性能对比：较 04-C 基线，Draw Calls 下降（idle 836→742、湿地战斗 776→629、长跑 799→673），Triangles 上升（湿地战斗 737,892→853,696，预算 878,000 内余量 24,304）；原因与预算余量提示见 `docs/PERFORMANCE.md` §0 与 `PHASE_05C_REPORT.md`。
+- 不可得/限制：GPU 帧时间与显存 `null`（本机 Edge 不暴露 `EXT_disjoint_timer_query_webgl2` 与显存接口）；仅 Windows Edge + RTX 5060 Laptop 单硬件；内存仅单次 300 s + 单次 185 s 有头采样，不能宣称零泄漏；未做真人完整试玩；无头 E2E 不作性能结论。
+
+---
+
 ## Phase 04-C — 沉星渡湿地故事与日常（v0.7.0，`SAVE_VERSION = 6`）
 
 - 测试对象：Project Everworld Phase 04-C — 统一最近目标 E 交互、5 处环境叙事、3 处湿地地标、NPC 状态问候/分支话题/Lv.7 里程碑话题、2 条日常委托与跨日重置、舆图目标箭头、存档 v6 增量 `daily`/`npcChoices`/`wetland.loreRead`、版本 v0.7.0

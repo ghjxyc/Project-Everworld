@@ -1,0 +1,4348 @@
+{
+  "timestamp": "2026-12-29T15:28:17.670Z",
+  "startedAt": "2026-12-29T15:23:46.763Z",
+  "label": "after",
+  "passed": true,
+  "budgetPassed": true,
+  "headless": false,
+  "benchmarkKind": "headed-gui-playwright-controlled",
+  "url": "http://127.0.0.1:4173/",
+  "browser": "159.0.4402.78",
+  "executablePath": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "deviceScaleFactor": 1,
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+  "sceneLoadMs": 2626.2000000178814,
+  "wallTimeToPlayingMs": 3871,
+  "performanceTarget": "1080p 60 FPS",
+  "assetState": {
+    "character": {
+      "status": "loaded",
+      "mode": "external",
+      "preference": "auto",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Jump",
+        "Dodge",
+        "Attack1",
+        "Attack2",
+        "Attack3",
+        "Heavy",
+        "Hurt",
+        "Dead",
+        "Gather",
+        "Craft",
+        "Rest"
+      ],
+      "missingClips": [],
+      "triangles": 2960,
+      "meshes": 11,
+      "loadMs": 543.9,
+      "activeClip": "idle",
+      "error": null
+    },
+    "environment": {
+      "status": "glb",
+      "reedStatus": "glb",
+      "lanternStatus": "glb",
+      "lanternCount": 5,
+      "lanternInstancedMeshes": 3,
+      "reedSource": "glb",
+      "reedTrianglesPerClump": 98,
+      "loadMs": 537.4,
+      "error": null
+    }
+  },
+  "bootProfile": {
+    "stages": [
+      {
+        "name": "entry",
+        "atMs": 180.6,
+        "deltaMs": 180.6
+      },
+      {
+        "name": "ui-init",
+        "atMs": 181.2,
+        "deltaMs": 0.6
+      },
+      {
+        "name": "renderer-init",
+        "atMs": 497.6,
+        "deltaMs": 316.4
+      },
+      {
+        "name": "world:terrain",
+        "atMs": 683.4,
+        "deltaMs": 185.8
+      },
+      {
+        "name": "world:peaks",
+        "atMs": 685.5,
+        "deltaMs": 2.1
+      },
+      {
+        "name": "world:sky",
+        "atMs": 687.5,
+        "deltaMs": 2
+      },
+      {
+        "name": "world:nature",
+        "atMs": 836,
+        "deltaMs": 148.5
+      },
+      {
+        "name": "world:structures",
+        "atMs": 872.7,
+        "deltaMs": 36.7
+      },
+      {
+        "name": "world-create",
+        "atMs": 872.7,
+        "deltaMs": 0
+      },
+      {
+        "name": "environment-pmrem",
+        "atMs": 1076.5,
+        "deltaMs": 203.8
+      },
+      {
+        "name": "character-create",
+        "atMs": 1086.4,
+        "deltaMs": 9.9
+      },
+      {
+        "name": "enemies-create",
+        "atMs": 1247.1,
+        "deltaMs": 160.7
+      },
+      {
+        "name": "npcs-create",
+        "atMs": 1259.9,
+        "deltaMs": 12.8
+      },
+      {
+        "name": "systems-init",
+        "atMs": 1259.9,
+        "deltaMs": 0
+      },
+      {
+        "name": "save-load",
+        "atMs": 1285.1,
+        "deltaMs": 25.2
+      },
+      {
+        "name": "title-shown",
+        "atMs": 1285.3,
+        "deltaMs": 0.2
+      },
+      {
+        "name": "first-frame",
+        "atMs": 2807.8,
+        "deltaMs": 1522.5
+      }
+    ],
+    "navigation": {
+      "domInteractiveMs": 171.7,
+      "domContentLoadedMs": 1260.5,
+      "loadEventEndMs": 1261.6,
+      "responseEndMs": 9.8
+    },
+    "resources": [
+      {
+        "name": "index-DydQFTDU.js",
+        "initiatorType": "script",
+        "durationMs": 28.5,
+        "transferSize": 119921,
+        "encodedBodySize": 119621
+      },
+      {
+        "name": "index-e1GGJlkE.css",
+        "initiatorType": "link",
+        "durationMs": 17.1,
+        "transferSize": 8898,
+        "encodedBodySize": 8598
+      },
+      {
+        "name": "three-vendor-8R4d_FIc.js",
+        "initiatorType": "other",
+        "durationMs": 34,
+        "transferSize": 155771,
+        "encodedBodySize": 155471
+      }
+    ],
+    "firstFrameMs": 2807.7,
+    "titleShownMs": 1285.3,
+    "sceneLoadMs": 2807.7,
+    "uiInitMs": 0.6,
+    "rendererInitMs": 316.4,
+    "worldCreateMs": 375.1,
+    "environmentMs": 203.8,
+    "systemsInitMs": 183.4,
+    "saveLoadMs": 25.2,
+    "firstRenderMs": 1522.4
+  },
+  "bundle": {
+    "totalJsKb": 1030.25,
+    "totalJsGzipKb": 287.33,
+    "jsChunks": 3,
+    "files": [
+      {
+        "file": "dist/assets/three-vendor-8R4d_FIc.js",
+        "bytes": 632924,
+        "kb": 632.92,
+        "gzipBytes": 154844,
+        "gzipKb": 154.84,
+        "kind": "js"
+      },
+      {
+        "file": "dist/assets/index-DydQFTDU.js",
+        "bytes": 352425,
+        "kb": 352.43,
+        "gzipBytes": 119451,
+        "gzipKb": 119.45,
+        "kind": "js"
+      },
+      {
+        "file": "dist/assets/gltf-loader-BKrMjORl.js",
+        "bytes": 44901,
+        "kb": 44.9,
+        "gzipBytes": 13034,
+        "gzipKb": 13.03,
+        "kind": "js"
+      },
+      {
+        "file": "dist/assets/index-e1GGJlkE.css",
+        "bytes": 35823,
+        "kb": 35.82,
+        "gzipBytes": 8552,
+        "gzipKb": 8.55,
+        "kind": "css"
+      }
+    ]
+  },
+  "monitorNotes": [
+    "fps = frameCount / elapsedSeconds where elapsedSeconds sums rAF intervals (performance.now between frames) over the measurement window.",
+    "frameMsAvg / frameMsP95 come from real rAF frame intervals (each clamped to <=1000 ms) in the headed window.",
+    "Definition check: 1000 / frameMsAvg should approximately equal fps; per-phase fpsConsistency records both.",
+    "cpuFrameMs = JS work inside the rAF callback (gameplay + world + UI updates + composer.render call).",
+    "renderMs = wall time of composer.render(dt) call.",
+    "gpuFrameMs uses EXT_disjoint_timer_query_webgl2 when available; otherwise null (not estimated).",
+    "gpuMemoryMb is always null: WebGL cannot reliably report VRAM usage.",
+    "jsHeapMb uses Chromium performance.memory (non-standard); longRunTimeline samples it every 2s across a >=185s wetland-combat run; stage samples and observed downward steps (GC-like dips) are summarised in longRunHeapSummary.",
+    "Phase 05 performance gates: 1080p idle and wetland-combat Draw Calls <= 933 and Triangles <= 878000; wetlandTraversal is also checked against the same limits.",
+    "QA helpers (teleport/grantItem/setWorldTime/setTimeScale) are used only for staging; UI/combat actions use real keyboard/mouse input.",
+    "Sampling is a headed Edge window driven by Playwright on this one local Windows desktop; results are not generalized to all devices."
+  ],
+  "gpuTimerSupported": false,
+  "gpuFrameMs": null,
+  "gpuMemoryMb": null,
+  "phases": {
+    "idleOverview": {
+      "requestedDurationMs": 5000,
+      "measuredDurationMs": 5017,
+      "summary": {
+        "sampleCount": 1087,
+        "elapsedSeconds": 5.01,
+        "fps": 217,
+        "frameMsAvg": 4.18,
+        "frameMsP95": 4.3,
+        "cpuFrameMsAvg": 2.62,
+        "cpuFrameMsP95": 3.4,
+        "renderMsAvg": 2.33,
+        "renderMsP95": 3,
+        "drawCalls": 742,
+        "triangles": 649516,
+        "points": 260,
+        "geometries": 347,
+        "textures": 28,
+        "jsHeapMb": 28.03,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 5,
+        "heapTrendMb": {
+          "first": 24.62,
+          "last": 35.7,
+          "min": 24.62,
+          "max": 35.7,
+          "delta": 11.08
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 2626.2000000178814,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "fpsConsistency": {
+        "fpsReported": 217,
+        "impliedFpsFromAvgFrameMs": 239.2,
+        "ratio": 0.907,
+        "definition": "fps = frameCount / accumulated rAF interval seconds; frameMsAvg = mean(min(rawIntervalMs, 1000)). The two agree within rounding unless a frame exceeded 1000 ms."
+      },
+      "snapshot": {
+        "mode": "playing",
+        "render": {
+          "calls": 742,
+          "triangles": 649516,
+          "geometries": 347,
+          "textures": 28
+        },
+        "attributes": {
+          "maxHp": 120,
+          "maxStamina": 100,
+          "attack": 18,
+          "defense": 6,
+          "critChance": 0.14,
+          "critMultiplier": 1.65,
+          "moveSpeed": 4.3,
+          "attackSpeed": 1
+        },
+        "proficiency": {
+          "exploration": 1,
+          "combat": 1,
+          "life": 1
+        },
+        "combat": {
+          "playerHp": 120,
+          "playerMaxHp": 120,
+          "aliveEnemies": 9,
+          "projectiles": 0
+        },
+        "inventory": {
+          "usedSlots": 0,
+          "open": false
+        },
+        "worldTime": {
+          "day": 1,
+          "minuteOfDay": 1054.209999999935,
+          "timeScale": 0.8,
+          "phase": "dusk",
+          "phaseLabel": "黄昏",
+          "clockLabel": "第 1 日 · 17:34 · 黄昏"
+        },
+        "environment": {
+          "phase": "dusk",
+          "sunIntensity": 3.582184466646746,
+          "hemiIntensity": 1.4470619997627967,
+          "exposure": 1.0592498722798631,
+          "lampFactor": 0.5521878725170664,
+          "starIntensity": 0.002187872517066315,
+          "moteIntensity": 1.000750127720137,
+          "fogDensity": 0.005808751490068265,
+          "sunDirection": {
+            "x": -0.41949991485324195,
+            "y": 0.23874978713310496,
+            "z": -0.8803750638600685
+          }
+        },
+        "overlayTop": null
+      }
+    },
+    "exploration": {
+      "requestedDurationMs": 6000,
+      "measuredDurationMs": 6022,
+      "summary": {
+        "sampleCount": 1409,
+        "elapsedSeconds": 6.02,
+        "fps": 234.2,
+        "frameMsAvg": 4.18,
+        "frameMsP95": 4.3,
+        "cpuFrameMsAvg": 2.17,
+        "cpuFrameMsP95": 4,
+        "renderMsAvg": 1.78,
+        "renderMsP95": 3.4,
+        "drawCalls": 337,
+        "triangles": 366768,
+        "points": 260,
+        "geometries": 347,
+        "textures": 28,
+        "jsHeapMb": 36.18,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 7,
+        "heapTrendMb": {
+          "first": 39.8,
+          "last": 36.18,
+          "min": 29.15,
+          "max": 39.8,
+          "delta": -3.62
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 2626.2000000178814,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "fpsConsistency": {
+        "fpsReported": 234.2,
+        "impliedFpsFromAvgFrameMs": 239.2,
+        "ratio": 0.979,
+        "definition": "fps = frameCount / accumulated rAF interval seconds; frameMsAvg = mean(min(rawIntervalMs, 1000)). The two agree within rounding unless a frame exceeded 1000 ms."
+      },
+      "snapshot": {
+        "mode": "playing",
+        "render": {
+          "calls": 337,
+          "triangles": 366768,
+          "geometries": 347,
+          "textures": 28
+        },
+        "attributes": {
+          "maxHp": 120,
+          "maxStamina": 100,
+          "attack": 18,
+          "defense": 6,
+          "critChance": 0.14,
+          "critMultiplier": 1.65,
+          "moveSpeed": 4.3,
+          "attackSpeed": 1
+        },
+        "proficiency": {
+          "exploration": 1,
+          "combat": 1,
+          "life": 1
+        },
+        "combat": {
+          "playerHp": 120,
+          "playerMaxHp": 120,
+          "aliveEnemies": 9,
+          "projectiles": 0
+        },
+        "inventory": {
+          "usedSlots": 0,
+          "open": false
+        },
+        "worldTime": {
+          "day": 1,
+          "minuteOfDay": 1059.2500799998331,
+          "timeScale": 0.8,
+          "phase": "dusk",
+          "phaseLabel": "黄昏",
+          "clockLabel": "第 1 日 · 17:39 · 黄昏"
+        },
+        "environment": {
+          "phase": "dusk",
+          "sunIntensity": 3.515870942730067,
+          "hemiIntensity": 1.4361260852923268,
+          "exposure": 1.056457723904424,
+          "lampFactor": 0.5603316386120971,
+          "starIntensity": 0.01033163861209703,
+          "moteIntensity": 1.0035422760955761,
+          "fogDensity": 0.005841326554448387,
+          "sunDirection": {
+            "x": -0.4176384826029492,
+            "y": 0.23409620650737312,
+            "z": -0.8817711380477881
+          }
+        },
+        "overlayTop": null
+      }
+    },
+    "wetlandTraversal": {
+      "requestedDurationMs": 9000,
+      "measuredDurationMs": 10619,
+      "summary": {
+        "sampleCount": 1584,
+        "elapsedSeconds": 10.61,
+        "fps": 149.3,
+        "frameMsAvg": 4.17,
+        "frameMsP95": 4.3,
+        "cpuFrameMsAvg": 1.51,
+        "cpuFrameMsP95": 2.6,
+        "renderMsAvg": 1.15,
+        "renderMsP95": 2.1,
+        "drawCalls": 205,
+        "triangles": 387192,
+        "points": 260,
+        "geometries": 461,
+        "textures": 30,
+        "jsHeapMb": 38.24,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 9,
+        "heapTrendMb": {
+          "first": 35.18,
+          "last": 29.67,
+          "min": 29.14,
+          "max": 39.14,
+          "delta": -5.51
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 2626.2000000178814,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "fpsConsistency": {
+        "fpsReported": 149.3,
+        "impliedFpsFromAvgFrameMs": 239.8,
+        "ratio": 0.623,
+        "definition": "fps = frameCount / accumulated rAF interval seconds; frameMsAvg = mean(min(rawIntervalMs, 1000)). The two agree within rounding unless a frame exceeded 1000 ms."
+      },
+      "snapshot": {
+        "mode": "playing",
+        "render": {
+          "calls": 205,
+          "triangles": 387192,
+          "geometries": 461,
+          "textures": 30
+        },
+        "attributes": {
+          "maxHp": 120,
+          "maxStamina": 102,
+          "attack": 18,
+          "defense": 6,
+          "critChance": 0.14,
+          "critMultiplier": 1.65,
+          "moveSpeed": 4.319999999999999,
+          "attackSpeed": 1
+        },
+        "proficiency": {
+          "exploration": 2,
+          "combat": 1,
+          "life": 1
+        },
+        "combat": {
+          "playerHp": 120,
+          "playerMaxHp": 120,
+          "aliveEnemies": 9,
+          "projectiles": 1
+        },
+        "inventory": {
+          "usedSlots": 0,
+          "open": false
+        },
+        "worldTime": {
+          "day": 1,
+          "minuteOfDay": 1064.9202399997173,
+          "timeScale": 0.8,
+          "phase": "dusk",
+          "phaseLabel": "黄昏",
+          "clockLabel": "第 1 日 · 17:44 · 黄昏"
+        },
+        "environment": {
+          "phase": "dusk",
+          "sunIntensity": 3.39369757696688,
+          "hemiIntensity": 1.41597819690331,
+          "exposure": 1.0513135821880792,
+          "lampFactor": 0.5753353852847691,
+          "starIntensity": 0.02533538528476911,
+          "moteIntensity": 1.0086864178119208,
+          "fogDensity": 0.005901341541139076,
+          "sunDirection": {
+            "x": -0.4142090547920528,
+            "y": 0.22552263698013192,
+            "z": -0.8843432089059604
+          }
+        },
+        "overlayTop": null
+      }
+    },
+    "combat": {
+      "requestedDurationMs": 7000,
+      "measuredDurationMs": 7189,
+      "summary": {
+        "sampleCount": 1237,
+        "elapsedSeconds": 7.17,
+        "fps": 172.4,
+        "frameMsAvg": 6.74,
+        "frameMsP95": 4.3,
+        "cpuFrameMsAvg": 4.09,
+        "cpuFrameMsP95": 3,
+        "renderMsAvg": 3.74,
+        "renderMsP95": 2.5,
+        "drawCalls": 241,
+        "triangles": 353470,
+        "points": 260,
+        "geometries": 463,
+        "textures": 31,
+        "jsHeapMb": 35.8,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 6,
+        "heapTrendMb": {
+          "first": 51.68,
+          "last": 46.83,
+          "min": 30.17,
+          "max": 51.68,
+          "delta": -4.85
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 2626.2000000178814,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "fpsConsistency": {
+        "fpsReported": 172.4,
+        "impliedFpsFromAvgFrameMs": 148.4,
+        "ratio": 1.162,
+        "definition": "fps = frameCount / accumulated rAF interval seconds; frameMsAvg = mean(min(rawIntervalMs, 1000)). The two agree within rounding unless a frame exceeded 1000 ms."
+      },
+      "snapshot": {
+        "mode": "playing",
+        "render": {
+          "calls": 241,
+          "triangles": 353470,
+          "geometries": 463,
+          "textures": 31
+        },
+        "attributes": {
+          "maxHp": 124,
+          "maxStamina": 104,
+          "attack": 20,
+          "defense": 6,
+          "critChance": 0.14,
+          "critMultiplier": 1.65,
+          "moveSpeed": 4.34,
+          "attackSpeed": 1
+        },
+        "proficiency": {
+          "exploration": 3,
+          "combat": 3,
+          "life": 1
+        },
+        "combat": {
+          "playerHp": 117,
+          "playerMaxHp": 124,
+          "aliveEnemies": 6,
+          "projectiles": 0
+        },
+        "inventory": {
+          "usedSlots": 0,
+          "open": false
+        },
+        "worldTime": {
+          "day": 1,
+          "minuteOfDay": 1069.330159999625,
+          "timeScale": 0.8,
+          "phase": "dusk",
+          "phaseLabel": "黄昏",
+          "clockLabel": "第 1 日 · 17:49 · 黄昏"
+        },
+        "environment": {
+          "phase": "dusk",
+          "sunIntensity": 3.262806608005584,
+          "hemiIntensity": 1.39439266868864,
+          "exposure": 1.045802383494972,
+          "lampFactor": 0.5914097148063319,
+          "starIntensity": 0.04140971480633178,
+          "moteIntensity": 1.0141976165050282,
+          "fogDensity": 0.005965638859225327,
+          "sunDirection": {
+            "x": -0.4105349223299813,
+            "y": 0.21633730582495325,
+            "z": -0.887098808252514
+          }
+        },
+        "overlayTop": null
+      }
+    },
+    "wetlandCombat": {
+      "requestedDurationMs": 7000,
+      "measuredDurationMs": 7016,
+      "summary": {
+        "sampleCount": 1301,
+        "elapsedSeconds": 7.01,
+        "fps": 185.6,
+        "frameMsAvg": 4.99,
+        "frameMsP95": 8.3,
+        "cpuFrameMsAvg": 3.07,
+        "cpuFrameMsP95": 5.6,
+        "renderMsAvg": 2.7,
+        "renderMsP95": 5,
+        "drawCalls": 629,
+        "triangles": 853696,
+        "points": 260,
+        "geometries": 498,
+        "textures": 31,
+        "jsHeapMb": 43.97,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 7,
+        "heapTrendMb": {
+          "first": 42,
+          "last": 43.49,
+          "min": 34.36,
+          "max": 53.19,
+          "delta": 1.49
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 2626.2000000178814,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "fpsConsistency": {
+        "fpsReported": 185.6,
+        "impliedFpsFromAvgFrameMs": 200.4,
+        "ratio": 0.926,
+        "definition": "fps = frameCount / accumulated rAF interval seconds; frameMsAvg = mean(min(rawIntervalMs, 1000)). The two agree within rounding unless a frame exceeded 1000 ms."
+      },
+      "snapshot": {
+        "mode": "playing",
+        "render": {
+          "calls": 629,
+          "triangles": 853696,
+          "geometries": 498,
+          "textures": 31
+        },
+        "attributes": {
+          "maxHp": 124,
+          "maxStamina": 104,
+          "attack": 20,
+          "defense": 6,
+          "critChance": 0.14,
+          "critMultiplier": 1.65,
+          "moveSpeed": 4.34,
+          "attackSpeed": 1
+        },
+        "proficiency": {
+          "exploration": 3,
+          "combat": 3,
+          "life": 1
+        },
+        "combat": {
+          "playerHp": 124,
+          "playerMaxHp": 124,
+          "aliveEnemies": 9,
+          "projectiles": 0
+        },
+        "inventory": {
+          "usedSlots": 1,
+          "open": false
+        },
+        "worldTime": {
+          "day": 1,
+          "minuteOfDay": 1074.4169599995523,
+          "timeScale": 0.8,
+          "phase": "dusk",
+          "phaseLabel": "黄昏",
+          "clockLabel": "第 1 日 · 17:54 · 黄昏"
+        },
+        "environment": {
+          "phase": "dusk",
+          "sunIntensity": 3.0886374314582445,
+          "hemiIntensity": 1.3656700325562718,
+          "exposure": 1.0384689444824524,
+          "lampFactor": 0.6127989119261805,
+          "starIntensity": 0.06279891192618048,
+          "moteIntensity": 1.0215310555175476,
+          "fogDensity": 0.006051195647704722,
+          "sunDirection": {
+            "x": -0.4056459629883016,
+            "y": 0.204114907470754,
+            "z": -0.8907655277587738
+          }
+        },
+        "overlayTop": null
+      }
+    },
+    "workbenchEnhance": {
+      "requestedDurationMs": 4500,
+      "measuredDurationMs": 4518,
+      "summary": {
+        "sampleCount": 902,
+        "elapsedSeconds": 4.5,
+        "fps": 200.6,
+        "frameMsAvg": 4.75,
+        "frameMsP95": 4.3,
+        "cpuFrameMsAvg": 2.62,
+        "cpuFrameMsP95": 3.1,
+        "renderMsAvg": 2.3,
+        "renderMsP95": 2.8,
+        "drawCalls": 666,
+        "triangles": 644364,
+        "points": 260,
+        "geometries": 498,
+        "textures": 31,
+        "jsHeapMb": 33.43,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 5,
+        "heapTrendMb": {
+          "first": 51.49,
+          "last": 32.82,
+          "min": 32.82,
+          "max": 51.82,
+          "delta": -18.67
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 2626.2000000178814,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "fpsConsistency": {
+        "fpsReported": 200.6,
+        "impliedFpsFromAvgFrameMs": 210.5,
+        "ratio": 0.953,
+        "definition": "fps = frameCount / accumulated rAF interval seconds; frameMsAvg = mean(min(rawIntervalMs, 1000)). The two agree within rounding unless a frame exceeded 1000 ms."
+      },
+      "snapshot": {
+        "mode": "playing",
+        "render": {
+          "calls": 666,
+          "triangles": 644364,
+          "geometries": 498,
+          "textures": 31
+        },
+        "attributes": {
+          "maxHp": 124,
+          "maxStamina": 104,
+          "attack": 20,
+          "defense": 6,
+          "critChance": 0.14,
+          "critMultiplier": 1.65,
+          "moveSpeed": 4.34,
+          "attackSpeed": 1
+        },
+        "proficiency": {
+          "exploration": 3,
+          "combat": 3,
+          "life": 1
+        },
+        "combat": {
+          "playerHp": 124,
+          "playerMaxHp": 124,
+          "aliveEnemies": 9,
+          "projectiles": 0
+        },
+        "inventory": {
+          "usedSlots": 4,
+          "open": false
+        },
+        "worldTime": {
+          "day": 1,
+          "minuteOfDay": 1076.3868799995112,
+          "timeScale": 0.8,
+          "phase": "dusk",
+          "phaseLabel": "黄昏",
+          "clockLabel": "第 1 日 · 17:56 · 黄昏"
+        },
+        "environment": {
+          "phase": "dusk",
+          "sunIntensity": 3.0127679311419397,
+          "hemiIntensity": 1.3531582202234076,
+          "exposure": 1.0352744392059765,
+          "lampFactor": 0.6221162189825689,
+          "starIntensity": 0.07211621898256884,
+          "moteIntensity": 1.0247255607940235,
+          "fogDensity": 0.006088464875930275,
+          "sunDirection": {
+            "x": -0.40351629280398427,
+            "y": 0.19879073200996067,
+            "z": -0.8923627803970118
+          }
+        },
+        "overlayTop": null
+      }
+    },
+    "lifeSimulation": {
+      "requestedDurationMs": 10000,
+      "measuredDurationMs": 10023,
+      "summary": {
+        "sampleCount": 2203,
+        "elapsedSeconds": 10.02,
+        "fps": 219.9,
+        "frameMsAvg": 4.17,
+        "frameMsP95": 4.3,
+        "cpuFrameMsAvg": 1.96,
+        "cpuFrameMsP95": 2.9,
+        "renderMsAvg": 1.66,
+        "renderMsP95": 2.5,
+        "drawCalls": 396,
+        "triangles": 365988,
+        "points": 260,
+        "geometries": 500,
+        "textures": 31,
+        "jsHeapMb": 40.42,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 10,
+        "heapTrendMb": {
+          "first": 37.92,
+          "last": 38.36,
+          "min": 29.75,
+          "max": 52.56,
+          "delta": 0.44
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 2626.2000000178814,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "fpsConsistency": {
+        "fpsReported": 219.9,
+        "impliedFpsFromAvgFrameMs": 239.8,
+        "ratio": 0.917,
+        "definition": "fps = frameCount / accumulated rAF interval seconds; frameMsAvg = mean(min(rawIntervalMs, 1000)). The two agree within rounding unless a frame exceeded 1000 ms."
+      },
+      "snapshot": {
+        "mode": "playing",
+        "render": {
+          "calls": 396,
+          "triangles": 365988,
+          "geometries": 500,
+          "textures": 31
+        },
+        "attributes": {
+          "maxHp": 124,
+          "maxStamina": 104,
+          "attack": 20,
+          "defense": 6,
+          "critChance": 0.14,
+          "critMultiplier": 1.65,
+          "moveSpeed": 4.34,
+          "attackSpeed": 1
+        },
+        "proficiency": {
+          "exploration": 3,
+          "combat": 3,
+          "life": 1
+        },
+        "combat": {
+          "playerHp": 124,
+          "playerMaxHp": 124,
+          "aliveEnemies": 9,
+          "projectiles": 0
+        },
+        "inventory": {
+          "usedSlots": 6,
+          "open": false
+        },
+        "worldTime": {
+          "day": 1,
+          "minuteOfDay": 1202.6004799993834,
+          "timeScale": 0.8,
+          "phase": "night",
+          "phaseLabel": "夜晚",
+          "clockLabel": "第 1 日 · 20:02 · 夜晚"
+        },
+        "environment": {
+          "phase": "night",
+          "sunIntensity": 0.43121036159126275,
+          "hemiIntensity": 0.8244928593128111,
+          "exposure": 0.8622464296564055,
+          "lampFactor": 0.9777535703435944,
+          "starIntensity": 0.7387678517179723,
+          "moteIntensity": 0.9644928593128111,
+          "fogDensity": 0.008210796414466728,
+          "sunDirection": {
+            "x": 0.1420721361302857,
+            "y": 0.4365432087523317,
+            "z": 0.21852819811955748
+          }
+        },
+        "overlayTop": null
+      }
+    },
+    "dayNightCycle": {
+      "requestedDurationMs": 9000,
+      "measuredDurationMs": 9009,
+      "summary": {
+        "sampleCount": 2079,
+        "elapsedSeconds": 9,
+        "fps": 231,
+        "frameMsAvg": 4.73,
+        "frameMsP95": 4.3,
+        "cpuFrameMsAvg": 1.77,
+        "cpuFrameMsP95": 2.1,
+        "renderMsAvg": 1.49,
+        "renderMsP95": 1.8,
+        "drawCalls": 369,
+        "triangles": 371488,
+        "points": 260,
+        "geometries": 500,
+        "textures": 31,
+        "jsHeapMb": 46.61,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 9,
+        "heapTrendMb": {
+          "first": 40.42,
+          "last": 44.5,
+          "min": 33.1,
+          "max": 54.27,
+          "delta": 4.08
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 2626.2000000178814,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "fpsConsistency": {
+        "fpsReported": 231,
+        "impliedFpsFromAvgFrameMs": 211.4,
+        "ratio": 1.093,
+        "definition": "fps = frameCount / accumulated rAF interval seconds; frameMsAvg = mean(min(rawIntervalMs, 1000)). The two agree within rounding unless a frame exceeded 1000 ms."
+      },
+      "snapshot": {
+        "mode": "playing",
+        "render": {
+          "calls": 369,
+          "triangles": 371488,
+          "geometries": 500,
+          "textures": 31
+        },
+        "attributes": {
+          "maxHp": 124,
+          "maxStamina": 104,
+          "attack": 20,
+          "defense": 6,
+          "critChance": 0.14,
+          "critMultiplier": 1.65,
+          "moveSpeed": 4.34,
+          "attackSpeed": 1
+        },
+        "proficiency": {
+          "exploration": 3,
+          "combat": 3,
+          "life": 1
+        },
+        "combat": {
+          "playerHp": 124,
+          "playerMaxHp": 124,
+          "aliveEnemies": 9,
+          "projectiles": 0
+        },
+        "inventory": {
+          "usedSlots": 6,
+          "open": false
+        },
+        "worldTime": {
+          "day": 1,
+          "minuteOfDay": 572.8532800000228,
+          "timeScale": 0.8,
+          "phase": "day",
+          "phaseLabel": "白昼",
+          "clockLabel": "第 1 日 · 09:32 · 白昼"
+        },
+        "environment": {
+          "phase": "day",
+          "sunIntensity": 3.2631282092315037,
+          "hemiIntensity": 1.5545948732310264,
+          "exposure": 1.0006564104615752,
+          "lampFactor": 0,
+          "starIntensity": 0,
+          "moteIntensity": 0.5467179476921241,
+          "fogDensity": 0.004180307686152744,
+          "sunDirection": {
+            "x": 0.4309640966143195,
+            "y": 0.7144410301546541,
+            "z": -0.5375282012300714
+          }
+        },
+        "overlayTop": null
+      }
+    },
+    "npcDialogue": {
+      "requestedDurationMs": 8000,
+      "measuredDurationMs": 8008,
+      "summary": {
+        "sampleCount": 1845,
+        "elapsedSeconds": 8,
+        "fps": 230.6,
+        "frameMsAvg": 4.17,
+        "frameMsP95": 4.3,
+        "cpuFrameMsAvg": 1.62,
+        "cpuFrameMsP95": 2.8,
+        "renderMsAvg": 1.25,
+        "renderMsP95": 2.3,
+        "drawCalls": 166,
+        "triangles": 343116,
+        "points": 260,
+        "geometries": 500,
+        "textures": 31,
+        "jsHeapMb": 48.99,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 8,
+        "heapTrendMb": {
+          "first": 50.97,
+          "last": 37.2,
+          "min": 37.2,
+          "max": 59.06,
+          "delta": -13.77
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 2626.2000000178814,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "fpsConsistency": {
+        "fpsReported": 230.6,
+        "impliedFpsFromAvgFrameMs": 239.8,
+        "ratio": 0.962,
+        "definition": "fps = frameCount / accumulated rAF interval seconds; frameMsAvg = mean(min(rawIntervalMs, 1000)). The two agree within rounding unless a frame exceeded 1000 ms."
+      },
+      "snapshot": {
+        "mode": "playing",
+        "render": {
+          "calls": 166,
+          "triangles": 343116,
+          "geometries": 500,
+          "textures": 31
+        },
+        "attributes": {
+          "maxHp": 124,
+          "maxStamina": 104,
+          "attack": 20,
+          "defense": 6,
+          "critChance": 0.14,
+          "critMultiplier": 1.65,
+          "moveSpeed": 4.34,
+          "attackSpeed": 1
+        },
+        "proficiency": {
+          "exploration": 3,
+          "combat": 3,
+          "life": 1
+        },
+        "combat": {
+          "playerHp": 124,
+          "playerMaxHp": 124,
+          "aliveEnemies": 9,
+          "projectiles": 0
+        },
+        "inventory": {
+          "usedSlots": 6,
+          "open": false
+        },
+        "worldTime": {
+          "day": 1,
+          "minuteOfDay": 1265.1967199998855,
+          "timeScale": 0.8,
+          "phase": "night",
+          "phaseLabel": "夜晚",
+          "clockLabel": "第 1 日 · 21:05 · 夜晚"
+        },
+        "environment": {
+          "phase": "night",
+          "sunIntensity": 0.34,
+          "hemiIntensity": 0.78,
+          "exposure": 0.84,
+          "lampFactor": 1,
+          "starIntensity": 0.85,
+          "moteIntensity": 0.92,
+          "fogDensity": 0.0085,
+          "sunDirection": {
+            "x": 0.28,
+            "y": 0.55,
+            "z": 0.55
+          }
+        },
+        "overlayTop": null
+      }
+    },
+    "lorePanel": {
+      "requestedDurationMs": 5000,
+      "measuredDurationMs": 5014,
+      "summary": {
+        "sampleCount": 1074,
+        "elapsedSeconds": 5,
+        "fps": 214.8,
+        "frameMsAvg": 4.22,
+        "frameMsP95": 4.3,
+        "cpuFrameMsAvg": 2.68,
+        "cpuFrameMsP95": 3.4,
+        "renderMsAvg": 2.32,
+        "renderMsP95": 3,
+        "drawCalls": 539,
+        "triangles": 845270,
+        "points": 260,
+        "geometries": 500,
+        "textures": 31,
+        "jsHeapMb": 45.53,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 5,
+        "heapTrendMb": {
+          "first": 48.99,
+          "last": 33.92,
+          "min": 33.92,
+          "max": 60.08,
+          "delta": -15.07
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 2626.2000000178814,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "fpsConsistency": {
+        "fpsReported": 214.8,
+        "impliedFpsFromAvgFrameMs": 237,
+        "ratio": 0.906,
+        "definition": "fps = frameCount / accumulated rAF interval seconds; frameMsAvg = mean(min(rawIntervalMs, 1000)). The two agree within rounding unless a frame exceeded 1000 ms."
+      },
+      "snapshot": {
+        "mode": "playing",
+        "render": {
+          "calls": 539,
+          "triangles": 845270,
+          "geometries": 500,
+          "textures": 31
+        },
+        "attributes": {
+          "maxHp": 124,
+          "maxStamina": 104,
+          "attack": 20,
+          "defense": 6,
+          "critChance": 0.14,
+          "critMultiplier": 1.65,
+          "moveSpeed": 4.34,
+          "attackSpeed": 1
+        },
+        "proficiency": {
+          "exploration": 3,
+          "combat": 3,
+          "life": 1
+        },
+        "combat": {
+          "playerHp": 124,
+          "playerMaxHp": 124,
+          "aliveEnemies": 9,
+          "projectiles": 0
+        },
+        "inventory": {
+          "usedSlots": 6,
+          "open": false
+        },
+        "worldTime": {
+          "day": 1,
+          "minuteOfDay": 1268.1133599998293,
+          "timeScale": 0.8,
+          "phase": "night",
+          "phaseLabel": "夜晚",
+          "clockLabel": "第 1 日 · 21:08 · 夜晚"
+        },
+        "environment": {
+          "phase": "night",
+          "sunIntensity": 0.34,
+          "hemiIntensity": 0.78,
+          "exposure": 0.84,
+          "lampFactor": 1,
+          "starIntensity": 0.85,
+          "moteIntensity": 0.92,
+          "fogDensity": 0.0085,
+          "sunDirection": {
+            "x": 0.28,
+            "y": 0.55,
+            "z": 0.55
+          }
+        },
+        "overlayTop": null
+      }
+    },
+    "longRun": {
+      "requestedDurationMs": 185000,
+      "measuredDurationMs": 185020,
+      "summary": {
+        "sampleCount": 41715,
+        "elapsedSeconds": 185.01,
+        "fps": 225.5,
+        "frameMsAvg": 4.25,
+        "frameMsP95": 4.3,
+        "cpuFrameMsAvg": 2.99,
+        "cpuFrameMsP95": 4.3,
+        "renderMsAvg": 2.64,
+        "renderMsP95": 3.8,
+        "drawCalls": 673,
+        "triangles": 858730,
+        "points": 260,
+        "geometries": 500,
+        "textures": 31,
+        "jsHeapMb": 45.86,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 185,
+        "heapTrendMb": {
+          "first": 45.53,
+          "last": 43.95,
+          "min": 28.36,
+          "max": 57.65,
+          "delta": -1.58
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 2626.2000000178814,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "fpsConsistency": {
+        "fpsReported": 225.5,
+        "impliedFpsFromAvgFrameMs": 235.3,
+        "ratio": 0.958,
+        "definition": "fps = frameCount / accumulated rAF interval seconds; frameMsAvg = mean(min(rawIntervalMs, 1000)). The two agree within rounding unless a frame exceeded 1000 ms."
+      },
+      "snapshot": {
+        "mode": "playing",
+        "render": {
+          "calls": 673,
+          "triangles": 858730,
+          "geometries": 500,
+          "textures": 31
+        },
+        "attributes": {
+          "maxHp": 126,
+          "maxStamina": 104,
+          "attack": 22,
+          "defense": 6,
+          "critChance": 0.14,
+          "critMultiplier": 1.65,
+          "moveSpeed": 4.34,
+          "attackSpeed": 1
+        },
+        "proficiency": {
+          "exploration": 3,
+          "combat": 4,
+          "life": 1
+        },
+        "combat": {
+          "playerHp": 120,
+          "playerMaxHp": 126,
+          "aliveEnemies": 9,
+          "projectiles": 1
+        },
+        "inventory": {
+          "usedSlots": 6,
+          "open": false
+        },
+        "worldTime": {
+          "day": 3,
+          "minuteOfDay": 366.0470000005463,
+          "timeScale": 10,
+          "phase": "dawn",
+          "phaseLabel": "黎明",
+          "clockLabel": "第 3 日 · 06:06 · 黎明"
+        },
+        "environment": {
+          "phase": "dawn",
+          "sunIntensity": 1.5833460364542746,
+          "hemiIntensity": 1.064735733539147,
+          "exposure": 0.9749119111797157,
+          "lampFactor": 0.43052853292170623,
+          "starIntensity": 0.14544044410142187,
+          "moteIntensity": 0.853561662174199,
+          "fogDensity": 0.006886497509944834,
+          "sunDirection": {
+            "x": 0.6027004980110331,
+            "y": 0.12289639969127969,
+            "z": -0.7028372275722463
+          }
+        },
+        "overlayTop": null
+      }
+    }
+  },
+  "idleRenderBreakdown": {
+    "groups": [
+      {
+        "name": "enemySystem",
+        "meshes": 191,
+        "visibleMeshes": 96,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 30,
+        "visibleTriangles": 8228
+      },
+      {
+        "name": "resource-nodes",
+        "meshes": 66,
+        "visibleMeshes": 46,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 36,
+        "visibleTriangles": 5988
+      },
+      {
+        "name": "npc-artisan",
+        "meshes": 24,
+        "visibleMeshes": 24,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 9,
+        "visibleTriangles": 1504
+      },
+      {
+        "name": "npc-ranger",
+        "meshes": 24,
+        "visibleMeshes": 24,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 8,
+        "visibleTriangles": 1358
+      },
+      {
+        "name": "npc-keeper",
+        "meshes": 23,
+        "visibleMeshes": 23,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 11,
+        "visibleTriangles": 1160
+      },
+      {
+        "name": "station-rest",
+        "meshes": 15,
+        "visibleMeshes": 15,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 7,
+        "visibleTriangles": 1512
+      },
+      {
+        "name": "character",
+        "meshes": 69,
+        "visibleMeshes": 14,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 49,
+        "visibleTriangles": 3154
+      },
+      {
+        "name": "Group#41",
+        "meshes": 14,
+        "visibleMeshes": 14,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 8,
+        "visibleTriangles": 4650
+      },
+      {
+        "name": "station-workbench",
+        "meshes": 14,
+        "visibleMeshes": 14,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 6,
+        "visibleTriangles": 1812
+      },
+      {
+        "name": "wetland-structures",
+        "meshes": 9,
+        "visibleMeshes": 9,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 9,
+        "visibleTriangles": 4240
+      },
+      {
+        "name": "wetland-chests",
+        "meshes": 9,
+        "visibleMeshes": 9,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 4,
+        "visibleTriangles": 200
+      },
+      {
+        "name": "Group#37",
+        "meshes": 9,
+        "visibleMeshes": 8,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 5,
+        "visibleTriangles": 1738
+      },
+      {
+        "name": "Group#38",
+        "meshes": 9,
+        "visibleMeshes": 8,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 5,
+        "visibleTriangles": 1738
+      },
+      {
+        "name": "Group#39",
+        "meshes": 9,
+        "visibleMeshes": 8,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 5,
+        "visibleTriangles": 1738
+      },
+      {
+        "name": "Group#40",
+        "meshes": 9,
+        "visibleMeshes": 8,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 5,
+        "visibleTriangles": 1738
+      },
+      {
+        "name": "Group#28",
+        "meshes": 8,
+        "visibleMeshes": 8,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 7,
+        "visibleTriangles": 916
+      },
+      {
+        "name": "Group#29",
+        "meshes": 8,
+        "visibleMeshes": 8,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 7,
+        "visibleTriangles": 1776
+      },
+      {
+        "name": "Group#30",
+        "meshes": 8,
+        "visibleMeshes": 8,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 7,
+        "visibleTriangles": 4128
+      },
+      {
+        "name": "Group#32",
+        "meshes": 5,
+        "visibleMeshes": 5,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 4,
+        "visibleTriangles": 204
+      },
+      {
+        "name": "Group#33",
+        "meshes": 5,
+        "visibleMeshes": 5,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 4,
+        "visibleTriangles": 204
+      },
+      {
+        "name": "Group#34",
+        "meshes": 5,
+        "visibleMeshes": 5,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 4,
+        "visibleTriangles": 204
+      },
+      {
+        "name": "Group#35",
+        "meshes": 5,
+        "visibleMeshes": 5,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 4,
+        "visibleTriangles": 204
+      },
+      {
+        "name": "Group#36",
+        "meshes": 5,
+        "visibleMeshes": 5,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 4,
+        "visibleTriangles": 204
+      },
+      {
+        "name": "wetland-stone-lanterns",
+        "meshes": 3,
+        "visibleMeshes": 3,
+        "instancedMeshes": 3,
+        "instances": 15,
+        "shadowCasters": 3,
+        "visibleTriangles": 2280
+      },
+      {
+        "name": "xinglan-terrain",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 83168
+      },
+      {
+        "name": "mountain-ring",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 1408
+      },
+      {
+        "name": "mountain-ring",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 1408
+      },
+      {
+        "name": "mountain-ring",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 1152
+      },
+      {
+        "name": "Mesh#4",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 2976
+      },
+      {
+        "name": "mirror-pool-water",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 2
+      },
+      {
+        "name": "sunken-wetland-water",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 2
+      },
+      {
+        "name": "trees-ginkgo",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 23,
+        "shadowCasters": 1,
+        "visibleTriangles": 39192
+      },
+      {
+        "name": "trees-pine",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 45,
+        "shadowCasters": 1,
+        "visibleTriangles": 19440
+      },
+      {
+        "name": "trees-blossom",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 8,
+        "shadowCasters": 1,
+        "visibleTriangles": 12288
+      },
+      {
+        "name": "meadow-grass",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 14500,
+        "shadowCasters": 0,
+        "visibleTriangles": 43500
+      },
+      {
+        "name": "wildflowers-0",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 108,
+        "shadowCasters": 0,
+        "visibleTriangles": 5832
+      },
+      {
+        "name": "wildflowers-1",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 127,
+        "shadowCasters": 0,
+        "visibleTriangles": 6858
+      },
+      {
+        "name": "wildflowers-2",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 125,
+        "shadowCasters": 0,
+        "visibleTriangles": 6750
+      },
+      {
+        "name": "boulders-0",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 13,
+        "shadowCasters": 1,
+        "visibleTriangles": 1404
+      },
+      {
+        "name": "boulders-1",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 14,
+        "shadowCasters": 1,
+        "visibleTriangles": 1512
+      },
+      {
+        "name": "boulders-2",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 19,
+        "shadowCasters": 1,
+        "visibleTriangles": 2052
+      },
+      {
+        "name": "mirror-pool-reeds",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 49,
+        "shadowCasters": 1,
+        "visibleTriangles": 1176
+      },
+      {
+        "name": "wetland-reeds",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 680,
+        "shadowCasters": 0,
+        "visibleTriangles": 66640
+      },
+      {
+        "name": "wetland-sedge",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 3600,
+        "shadowCasters": 0,
+        "visibleTriangles": 10800
+      },
+      {
+        "name": "waystation-plaza",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 72
+      },
+      {
+        "name": "Mesh#26",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 160
+      },
+      {
+        "name": "Mesh#27",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 160
+      },
+      {
+        "name": "HemisphereLight#5",
+        "meshes": 0,
+        "visibleMeshes": 0,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 0
+      },
+      {
+        "name": "DirectionalLight#6",
+        "meshes": 0,
+        "visibleMeshes": 0,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 0
+      },
+      {
+        "name": "Object3D#7",
+        "meshes": 0,
+        "visibleMeshes": 0,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 0
+      },
+      {
+        "name": "DirectionalLight#8",
+        "meshes": 0,
+        "visibleMeshes": 0,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 0
+      },
+      {
+        "name": "Points#11",
+        "meshes": 0,
+        "visibleMeshes": 0,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 0
+      },
+      {
+        "name": "wetland-ferry-lamp-glow",
+        "meshes": 0,
+        "visibleMeshes": 0,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 0
+      },
+      {
+        "name": "life-stations",
+        "meshes": 0,
+        "visibleMeshes": 0,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 0
+      }
+    ],
+    "totals": {
+      "meshes": 569,
+      "visibleMeshes": 395,
+      "shadowCasters": 248,
+      "visibleTriangles": 358830,
+      "materials": 204,
+      "geometries": 541,
+      "textures": 4
+    }
+  },
+  "wetlandRenderBreakdown": {
+    "groups": [
+      {
+        "name": "enemySystem",
+        "meshes": 192,
+        "visibleMeshes": 138,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 30,
+        "visibleTriangles": 12070
+      },
+      {
+        "name": "resource-nodes",
+        "meshes": 66,
+        "visibleMeshes": 46,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 36,
+        "visibleTriangles": 5988
+      },
+      {
+        "name": "station-rest",
+        "meshes": 15,
+        "visibleMeshes": 15,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 7,
+        "visibleTriangles": 1512
+      },
+      {
+        "name": "character",
+        "meshes": 69,
+        "visibleMeshes": 14,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 49,
+        "visibleTriangles": 3154
+      },
+      {
+        "name": "Group#41",
+        "meshes": 14,
+        "visibleMeshes": 14,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 8,
+        "visibleTriangles": 4650
+      },
+      {
+        "name": "station-workbench",
+        "meshes": 14,
+        "visibleMeshes": 14,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 6,
+        "visibleTriangles": 1812
+      },
+      {
+        "name": "wetland-structures",
+        "meshes": 9,
+        "visibleMeshes": 9,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 9,
+        "visibleTriangles": 4240
+      },
+      {
+        "name": "wetland-chests",
+        "meshes": 9,
+        "visibleMeshes": 9,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 4,
+        "visibleTriangles": 200
+      },
+      {
+        "name": "Group#37",
+        "meshes": 9,
+        "visibleMeshes": 8,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 5,
+        "visibleTriangles": 1738
+      },
+      {
+        "name": "Group#38",
+        "meshes": 9,
+        "visibleMeshes": 8,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 5,
+        "visibleTriangles": 1738
+      },
+      {
+        "name": "Group#39",
+        "meshes": 9,
+        "visibleMeshes": 8,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 5,
+        "visibleTriangles": 1738
+      },
+      {
+        "name": "Group#40",
+        "meshes": 9,
+        "visibleMeshes": 8,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 5,
+        "visibleTriangles": 1738
+      },
+      {
+        "name": "Group#28",
+        "meshes": 8,
+        "visibleMeshes": 8,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 7,
+        "visibleTriangles": 916
+      },
+      {
+        "name": "Group#29",
+        "meshes": 8,
+        "visibleMeshes": 8,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 7,
+        "visibleTriangles": 1776
+      },
+      {
+        "name": "Group#30",
+        "meshes": 8,
+        "visibleMeshes": 8,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 7,
+        "visibleTriangles": 4128
+      },
+      {
+        "name": "Group#32",
+        "meshes": 5,
+        "visibleMeshes": 5,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 4,
+        "visibleTriangles": 204
+      },
+      {
+        "name": "Group#33",
+        "meshes": 5,
+        "visibleMeshes": 5,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 4,
+        "visibleTriangles": 204
+      },
+      {
+        "name": "Group#34",
+        "meshes": 5,
+        "visibleMeshes": 5,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 4,
+        "visibleTriangles": 204
+      },
+      {
+        "name": "Group#35",
+        "meshes": 5,
+        "visibleMeshes": 5,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 4,
+        "visibleTriangles": 204
+      },
+      {
+        "name": "Group#36",
+        "meshes": 5,
+        "visibleMeshes": 5,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 4,
+        "visibleTriangles": 204
+      },
+      {
+        "name": "wetland-stone-lanterns",
+        "meshes": 3,
+        "visibleMeshes": 3,
+        "instancedMeshes": 3,
+        "instances": 15,
+        "shadowCasters": 3,
+        "visibleTriangles": 2280
+      },
+      {
+        "name": "xinglan-terrain",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 83168
+      },
+      {
+        "name": "mountain-ring",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 1408
+      },
+      {
+        "name": "mountain-ring",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 1408
+      },
+      {
+        "name": "mountain-ring",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 1152
+      },
+      {
+        "name": "Mesh#4",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 2976
+      },
+      {
+        "name": "mirror-pool-water",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 2
+      },
+      {
+        "name": "sunken-wetland-water",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 2
+      },
+      {
+        "name": "trees-ginkgo",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 23,
+        "shadowCasters": 1,
+        "visibleTriangles": 39192
+      },
+      {
+        "name": "trees-pine",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 45,
+        "shadowCasters": 1,
+        "visibleTriangles": 19440
+      },
+      {
+        "name": "trees-blossom",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 8,
+        "shadowCasters": 1,
+        "visibleTriangles": 12288
+      },
+      {
+        "name": "meadow-grass",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 14500,
+        "shadowCasters": 0,
+        "visibleTriangles": 43500
+      },
+      {
+        "name": "wildflowers-0",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 108,
+        "shadowCasters": 0,
+        "visibleTriangles": 5832
+      },
+      {
+        "name": "wildflowers-1",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 127,
+        "shadowCasters": 0,
+        "visibleTriangles": 6858
+      },
+      {
+        "name": "wildflowers-2",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 125,
+        "shadowCasters": 0,
+        "visibleTriangles": 6750
+      },
+      {
+        "name": "boulders-0",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 13,
+        "shadowCasters": 1,
+        "visibleTriangles": 1404
+      },
+      {
+        "name": "boulders-1",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 14,
+        "shadowCasters": 1,
+        "visibleTriangles": 1512
+      },
+      {
+        "name": "boulders-2",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 19,
+        "shadowCasters": 1,
+        "visibleTriangles": 2052
+      },
+      {
+        "name": "mirror-pool-reeds",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 49,
+        "shadowCasters": 1,
+        "visibleTriangles": 1176
+      },
+      {
+        "name": "wetland-reeds",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 680,
+        "shadowCasters": 1,
+        "visibleTriangles": 66640
+      },
+      {
+        "name": "wetland-sedge",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 3600,
+        "shadowCasters": 0,
+        "visibleTriangles": 10800
+      },
+      {
+        "name": "waystation-plaza",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 72
+      },
+      {
+        "name": "Mesh#26",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 160
+      },
+      {
+        "name": "Mesh#27",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 160
+      },
+      {
+        "name": "npc-artisan",
+        "meshes": 24,
+        "visibleMeshes": 0,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 0
+      },
+      {
+        "name": "npc-ranger",
+        "meshes": 24,
+        "visibleMeshes": 0,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 0
+      },
+      {
+        "name": "npc-keeper",
+        "meshes": 23,
+        "visibleMeshes": 0,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 0
+      },
+      {
+        "name": "HemisphereLight#5",
+        "meshes": 0,
+        "visibleMeshes": 0,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 0
+      },
+      {
+        "name": "DirectionalLight#6",
+        "meshes": 0,
+        "visibleMeshes": 0,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 0
+      },
+      {
+        "name": "Object3D#7",
+        "meshes": 0,
+        "visibleMeshes": 0,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 0
+      },
+      {
+        "name": "DirectionalLight#8",
+        "meshes": 0,
+        "visibleMeshes": 0,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 0
+      },
+      {
+        "name": "Points#11",
+        "meshes": 0,
+        "visibleMeshes": 0,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 0
+      },
+      {
+        "name": "wetland-ferry-lamp-glow",
+        "meshes": 0,
+        "visibleMeshes": 0,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 0
+      },
+      {
+        "name": "life-stations",
+        "meshes": 0,
+        "visibleMeshes": 0,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 0
+      }
+    ],
+    "totals": {
+      "meshes": 570,
+      "visibleMeshes": 366,
+      "shadowCasters": 221,
+      "visibleTriangles": 358650,
+      "materials": 205,
+      "geometries": 542,
+      "textures": 4
+    }
+  },
+  "outlineBudgets": {
+    "phase04cBaseline": {
+      "idleOverview": {
+        "drawCalls": 836,
+        "triangles": 673486
+      },
+      "wetlandTraversal": {
+        "drawCalls": 282,
+        "triangles": 299134
+      },
+      "wetlandCombat": {
+        "drawCalls": 776,
+        "triangles": 737892
+      },
+      "note": "Phase 04-C final headed 1080p measurement (docs/evidence/phase04c-perf-after.json)."
+    },
+    "phase04aObservedBaseline": {
+      "idleOverview": {
+        "drawCalls": 833,
+        "triangles": 870598
+      },
+      "wetlandTraversal": {
+        "drawCalls": 216,
+        "triangles": 338266
+      },
+      "note": "Phase 04-A final headed 1080p measurement (docs/evidence/phase04a-perf-after.json)."
+    },
+    "phase04UpperLimits": {
+      "drawCalls": 933,
+      "triangles": 878000
+    },
+    "observedIdleOverview": {
+      "drawCalls": 742,
+      "triangles": 649516
+    },
+    "observedWetlandTraversal": {
+      "drawCalls": 205,
+      "triangles": 387192
+    },
+    "observedWetlandCombat": {
+      "drawCalls": 629,
+      "triangles": 853696
+    },
+    "observedOldCampCombat": {
+      "drawCalls": 241,
+      "triangles": 353470
+    },
+    "idleWithinBudget": true,
+    "wetlandWithinBudget": true,
+    "wetlandCombatWithinBudget": true,
+    "allRequiredBudgetsPassed": true
+  },
+  "longRunTimeline": [
+    {
+      "atSeconds": 2.1,
+      "heapMb": 36.05,
+      "fps": 177,
+      "frameMsAvg": 5.67,
+      "frameMsP95": 8.4,
+      "cpuFrameMsAvg": 4.5,
+      "drawCalls": 682,
+      "triangles": 858630,
+      "worldMinute": 1001,
+      "worldDay": 1,
+      "phase": "day",
+      "combatPhase": "attack",
+      "playerHp": 120,
+      "wetlandAlive": 3,
+      "npcsMoving": 0
+    },
+    {
+      "atSeconds": 4.1,
+      "heapMb": 38.61,
+      "fps": 195.5,
+      "frameMsAvg": 5.17,
+      "frameMsP95": 8.4,
+      "cpuFrameMsAvg": 4.02,
+      "drawCalls": 601,
+      "triangles": 850460,
+      "worldMinute": 1021,
+      "worldDay": 1,
+      "phase": "dusk",
+      "combatPhase": "attack",
+      "playerHp": 113,
+      "wetlandAlive": 3,
+      "npcsMoving": 2
+    },
+    {
+      "atSeconds": 6.2,
+      "heapMb": 34.56,
+      "fps": 198.7,
+      "frameMsAvg": 4.71,
+      "frameMsP95": 8.3,
+      "cpuFrameMsAvg": 3.64,
+      "drawCalls": 607,
+      "triangles": 851370,
+      "worldMinute": 1042,
+      "worldDay": 1,
+      "phase": "dusk",
+      "combatPhase": "idle",
+      "playerHp": 113,
+      "wetlandAlive": 3,
+      "npcsMoving": 2
+    },
+    {
+      "atSeconds": 8.2,
+      "heapMb": 46.96,
+      "fps": 202.4,
+      "frameMsAvg": 4.77,
+      "frameMsP95": 8.4,
+      "cpuFrameMsAvg": 3.52,
+      "drawCalls": 659,
+      "triangles": 857200,
+      "worldMinute": 1062,
+      "worldDay": 1,
+      "phase": "dusk",
+      "combatPhase": "idle",
+      "playerHp": 120,
+      "wetlandAlive": 4,
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 10.2,
+      "heapMb": 45.53,
+      "fps": 207.8,
+      "frameMsAvg": 4.47,
+      "frameMsP95": 8.3,
+      "cpuFrameMsAvg": 3.26,
+      "drawCalls": 623,
+      "triangles": 852644,
+      "worldMinute": 1082,
+      "worldDay": 1,
+      "phase": "dusk",
+      "combatPhase": "idle",
+      "playerHp": 113,
+      "wetlandAlive": 2,
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 12.2,
+      "heapMb": 38.17,
+      "fps": 211.5,
+      "frameMsAvg": 4.41,
+      "frameMsP95": 8.2,
+      "cpuFrameMsAvg": 2.94,
+      "drawCalls": 548,
+      "triangles": 844878,
+      "worldMinute": 1102,
+      "worldDay": 1,
+      "phase": "dusk",
+      "combatPhase": "attack",
+      "playerHp": 113,
+      "wetlandAlive": 2,
+      "npcsMoving": 0
+    },
+    {
+      "atSeconds": 14.3,
+      "heapMb": 38.58,
+      "fps": 215.3,
+      "frameMsAvg": 4.2,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 2.67,
+      "drawCalls": 576,
+      "triangles": 848692,
+      "worldMinute": 1123,
+      "worldDay": 1,
+      "phase": "dusk",
+      "combatPhase": "dodge",
+      "playerHp": 106,
+      "wetlandAlive": 2,
+      "npcsMoving": 0
+    },
+    {
+      "atSeconds": 16.3,
+      "heapMb": 37.53,
+      "fps": 217.7,
+      "frameMsAvg": 4.24,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 2.8,
+      "drawCalls": 698,
+      "triangles": 860924,
+      "worldMinute": 1144,
+      "worldDay": 1,
+      "phase": "dusk",
+      "combatPhase": "idle",
+      "playerHp": 110,
+      "wetlandAlive": 4,
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 18.4,
+      "heapMb": 42.16,
+      "fps": 219.5,
+      "frameMsAvg": 4.3,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 2.98,
+      "drawCalls": 635,
+      "triangles": 855012,
+      "worldMinute": 1164,
+      "worldDay": 1,
+      "phase": "dusk",
+      "combatPhase": "idle",
+      "playerHp": 103,
+      "wetlandAlive": 3,
+      "npcsMoving": 0
+    },
+    {
+      "atSeconds": 20.4,
+      "heapMb": 34.46,
+      "fps": 221.5,
+      "frameMsAvg": 4.21,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 2.96,
+      "drawCalls": 581,
+      "triangles": 849070,
+      "worldMinute": 1185,
+      "worldDay": 1,
+      "phase": "night",
+      "combatPhase": "idle",
+      "playerHp": 103,
+      "wetlandAlive": 3,
+      "npcsMoving": 3
+    },
+    {
+      "atSeconds": 22.5,
+      "heapMb": 43.85,
+      "fps": 220.3,
+      "frameMsAvg": 4.6,
+      "frameMsP95": 8.4,
+      "cpuFrameMsAvg": 3.42,
+      "drawCalls": 598,
+      "triangles": 850788,
+      "worldMinute": 1205,
+      "worldDay": 1,
+      "phase": "night",
+      "combatPhase": "attack",
+      "playerHp": 120,
+      "wetlandAlive": 3,
+      "npcsMoving": 2
+    },
+    {
+      "atSeconds": 24.5,
+      "heapMb": 50.9,
+      "fps": 220.5,
+      "frameMsAvg": 4.56,
+      "frameMsP95": 8.3,
+      "cpuFrameMsAvg": 3.28,
+      "drawCalls": 610,
+      "triangles": 852260,
+      "worldMinute": 1225,
+      "worldDay": 1,
+      "phase": "night",
+      "combatPhase": "hurt",
+      "playerHp": 113,
+      "wetlandAlive": 2,
+      "npcsMoving": 2
+    },
+    {
+      "atSeconds": 26.5,
+      "heapMb": 38.36,
+      "fps": 220.9,
+      "frameMsAvg": 4.45,
+      "frameMsP95": 8.3,
+      "cpuFrameMsAvg": 3.04,
+      "drawCalls": 545,
+      "triangles": 845920,
+      "worldMinute": 1246,
+      "worldDay": 1,
+      "phase": "night",
+      "combatPhase": "attack",
+      "playerHp": 113,
+      "wetlandAlive": 2,
+      "npcsMoving": 2
+    },
+    {
+      "atSeconds": 28.6,
+      "heapMb": 46.21,
+      "fps": 222.2,
+      "frameMsAvg": 4.33,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 2.81,
+      "drawCalls": 544,
+      "triangles": 845596,
+      "worldMinute": 1266,
+      "worldDay": 1,
+      "phase": "night",
+      "combatPhase": "attack",
+      "playerHp": 106,
+      "wetlandAlive": 2,
+      "npcsMoving": 2
+    },
+    {
+      "atSeconds": 30.6,
+      "heapMb": 34.19,
+      "fps": 222.9,
+      "frameMsAvg": 4.26,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 2.84,
+      "drawCalls": 578,
+      "triangles": 849156,
+      "worldMinute": 1286,
+      "worldDay": 1,
+      "phase": "night",
+      "combatPhase": "idle",
+      "playerHp": 120,
+      "wetlandAlive": 3,
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 33,
+      "heapMb": 33.97,
+      "fps": 223.4,
+      "frameMsAvg": 4.37,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 2.66,
+      "drawCalls": 577,
+      "triangles": 849154,
+      "worldMinute": 286,
+      "worldDay": 2,
+      "phase": "night",
+      "combatPhase": "attack",
+      "playerHp": 120,
+      "wetlandAlive": 3,
+      "npcsMoving": 0
+    },
+    {
+      "atSeconds": 35.1,
+      "heapMb": 37.4,
+      "fps": 221.6,
+      "frameMsAvg": 4.92,
+      "frameMsP95": 8.4,
+      "cpuFrameMsAvg": 3.55,
+      "drawCalls": 547,
+      "triangles": 846004,
+      "worldMinute": 307,
+      "worldDay": 2,
+      "phase": "dawn",
+      "combatPhase": "idle",
+      "playerHp": 122,
+      "wetlandAlive": 2,
+      "npcsMoving": 3
+    },
+    {
+      "atSeconds": 37.1,
+      "heapMb": 38.41,
+      "fps": 222.1,
+      "frameMsAvg": 4.32,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 3.18,
+      "drawCalls": 532,
+      "triangles": 830548,
+      "worldMinute": 327,
+      "worldDay": 2,
+      "phase": "dawn",
+      "combatPhase": "attack",
+      "playerHp": 122,
+      "wetlandAlive": 2,
+      "npcsMoving": 3
+    },
+    {
+      "atSeconds": 39.2,
+      "heapMb": 33.2,
+      "fps": 220.8,
+      "frameMsAvg": 4.84,
+      "frameMsP95": 8.4,
+      "cpuFrameMsAvg": 3.72,
+      "drawCalls": 553,
+      "triangles": 846590,
+      "worldMinute": 348,
+      "worldDay": 2,
+      "phase": "dawn",
+      "combatPhase": "idle",
+      "playerHp": 120,
+      "wetlandAlive": 3,
+      "npcsMoving": 3
+    },
+    {
+      "atSeconds": 41.2,
+      "heapMb": 54.47,
+      "fps": 221.4,
+      "frameMsAvg": 4.44,
+      "frameMsP95": 8.3,
+      "cpuFrameMsAvg": 3.32,
+      "drawCalls": 612,
+      "triangles": 852798,
+      "worldMinute": 368,
+      "worldDay": 2,
+      "phase": "dawn",
+      "combatPhase": "attack",
+      "playerHp": 120,
+      "wetlandAlive": 3,
+      "npcsMoving": 3
+    },
+    {
+      "atSeconds": 43.3,
+      "heapMb": 41.45,
+      "fps": 221.2,
+      "frameMsAvg": 4.56,
+      "frameMsP95": 8.3,
+      "cpuFrameMsAvg": 3.43,
+      "drawCalls": 611,
+      "triangles": 852460,
+      "worldMinute": 389,
+      "worldDay": 2,
+      "phase": "dawn",
+      "combatPhase": "attack",
+      "playerHp": 120,
+      "wetlandAlive": 3,
+      "npcsMoving": 2
+    },
+    {
+      "atSeconds": 45.3,
+      "heapMb": 28.96,
+      "fps": 221.2,
+      "frameMsAvg": 4.64,
+      "frameMsP95": 8.4,
+      "cpuFrameMsAvg": 3.47,
+      "drawCalls": 788,
+      "triangles": 870726,
+      "worldMinute": 409,
+      "worldDay": 2,
+      "phase": "dawn",
+      "combatPhase": "attack",
+      "playerHp": 120,
+      "wetlandAlive": 4,
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 47.4,
+      "heapMb": 50.83,
+      "fps": 221.9,
+      "frameMsAvg": 4.26,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 2.97,
+      "drawCalls": 604,
+      "triangles": 851742,
+      "worldMinute": 429,
+      "worldDay": 2,
+      "phase": "day",
+      "combatPhase": "idle",
+      "playerHp": 120,
+      "wetlandAlive": 3,
+      "npcsMoving": 2
+    },
+    {
+      "atSeconds": 49.4,
+      "heapMb": 40.97,
+      "fps": 222.6,
+      "frameMsAvg": 4.17,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 2.85,
+      "drawCalls": 598,
+      "triangles": 850914,
+      "worldMinute": 450,
+      "worldDay": 2,
+      "phase": "day",
+      "combatPhase": "attack",
+      "playerHp": 113,
+      "wetlandAlive": 2,
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 51.4,
+      "heapMb": 43.06,
+      "fps": 222.9,
+      "frameMsAvg": 4.33,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 2.84,
+      "drawCalls": 564,
+      "triangles": 848390,
+      "worldMinute": 470,
+      "worldDay": 2,
+      "phase": "day",
+      "combatPhase": "attack",
+      "playerHp": 113,
+      "wetlandAlive": 2,
+      "npcsMoving": 2
+    },
+    {
+      "atSeconds": 53.5,
+      "heapMb": 47.14,
+      "fps": 223.5,
+      "frameMsAvg": 4.2,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 2.57,
+      "drawCalls": 602,
+      "triangles": 851298,
+      "worldMinute": 491,
+      "worldDay": 2,
+      "phase": "day",
+      "combatPhase": "attack",
+      "playerHp": 120,
+      "wetlandAlive": 3,
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 55.5,
+      "heapMb": 48.44,
+      "fps": 223.9,
+      "frameMsAvg": 4.23,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 3.03,
+      "drawCalls": 597,
+      "triangles": 850598,
+      "worldMinute": 511,
+      "worldDay": 2,
+      "phase": "day",
+      "combatPhase": "attack",
+      "playerHp": 120,
+      "wetlandAlive": 3,
+      "npcsMoving": 0
+    },
+    {
+      "atSeconds": 57.6,
+      "heapMb": 40.2,
+      "fps": 224,
+      "frameMsAvg": 4.41,
+      "frameMsP95": 8.3,
+      "cpuFrameMsAvg": 3.22,
+      "drawCalls": 544,
+      "triangles": 845116,
+      "worldMinute": 532,
+      "worldDay": 2,
+      "phase": "day",
+      "combatPhase": "idle",
+      "playerHp": 120,
+      "wetlandAlive": 2,
+      "npcsMoving": 0
+    },
+    {
+      "atSeconds": 59.6,
+      "heapMb": 55.7,
+      "fps": 224.1,
+      "frameMsAvg": 4.37,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 3.16,
+      "drawCalls": 552,
+      "triangles": 846740,
+      "worldMinute": 552,
+      "worldDay": 2,
+      "phase": "day",
+      "combatPhase": "idle",
+      "playerHp": 113,
+      "wetlandAlive": 2,
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 61.6,
+      "heapMb": 43.33,
+      "fps": 222.8,
+      "frameMsAvg": 5.06,
+      "frameMsP95": 8.4,
+      "cpuFrameMsAvg": 3.88,
+      "drawCalls": 661,
+      "triangles": 857408,
+      "worldMinute": 572,
+      "worldDay": 2,
+      "phase": "day",
+      "combatPhase": "attack",
+      "playerHp": 120,
+      "wetlandAlive": 3,
+      "npcsMoving": 0
+    },
+    {
+      "atSeconds": 63.7,
+      "heapMb": 35.8,
+      "fps": 222.7,
+      "frameMsAvg": 4.62,
+      "frameMsP95": 8.3,
+      "cpuFrameMsAvg": 3.49,
+      "drawCalls": 599,
+      "triangles": 851152,
+      "worldMinute": 593,
+      "worldDay": 2,
+      "phase": "day",
+      "combatPhase": "dodge",
+      "playerHp": 120,
+      "wetlandAlive": 2,
+      "npcsMoving": 0
+    },
+    {
+      "atSeconds": 65.7,
+      "heapMb": 47.38,
+      "fps": 222.6,
+      "frameMsAvg": 4.54,
+      "frameMsP95": 8.3,
+      "cpuFrameMsAvg": 3.45,
+      "drawCalls": 583,
+      "triangles": 849540,
+      "worldMinute": 613,
+      "worldDay": 2,
+      "phase": "day",
+      "combatPhase": "attack",
+      "playerHp": 120,
+      "wetlandAlive": 2,
+      "npcsMoving": 0
+    },
+    {
+      "atSeconds": 67.8,
+      "heapMb": 36.98,
+      "fps": 221.7,
+      "frameMsAvg": 4.97,
+      "frameMsP95": 8.4,
+      "cpuFrameMsAvg": 3.92,
+      "drawCalls": 642,
+      "triangles": 855868,
+      "worldMinute": 634,
+      "worldDay": 2,
+      "phase": "day",
+      "combatPhase": "attack",
+      "playerHp": 120,
+      "wetlandAlive": 4,
+      "npcsMoving": 0
+    },
+    {
+      "atSeconds": 69.9,
+      "heapMb": 39.99,
+      "fps": 221.1,
+      "frameMsAvg": 4.98,
+      "frameMsP95": 8.4,
+      "cpuFrameMsAvg": 3.87,
+      "drawCalls": 538,
+      "triangles": 844828,
+      "worldMinute": 655,
+      "worldDay": 2,
+      "phase": "day",
+      "combatPhase": "hurt",
+      "playerHp": 113,
+      "wetlandAlive": 2,
+      "npcsMoving": 0
+    },
+    {
+      "atSeconds": 71.9,
+      "heapMb": 45.91,
+      "fps": 220.9,
+      "frameMsAvg": 4.64,
+      "frameMsP95": 8.3,
+      "cpuFrameMsAvg": 3.5,
+      "drawCalls": 534,
+      "triangles": 844348,
+      "worldMinute": 675,
+      "worldDay": 2,
+      "phase": "day",
+      "combatPhase": "attack",
+      "playerHp": 113,
+      "wetlandAlive": 2,
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 73.9,
+      "heapMb": 31.28,
+      "fps": 221,
+      "frameMsAvg": 4.68,
+      "frameMsP95": 8.3,
+      "cpuFrameMsAvg": 3.57,
+      "drawCalls": 537,
+      "triangles": 844700,
+      "worldMinute": 695,
+      "worldDay": 2,
+      "phase": "day",
+      "combatPhase": "attack",
+      "playerHp": 106,
+      "wetlandAlive": 2,
+      "npcsMoving": 0
+    },
+    {
+      "atSeconds": 76,
+      "heapMb": 32.81,
+      "fps": 220.5,
+      "frameMsAvg": 4.77,
+      "frameMsP95": 8.4,
+      "cpuFrameMsAvg": 3.66,
+      "drawCalls": 641,
+      "triangles": 854592,
+      "worldMinute": 716,
+      "worldDay": 2,
+      "phase": "day",
+      "combatPhase": "attack",
+      "playerHp": 120,
+      "wetlandAlive": 4,
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 78,
+      "heapMb": 32.76,
+      "fps": 220.5,
+      "frameMsAvg": 4.74,
+      "frameMsP95": 8.4,
+      "cpuFrameMsAvg": 3.85,
+      "drawCalls": 644,
+      "triangles": 855026,
+      "worldMinute": 736,
+      "worldDay": 2,
+      "phase": "day",
+      "combatPhase": "attack",
+      "playerHp": 120,
+      "wetlandAlive": 4,
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 80.1,
+      "heapMb": 30.73,
+      "fps": 220.4,
+      "frameMsAvg": 4.54,
+      "frameMsP95": 8.3,
+      "cpuFrameMsAvg": 3.49,
+      "drawCalls": 585,
+      "triangles": 847724,
+      "worldMinute": 757,
+      "worldDay": 2,
+      "phase": "day",
+      "combatPhase": "idle",
+      "playerHp": 110,
+      "wetlandAlive": 3,
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 82.1,
+      "heapMb": 34.97,
+      "fps": 220.3,
+      "frameMsAvg": 4.51,
+      "frameMsP95": 8.3,
+      "cpuFrameMsAvg": 3.49,
+      "drawCalls": 609,
+      "triangles": 852324,
+      "worldMinute": 777,
+      "worldDay": 2,
+      "phase": "day",
+      "combatPhase": "idle",
+      "playerHp": 120,
+      "wetlandAlive": 4,
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 84.1,
+      "heapMb": 35.22,
+      "fps": 219.7,
+      "frameMsAvg": 4.95,
+      "frameMsP95": 8.4,
+      "cpuFrameMsAvg": 3.88,
+      "drawCalls": 643,
+      "triangles": 855466,
+      "worldMinute": 797,
+      "worldDay": 2,
+      "phase": "day",
+      "combatPhase": "attack",
+      "playerHp": 120,
+      "wetlandAlive": 3,
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 86.2,
+      "heapMb": 36.27,
+      "fps": 219.8,
+      "frameMsAvg": 4.47,
+      "frameMsP95": 8.3,
+      "cpuFrameMsAvg": 3.39,
+      "drawCalls": 580,
+      "triangles": 848732,
+      "worldMinute": 818,
+      "worldDay": 2,
+      "phase": "day",
+      "combatPhase": "attack",
+      "playerHp": 113,
+      "wetlandAlive": 3,
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 88.3,
+      "heapMb": 49.71,
+      "fps": 219.7,
+      "frameMsAvg": 4.65,
+      "frameMsP95": 8.3,
+      "cpuFrameMsAvg": 3.72,
+      "drawCalls": 589,
+      "triangles": 850064,
+      "worldMinute": 839,
+      "worldDay": 2,
+      "phase": "day",
+      "combatPhase": "attack",
+      "playerHp": 113,
+      "wetlandAlive": 2,
+      "npcsMoving": 0
+    },
+    {
+      "atSeconds": 90.3,
+      "heapMb": 56.57,
+      "fps": 219.8,
+      "frameMsAvg": 4.44,
+      "frameMsP95": 8.3,
+      "cpuFrameMsAvg": 3.38,
+      "drawCalls": 639,
+      "triangles": 854568,
+      "worldMinute": 859,
+      "worldDay": 2,
+      "phase": "day",
+      "combatPhase": "attack",
+      "playerHp": 120,
+      "wetlandAlive": 4,
+      "npcsMoving": 0
+    },
+    {
+      "atSeconds": 92.4,
+      "heapMb": 31.58,
+      "fps": 219.8,
+      "frameMsAvg": 4.46,
+      "frameMsP95": 8.3,
+      "cpuFrameMsAvg": 3.51,
+      "drawCalls": 643,
+      "triangles": 854928,
+      "worldMinute": 880,
+      "worldDay": 2,
+      "phase": "day",
+      "combatPhase": "idle",
+      "playerHp": 120,
+      "wetlandAlive": 4,
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 94.4,
+      "heapMb": 37.05,
+      "fps": 219,
+      "frameMsAvg": 5.16,
+      "frameMsP95": 8.4,
+      "cpuFrameMsAvg": 4.01,
+      "drawCalls": 583,
+      "triangles": 849336,
+      "worldMinute": 900,
+      "worldDay": 2,
+      "phase": "day",
+      "combatPhase": "attack",
+      "playerHp": 120,
+      "wetlandAlive": 2,
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 96.5,
+      "heapMb": 46.96,
+      "fps": 219.2,
+      "frameMsAvg": 4.56,
+      "frameMsP95": 8.3,
+      "cpuFrameMsAvg": 3.44,
+      "drawCalls": 642,
+      "triangles": 856064,
+      "worldMinute": 921,
+      "worldDay": 2,
+      "phase": "day",
+      "combatPhase": "attack",
+      "playerHp": 120,
+      "wetlandAlive": 4,
+      "npcsMoving": 0
+    },
+    {
+      "atSeconds": 98.6,
+      "heapMb": 32.88,
+      "fps": 219.2,
+      "frameMsAvg": 4.53,
+      "frameMsP95": 8.3,
+      "cpuFrameMsAvg": 3.45,
+      "drawCalls": 669,
+      "triangles": 858474,
+      "worldMinute": 942,
+      "worldDay": 2,
+      "phase": "day",
+      "combatPhase": "attack",
+      "playerHp": 120,
+      "wetlandAlive": 3,
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 100.6,
+      "heapMb": 38.66,
+      "fps": 219.2,
+      "frameMsAvg": 4.6,
+      "frameMsP95": 8.3,
+      "cpuFrameMsAvg": 3.5,
+      "drawCalls": 568,
+      "triangles": 848528,
+      "worldMinute": 962,
+      "worldDay": 2,
+      "phase": "day",
+      "combatPhase": "dodge",
+      "playerHp": 120,
+      "wetlandAlive": 2,
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 102.7,
+      "heapMb": 31.71,
+      "fps": 219.2,
+      "frameMsAvg": 4.53,
+      "frameMsP95": 8.3,
+      "cpuFrameMsAvg": 3.57,
+      "drawCalls": 599,
+      "triangles": 851000,
+      "worldMinute": 983,
+      "worldDay": 2,
+      "phase": "day",
+      "combatPhase": "idle",
+      "playerHp": 120,
+      "wetlandAlive": 2,
+      "npcsMoving": 0
+    },
+    {
+      "atSeconds": 104.8,
+      "heapMb": 34.65,
+      "fps": 219.3,
+      "frameMsAvg": 4.56,
+      "frameMsP95": 8.3,
+      "cpuFrameMsAvg": 3.46,
+      "drawCalls": 691,
+      "triangles": 860344,
+      "worldMinute": 1004,
+      "worldDay": 2,
+      "phase": "day",
+      "combatPhase": "idle",
+      "playerHp": 120,
+      "wetlandAlive": 4,
+      "npcsMoving": 0
+    },
+    {
+      "atSeconds": 106.8,
+      "heapMb": 51.86,
+      "fps": 219.5,
+      "frameMsAvg": 4.31,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 3.11,
+      "drawCalls": 603,
+      "triangles": 851840,
+      "worldMinute": 1024,
+      "worldDay": 2,
+      "phase": "dusk",
+      "combatPhase": "attack",
+      "playerHp": 120,
+      "wetlandAlive": 3,
+      "npcsMoving": 2
+    },
+    {
+      "atSeconds": 108.9,
+      "heapMb": 33.36,
+      "fps": 219.8,
+      "frameMsAvg": 4.26,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 2.93,
+      "drawCalls": 562,
+      "triangles": 846846,
+      "worldMinute": 1045,
+      "worldDay": 2,
+      "phase": "dusk",
+      "combatPhase": "attack",
+      "playerHp": 120,
+      "wetlandAlive": 2,
+      "npcsMoving": 2
+    },
+    {
+      "atSeconds": 110.9,
+      "heapMb": 46.36,
+      "fps": 220,
+      "frameMsAvg": 4.38,
+      "frameMsP95": 4.4,
+      "cpuFrameMsAvg": 3.14,
+      "drawCalls": 658,
+      "triangles": 855796,
+      "worldMinute": 1065,
+      "worldDay": 2,
+      "phase": "dusk",
+      "combatPhase": "attack",
+      "playerHp": 120,
+      "wetlandAlive": 4,
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 113,
+      "heapMb": 39.54,
+      "fps": 220.3,
+      "frameMsAvg": 4.29,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 2.87,
+      "drawCalls": 598,
+      "triangles": 849760,
+      "worldMinute": 1086,
+      "worldDay": 2,
+      "phase": "dusk",
+      "combatPhase": "attack",
+      "playerHp": 120,
+      "wetlandAlive": 3,
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 115,
+      "heapMb": 49.46,
+      "fps": 220.6,
+      "frameMsAvg": 4.18,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 2.64,
+      "drawCalls": 566,
+      "triangles": 847204,
+      "worldMinute": 1106,
+      "worldDay": 2,
+      "phase": "dusk",
+      "combatPhase": "idle",
+      "playerHp": 120,
+      "wetlandAlive": 2,
+      "npcsMoving": 0
+    },
+    {
+      "atSeconds": 117.1,
+      "heapMb": 32.29,
+      "fps": 220.9,
+      "frameMsAvg": 4.2,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 2.84,
+      "drawCalls": 568,
+      "triangles": 847880,
+      "worldMinute": 1127,
+      "worldDay": 2,
+      "phase": "dusk",
+      "combatPhase": "hurt",
+      "playerHp": 113,
+      "wetlandAlive": 2,
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 119.1,
+      "heapMb": 28.12,
+      "fps": 221,
+      "frameMsAvg": 4.35,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 3.16,
+      "drawCalls": 682,
+      "triangles": 859764,
+      "worldMinute": 1147,
+      "worldDay": 2,
+      "phase": "dusk",
+      "combatPhase": "attack",
+      "playerHp": 120,
+      "wetlandAlive": 4,
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 121.1,
+      "heapMb": 47.65,
+      "fps": 221.3,
+      "frameMsAvg": 4.22,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 3.03,
+      "drawCalls": 678,
+      "triangles": 858694,
+      "worldMinute": 1167,
+      "worldDay": 2,
+      "phase": "dusk",
+      "combatPhase": "attack",
+      "playerHp": 120,
+      "wetlandAlive": 4,
+      "npcsMoving": 0
+    },
+    {
+      "atSeconds": 123.2,
+      "heapMb": 36.45,
+      "fps": 221.5,
+      "frameMsAvg": 4.31,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 3.31,
+      "drawCalls": 606,
+      "triangles": 851628,
+      "worldMinute": 1188,
+      "worldDay": 2,
+      "phase": "night",
+      "combatPhase": "attack",
+      "playerHp": 120,
+      "wetlandAlive": 2,
+      "npcsMoving": 3
+    },
+    {
+      "atSeconds": 125.2,
+      "heapMb": 47.07,
+      "fps": 221.7,
+      "frameMsAvg": 4.3,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 3.03,
+      "drawCalls": 762,
+      "triangles": 867434,
+      "worldMinute": 1208,
+      "worldDay": 2,
+      "phase": "night",
+      "combatPhase": "attack",
+      "playerHp": 120,
+      "wetlandAlive": 4,
+      "npcsMoving": 2
+    },
+    {
+      "atSeconds": 127.3,
+      "heapMb": 33.51,
+      "fps": 221.9,
+      "frameMsAvg": 4.24,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 2.99,
+      "drawCalls": 593,
+      "triangles": 850270,
+      "worldMinute": 1229,
+      "worldDay": 2,
+      "phase": "night",
+      "combatPhase": "idle",
+      "playerHp": 120,
+      "wetlandAlive": 3,
+      "npcsMoving": 2
+    },
+    {
+      "atSeconds": 129.3,
+      "heapMb": 42.51,
+      "fps": 222,
+      "frameMsAvg": 4.31,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 2.93,
+      "drawCalls": 547,
+      "triangles": 845944,
+      "worldMinute": 1249,
+      "worldDay": 2,
+      "phase": "night",
+      "combatPhase": "attack",
+      "playerHp": 120,
+      "wetlandAlive": 2,
+      "npcsMoving": 2
+    },
+    {
+      "atSeconds": 131.3,
+      "heapMb": 47.68,
+      "fps": 222.3,
+      "frameMsAvg": 4.17,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 2.69,
+      "drawCalls": 541,
+      "triangles": 845252,
+      "worldMinute": 1269,
+      "worldDay": 2,
+      "phase": "night",
+      "combatPhase": "attack",
+      "playerHp": 120,
+      "wetlandAlive": 2,
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 133.4,
+      "heapMb": 39.57,
+      "fps": 222.5,
+      "frameMsAvg": 4.22,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 3.02,
+      "drawCalls": 603,
+      "triangles": 850928,
+      "worldMinute": 1290,
+      "worldDay": 2,
+      "phase": "night",
+      "combatPhase": "attack",
+      "playerHp": 120,
+      "wetlandAlive": 3,
+      "npcsMoving": 0
+    },
+    {
+      "atSeconds": 135.4,
+      "heapMb": 33.98,
+      "fps": 222.5,
+      "frameMsAvg": 4.47,
+      "frameMsP95": 8.3,
+      "cpuFrameMsAvg": 3.12,
+      "drawCalls": 605,
+      "triangles": 851796,
+      "worldMinute": 1310,
+      "worldDay": 2,
+      "phase": "night",
+      "combatPhase": "attack",
+      "playerHp": 120,
+      "wetlandAlive": 3,
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 137.4,
+      "heapMb": 50.44,
+      "fps": 222.5,
+      "frameMsAvg": 4.6,
+      "frameMsP95": 8.3,
+      "cpuFrameMsAvg": 3.23,
+      "drawCalls": 517,
+      "triangles": 843310,
+      "worldMinute": 1330,
+      "worldDay": 2,
+      "phase": "night",
+      "combatPhase": "attack",
+      "playerHp": 120,
+      "wetlandAlive": 2,
+      "npcsMoving": 0
+    },
+    {
+      "atSeconds": 139.5,
+      "heapMb": 37.19,
+      "fps": 222.7,
+      "frameMsAvg": 4.25,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 2.72,
+      "drawCalls": 526,
+      "triangles": 843446,
+      "worldMinute": 1351,
+      "worldDay": 2,
+      "phase": "night",
+      "combatPhase": "idle",
+      "playerHp": 113,
+      "wetlandAlive": 2,
+      "npcsMoving": 0
+    },
+    {
+      "atSeconds": 141.6,
+      "heapMb": 35.96,
+      "fps": 222.9,
+      "frameMsAvg": 4.27,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 2.9,
+      "drawCalls": 586,
+      "triangles": 849356,
+      "worldMinute": 1372,
+      "worldDay": 2,
+      "phase": "night",
+      "combatPhase": "attack",
+      "playerHp": 120,
+      "wetlandAlive": 3,
+      "npcsMoving": 0
+    },
+    {
+      "atSeconds": 143.7,
+      "heapMb": 30.61,
+      "fps": 223.1,
+      "frameMsAvg": 4.23,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 2.73,
+      "drawCalls": 573,
+      "triangles": 848476,
+      "worldMinute": 1393,
+      "worldDay": 2,
+      "phase": "night",
+      "combatPhase": "attack",
+      "playerHp": 113,
+      "wetlandAlive": 2,
+      "npcsMoving": 0
+    },
+    {
+      "atSeconds": 145.7,
+      "heapMb": 34.65,
+      "fps": 223.3,
+      "frameMsAvg": 4.17,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 2.75,
+      "drawCalls": 544,
+      "triangles": 845686,
+      "worldMinute": 1413,
+      "worldDay": 2,
+      "phase": "night",
+      "combatPhase": "attack",
+      "playerHp": 113,
+      "wetlandAlive": 2,
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 147.7,
+      "heapMb": 28.68,
+      "fps": 223.5,
+      "frameMsAvg": 4.24,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 3,
+      "drawCalls": 654,
+      "triangles": 857448,
+      "worldMinute": 1433,
+      "worldDay": 2,
+      "phase": "night",
+      "combatPhase": "attack",
+      "playerHp": 120,
+      "wetlandAlive": 4,
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 149.8,
+      "heapMb": 31.5,
+      "fps": 223.7,
+      "frameMsAvg": 4.21,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 2.74,
+      "drawCalls": 588,
+      "triangles": 850446,
+      "worldMinute": 14,
+      "worldDay": 3,
+      "phase": "night",
+      "combatPhase": "attack",
+      "playerHp": 120,
+      "wetlandAlive": 3,
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 151.8,
+      "heapMb": 51,
+      "fps": 223.9,
+      "frameMsAvg": 4.18,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 2.94,
+      "drawCalls": 583,
+      "triangles": 849328,
+      "worldMinute": 34,
+      "worldDay": 3,
+      "phase": "night",
+      "combatPhase": "idle",
+      "playerHp": 120,
+      "wetlandAlive": 3,
+      "npcsMoving": 0
+    },
+    {
+      "atSeconds": 153.8,
+      "heapMb": 31.32,
+      "fps": 223.9,
+      "frameMsAvg": 4.35,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 3.2,
+      "drawCalls": 535,
+      "triangles": 844746,
+      "worldMinute": 54,
+      "worldDay": 3,
+      "phase": "night",
+      "combatPhase": "attack",
+      "playerHp": 120,
+      "wetlandAlive": 2,
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 155.9,
+      "heapMb": 41.54,
+      "fps": 224.1,
+      "frameMsAvg": 4.23,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 3.05,
+      "drawCalls": 662,
+      "triangles": 857534,
+      "worldMinute": 75,
+      "worldDay": 3,
+      "phase": "night",
+      "combatPhase": "attack",
+      "playerHp": 120,
+      "wetlandAlive": 4,
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 157.9,
+      "heapMb": 46.51,
+      "fps": 224.1,
+      "frameMsAvg": 4.37,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 3.23,
+      "drawCalls": 591,
+      "triangles": 850076,
+      "worldMinute": 95,
+      "worldDay": 3,
+      "phase": "night",
+      "combatPhase": "attack",
+      "playerHp": 103,
+      "wetlandAlive": 2,
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 159.9,
+      "heapMb": 48.11,
+      "fps": 224.2,
+      "frameMsAvg": 4.4,
+      "frameMsP95": 8.3,
+      "cpuFrameMsAvg": 3.01,
+      "drawCalls": 529,
+      "triangles": 844106,
+      "worldMinute": 115,
+      "worldDay": 3,
+      "phase": "night",
+      "combatPhase": "attack",
+      "playerHp": 103,
+      "wetlandAlive": 2,
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 162,
+      "heapMb": 37.06,
+      "fps": 224.3,
+      "frameMsAvg": 4.22,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 2.84,
+      "drawCalls": 642,
+      "triangles": 855888,
+      "worldMinute": 136,
+      "worldDay": 3,
+      "phase": "night",
+      "combatPhase": "idle",
+      "playerHp": 120,
+      "wetlandAlive": 4,
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 164,
+      "heapMb": 56.19,
+      "fps": 224.5,
+      "frameMsAvg": 4.23,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 2.97,
+      "drawCalls": 607,
+      "triangles": 851952,
+      "worldMinute": 156,
+      "worldDay": 3,
+      "phase": "night",
+      "combatPhase": "hurt",
+      "playerHp": 113,
+      "wetlandAlive": 2,
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 166,
+      "heapMb": 46.98,
+      "fps": 224.6,
+      "frameMsAvg": 4.3,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 3.07,
+      "drawCalls": 522,
+      "triangles": 843212,
+      "worldMinute": 176,
+      "worldDay": 3,
+      "phase": "night",
+      "combatPhase": "idle",
+      "playerHp": 113,
+      "wetlandAlive": 2,
+      "npcsMoving": 0
+    },
+    {
+      "atSeconds": 168.1,
+      "heapMb": 53.56,
+      "fps": 224.7,
+      "frameMsAvg": 4.33,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 3.17,
+      "drawCalls": 547,
+      "triangles": 846228,
+      "worldMinute": 197,
+      "worldDay": 3,
+      "phase": "night",
+      "combatPhase": "hurt",
+      "playerHp": 106,
+      "wetlandAlive": 2,
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 170.1,
+      "heapMb": 43.81,
+      "fps": 224.8,
+      "frameMsAvg": 4.28,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 3.13,
+      "drawCalls": 642,
+      "triangles": 855248,
+      "worldMinute": 217,
+      "worldDay": 3,
+      "phase": "night",
+      "combatPhase": "attack",
+      "playerHp": 120,
+      "wetlandAlive": 4,
+      "npcsMoving": 0
+    },
+    {
+      "atSeconds": 172.1,
+      "heapMb": 41.08,
+      "fps": 224.8,
+      "frameMsAvg": 4.41,
+      "frameMsP95": 8.3,
+      "cpuFrameMsAvg": 3.44,
+      "drawCalls": 643,
+      "triangles": 855364,
+      "worldMinute": 237,
+      "worldDay": 3,
+      "phase": "night",
+      "combatPhase": "attack",
+      "playerHp": 120,
+      "wetlandAlive": 4,
+      "npcsMoving": 0
+    },
+    {
+      "atSeconds": 174.2,
+      "heapMb": 53.77,
+      "fps": 224.9,
+      "frameMsAvg": 4.27,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 3.13,
+      "drawCalls": 640,
+      "triangles": 854884,
+      "worldMinute": 258,
+      "worldDay": 3,
+      "phase": "night",
+      "combatPhase": "idle",
+      "playerHp": 110,
+      "wetlandAlive": 3,
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 176.2,
+      "heapMb": 32.83,
+      "fps": 225,
+      "frameMsAvg": 4.38,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 3.37,
+      "drawCalls": 624,
+      "triangles": 853904,
+      "worldMinute": 278,
+      "worldDay": 3,
+      "phase": "night",
+      "combatPhase": "idle",
+      "playerHp": 120,
+      "wetlandAlive": 4,
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 178.3,
+      "heapMb": 49.29,
+      "fps": 225.1,
+      "frameMsAvg": 4.24,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 3.01,
+      "drawCalls": 667,
+      "triangles": 857986,
+      "worldMinute": 299,
+      "worldDay": 3,
+      "phase": "night",
+      "combatPhase": "attack",
+      "playerHp": 110,
+      "wetlandAlive": 4,
+      "npcsMoving": 0
+    },
+    {
+      "atSeconds": 180.3,
+      "heapMb": 54.94,
+      "fps": 225.2,
+      "frameMsAvg": 4.26,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 3.09,
+      "drawCalls": 585,
+      "triangles": 849108,
+      "worldMinute": 319,
+      "worldDay": 3,
+      "phase": "dawn",
+      "combatPhase": "attack",
+      "playerHp": 103,
+      "wetlandAlive": 3,
+      "npcsMoving": 3
+    },
+    {
+      "atSeconds": 182.3,
+      "heapMb": 46.71,
+      "fps": 225.3,
+      "frameMsAvg": 4.26,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 3.15,
+      "drawCalls": 593,
+      "triangles": 850184,
+      "worldMinute": 339,
+      "worldDay": 3,
+      "phase": "dawn",
+      "combatPhase": "attack",
+      "playerHp": 103,
+      "wetlandAlive": 3,
+      "npcsMoving": 3
+    },
+    {
+      "atSeconds": 184.4,
+      "heapMb": 36.82,
+      "fps": 225.4,
+      "frameMsAvg": 4.26,
+      "frameMsP95": 4.3,
+      "cpuFrameMsAvg": 3,
+      "drawCalls": 674,
+      "triangles": 859016,
+      "worldMinute": 360,
+      "worldDay": 3,
+      "phase": "dawn",
+      "combatPhase": "idle",
+      "playerHp": 120,
+      "wetlandAlive": 4,
+      "npcsMoving": 3
+    }
+  ],
+  "longRunHeapSummary": {
+    "samples": 90,
+    "initialMb": 36.05,
+    "finalMb": 36.82,
+    "firstHalfMeanMb": 40.48,
+    "secondHalfMeanMb": 41.15,
+    "deltaMeanMb": 0.67,
+    "stageWindowMeans": {
+      "first30sMb": 40.85,
+      "seconds30to90Mb": 40.05,
+      "seconds90to150Mb": 38.95,
+      "last30sMb": 45.38
+    },
+    "last30sMinusInitialMb": 9.9,
+    "minMb": 28.12,
+    "maxMb": 56.57,
+    "gcDips": {
+      "thresholdMb": 0.25,
+      "count": 40,
+      "totalDropMb": 390.35,
+      "largestDropMb": 24.99,
+      "events": [
+        {
+          "atSeconds": 6.2,
+          "fromMb": 38.61,
+          "toMb": 34.56,
+          "dropMb": 4.05
+        },
+        {
+          "atSeconds": 10.2,
+          "fromMb": 46.96,
+          "toMb": 45.53,
+          "dropMb": 1.43
+        },
+        {
+          "atSeconds": 12.2,
+          "fromMb": 45.53,
+          "toMb": 38.17,
+          "dropMb": 7.36
+        },
+        {
+          "atSeconds": 16.3,
+          "fromMb": 38.58,
+          "toMb": 37.53,
+          "dropMb": 1.05
+        },
+        {
+          "atSeconds": 20.4,
+          "fromMb": 42.16,
+          "toMb": 34.46,
+          "dropMb": 7.7
+        },
+        {
+          "atSeconds": 26.5,
+          "fromMb": 50.9,
+          "toMb": 38.36,
+          "dropMb": 12.54
+        },
+        {
+          "atSeconds": 30.6,
+          "fromMb": 46.21,
+          "toMb": 34.19,
+          "dropMb": 12.02
+        },
+        {
+          "atSeconds": 39.2,
+          "fromMb": 38.41,
+          "toMb": 33.2,
+          "dropMb": 5.21
+        },
+        {
+          "atSeconds": 43.3,
+          "fromMb": 54.47,
+          "toMb": 41.45,
+          "dropMb": 13.02
+        },
+        {
+          "atSeconds": 45.3,
+          "fromMb": 41.45,
+          "toMb": 28.96,
+          "dropMb": 12.49
+        },
+        {
+          "atSeconds": 49.4,
+          "fromMb": 50.83,
+          "toMb": 40.97,
+          "dropMb": 9.86
+        },
+        {
+          "atSeconds": 57.6,
+          "fromMb": 48.44,
+          "toMb": 40.2,
+          "dropMb": 8.24
+        },
+        {
+          "atSeconds": 61.6,
+          "fromMb": 55.7,
+          "toMb": 43.33,
+          "dropMb": 12.37
+        },
+        {
+          "atSeconds": 63.7,
+          "fromMb": 43.33,
+          "toMb": 35.8,
+          "dropMb": 7.53
+        },
+        {
+          "atSeconds": 67.8,
+          "fromMb": 47.38,
+          "toMb": 36.98,
+          "dropMb": 10.4
+        },
+        {
+          "atSeconds": 73.9,
+          "fromMb": 45.91,
+          "toMb": 31.28,
+          "dropMb": 14.63
+        },
+        {
+          "atSeconds": 80.1,
+          "fromMb": 32.76,
+          "toMb": 30.73,
+          "dropMb": 2.03
+        },
+        {
+          "atSeconds": 92.4,
+          "fromMb": 56.57,
+          "toMb": 31.58,
+          "dropMb": 24.99
+        },
+        {
+          "atSeconds": 98.6,
+          "fromMb": 46.96,
+          "toMb": 32.88,
+          "dropMb": 14.08
+        },
+        {
+          "atSeconds": 102.7,
+          "fromMb": 38.66,
+          "toMb": 31.71,
+          "dropMb": 6.95
+        },
+        {
+          "atSeconds": 108.9,
+          "fromMb": 51.86,
+          "toMb": 33.36,
+          "dropMb": 18.5
+        },
+        {
+          "atSeconds": 113,
+          "fromMb": 46.36,
+          "toMb": 39.54,
+          "dropMb": 6.82
+        },
+        {
+          "atSeconds": 117.1,
+          "fromMb": 49.46,
+          "toMb": 32.29,
+          "dropMb": 17.17
+        },
+        {
+          "atSeconds": 119.1,
+          "fromMb": 32.29,
+          "toMb": 28.12,
+          "dropMb": 4.17
+        },
+        {
+          "atSeconds": 123.2,
+          "fromMb": 47.65,
+          "toMb": 36.45,
+          "dropMb": 11.2
+        },
+        {
+          "atSeconds": 127.3,
+          "fromMb": 47.07,
+          "toMb": 33.51,
+          "dropMb": 13.56
+        },
+        {
+          "atSeconds": 133.4,
+          "fromMb": 47.68,
+          "toMb": 39.57,
+          "dropMb": 8.11
+        },
+        {
+          "atSeconds": 135.4,
+          "fromMb": 39.57,
+          "toMb": 33.98,
+          "dropMb": 5.59
+        },
+        {
+          "atSeconds": 139.5,
+          "fromMb": 50.44,
+          "toMb": 37.19,
+          "dropMb": 13.25
+        },
+        {
+          "atSeconds": 141.6,
+          "fromMb": 37.19,
+          "toMb": 35.96,
+          "dropMb": 1.23
+        },
+        {
+          "atSeconds": 143.7,
+          "fromMb": 35.96,
+          "toMb": 30.61,
+          "dropMb": 5.35
+        },
+        {
+          "atSeconds": 147.7,
+          "fromMb": 34.65,
+          "toMb": 28.68,
+          "dropMb": 5.97
+        },
+        {
+          "atSeconds": 153.8,
+          "fromMb": 51,
+          "toMb": 31.32,
+          "dropMb": 19.68
+        },
+        {
+          "atSeconds": 162,
+          "fromMb": 48.11,
+          "toMb": 37.06,
+          "dropMb": 11.05
+        },
+        {
+          "atSeconds": 166,
+          "fromMb": 56.19,
+          "toMb": 46.98,
+          "dropMb": 9.21
+        },
+        {
+          "atSeconds": 170.1,
+          "fromMb": 53.56,
+          "toMb": 43.81,
+          "dropMb": 9.75
+        },
+        {
+          "atSeconds": 172.1,
+          "fromMb": 43.81,
+          "toMb": 41.08,
+          "dropMb": 2.73
+        },
+        {
+          "atSeconds": 176.2,
+          "fromMb": 53.77,
+          "toMb": 32.83,
+          "dropMb": 20.94
+        },
+        {
+          "atSeconds": 182.3,
+          "fromMb": 54.94,
+          "toMb": 46.71,
+          "dropMb": 8.23
+        },
+        {
+          "atSeconds": 184.4,
+          "fromMb": 46.71,
+          "toMb": 36.82,
+          "dropMb": 9.89
+        }
+      ]
+    },
+    "longCombatLast30sMeanMb": 45.95,
+    "longRunStages": [
+      {
+        "targetSeconds": 0,
+        "atSeconds": 2.1,
+        "heapMb": 36.05,
+        "fps": 177,
+        "drawCalls": 682,
+        "triangles": 858630,
+        "combatPhase": "attack",
+        "wetlandAlive": 3,
+        "worldDay": 1,
+        "worldPhase": "day"
+      },
+      {
+        "targetSeconds": 30,
+        "atSeconds": 30.6,
+        "heapMb": 34.19,
+        "fps": 222.9,
+        "drawCalls": 578,
+        "triangles": 849156,
+        "combatPhase": "idle",
+        "wetlandAlive": 3,
+        "worldDay": 1,
+        "worldPhase": "night"
+      },
+      {
+        "targetSeconds": 60,
+        "atSeconds": 59.6,
+        "heapMb": 55.7,
+        "fps": 224.1,
+        "drawCalls": 552,
+        "triangles": 846740,
+        "combatPhase": "idle",
+        "wetlandAlive": 2,
+        "worldDay": 2,
+        "worldPhase": "day"
+      },
+      {
+        "targetSeconds": 90,
+        "atSeconds": 90.3,
+        "heapMb": 56.57,
+        "fps": 219.8,
+        "drawCalls": 639,
+        "triangles": 854568,
+        "combatPhase": "attack",
+        "wetlandAlive": 4,
+        "worldDay": 2,
+        "worldPhase": "day"
+      },
+      {
+        "targetSeconds": 120,
+        "atSeconds": 119.1,
+        "heapMb": 28.12,
+        "fps": 221,
+        "drawCalls": 682,
+        "triangles": 859764,
+        "combatPhase": "attack",
+        "wetlandAlive": 4,
+        "worldDay": 2,
+        "worldPhase": "dusk"
+      },
+      {
+        "targetSeconds": 150,
+        "atSeconds": 149.8,
+        "heapMb": 31.5,
+        "fps": 223.7,
+        "drawCalls": 588,
+        "triangles": 850446,
+        "combatPhase": "attack",
+        "wetlandAlive": 3,
+        "worldDay": 3,
+        "worldPhase": "night"
+      },
+      {
+        "targetSeconds": 180,
+        "atSeconds": 180.3,
+        "heapMb": 54.94,
+        "fps": 225.2,
+        "drawCalls": 585,
+        "triangles": 849108,
+        "combatPhase": "attack",
+        "wetlandAlive": 3,
+        "worldDay": 3,
+        "worldPhase": "dawn"
+      },
+      {
+        "targetSeconds": "last",
+        "atSeconds": 184.4,
+        "heapMb": 36.82,
+        "fps": 225.4,
+        "frameMsAvg": 4.26,
+        "frameMsP95": 4.3,
+        "cpuFrameMsAvg": 3,
+        "drawCalls": 674,
+        "triangles": 859016,
+        "worldMinute": 360,
+        "worldDay": 3,
+        "phase": "dawn",
+        "combatPhase": "idle",
+        "playerHp": 120,
+        "wetlandAlive": 4,
+        "npcsMoving": 3
+      }
+    ],
+    "note": "jsHeapMb = performance.memory.usedJSHeapSize sampled every 2s. Drops >=0.25MB between samples are reported as observed GC-like dips; the page exposes no direct GC event hook."
+  },
+  "consoleErrors": [],
+  "evidence": [
+    "docs/evidence/phase05-perf-after-idle.png",
+    "docs/evidence/phase05-perf-after-explore.png",
+    "docs/evidence/phase05-perf-after-wetland.png",
+    "docs/evidence/phase05-perf-after-wetland-tower.png",
+    "docs/evidence/phase05-perf-after-combat.png",
+    "docs/evidence/phase05-perf-after-wetland-combat.png",
+    "docs/evidence/phase05-perf-after-workbench-enhance.png",
+    "docs/evidence/phase05-perf-after-life.png",
+    "docs/evidence/phase05-perf-after-daynight.png",
+    "docs/evidence/phase05-perf-after-dialogue.png",
+    "docs/evidence/phase05-perf-after-panel.png"
+  ]
+}

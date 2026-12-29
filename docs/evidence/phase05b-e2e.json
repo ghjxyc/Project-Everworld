@@ -1,7 +1,7 @@
 {
   "phase": "05-B",
-  "startedAt": "2026-12-29T15:20:08.201Z",
-  "finishedAt": "2026-12-29T15:21:00.411Z",
+  "startedAt": "2026-12-29T15:29:12.381Z",
+  "finishedAt": "2026-12-29T15:30:03.900Z",
   "passed": 31,
   "total": 31,
   "failed": [],
@@ -11,9 +11,9 @@
       "fps": 240.7,
       "frameMsAvg": 4.17,
       "frameMsP95": 4.3,
-      "drawCalls": 379,
-      "triangles": 367500,
-      "jsHeapMb": 31.54,
+      "drawCalls": 381,
+      "triangles": 367672,
+      "jsHeapMb": 34.6,
       "breakdown": {
         "groups": [
           {
@@ -521,7 +521,7 @@
       "frameMsP95": 4.3,
       "drawCalls": 398,
       "triangles": 370798,
-      "jsHeapMb": 35.11,
+      "jsHeapMb": 35.42,
       "breakdown": {
         "groups": [
           {
@@ -1029,7 +1029,7 @@
       "frameMsP95": 4.3,
       "drawCalls": 248,
       "triangles": 391754,
-      "jsHeapMb": 38.38,
+      "jsHeapMb": 50.33,
       "breakdown": {
         "groups": [
           {
@@ -1532,7 +1532,7 @@
       "activeClip": "idle"
     },
     "wetlandCombat": {
-      "fps": 240.5,
+      "fps": 240.6,
       "frameMsAvg": 4.17,
       "frameMsP95": 4.3,
       "drawCalls": 612,
@@ -2060,8 +2060,8 @@
       "name": "title is shown before GLB loading completes (deferred asset load)",
       "passed": true,
       "detail": {
-        "titleShownMs": 1181.5,
-        "firstFrameMs": 2686.4
+        "titleShownMs": 1371.6,
+        "firstFrameMs": 2910.8
       }
     },
     {
@@ -2070,7 +2070,7 @@
       "detail": {
         "status": "loaded",
         "mode": "external",
-        "loadMs": 250.3,
+        "loadMs": 240.2,
         "error": null
       }
     },
@@ -2121,7 +2121,7 @@
         "status": "glb",
         "count": 5,
         "meshes": 3,
-        "loadMs": 244.5
+        "loadMs": 232.8
       }
     },
     {
@@ -2130,7 +2130,7 @@
       "detail": {
         "status": "glb",
         "error": null,
-        "loadMs": 244.5
+        "loadMs": 232.8
       }
     },
     {
@@ -2139,19 +2139,19 @@
       "detail": [
         {
           "name": "wetland-stone-lantern.glb",
-          "durationMs": 26.3,
+          "durationMs": 7.8,
           "transferSize": 48660,
           "encodedBodySize": 48360
         },
         {
           "name": "wetland-reed-cluster.glb",
-          "durationMs": 25.9,
+          "durationMs": 7.5,
           "transferSize": 13272,
           "encodedBodySize": 12972
         },
         {
           "name": "traveler-rigged.glb",
-          "durationMs": 28.2,
+          "durationMs": 10.2,
           "transferSize": 627800,
           "encodedBodySize": 627500
         }
@@ -2185,7 +2185,7 @@
     {
       "name": "attack combo advances to another attack clip",
       "passed": true,
-      "detail": "attack1"
+      "detail": "attack2"
     },
     {
       "name": "heavy attack selects Heavy clip",
@@ -2244,8 +2244,8 @@
       "name": "procedural and external traveler screenshots differ (real visual switch)",
       "passed": true,
       "detail": {
-        "md5External": "4f555fdc2c5222120b75ac396a368bf6",
-        "md5Procedural": "7b003d539c3a2a23c69744233d80cef3"
+        "md5External": "2f1fda5511be16ffd23e46b221707a4f",
+        "md5Procedural": "a4d3e965f97a2f60c0e8398db7cdb37f"
       }
     },
     {
@@ -2291,7 +2291,7 @@
       "passed": true,
       "detail": {
         "playable": true,
-        "movedMeters": 2.7,
+        "movedMeters": 2.56,
         "pageErrors": []
       }
     },

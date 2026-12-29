@@ -1,13 +1,70 @@
-# 性能基准与优化记录（Performance）— Phase 04-C（v0.7.0）最新基准
+# 性能基准与优化记录（Performance）— Phase 05（v0.8.0）最新基准
 
 > 本文记录 **真实有头浏览器采样** 的基准、逐项优化、优化前后对比、未优化原因与后续建议。
-> **当前最新证据**：Phase 04-C `docs/evidence/phase04c-perf-after.json` 与 11 张 `phase04c-perf-after-*.png`（2026-12-29，脚本 `scripts/perf-phase04c.mjs after`，11 阶段 + 185 s 湿地战斗长跑，新增 `lorePanel` 5 s 阶段）。以下 §0 为 04-C 最终实测；04-B（v0.6.0）、04-A、03-D 基准保留在 §0-History 及后续章节。
-> 历史证据：`phase04b-perf-after.json`、`phase03d-perf-*.json`、`phase04a-perf-after.json` 及对应截图。
+> **当前最新证据**：Phase 05 `docs/evidence/phase05-perf-after.json` 与 11 张 `phase05-perf-after-*.png`（2026-12-29，脚本 `scripts/perf-phase05.mjs after`，11 阶段 + 185 s 湿地战斗长跑；含 `assetState` 与 `bootProfile`）。以下 §0 为 05 最终实测；04-C（v0.7.0）、04-B、04-A、03-D 基准归档在 §0-History-04C 及后续章节。
+> 历史证据：`phase04c-perf-after.json`、`phase04b-perf-after.json`、`phase03d-perf-*.json`、`phase04a-perf-after.json` 及对应截图。
 > 结论适用边界：单台开发机（Windows 11，RTX 5060 Laptop GPU，ANGLE/D3D11，Edge 159.0.4402.78，1920×1080，dpr 1，非 headless 有头窗口，Playwright 驱动）。**不外推到低端 GPU、核显、Firefox/Safari 或移动端。**
 
 ---
 
-## 0. 最新基准：Phase 04-C（v0.7.0 / 存档 v6）
+## 0. 最新基准：Phase 05（v0.8.0 / 存档 v6，原创 GLB 资产 + 05-A 质量打磨）
+
+- 测试环境：Windows 11 / Edge 159.0.4402.78 有头 GUI / 1920×1080 dpr 1 / ANGLE D3D11（RTX 5060 Laptop GPU）/ Playwright 驱动；JSON `startedAt` 15:23:46Z、`timestamp` 15:28:17Z（UTC）。
+- 预算与门禁：`drawCalls ≤ 933`、`triangles ≤ 878,000`；脚本对 `idleOverview`、`wetlandTraversal`、`wetlandCombat` 均计算 `withinBudget`，`passed`/`budgetPassed` 仅在全部满足时为 `true`。本次实测 **`passed=true` / `budgetPassed=true`**、`consoleErrors=[]`。
+- 资产状态（`assetState`）：角色 `loaded / external / 14 clips / missing [] / 2960 tris / 11 meshes / loadMs 543.9`；环境 `glb / reed glb / reedSource glb / 98 tris/clump / lantern glb / 5 实例 / 3 InstancedMesh / loadMs 537.4`；首个 GLB 在首帧后异步加载，不阻塞标题与首次可操作。
+
+| 阶段 | 内容 | fps | frameMsAvg | frameMsP95 | CPU avg | render avg | Draw Calls | Triangles | 阶段末 Heap |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `idleOverview` | 默认视角 idle（5 s） | 217.0 | 4.18 | 4.3 | 2.62 | 2.33 | **742** | **649,516** | 28.03 MB |
+| `exploration` | 旧区探索/视角（6 s） | 234.2 | 4.18 | 4.3 | 2.17 | 1.78 | 337 | 366,768 | 36.18 MB |
+| `wetlandTraversal` | 湿地栈道/浅滩/渡口/营地/残塔（9 s） | 149.3 | 4.17 | 4.3 | 1.51 | 1.15 | **205** | **387,192** | 38.24 MB |
+| `combat` | 旧营地 2 游荡者 + 1 哨兵（7 s） | 172.4 | 6.74 | 4.3 | 4.09 | 3.74 | 241 | 353,470 | 35.80 MB |
+| `wetlandCombat` | **湿地营地真实战斗（7 s）** | 185.6 | 4.99 | 8.3 | 3.07 | 2.70 | **629** | **853,696** | 43.97 MB |
+| `workbenchEnhance` | 工坊「强化」页签 + +1 真实点击（4.5 s） | 200.6 | 4.75 | 4.3 | 2.62 | 2.30 | 666 | 644,364 | 33.43 MB |
+| `lifeSimulation` | 采集/制作/使用/休息（12 s） | 219.9 | 4.17 | 4.3 | 1.96 | 1.66 | 396 | 365,988 | 40.42 MB |
+| `dayNightCycle` | 昼夜连续推进（9 s） | 231.0 | 4.73 | 4.3 | 1.77 | 1.49 | 369 | 371,488 | 46.61 MB |
+| `npcDialogue` | NPC 对话/推进/关闭（10 s） | 230.6 | 4.17 | 4.3 | 1.62 | 1.25 | 166 | 343,116 | 48.99 MB |
+| `lorePanel` | 环境叙事 lore 面板（5 s） | 214.8 | 4.22 | 4.3 | 2.68 | 2.32 | 539 | 845,270 | 45.53 MB |
+| `longRun`（185 s） | 湿地连续战斗/昼夜/UI/移动/真实攻击/跨日 | 225.5 | 4.25 | 4.3 | 2.99 | 2.64 | 673 | 858,730 | 45.86 MB |
+
+**预算对照（04-C → 05 对比）**
+
+| 指标 | 04-C 基线（v0.7.0） | 05 最终（v0.8.0） | 变化 | 上限 | 结果 |
+| --- | ---: | ---: | --- | ---: | --- |
+| 默认视角 Draw Calls | 836 | **742** | −94（−11.2%） | ≤933 | 通过（余量 191） |
+| 默认视角 Triangles | 673,486 | **649,516** | −23,970（−3.6%） | ≤878,000 | 通过（余量 228,484） |
+| 湿地遍历 Draw Calls | 282 | **205** | −77（−27.3%） | ≤933 | 通过 |
+| 湿地遍历 Triangles | 299,134 | **387,192** | +88,058（+29.4%） | ≤878,000 | 通过 |
+| 湿地战斗 Draw Calls | 776 | **629** | −147（−18.9%） | ≤933 | 通过（余量 304） |
+| 湿地战斗 Triangles | 737,892 | **853,696** | +115,804（+15.7%） | ≤878,000 | 通过（余量 **24,304**） |
+| 185 s 长跑 Draw Calls / Triangles | 799 / 741,934 | 673 / 858,730 | −126 / +116,796 | ≤933 / ≤878,000 | 通过（余量 260 / **19,270**） |
+
+**变化原因（如实说明）**
+
+1. **Draw Calls 下降**：05-A 为敌人/NPC 引入滞回显隐（敌人 48/58 m、NPC 50/60 m，较原 55/58 m 更早隐藏远距对象）与阴影分级（敌人 36/44 m、NPC 32/46 m reduced 关阴影），在默认视角/湿地战斗/长跑中减少远端敌人/NPC 与阴影 pass；GLB 石灯用 3 个 InstancedMesh（5 实例）、芦苇复用既有 680 实例 InstancedMesh，仅新增 +3 Draw Calls（石灯 3 材质）；旅者 GLB 11 材质与程序化角色网格数接近。
+2. **Triangles 上升（预算内）**：
+   - 芦苇 GLB 每簇 98 tris（原程序化 44）→ 680 实例可见三角 29,920 → 66,640（+36,720）；近景（<26 m）启用芦苇阴影，阴影 pass 再计入 66,640 tris（原程序化无芦苇阴影）。
+   - 石灯 3 InstancedMesh × 5 实例 = 2,280 tris；旅者 GLB 2,960 tris。
+   - 湿地战斗与 185 s 长跑均含近景芦苇（阴影开启）与石灯，因此净增约 +116k tris；Draw Calls 因 LOD 滞回下降约 126–147。
+3. **预算余量提示**：湿地战斗三角面 853,696 / 878,000，余量仅 24,304（2.8%）；长跑 858,730，余量 19,270（2.2%）。未为压数字删内容或降视觉；Phase 06 若新增环境/角色 GLB，需优先优化芦苇阴影策略（如更远阈值或低模阴影变体）或远景实例密度，并重新跑门禁。
+4. **帧率口径**：本机 240 Hz 面板量化 + 运行间波动（KI-25）。本次 `wetlandTraversal` reported fps 149.3 但 `frameMsAvg=4.17 ms`、`p95=4.3 ms` 与 04-C 完全一致（fps 与 avg 帧间隔不一致，见 JSON `fpsConsistency`）；`wetlandCombat` 4.99 vs 4.81 ms（+0.18 ms）、p95 8.3 vs 4.3；`longRun` 4.25 vs 4.17 ms。不将 fps 波动宣称为性能提升或确定性回退；结构指标（Draw Calls/Triangles/GPA 资源）与预算门禁作为主证据。
+5. **首屏与分段**：`sceneLoadMs=2626.2 ms`（04-C 2366.8，+259.4 ms 单次波动）、`wallTimeToPlayingMs=3871 ms`（04-C 3192，+679 ms）。`bootProfile`：title 1285.3 ms、firstFrame 2807.7 ms、UI 0.6 ms、renderer-init 316.4 ms、world-create 375.1 ms、environment PMREM 203.8 ms、systems-init 183.4 ms、save-load 25.2 ms、title→first-frame 首帧渲染准备 1522.4 ms。主耗时仍是首帧渲染准备（着色器编译/EffectComposer 首帧/舆图烘焙）；GLB 加载在首帧后（loadMs 543.9/537.4 ms）进行，不阻塞首帧与可操作时间。单次采样未做 A/B 多轮，不将 +259 ms 归因于 GLB。
+6. **构建产物（Node zlib，JSON `bundle`）**：`three-vendor` 632.92 kB / gzip 154.84 kB；应用 `index-*.js` 352.43 kB / gzip 119.45 kB；`gltf-loader` 44.90 kB / gzip 13.03 kB（首帧后懒加载）；CSS 35.82 kB / gzip 8.55 kB；JS 合计 1030.25 kB / gzip 287.33 kB（Vite 报告 gzip：156.63 / 120.58 / 13.16 / 8.69）。首屏必需 JS（不含懒加载 `gltf-loader`）985.35 kB / gzip 274.30 kB，较 04-C 929.03 / 257.43 增加 +56.25 kB / +16.87 kB（GLTFLoader 引入的 three 额外导出与新增代码）。Vite 仍提示 three-vendor >500 kB（已知，历史同样存在）。
+
+**185 s 长跑与 Heap 观察（`longRun`，90 个 2 s 采样点）**
+
+- 采样方法：`performance.memory.usedJSHeapSize`（Chromium 非标准）；无页面级直接 GC 事件 API；“GC 式回落”定义为相邻 2 s 采样下降 ≥0.25 MB。
+- 总览：初始 **36.05 MB** → 结束 **36.82 MB**；范围 **28.12–56.57 MB**；前半均值 **40.48 MB** → 后半均值 **41.15 MB**，差 **+0.67 MB**；最后 30 s 均值 **45.38 MB**，较初始高 **+9.90 MB**（最后 30 s 战斗后均值 45.95 MB）。
+- 阶段窗口均值：0–30 s **40.85 MB**；30–90 s **40.05 MB**；90–150 s **38.95 MB**；最后 30 s **45.38 MB**。
+- 阶段采样：0 s 36.05 MB（682 calls / 858,630 tris / fps 177）→ 30 s 34.19（578 / 849,156 / 222.9）→ 60 s 55.70（552 / 846,740 / 224.1）→ 90 s 56.57（639 / 854,568 / 219.8）→ 120 s 28.12（682 / 859,764 / 221.0）→ 150 s 31.50（588 / 850,446 / 223.7）→ 180 s 54.94（585 / 849,108 / 225.2）→ 末 36.82 MB（674 / 859,016 / 225.4）。
+- 回落：共记录 **40 次**下降 ≥0.25 MB 的锯齿回落，累计回落 **390.35 MB**，最大单次回落 **24.99 MB**。
+- 判断：锯齿形态与 04-B/04-C 一致，末值 36.82 与初始 36.05 接近，无持续单调抬升；但最后 30 s 均值高于初始（+9.90 MB），**不宣称“不存在内存泄漏”**。05-A 的 300 s 内存脚本已补 2 次 CDP Heap Snapshot：总大小 +4.31 MB、detached 节点/大小 delta 0，渲染器资源约 210 s 后进入平台期（详见 `PHASE_05A_REPORT.md` A4）。
+- `gpuFrameMs = null`（`EXT_disjoint_timer_query_webgl2` 不可得）、`gpuMemoryMb = null`（WebGL 无可靠显存接口），未估算。
+- 未测/限制：仅本机 Edge + RTX 5060 Laptop 单硬件；低端 GPU/核显/Firefox/Safari/移动端未测；无头 E2E 数据不作性能结论；有头性能脚本 `wetlandCombat` 截图前景局部被营地遮挡（视觉体验以 05-B E2E 截图为准）。
+
+---
+
+## 0-History-04C. Phase 04-C 基准（v0.7.0 / 存档 v6，已归档）
 
 - 测试环境：Windows 11 / Edge 159.0.4402.78 有头 GUI / 1920×1080 dpr 1 / ANGLE D3D11（RTX 5060 Laptop GPU）/ Playwright 驱动；JSON `startedAt` 14:03:36Z、`timestamp` 14:08:06Z（UTC）。
 - 预算与门禁：`drawCalls ≤ 933`、`triangles ≤ 878,000`；脚本对 `idleOverview`、`wetlandTraversal`、`wetlandCombat` 均计算 `withinBudget`，`passed`/`budgetPassed` 仅在全部满足时为 `true`。本次实测 **`passed=true` / `budgetPassed=true`**、`consoleErrors=[]`。

@@ -1,8 +1,8 @@
 # Known Issues
 
 - 更新时间：2026-12-29（Asia/Shanghai）
-- 适用版本：v0.7.0（Phase 04-C — 沉星渡湿地故事与日常；存档 v6；Phase 04 最后功能阶段已完成）
-- 说明：Phase 04-C 在 04-A/04-B 基础上新增统一最近目标 E 交互、5 处环境叙事、3 处湿地地标、NPC 状态问候与分支话题及 Lv.7 话题、2 条日常委托与跨日重置、舆图目标箭头联动、存档 v6 增量 `daily`/`npcChoices`/`wetland.loreRead`；以下为当前真实状态。Phase 05 未启动。
+- 适用版本：v0.8.0（Phase 05 — 世界品质与视觉进化；存档 v6；原创 GLB 资产试点已进入游戏）
+- 说明：Phase 05 完成 05-A（KI-33 战斗交互规则、KI-32 LOD 滞回与阴影分级、KI-30 首屏分段剖析、KI-27 300 s 内存长跑 + CDP Heap Snapshot）、05-B（原创 GLB 旅者/湿地芦苇/湿地石灯 + 回退与美术规范）、05-C/D（整合验收、正式有头性能、文档、发布）。以下为当前真实状态。
 
 ## 已关闭
 
@@ -47,14 +47,13 @@
 
 ## 当前已知问题与限制
 
-### KI-27 — Heap 长跑锯齿与对象级归因（04-C 185 s 复核后仍为观察项）
+### KI-27 — Heap 长跑锯齿与对象级归因（05-A/05-C 已补 300 s + Heap Snapshot；仍不宣称零泄漏）
 
 - 严重度：低（观察项，非已确认泄漏；**不宣称无内存泄漏**）
-- 04-A 记录：62 s 长跑前后半均值 +5.64 MB（26.82→32.46 MB，范围 22.85–46.06 MB，锯齿）。
-- 04-B 185 s 复核：90 个 2 s 样本；初始 45.50 MB、结束 34.82 MB、范围 27.13–52.73 MB；前半 41.29 → 后半 40.19 MB（**−1.10 MB**）；0–30 s 均值 40.52、30–90 s 42.52（+2.00）、90–150 s 40.19、150–185 s 38.84；45 次 ≥0.25 MB 回落（累计 391.73 MB、最大单次 22.98 MB）。
-- 04-C 185 s 复核（`phase04c-perf-after.json`，带 `lorePanel` 阶段后的 185 s 长跑）：90 个 2 s 样本；初始 **35.10 MB**、结束 **36.02 MB**、范围 **26.74–53.04 MB**；前半均值 **40.17 MB** → 后半 **40.74 MB（+0.57 MB）**；分窗均值 0–30 s 40.09、30–90 s 40.51、90–150 s 40.15、最后 30 s 41.21 MB（较初始 +6.22 MB）；最后 30 s 战斗后均值 41.32 MB；记录 **49 次** ≥0.25 MB 回落（累计 332.73 MB、最大单次 18.40 MB）。阶段点示例：2.1 s 35.10 → 30.7 s 47.69 → 59.5 s 43.08 → 90.3 s 45.10 → 120.9 s 27.87 → 149.4 s 42.52 → 180.2 s 40.36 → 184.3 s 36.02 MB。末值接近初始、未呈持续单调抬升，但后半均值略高于前半、最后 30 s 均值高于初始，不能据此排除缓慢累积。
-- 判断：与 04-B 同为 V8 GC 锯齿 + 周期性短时分配的典型形态；页面未暴露直接 GC 事件，未执行 DevTools Heap Snapshot / Allocation Timeline 对象级对比，故**不宣称无内存泄漏**；若需对象级归因需后续 DevTools 补测。
-- 处理：保留 `perf-phase04c.mjs` 长跑采样与 `longRunHeapSummary`；后续需要对象级归因时用 DevTools Allocation Timeline/Heap Snapshot 补充。
+- 04-C 记录：185 s 前后半均值 +0.57 MB，范围 26.74–53.04 MB，末 36.02 MB。
+- 05-A 300 s 长跑（`docs/evidence/phase05-memory.json`，150 循环，`--expose-gc`，含移动/战斗/采集/背包/跨区/UI 与 CDP Heap Snapshot）：Heap 稳态 23.17 → 25.82 MB（+2.65 MB），范围 23.17–50.37 MB；渲染器几何体 356→497、纹理 29→31、程序 61→107；DOM 284→892；时间线显示约 210 s 后几何/程序/DOM 进入平台期（一次性进入战斗/营地/残塔等新变体懒创建）。两次堆快照总大小 25,818,107 → 30,124,392 B（+4,306,285 B），detached 节点 10→10、大小 668,568→668,568 B（delta 0）；增长主要 `array:(object elements)` +1042.4 KiB、`InstructionStream` +475.6 KiB、`Object` +447.4 KiB、`WebGLVertexArrayObject` +176.1 KiB、`WebGLUniformLocation` +165.6 KiB、`Array` +154 KiB。
+- 05-C 185 s 有头长跑（`phase05-perf-after.json`）：90 样本；初始 36.05 → 结束 36.82 MB；范围 28.12–56.57 MB；前半 40.48 → 后半 41.15（+0.67 MB）；0–30 s 40.85、30–90 s 40.05、90–150 s 38.95、最后 30 s 45.38 MB；40 次 ≥0.25 MB 回落（累计 390.35 MB，最大 24.99 MB）；末值接近初始、无持续单调抬升，但最后 30 s 均值高于初始，不能排除缓慢累积。
+- 处理：保留 `browser-memory-phase05.mjs` 与 `perf-phase05.mjs` 采样；已确认增长主要为渲染缓存与一次性场景变体，未发现 detached DOM 或每循环重复创建路径。限制：均单次运行，未做多轮强制 GC 后对象级对比；后续可在 Phase 06 加缓存上限/多轮对比。
 
 ### KI-28 — ~~沉星渡湿地环境叙事与日常委托尚未接线~~（已于 Phase 04-C 关闭）
 
@@ -65,23 +64,24 @@
 
 - 04-B 用户正式决定：`beacon:wetland` 保留现有一次性 +50 探索 XP，不并入新的熟练度里程碑事件表，不改变既有信标奖励规则；已写入 `PHASE_04B_PLAN.md` §2，单测 `keeps beacon:wetland as a one-time +50 exploration reward outside the new milestone event table` 与 E2E 覆盖锁定。
 
-### KI-30 — 首屏加载与舆图逐像素烘焙开销
+### ~~KI-30 — 首屏加载与舆图逐像素烘焙开销~~（Phase 05-A 已分段归因，保留首帧瓶颈观察 2026-12-29）
 
-- 严重度：低
-- 现象：04-A 有头 `sceneLoadMs=2296.8 ms`、`wallTimeToPlayingMs=5076 ms`；04-B 2445.8 / 6403 ms；04-C `sceneLoadMs=2366.8 ms`、`wallTimeToPlayingMs=3192 ms`（单次测量，波动大）。舆图范围扩为半径 122 并逐像素烘焙地形/水深，未做独立 A/B 分段归因，也未缓存或延迟烘焙。
-- 处理：记录为观察；04-B 若启停时间继续上升再做分段计时/缓存优化。
+- 严重度：低（已定位，未做进一步优化）
+- 现象：04-A/04-B/04-C `sceneLoadMs` 2296.8 / 2445.8 / 2366.8 ms；Phase 05 有头 `sceneLoadMs=2626.2 ms`、`wallTimeToPlayingMs=3871 ms`（单次，波动大）。
+- 05-A 分段归因（headless 1600×900，`phase05a-e2e.json`；有头 `phase05-perf-after.json` 的 `bootProfile` 一致）：title 1200.3 ms / 1285.3 ms；firstFrame 2684.9 / 2807.7 ms；UI 0.4/0.6 ms；renderer-init 434.2/316.4 ms；world-create 303.1/375.1 ms；environment PMREM 158.2/203.8 ms；systems-init 161.5/183.4 ms；save-load 20.6/25.2 ms；**title→first-frame 首帧渲染准备 1484.6 / 1522.4 ms**。主瓶颈是 EffectComposer/着色器首次编译 + 320×320 舆图烘焙；JS 加载与存档读取占比小。
+- 已做：`bootProfile.ts` 分段计时 + QA `getBootProfile()`；GLTFLoader 拆为懒加载 `gltf-loader` chunk（44.90 kB / gz 13.16）；3 个 GLB 首帧后异步加载（loadMs 543.9/537.4 ms），不阻塞标题/首次可操作。
+- 未做（Phase 06 候选）：延后/缓存舆图烘焙、着色器预热或加载进度条、首屏分包；不削弱现有功能。
 
 ### KI-31 — 历史阶段自动化脚本与当前快照/schema 不匹配
 
 - 严重度：低（仅历史入口）
-- 现象：`smoke:phase03d` / `regression:phase03d` / `perf:phase03d` 仍保留供追溯（旧快照/schema v5）；`smoke:phase04a` / `perf:phase04a` 为 04-A 历史证据脚本；`smoke:phase04b` / `perf:phase04b` 为 04-B 历史脚本；`regression:phase04a` 含旧假设 `enemies.length===3`、`camp.every(!alive)` 与 6 张配方卡，在 04-B 新增 6 个湿地敌人与第 7 张配方后不再通过；04-B E2E/回归断言旧快照 `phase04a-wetland`、`version:6` 但缺乏 04-C 新字段时能通过 04-C 运行时的兼容读取，但旧脚本与旧证据未改动以遵守“证据只增不改”。
-- 处理：当前门禁切换为 04-C：`smoke`=`browser-phase04c-e2e.mjs`（64 项）、`regression`=`browser-phase04c-regression.mjs`（173 项，基于 04-B 脚本仅改证据前缀/版本断言 `phase04a-wetland → phase04c-wetland` 和输出名，业务断言不变）、`perf`=`perf-phase04c.mjs after`、`pages:probe`=`pages-phase04c-live-probe.mjs`；`package.json` 保留 04-B/04-A 及更早历史入口并在此说明其状态。
+- 现象：`smoke:phase03d` / `regression:phase03d` / `perf:phase03d` 仍保留供追溯（旧快照/schema v5）；`smoke:phase04a` / `perf:phase04a` 为 04-A 历史证据脚本；`smoke:phase04b` / `perf:phase04b` 为 04-B 历史脚本；`regression:phase04a` 含旧假设 `enemies.length===3`、`camp.every(!alive)` 与 6 张配方卡，不再通过；`smoke:phase04c` / `regression:phase04c` / `perf:phase04c` / `pages:probe:phase04c` 断言旧快照 `phase04c-wetland`，保留为历史证据脚本不删不改。
+- 处理：当前门禁切换为 Phase 05：`smoke`=`browser-phase05a-e2e.mjs`（44 项）+ `visual:phase05b`=`browser-phase05b-visual-e2e.mjs`（31 项）、`regression`=`browser-phase05-regression.mjs`（173 项，基于 04-C 仅改证据前缀 `phase05-reg-*` 与版本断言 `phase05-visual`，业务断言不变）、`perf`=`perf-phase05.mjs after`、`pages:probe`=`pages-phase05-live-probe.mjs`；`package.json` 保留 04-C 及更早历史入口并在此说明其状态。
 
-### KI-33 — 实时战斗中 `E` 交互被战斗状态门控（04-C 实测观察）
+### ~~KI-33 — 实时战斗中 `E` 交互被战斗状态门控~~（已于 Phase 05-A 关闭 2026-12-29）
 
-- 严重度：低
-- 现象：`app.ts` 的交互入口受 `input.consumeInteract() && playerCombat.phase === 'idle'` 限制。在落星台附近有敌人攻击时 `playerCombat.phase` 非 `idle`，单次 `E` 会被忽略（E2E 在落星台打开 lore 前设置生命并最多重试 12 次，以等待战斗回到 idle；真实玩家离开战斗或再按 `E` 即可）。这属既有战斗门控，不是交互解析错误。
-- 处理：如实记录；若后续希望战斗中也允许阅读/开箱，可在 Phase 05 评估将非危险叙事物件与战斗状态解耦，并同步更新 E2E 与统一交互规则。
+- 严重度：—（已关闭）
+- 处理：新增 `src/game/interactionRules.ts` 战斗交互策略：`instant`（beacon/gate）与 `read`（lore）在非 dead/busy 时即使 8.5 m 内有敌对威胁也允许；`service`（npc/workbench/rest/resource/chest/ferry-lamp）在威胁内被拒绝，防止战斗中开箱/采集/制作/休憩回血/菜单/换灯；HUD 提示后缀（`（战斗中不可用）` 等）与 `E` 执行共用同一判定；交互优先级/距离/id 排序未改。`tests/phase05a.test.ts` 8 项 + `browser-phase05a-e2e.mjs` 实测（mire-1 威胁下 service 阻断、HUD 一致、E 不采集、lore 可读、威胁解除后恢复）。
 
 ### KI-34 — 新开局出生点自动触发广场地标（04-C 幂等账本口径）
 
@@ -95,11 +95,12 @@
 - 现象：lore 面板复用 `#dialogue-screen`，通过 `dataset.panelKind='lore'` / `dataset.loreId` 区分；标题位于 `#dialogue-speaker-name`、分类位于 `#dialogue-speaker-role`（`分类 · 沉星渡湿地`）、正文 `#dialogue-text`、提示 `#dialogue-hint-text`（`E / 空格 / 点击 合上`）、`#dialogue-choices.hidden`、卡片 `.is-lore`。残塔铭牌/日志页原场景坐标位于塔基碰撞体内不可达，实施时已校准到 `(34.25,104.25)` / `(34.5,112)`（半径 1.42 不变），QA 锚点与 `PHASE_04C_PLAN.md` 第五节已同步。
 - 处理：UI 复用既有 overlay/对话样式，未新增独立面板 DOM；后续若重构对话 UI 需保留上述语义选择器以兼容 E2E。
 
-### KI-32 — 04-B 距离剔除/LOD 边界未做真人观感评估（新增）
+### ~~KI-32 — 距离剔除/LOD 边界未做真人观感评估~~（Phase 05-A 改为滞回与阴影分级，2026-12-29）
 
-- 严重度：低（性能优化副作用，需后续体验确认）
-- 现象：为守住 04-A/04-B 性能预算，`enemySystem.ts` 在距玩家 >55 m 时隐藏敌人视觉根节点、`npcSystem.ts` 在 >58 m 隐藏 NPC 视觉（逻辑/AI/ECS/交互照常）；`wetland-reeds` 关闭阴影投射；草叶 4→3、野花低面数化。idle 与湿地战斗截图未见过渡异常，但超过阈值的瞬间理论上可能出现轻微模型弹出（pop-in），且未做真人长时间观察。
-- 处理：如实记录；如后续试玩观感性受影响，可改为分级 LOD / 淡出而非硬切换，并同步复测性能预算。
+- 严重度：低（自动化验证通过，仍待真人长时间主观确认）
+- 现象（04-B）：敌人 >55 m、NPC >58 m 硬隐藏；芦苇无阴影。
+- 处理（05-A）：`src/game/lod.ts` + `lodScene.ts` 提供 `show/hide` 双阈值滞回、三级 LOD/阴影档位与缩放过渡包络（`createLodEnvelope` 0.82↔1）；接入 `enemySystem.ts`（show 48 / hide 58 m；阴影 full ≤36 / reduced ≤44 m）、`npcSystem.ts`（show 50 / hide 60 m；阴影 full ≤32 / reduced ≤46 m）、`nature.ts`（芦苇阴影 <26 m 开 / >34 m 关）。逻辑/AI/碰撞/交互范围不变；未增加透明淡出或额外模型。`tests/phase05a.test.ts` 6 项 + `browser-phase05a-e2e.mjs` 覆盖往返滞回与阴影档位；E2E 截图未见闪烁。
+- 仍待：真人长时间试玩主观观感评估。
 
 ### KI-03 — 无法验证底层模型路由（环境限制，长期）
 
@@ -117,7 +118,7 @@
 
 - 严重度：中（Phase 04 / Phase 06 处理）
 - 现象：仅验证 Windows Edge 159（无头 1600×900 / 1440×900 + 有头 1920×1080）与 ANGLE D3D11 / RTX 5060 Laptop；Firefox、Safari、移动端、低端核显与真实人工自由游玩未测。
-- 处理：已真实执行有头性能（03-D/04-A 62 s、04-B 185 s 长跑 + 10 阶段、04-C 185 s 长跑 + 11 阶段）；跨浏览器/设备矩阵与真人试玩仍待后续阶段。
+- 处理：已真实执行有头性能（03-D/04-A 62 s、04-B/04-C 185 s 长跑 + 10/11 阶段、05 185 s 长跑 + 11 阶段）与 05-A 300 s 内存长跑；跨浏览器/设备矩阵与真人试玩仍待后续阶段；Phase 05 新增 GLB 加载/内存归因验证仅 Windows Edge 159。
 
 ### KI-11 — GPU 帧时间与 GPU 显存无法通过浏览器可靠获取
 
@@ -125,11 +126,11 @@
 - 现象：本机 Edge 159 未暴露 `EXT_disjoint_timer_query_webgl2`，`gpuFrameMs=null`、`gpuTimerSupported=false`；WebGL 无可靠显存接口，`gpuMemoryMb` 恒为 `null`，在面板显示 `n/a` 并在 JSON `notes` 说明。
 - 处理：保持 `null` 不估算；如需真 GPU 计时/显存，后续研究 RenderDoc/GPUView/PresentMon 等离线工具或在支持扩展的环境复测。
 
-### KI-06 — 程序化美术仍属样板，未达最终“全面高品质”（D）
+### KI-06 — 程序化美术仍属样板，未达最终“全面高品质”（D；Phase 05-B 已部分缓解）
 
-- 严重度：中（已知，符合阶段定位）
-- 现象：旅者/敌人/NPC（岑岚、闻砚、云朔）/建筑/夜间灯柱/石灯/资源节点/生活站点均为程序化几何 + 共享 PBR 材质；NPC 近景仍可见几何拼装感；无高模、扫描材质、真实布料/毛发与贴花磨损；星门完成状态 Bloom 仍较强。
-- 处理：`assetPipeline.ts`（GLB/DRACO/AnimationMixer）与 `docs/GRAPHICS_PIPELINE_RESEARCH.md` 保持就绪；后续按 P1–P4 接入原创/合规高品质资产并保留程序化回退；在此之前均称“程序化样板”。
+- 严重度：中（已部分缓解，仍符合阶段定位）
+- 现象：旅者已替换为原创骨骼蒙皮 GLB（`traveler-rigged.glb`，2,960 tris / 14 clip），湿地芦苇与石灯已使用原创 GLB（`wetland-reed-cluster.glb` / `wetland-stone-lantern.glb`），并保留程序化回退；但敌人（marauder/sentinel）、3 位 NPC、建筑/信标/资源节点/生活站点仍为程序化几何 + 共享 PBR 材质；角色动画为程序化关键帧，非手 K 动捕；无扫描材质/贴花/毛发布料模拟。
+- 处理：`ART_PIPELINE.md` 固化资产格式/材质/骨骼动画/LOD/预算/授权规范，`ASSET_SOURCES.md` 记录原创授权；`assetPipeline.ts` 与 `CharacterSkin` 接口支持继续逐个替换。后续按 `ART_PIPELINE.md` §9 优先做 NPC/敌人 GLB 试点并保留 fallback；在此之前其余对象仍称“程序化样板”。
 
 ### KI-07 — 可交互内容与世界模拟范围仍受控（03-D 已补成长与装备获取制作）
 
@@ -156,11 +157,10 @@
 - 现象：Phase 03-A 的 `teleportToCamp/teleportNearEnemy/damagePlayer/setPlayerHp/resetEnemies`；03-B 的 `teleportToNode/teleportToStation/resetResources/grantItem`；03-C 的 `teleport/teleportToNpc/grantItem/resetEnemies/setPlayerHp/saveNow`；03-D 的 `teleport/teleportToNpc/teleportToNode/grantItem/resetEnemies/setPlayerHp/saveNow/awardProficiency`，以及 perf 的 `setWorldTime/setTimeScale/teleportNearEnemy/teleportToNode` 用于布景/缩短赶路；核心动作（对话推进/选项点击、接取/交付、采集/制作/双击防护、装备/卸下/丢弃、真实 J 轻击伤害采样、战斗、休息、任务札记、刷新恢复、注入旧版/篡改存档后刷新迁移）均走真实键鼠/DOM。
 - 处理：已在 `TEST_REPORT.md` 披露；03-D/04-A/04-B 继续保持“布置/加速用 QA、核心动作真实输入”。04-B 新增 QA 辅助：`teleportToChest`（传送到箱前用于真实 E 开箱）、`setProficiencyLevel`（设定熟练度等级以测试 Lv.9 锁定/Lv.10 解锁重制）、`setCaptainRespawnRemaining`（仅用于 E2E 加速 120 s 重生倒计时；真实配置由单测锁定 120 s）。
 
-### KI-15 — 性能资产管线中 GLB 适配器为未接线状态，`RiggedCharacterSystem.play()` 同名 once 动作不重播
+### ~~KI-15 — GLB 资产管线未接线；同名 `once` 动作不重播~~（已于 Phase 05-B 关闭 2026-12-29）
 
-- 严重度：低（架构预备，尚未被运行路径调用）
-- 现象：`src/game/assetPipeline.ts` 的 GLTFLoader/DRACOLoader/AnimationMixer 适配器尚未接入任何真实 `.glb`；同名 `once` 动作连续触发时不会自动 `reset()` 重播。
-- 处理：接入真实 GLB 前先补 `action.reset()` 与单测；`docs/GRAPHICS_PIPELINE_RESEARCH.md` 已记录。
+- 严重度：—（已关闭）
+- 处理：`assetPipeline.ts` 的 `loadRiggedGltf` 改为 `fetch`（15 s 超时/HTTP 错误显式抛出）+ `GLTFLoader.parseAsync`，`dispose()` 去重；`createRiggedCharacterSystem` 与 `travelerAsset.ts` 对同名 `once` 动作 progress 回退执行 `reset().play()` 重播并补 `gather/craft/rest`；已接入 3 个原创 GLB（旅者 14 clip、芦苇、石灯），`tests/phase05b.test.ts` 6 项与 `browser-phase05b-visual-e2e.mjs` 31 项验证。`ART_PIPELINE.md` / `public/assets/models/ASSET_SOURCES.md` 记录规范与授权。
 
 ### KI-09 — 单包体积与首屏加载（Phase 03-D 部分缓解）
 
@@ -212,10 +212,22 @@
 
 ## 尚未实现（非缺陷，但不可误报）
 
-- 天气/季节变化、关系/声望/经济/商店、任务失败与随机事件、第二区域与敌人层级、装备掉落/强化（Phase 04 候选，见 `PHASE_04_PLAN.md`）。
-- （03-D 已完成：成长熟练度三线、双槽装备与确定性词缀、存档 v5、静态合批与分包、62 s 长跑采样——不再列为未实现。）
-- 真实 GLB 高品质角色/敌人/NPC/植被/建筑资产（仅管线与调研就绪；当前全部程序化样板）。
+- 天气/季节变化、关系/声望/经济/商店、任务失败与随机事件、第三片大型地图、装备掉落/强化扩展（Phase 06 候选）。
+- （Phase 05 已完成：旅者 GLB 皮肤、湿地芦苇 GLB 实例/阴影滞回、湿地石灯 GLB 实例、KI-33 战斗交互规则、KI-32 LOD 滞回/阴影分级、KI-30 首屏分段、KI-27 300 s 长跑 + Heap Snapshot、KI-15 管线接线——不再列为未实现。）
+- 敌人/NPC/建筑/生活站点的真实 GLB 高品质资产（仅旅者 + 湿地芦苇 + 石灯已完成；其余仍为程序化样板）。
 - 种植/烹饪等更深入生活系统（未排期，避免提前堆叠无用功能）。
-- 大型城市、多生态区域、地下城、完整主线/支线任务线（Phase 04 起重启规划，先做单个小区域验证）。
-- 联机与账号、云存档、反作弊（远期）；GitHub Pages 在线地址（Phase 07 或经确认提前）。
-- 外部模型/贴图/音频/字体仍为 0；无需要署名或付费的第三方美术/音频资源。
+- 大型城市、多生态区域、地下城、完整主线/支线任务线。
+- 联机与账号、云存档、反作弊（远期）。
+- 外部模型/贴图/音频/字体仍为 0；当前 3 个 GLB 为仓库内原创，无第三方署名或付费资源。
+
+### KI-36 — 湿地芦苇 GLB 三角面与阴影使三角面预算余量收窄（Phase 05-C 新增观察）
+
+- 严重度：低（当前仍通过预算门禁）
+- 现象：有头 1080p `wetlandCombat` 三角面 853,696 / 878,000（余量 24,304，2.8%）；185 s 长跑 858,730（余量 19,270，2.2%）。来源：芦苇 GLB 98 tris/clump（680 实例可见 66,640，约 +36,720）+ 近景阴影 pass 66,640 + 石灯 2,280 + 旅者 2,960。Draw Calls 因 LOD 滞回下降（629/673，余量充足）。
+- 处理：未删内容或降视觉；后续新增环境/角色 GLB 前，优先优化芦苇阴影策略（更远阈值/低模阴影片）或远景实例密度，并复跑 `perf-phase05` 门禁。
+
+### KI-37 — 旅者 GLB 动画为程序化关键帧、石灯核心高光仍偏亮（Phase 05-B 观察）
+
+- 严重度：低（观感微调项）
+- 现象：14 段动画由资产生成器程序化关键帧生成，非手 K/动捕；石灯发光核心 `emissiveStrength` 已由 1.55 降到 0.85，但在高曝光/近景截图中仍呈暖白偏亮。
+- 处理：保留观感验收截图；后续可结合 Bloom 阈值或材质进一步压低核心亮度，并为旅者补手 K 动画（需 DCC/外部动画资产时按 `ART_PIPELINE.md` §7 登记授权）。

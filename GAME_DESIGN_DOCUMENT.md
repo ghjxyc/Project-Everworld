@@ -2,8 +2,8 @@
 
 - 文档状态：**正式基线（用户已确认，后续开发的约束文档）**
 - 更新时间：2026-12-29
-- 适用版本：Phase 04-C — 沉星渡湿地叙事与日常（v0.7.0，存档 v6；Phase 04 全部完成）
-- 说明：本文记录用户已确认的设计决策、长期开发规范，以及截至 Phase 04-C 已经实际实现并验证的内容；当前代码基线为 **v0.7.0** / `SAVE_VERSION = 6`（Phase 04 全部完成后按大纲统一升级，不升存档 schema）。Phase 04 的已确认设计以 `PHASE_04_OUTLINE.md`（v0.7.0-r1）、`PHASE_04B_PLAN.md` 与 `PHASE_04C_PLAN.md` 为准；04-A 实现沉星渡湿地地形、浅滩与水面、环境建筑、芦苇、古渡口、残塔、第四信标、3 个采集节点与沉星砂物品、舆图扩展、统一水深和存档 v6 基础切片；04-B 在其上实现湿地敌人变体与布点、确定性掉落与两只旧箱、工坊强化 0–3、渡灯坠唯一制作/装备与重制强化继承、熟练度里程碑与奖励、每日战斗 XP 与存档 v6 增量兼容（详见 §13）；04-C 实现五处环境叙事交互、三处湿地地标发现、三位 NPC 状态化问候与分支话题、两条日常委托与跨日重置、统一最近目标 E 键交互与舆图目标箭头优先级、存档 v6 `daily`/`npcChoices`/`wetland.loreRead` 增量（详见 §14）。
+- 适用版本：Phase 05 — 世界品质与视觉进化（v0.8.0，存档 v6；Phase 05 已完成）
+- 说明：本文记录用户已确认的设计决策、长期开发规范，以及截至 Phase 05 已经实际实现并验证的内容；当前代码基线为 **v0.8.0** / `SAVE_VERSION = 6`（存档 schema 未变）。Phase 04 的已确认设计以 `PHASE_04_OUTLINE.md`（v0.7.0-r1）、`PHASE_04B_PLAN.md` 与 `PHASE_04C_PLAN.md` 为准；04-A/04-B/04-C 实现与验证详见 §13/§14 与 `PHASE_04_REPORT.md`。Phase 05 不扩大地图、不改世界观与核心玩法，重点为 05-A 质量打磨（战斗交互规则 KI-33、LOD 滞回与阴影分级 KI-32、首屏分段 KI-30、内存长跑与快照 KI-27）与 05-B 原创 3D 美术资产试点（旅者骨骼蒙皮 GLB、湿地芦苇 GLB、湿地石灯 GLB + `ART_PIPELINE.md` + 程序化回退），05-C 完成整合/性能/存档兼容验收，05-D 发布 v0.8.0（详见 §15）。
 
 ## 1. 项目定位
 
@@ -415,3 +415,18 @@ Phase 02 是验证未来完整游戏技术与核心体验的**样板**，不是�
 - **存档 v6 增量与兼容**：继续 `SAVE_VERSION = 6`，不升 v7；新增 `daily`、`npcChoices`，启用 `wetland.loreRead`（白名单去重）；`sanitizeDaily` 校验布尔仅认真 `true`、未接取清空添灯/完成、完成态推回接取与添灯、`day` 不匹配整日重置；`parseSaveGame` 对 04-A/04-B 旧 v6 存档缺字段补默认并保留星门完成/装备/熟练度；v5 旧档继续沿迁移链升级到 v6。
 - **性能与光源约束**：不新增实时点光源；旧灯柱使用 128px 画布径向渐变 `Sprite`（加色混合、透明、深度不写）由 `wetlandLamp.ts` 管理；新 UI 复用既有对话面板 DOM 与 `.dialogue-card` 样式追加 `.is-lore` 变体；Draw Calls / Triangles 保持 04-B 上限（≤933 / ≤878,000）。
 - **版本**：Phase 04-C 为 Phase 04 最后功能阶段，统一升级 `package.json` 至 `0.7.0`；快照 `version` 为 `phase04c-wetland`；CI/Pages 工作流与文档同步至 04-C。
+
+## 15. Phase 05 已实现内容（世界品质与视觉进化，v0.8.0 / 存档 v6）
+
+- **版本与兼容**：`package.json` / `package-lock.json` 升级 `0.8.0`；快照 `version` 为 `phase05-visual`；`SAVE_VERSION = 6` 与 v1–v6 迁移/清洗管线保持不变（未新增字段、未修改旧档兼容路径），旧档读取、新档写入与损坏存档安全回退由回归脚本复验。
+- **战斗交互规则（05-A，修复 KI-33）**：新增 `interactionRules.ts`，交互按策略分类：`instant`（`beacon` / `gate`）与 `read`（`lore`）在玩家未倒地且未处于攻击/翻滚/受击动作中时允许，即使 8.5 m 内有敌对威胁；`service`（`npc` / `workbench` / `rest` / `resource` / `chest` / `ferry-lamp`）在威胁范围内阻断（防止战斗中开箱/采集/制作/休憩回血/菜单/换灯绕过战斗规则）。HUD 提示与 `E` 执行共用同一判定，受阻时追加 `（战斗中不可用）` / `（动作中）` / `（倒地无法行动）` 后缀；交互优先级/距离并列/id 排序保持不变。
+- **LOD 滞回与阴影分级（05-A，修复 KI-32）**：`lod.ts` 纯函数 + `lodScene.ts` 场景状态；敌人 show 48 / hide 58 m、阴影 full ≤36 / reduced ≤44 m；NPC show 50 / hide 60 m、阴影 full ≤32 / reduced ≤46 m；湿地芦苇阴影 <26 m 开 / >34 m 关；显隐采用 0.82↔1 缩放过渡；逻辑/AI/碰撞/交互范围不变，不增加透明淡出或额外模型。
+- **首屏分段剖析（05-A，KI-30）**：`bootProfile.ts` 记录阶段与资源计时；实测主耗时在标题后首帧渲染准备（约 1.5 s：EffectComposer/Bloom 首次编译 + 320×320 舆图烘焙）与渲染器初始化（约 0.3–0.4 s）；JS 加载与存档读取占比小；GLTFLoader 拆为懒加载 `gltf-loader` chunk，3 个 GLB 首帧后异步加载（约 0.5 s），不阻塞标题与首次可操作。
+- **内存归因（05-A，KI-27）**：300 s / 150 循环长跑 + 2 次 CDP Heap Snapshot；Heap 23.17→25.82 MB（+2.65 MB），渲染器资源约 210 s 后进入平台期（geo 497 / programs 107 / DOM 892），detached 节点/大小 delta 0，增长主要为渲染缓存与一次性场景变体；如实保留“不宣称零泄漏”。
+- **原创 3D 资产体系（05-B）**：`ART_PIPELINE.md` 确立 GLB 2.0 格式、目录命名、材质/顶点色/发光规范、骨骼动画接入、LOD/碰撞、加载/缓存/释放、性能预算与版权授权规范；`tools/assetgen/` 零依赖生成器（`npm run assets:build`）输出并登记 3 个原创 GLB：
+  - `traveler-rigged.glb`：2,960 tris / 23 骨骼 / 14 clip（Idle/Walk/Run/Jump/Dodge/Attack1–3/Heavy/Hurt/Dead/Gather/Craft/Rest），旅者视觉身份保持（斗笠/围巾/披风/剑/提灯光）；
+  - `wetland-reed-cluster.glb`：98 tris / vertexColors，替换 `wetland-reeds` 680 实例 InstancedMesh 几何，保留实例矩阵与阴影滞回；
+  - `wetland-stone-lantern.glb`：456 tris / 3 材质 / 高 1.78 m，5 实例（渡口栈桥两端 2、芦苇栈道两端 2、残塔前地面 1，塔前碰撞半径 0.28）。
+  - 角色通过 `CharacterSkin` + `travelerAsset.ts` 挂接，原程序化旅者保留为 fallback 并继续驱动灯笼 PointLight；环境加载失败保持程序化芦苇与程序化石灯；`getAssetState()` / `setCharacterAssetMode('auto'|'procedural')` 验证双向切换。
+- **整合与性能（05-C）**：有头 Edge 1920×1080 DPR1 11 阶段 + 185 s 长跑 `passed=true`：idle 742 calls / 649,516 tris；湿地遍历 205 / 387,192；湿地战斗 629 / 853,696（预算 933 / 878,000 内）；长跑 673 / 858,730；Draw Calls 因 LOD 滞回下降，tris 因芦苇 GLB（+36,720 可见 + 66,640 近景阴影）、石灯 2,280 与旅者 2,960 上升；185 s Heap 36.05→36.82 MB；GPU 帧时间/显存仍为 `null`（本机不暴露扩展）。
+- **范围约束**：未新增第三片大型地图、大规模天气、大型动态事件、大规模敌人、新战斗系统、大型联机或复杂经济系统；未改世界观、角色设定、核心玩法与区域布局。敌人/NPC/建筑仍为程序化样板，后续按 `ART_PIPELINE.md` §9 扩展。

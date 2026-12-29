@@ -1,5 +1,40 @@
 # Changelog
 
+## [0.8.0] — 2026-12-29（Phase 05：世界品质与视觉进化）
+
+### Added
+
+- **原创 GLB 资产与生成器（Phase 05-B）**：新增零依赖 `tools/assetgen/`（`glb.mjs`、`geometry.mjs`、`build-traveler.mjs`、`build-assets.mjs`）与 `npm run assets:build`，生成 3 个原创 GLB：`public/assets/models/traveler-rigged.glb`（627,500 B / 2,960 tris / 11 primitives / 23 骨骼 / 14 clip）、`wetland-stone-lantern.glb`（48,360 B / 456 tris / 3 材质）、`wetland-reed-cluster.glb`（12,972 B / 98 tris / vertexColors），以及 `asset-manifest.generated.json` 与 `ASSET_SOURCES.md`（原创 author-owned 授权记录）。
+- **角色皮肤适配与回退（05-B）**：`character.ts` 新增 `CharacterSkin` 接口与 `attachSkin` / `getSkinMode`（外部皮肤挂到 `character.group`，隐藏程序化 rig 子节点但保留灯笼 PointLight）；新增 `travelerAsset.ts`（+Z→-Z 朝向修正、14 clip 映射、循环按速度调 timeScale、单次动作 progress 同步与回跳重播、缺失 clip 记录）；`assetPipeline.ts` 增 `loadRiggedGltf`（fetch + AbortController 15 s 超时 + `GLTFLoader.parseAsync`、统计、去重 dispose）与 `ASSET_MANIFEST` 3 条 gltf 条目；`app.ts` 首帧后异步加载、失败自动回退、QA `getAssetState()` / `setCharacterAssetMode('auto'|'procedural')`。
+- **环境 GLB 接入（05-B）**：`nature.ts` 新增 `applyReedAsset` 替换 `wetland-reeds` 680 实例 InstancedMesh 的 geometry/material（保留实例矩阵与阴影滞回、dispose 旧资源）；新增 `environmentAssets.ts` 并行加载芦苇与石灯，石灯按 3 个 primitive 建 3 个 InstancedMesh × 5 实例（渡口栈桥两端 2、芦苇栈道两端 2、残塔前地面 1，塔前碰撞半径 0.28），失败回退 5 个程序化石灯。
+- **美术规范**：新增 `ART_PIPELINE.md`（格式/目录/材质/骨骼动画/LOD/碰撞/加载缓存释放/性能预算/授权/验收清单/Phase 06 建议）。
+- **战斗交互规则（05-A，KI-33）**：新增 `src/game/interactionRules.ts`（策略 `instant`/`read`/`service`、威胁半径 8.5 m、HUD 阻塞后缀、拒绝文案）；`app.ts` HUD 与 E 执行同源；非 `idle` / 倒地仍禁止全部交互，`service` 在战斗威胁内阻断，`instant`/`read` 在非动作中允许。
+- **LOD 滞回与阴影分级（05-A，KI-32）**：新增 `lod.ts`（`nextHysteresisVisibility`、`nextLodTier`、`createLodEnvelope`）与 `lodScene.ts`；敌人 show 48 / hide 58 m、阴影 36/44 m；NPC show 50 / hide 60 m、阴影 32/46 m；芦苇阴影 <26 m 开 / >34 m 关；`enemySystem.ts` / `npcSystem.ts` / `nature.ts` / `world.ts` 接入并暴露 QA `getLodStates()`。
+- **首屏分段剖析（05-A，KI-30）**：新增 `bootProfile.ts`（`entry`→`ui-init`→`renderer-init`→世界/系统/存档→`title-shown`→`first-frame` 阶段、Resource Timing、QA `getBootProfile()`）。
+- **内存归因（05-A，KI-27）**：新增 `scripts/browser-memory-phase05.mjs`（300 s / 150 循环 + 2 次 CDP Heap Snapshot）；证据 `docs/evidence/phase05-memory.json`。
+- **测试、脚本与证据**：`tests/phase05a.test.ts`（14 项）、`tests/phase05b.test.ts`（6 项）；`scripts/browser-phase05a-e2e.mjs`（44 项）、`browser-phase05b-visual-e2e.mjs`（31 项）、`browser-phase05-regression.mjs`（173 项）、`perf-phase05.mjs`（有头 11 阶段 + 185 s 长跑 + `assetState`/`bootProfile`）、`pages-phase05-live-probe.mjs`；证据 `phase05a-*`、`phase05b-*`、`phase05-memory.json`、`phase05-perf-after.json` + 11 张截图、`phase05-regression.json` + `phase05-reg-*.png`、`phase05-pages-live.json`。
+
+### Changed
+
+- **Vite 分包**：`gltf-loader` 拆为独立懒加载 chunk（44.90 kB / gzip 13.16，Vite 报告）；`three-vendor` 632.92 kB / gzip 154.84（Node zlib，因 GLTFLoader 引入更多 three 导出）；应用 `352.43 kB / gzip 119.45`；CSS 35.82 / gzip 8.55。
+- **版本**：`package.json` / `package-lock.json` `0.7.0 → 0.8.0`；快照版本 `phase04c-wetland → phase05-visual`；`package.json` scripts 门禁切到 Phase 05（`smoke`→phase05a、`visual:phase05b`、`memory:phase05`、`regression`→phase05、`perf`→phase05、`pages:probe`→phase05），新增 `assets:build`，保留全部历史入口。
+- **文档同步**：`README.md`、`GAME_DESIGN_DOCUMENT.md` §15 与版本适用说明、`ART_PIPELINE.md`、`docs/PERFORMANCE.md` §0、`KNOWN_ISSUES.md`、`TEST_REPORT.md`、`PROJECT_STATUS.md`、`TASK_BOARD.md`、`PHASE_05_AUDIT_REPORT.md`、`PHASE_05A_REPORT.md`、`PHASE_05B_REPORT.md`、`PHASE_05C_REPORT.md`、`PHASE_05_FINAL_REPORT.md`。
+
+### Fixed
+
+- KI-33 战斗中 E 交互被 `playerCombat.phase === 'idle'` 全局硬门控（HUD 提示与执行不一致）。
+- KI-32 敌人/NPC 距离硬剔除与芦苇无阴影导致的 pop-in 观感（改为滞回 + 阴影分级 + 缩放过渡）。
+- KI-15 `assetPipeline` GLB 管线未接线、`RiggedCharacterSystem.play()` 同名 once 动作不重播、缺 `gather/craft/rest` 动作。
+- GLB 生成器 `COLOR_0` 曾将 VEC3 颜色写入声明为 VEC4 accessor（导致芦苇黑紫、石灯发白失真）：新增 `_addColorAccessor` 扩 RGBA。
+
+### Verified
+
+- 本机 `npm run ci`：ESLint 0 错误 0 警告；`tsc --noEmit` 0；Vitest **23 文件 / 264 项**通过；Vite build 成功（v0.8.0）。
+- Phase 05-A E2E **44/44**、Phase 05-B 视觉 E2E **31/31**（含 GLB abort fallback）、Phase 05 全量回归 **173/173**（含 v1–v6 迁移与损坏存档拒绝）、300 s 内存长跑完成（Heap 23.17→25.82 MB，detached delta 0）。
+- 有头 Edge 1920×1080 DPR1 性能（`phase05-perf-after.json`）：`passed=true` / `budgetPassed=true`；idle 742 calls / 649,516 tris；湿地遍历 205 / 387,192；湿地战斗 629 / 853,696（预算 933 / 878,000）；185 s 长跑 673 / 858,730；185 s Heap 36.05→36.82 MB（范围 28.12–56.57，前半 40.48→后半 41.15，+0.67 MB），不宣称无内存泄漏；GPU 帧时间/显存 `null`。
+- 存档 schema 保持 v6，未修改迁移代码；v1–v6 旧档迁移、损坏存档拒绝和刷新恢复由回归脚本复验。
+- 分支与提交：`phase/05-a-quality` → `phase/05-b-visual` → `phase/05-c-integration` → `develop` → `main`；CI 与 GitHub Pages 部署、线上探针结果记录于 `PHASE_05_FINAL_REPORT.md`。
+
 ## [0.7.0-phase04c] — 2026-12-29（Phase 04 收尾）
 
 ### Added

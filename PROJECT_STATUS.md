@@ -1,12 +1,20 @@
 # Project Status
 
 - 更新时间：2026-12-29（Asia/Shanghai）
-- 当前阶段：**Phase 04-C — 沉星渡湿地故事与日常（Phase 04 最后功能阶段，v0.7.0）**
-- 阶段状态：**VERIFIED / RELEASED（本地完整验证 + 远程 CI/Pages + 线上探针通过）**：244 单测 / E2E 64/64 / 回归 173/173 / 有头 1080p 11 阶段性能达标 / 185 s Heap 长跑；feature `031f7d2` → develop `4972bcd` → main `5a1aa1d`，远程 CI 与 Deploy Pages 成功，线上探针 `passed=true`；Phase 04 全面验收完成（见 `PHASE_04_REPORT.md`）
-- 当前版本：`0.7.0` ｜ 存档：`SAVE_VERSION = 6`（不升 v7） ｜ 快照版本：`phase04c-wetland`
-- 可玩状态：**是**。`npm run dev` / `npm run preview` / GitHub Pages 可游玩旧区完整垂直切片 + 沉星渡湿地全部 04-A/04-B/04-C 内容：地形/浅滩/水面/建筑/芦苇/古渡口/残塔/第四信标/采集/舆图/碰撞/存档 v6；湿地敌人与掉落、工坊强化 0–3、唯一护符渡灯坠及重制继承、9 条熟练度里程碑、每日战斗 XP；统一 E 交互、5 处环境叙事、3 处湿地地标、NPC 状态问候/分支话题/Lv.7 话题、2 条日常委托与跨日重置、舆图目标箭头联动、`daily`/`npcChoices`/`loreRead` 存档增量。Phase 05 未启动。
+- 当前阶段：**Phase 05 — 世界品质与视觉进化（v0.8.0）**
+- 阶段状态：**本地 VERIFIED；远程发布状态见 `PHASE_05_FINAL_REPORT.md`**：264 单测 / 05-A E2E 44/44 / 05-B 视觉 E2E 31/31 / 全量回归 173/173 / 有头 1080p 11 阶段性能达标（742 / 649,516；629 / 853,696；预算 933 / 878,000）/ 300 s 内存长跑 + Heap Snapshot / 185 s 长跑
+- 当前版本：`0.8.0` ｜ 存档：`SAVE_VERSION = 6`（未改） ｜ 快照版本：`phase05-visual`
+- 可玩状态：**是**。`npm run dev` / `npm run preview` / GitHub Pages 可游玩星岚驿 + 沉星渡湿地全部 04-A/B/C 内容，并新增：战斗态交互规则（KI-33）、LOD 滞回与阴影分级（KI-32）、首屏分段（KI-30）、原创 GLB 旅者（14 clip）与湿地芦苇/石灯（含程序化回退与手动切换）。
 
-## Phase 04-C 已完成并验证
+## Phase 05 已完成并验证（本地）
+
+- 审计：`PHASE_05_AUDIT_REPORT.md`
+- 05-A：`PHASE_05A_REPORT.md`（提交 `b0285a7`）
+- 05-B：`PHASE_05B_REPORT.md`（提交 `338579b`；`ART_PIPELINE.md`、`public/assets/models/ASSET_SOURCES.md`）
+- 05-C：`PHASE_05C_REPORT.md`（有头性能 `phase05-perf-after.json`、回归 `phase05-regression.json`）
+- 05-D：`PHASE_05_FINAL_REPORT.md`（发布、CI/Pages、线上探针）
+
+## Phase 04-C 历史记录（v0.7.0，已发布）
 
 | 项目 | 状态 | 证据 |
 | --- | --- | --- |

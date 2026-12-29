@@ -1,7 +1,7 @@
 {
   "phase": "05-A",
-  "startedAt": "2026-12-29T15:04:32.696Z",
-  "finishedAt": "2026-12-29T15:04:59.781Z",
+  "startedAt": "2026-12-29T15:28:45.575Z",
+  "finishedAt": "2026-12-29T15:29:11.859Z",
   "passed": true,
   "passedCount": 44,
   "totalCount": 44,
@@ -10,129 +10,129 @@
     "stages": [
       {
         "name": "entry",
-        "atMs": 122.1,
-        "deltaMs": 122.1
+        "atMs": 68.2,
+        "deltaMs": 68.2
       },
       {
         "name": "ui-init",
-        "atMs": 122.5,
-        "deltaMs": 0.4
+        "atMs": 68.8,
+        "deltaMs": 0.6
       },
       {
         "name": "renderer-init",
-        "atMs": 556.7,
-        "deltaMs": 434.2
+        "atMs": 600.9,
+        "deltaMs": 532.1
       },
       {
         "name": "world:terrain",
-        "atMs": 737.4,
-        "deltaMs": 180.7
+        "atMs": 773.4,
+        "deltaMs": 172.5
       },
       {
         "name": "world:peaks",
-        "atMs": 739.5,
-        "deltaMs": 2.1
+        "atMs": 775.4,
+        "deltaMs": 2
       },
       {
         "name": "world:sky",
-        "atMs": 741.3,
-        "deltaMs": 1.8
+        "atMs": 777,
+        "deltaMs": 1.6
       },
       {
         "name": "world:nature",
-        "atMs": 836.8,
-        "deltaMs": 95.5
+        "atMs": 883.8,
+        "deltaMs": 106.8
       },
       {
         "name": "world:structures",
-        "atMs": 859.8,
-        "deltaMs": 23
+        "atMs": 909.1,
+        "deltaMs": 25.3
       },
       {
         "name": "world-create",
-        "atMs": 859.8,
+        "atMs": 909.1,
         "deltaMs": 0
       },
       {
         "name": "environment-pmrem",
-        "atMs": 1018,
-        "deltaMs": 158.2
+        "atMs": 1071.1,
+        "deltaMs": 162
       },
       {
         "name": "character-create",
-        "atMs": 1028,
-        "deltaMs": 10
+        "atMs": 1081.3,
+        "deltaMs": 10.2
       },
       {
         "name": "enemies-create",
-        "atMs": 1166.6,
-        "deltaMs": 138.6
+        "atMs": 1225.1,
+        "deltaMs": 143.8
       },
       {
         "name": "npcs-create",
-        "atMs": 1179.5,
-        "deltaMs": 12.9
+        "atMs": 1237.4,
+        "deltaMs": 12.3
       },
       {
         "name": "systems-init",
-        "atMs": 1179.5,
+        "atMs": 1237.4,
         "deltaMs": 0
       },
       {
         "name": "save-load",
-        "atMs": 1200.1,
-        "deltaMs": 20.6
+        "atMs": 1252.2,
+        "deltaMs": 14.8
       },
       {
         "name": "title-shown",
-        "atMs": 1200.3,
-        "deltaMs": 0.2
+        "atMs": 1252.3,
+        "deltaMs": 0.1
       },
       {
         "name": "first-frame",
-        "atMs": 2684.9,
-        "deltaMs": 1484.6
+        "atMs": 2771.9,
+        "deltaMs": 1519.6
       }
     ],
     "navigation": {
-      "domInteractiveMs": 115.8,
-      "domContentLoadedMs": 1180,
-      "loadEventEndMs": 1181.1,
-      "responseEndMs": 8.8
+      "domInteractiveMs": 21.4,
+      "domContentLoadedMs": 1238,
+      "loadEventEndMs": 1238.2,
+      "responseEndMs": 10.3
     },
     "resources": [
       {
-        "name": "index-CnzLQXAa.js",
+        "name": "index-DydQFTDU.js",
         "initiatorType": "script",
-        "durationMs": 28.3,
-        "transferSize": 119901,
-        "encodedBodySize": 119601
-      },
-      {
-        "name": "index-e1GGJlkE.css",
-        "initiatorType": "link",
-        "durationMs": 16.4,
-        "transferSize": 8898,
-        "encodedBodySize": 8598
+        "durationMs": 31.1,
+        "transferSize": 119921,
+        "encodedBodySize": 119621
       },
       {
         "name": "three-vendor-8R4d_FIc.js",
         "initiatorType": "other",
-        "durationMs": 33.4,
+        "durationMs": 38.7,
         "transferSize": 155771,
         "encodedBodySize": 155471
+      },
+      {
+        "name": "index-e1GGJlkE.css",
+        "initiatorType": "link",
+        "durationMs": 22.3,
+        "transferSize": 8898,
+        "encodedBodySize": 8598
       }
     ],
-    "firstFrameMs": 2684.9,
-    "titleShownMs": 1200.3,
-    "sceneLoadMs": 2684.9,
-    "uiInitMs": 0.4,
-    "rendererInitMs": 434.2,
-    "worldCreateMs": 303.1,
-    "environmentMs": 158.2,
-    "systemsInitMs": 161.5,
-    "saveLoadMs": 20.6,
-    "firstRenderMs": 1484.6
+    "firstFrameMs": 2771.9,
+    "titleShownMs": 1252.3,
+    "sceneLoadMs": 2771.9,
+    "uiInitMs": 0.6,
+    "rendererInitMs": 532.1,
+    "worldCreateMs": 308.2,
+    "environmentMs": 162,
+    "systemsInitMs": 166.3,
+    "saveLoadMs": 14.8,
+    "firstRenderMs": 1519.6
   },
   "checks": [
     {
@@ -345,47 +345,47 @@
     {
       "name": "boot metric finite: uiInitMs",
       "passed": true,
-      "detail": 0.4
+      "detail": 0.6
     },
     {
       "name": "boot metric finite: rendererInitMs",
       "passed": true,
-      "detail": 434.2
+      "detail": 532.1
     },
     {
       "name": "boot metric finite: worldCreateMs",
       "passed": true,
-      "detail": 303.1
+      "detail": 308.2
     },
     {
       "name": "boot metric finite: environmentMs",
       "passed": true,
-      "detail": 158.2
+      "detail": 162
     },
     {
       "name": "boot metric finite: systemsInitMs",
       "passed": true,
-      "detail": 161.5
+      "detail": 166.3
     },
     {
       "name": "boot metric finite: saveLoadMs",
       "passed": true,
-      "detail": 20.6
+      "detail": 14.8
     },
     {
       "name": "boot metric finite: titleShownMs",
       "passed": true,
-      "detail": 1200.3
+      "detail": 1252.3
     },
     {
       "name": "boot metric finite: firstFrameMs",
       "passed": true,
-      "detail": 2684.9
+      "detail": 2771.9
     },
     {
       "name": "boot metric finite: firstRenderMs",
       "passed": true,
-      "detail": 1484.6
+      "detail": 1519.6
     },
     {
       "name": "boot stage ordering is monotonic",
@@ -395,9 +395,9 @@
       "name": "boot resource timing includes app and three-vendor scripts",
       "passed": true,
       "detail": [
-        "index-CnzLQXAa.js:28.3",
-        "index-e1GGJlkE.css:16.4",
-        "three-vendor-8R4d_FIc.js:33.4"
+        "index-DydQFTDU.js:31.1",
+        "three-vendor-8R4d_FIc.js:38.7",
+        "index-e1GGJlkE.css:22.3"
       ]
     },
     {
@@ -469,8 +469,8 @@
       "name": "mire-1 present for LOD test",
       "passed": true,
       "detail": {
-        "x": 17.12,
-        "z": 90.58
+        "x": 17.31,
+        "z": 91.33
       }
     },
     {
@@ -488,7 +488,7 @@
       "name": "hysteresis: enemy stays hidden at ~54 m (between show 48 and hide 58)",
       "passed": true,
       "detail": {
-        "dist": 53.85,
+        "dist": 54,
         "lod": {
           "id": "mire-1",
           "visible": false,
@@ -502,7 +502,7 @@
       "name": "enemy appears within show distance (~42 m) with eased scale",
       "passed": true,
       "detail": {
-        "dist": 41.21,
+        "dist": 41.44,
         "lod": {
           "id": "mire-1",
           "visible": true,

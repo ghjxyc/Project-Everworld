@@ -1,7 +1,25 @@
 # Task Board
 
 - 更新时间：2026-12-29（Asia/Shanghai）
-- 当前阶段：**Phase 04-C — 沉星渡湿地故事与日常（Phase 04 最后功能阶段，v0.7.0）**（`VERIFIED / RELEASED`；244 单测 / E2E 64/64 / 回归 173/173 / 有头性能与 185 s 长跑通过；feature `031f7d2` → develop `4972bcd`（CI #39 run `52538511734` success）→ main `5a1aa1d`（CI #40 run `52538532918` success；Deploy Pages #8 run `52538533006` success）；线上探针 `passed=true`；详见 `PHASE_04C_REPORT.md` 与 `PHASE_04_REPORT.md`）→ **等待用户确认 Phase 05 方向**
+- 当前阶段：**Phase 05 — 世界品质与视觉进化（v0.8.0）**（本地 `VERIFIED`；05-A `b0285a7` → 05-B `338579b` → 05-C 整合/文档/发布；CI、Pages 与线上探针见 `PHASE_05_FINAL_REPORT.md`；详见 `PHASE_05_AUDIT_REPORT.md`、`PHASE_05A_REPORT.md`、`PHASE_05B_REPORT.md`、`PHASE_05C_REPORT.md`、`ART_PIPELINE.md`）→ 下一阶段建议见最终报告
+
+## Phase 05（v0.8.0）
+
+| ID | 任务 | 状态 | 证据 / 备注 |
+| --- | --- | --- | --- |
+| P05-00 | 项目基线审计（仓库/文档/测试/性能/存档/资产/KI 复核） | `VERIFIED` | `PHASE_05_AUDIT_REPORT.md`；提交 `5639c53` |
+| P05-A1 | 战斗交互规则（KI-33）：instant/read/service 策略、8.5 m 威胁、HUD 与执行同源、排序不变 | `VERIFIED` | `interactionRules.ts`、`tests/phase05a.test.ts` 8 项、E2E |
+| P05-A2 | LOD 滞回/阴影分级/缩放过渡（KI-32）：敌人 48/58、NPC 50/60、芦苇阴影 26/34 | `VERIFIED` | `lod.ts`、`lodScene.ts`、enemySystem/npcSystem/nature、E2E |
+| P05-A3 | 首屏分段剖析（KI-30）：`bootProfile.ts` + QA；GLTFLoader 懒加载 chunk | `VERIFIED` | `phase05a-e2e.json`、`phase05-perf-after.json` bootProfile |
+| P05-A4 | 300 s 内存长跑 + CDP Heap Snapshot（KI-27） | `VERIFIED` | `browser-memory-phase05.mjs`、`phase05-memory.json`；仍不宣称零泄漏 |
+| P05-A5 | 05-A E2E 44 项 + 全量回归 173 项 | `VERIFIED` | `phase05a-e2e.json`、`phase05-regression.json`；提交 `b0285a7` |
+| P05-B1 | 原创 GLB 生成器与 3 个 GLB + `ART_PIPELINE.md` + `ASSET_SOURCES.md` | `VERIFIED` | `tools/assetgen/`、`public/assets/models/`、`asset-manifest.generated.json` |
+| P05-B2 | 旅者 GLB 皮肤接入、14 clip、回退与切换、KI-15 修复 | `VERIFIED` | `travelerAsset.ts`、`character.ts`、`assetPipeline.ts`、`phase05b-e2e.json` |
+| P05-B3 | 湿地芦苇/石灯 GLB 接入（InstancedMesh、阴影滞回、碰撞 0.28、fallback） | `VERIFIED` | `nature.ts`、`environmentAssets.ts`、`phase05b-e2e.json`、截图 |
+| P05-B4 | 视觉 E2E 31/31（动作、远近景、昼夜、对比、fallback） | `VERIFIED` | `browser-phase05b-visual-e2e.mjs`、16 张截图；提交 `338579b` |
+| P05-C1 | 整合与有头性能（11 阶段 + 185 s 长跑，`passed=true`） | `VERIFIED` | `phase05-perf-after.json`；`PHASE_05C_REPORT.md` |
+| P05-C2 | 存档 v6 兼容 / v1–v6 迁移 / 损坏回退复测 | `VERIFIED` | `phase05-regression.json` 173/173 + Vitest |
+| P05-D1 | 文档/版本 0.8.0、分支合并、CI、Pages、线上探针 | `IN_PROGRESS` | 见 `PHASE_05_FINAL_REPORT.md` |
 
 ## Phase 01
 
