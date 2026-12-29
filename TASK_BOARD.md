@@ -1,6 +1,6 @@
 # Task Board
 
-- 更新时间：2026-12-29 12:14（Asia/Shanghai）
+- 更新时间：2026-12-29 12:16（Asia/Shanghai）
 - 当前阶段：Phase 01 — Environment Audit & Project Initialization
 
 ## Phase 01
@@ -12,7 +12,7 @@
 | P01-03 | 技术路线确认与最小工程骨架 | `VERIFIED` | Vite + TypeScript + Three.js；启动基线页 |
 | P01-04 | 建立基础文档体系 | `VERIFIED` | 本仓库全部基础文档 |
 | P01-05 | 配置本地自动化质量门 | `VERIFIED` | `npm run verify` 退出码 0 |
-| P01-06 | 本地 Git 初始化与基线提交 | `IN_PROGRESS` | 完成后补充提交 SHA |
+| P01-06 | 本地 Git 初始化与基线提交 | `VERIFIED` | `main` 基线提交 `e000684`；已建 `develop` 分支 |
 | P01-07 | 创建 GitHub 远程仓库 | `BLOCKED` | 等待确认公开/私有；建议名 `ghjxyc/everworld` |
 | P01-08 | 推送远程并验证 Actions / Pages | `BLOCKED` | 依赖 P01-07 |
 | P01-09 | Phase 01 阶段汇报与下一阶段推荐 | `IN_PROGRESS` | 交付给用户 |
