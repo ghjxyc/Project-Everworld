@@ -45,6 +45,23 @@ import {
   type DialogueState,
   type DialogueTree,
 } from './dialogues';
+import {
+  acceptQuest,
+  advanceQuestState,
+  cloneQuests,
+  countPatrolVisited,
+  createInitialQuests,
+  getQuestLogEntries,
+  getQuestTracker,
+  PATROL_SITES,
+  PATROL_SITE_IDS,
+  turnInQuest,
+  type QuestId,
+  type QuestLogEntry,
+  type QuestTrackerData,
+  type QuestWorldContext,
+  type SaveQuests,
+} from './quests';
 import { createDuskEnvironment } from './environment';
 import {
   PerformanceMonitor,
@@ -305,6 +322,11 @@ interface DebugSnapshot {
     mode: AppMode;
     defeatedEnemyIds: string[];
     worldFlags: Record<string, boolean>;
+    quests: SaveQuests;
+  };
+  quests: SaveQuests & {
+    patrolVisited: number;
+    tracker: QuestTrackerData | null;
   };
   perf: PerfSummary;
   audio: {
@@ -649,6 +671,8 @@ function boot(ui: ReturnType<typeof createUI>): void {
     const usedSlots = countUsedSlots(state.inventory);
     const lanternRemainingMs = Math.max(0, state.life.lanternOilUntil - Date.now());
     const clock = formatWorldClock(state.worldTime);
+    const tracker = getQuestTracker(state.quests, state.inventory);
+    const logEntries = getQuestLogEntries(state.quests, state.inventory);
     return {
       objectiveTitle: objective.title,
       objectiveDetail: objective.detail,
@@ -665,8 +689,17 @@ function boot(ui: ReturnType<typeof createUI>): void {
       lanternRemainingMs,
       worldClockLabel: clock.label,
       worldPhase: getTimePhase(state.worldTime.minuteOfDay),
-      questTracker: null,
-      questLogCount: 0,
+      questTracker: tracker
+        ? {
+            questId: tracker.questId,
+            title: tracker.title,
+            step: tracker.step,
+            statusLabel:
+              tracker.status === 'active' ? '进行中' : tracker.status === 'available' ? '可接取' : '已完成',
+            progressText: tracker.progress ?? '',
+          }
+        : null,
+      questLogCount: logEntries.filter((entry) => entry.status === 'active' || entry.statusLabel === '可接取').length,
     };
   }
 
@@ -1200,16 +1233,97 @@ function boot(ui: ReturnType<typeof createUI>): void {
 
   function getDialogueContext(): DialogueContext {
     const state = gameStore.getState();
+    const quests = state.quests;
     return {
       phase: getTimePhase(state.worldTime.minuteOfDay),
-      ember: { status: 'not-started', step: '' },
-      highland: { status: 'not-started', step: '' },
-      night: { status: 'not-started', step: '' },
+      ember: { status: quests.ember.status, step: quests.ember.step },
+      highland: { status: quests.highland.status, step: quests.highland.step },
+      night: { status: quests.night.status, step: quests.night.step },
       hasLampOil: countItem(state.inventory, 'lamp-oil') > 0,
       lanternActive: state.life.lanternOilUntil > Date.now(),
-      campCleared: state.world.flags.campCleared === true,
-      patrolVisited: 0,
+      campCleared: isCampClearedNow(state),
+      patrolVisited: countPatrolVisited(quests),
     };
+  }
+
+  function isCampClearedNow(state: GameState = gameStore.getState()): boolean {
+    return state.world.flags.campCleared === true || enemySystem.isCampCleared();
+  }
+
+  const QUEST_REWARD_TEXT: Record<QuestId, string> = {
+    ember: '基础恢复药剂 ×2',
+    highland: '灯油 ×1、基础恢复药剂 ×1',
+    night: '基础恢复药剂 ×1、灯油 ×1',
+  };
+
+  function questTurnInFailureText(reason: string | undefined): string {
+    if (reason === 'inventory-full') return '行囊已满，请腾出至少一个空位再交付。';
+    if (reason === 'missing-materials') return '缺少交付所需的灯油。';
+    if (reason === 'wrong-step') return '委托目标尚未完成。';
+    return '当前无法交付这件委托。';
+  }
+
+  function handleAcceptQuest(id: QuestId): void {
+    const state = gameStore.getState();
+    const result = acceptQuest(state.quests, id, state.inventory);
+    if (!result.ok) {
+      audio.playDenied();
+      if (result.reason === 'prerequisite-missing') {
+        ui.toast('委托尚未解锁', '需要先完成前一件委托。', 'warn');
+      }
+      return;
+    }
+    commitState('quest-accept', (current) => ({ ...current, quests: result.quests }));
+    audio.playInteract();
+    ui.toast('接受委托', `已接取「${QUEST_TITLE[id]}」。按 L 可翻阅任务札记。`, 'good');
+    hudTimer = 1;
+    refreshQuestLogUI();
+    updateHUDNow();
+    void persistGame('接受委托', true);
+  }
+
+  function handleTurnInQuest(id: QuestId): void {
+    const state = gameStore.getState();
+    const result = turnInQuest(state.quests, state.inventory, id);
+    if (!result.ok) {
+      audio.playDenied();
+      ui.toast('无法交付委托', questTurnInFailureText(result.reason), 'warn');
+      return;
+    }
+    commitState('quest-turnin', (current) => ({
+      ...current,
+      quests: result.quests,
+      inventory: result.inventory,
+    }));
+    audio.playEquip();
+    ui.toast('委托完成', `「${QUEST_TITLE[id]}」已完成。奖励：${QUEST_REWARD_TEXT[id]}。`, 'good');
+    hudTimer = 1;
+    refreshQuestLogUI();
+    updateHUDNow();
+    void persistGame('完成委托', true);
+  }
+
+  const QUEST_TITLE: Record<QuestId, string> = {
+    ember: '驿火重燃',
+    highland: '高地驱扰',
+    night: '夜巡星岚',
+  };
+
+  function executeDialogueAction(action: DialogueAction | null): void {
+    if (!action) return;
+    if (action === 'accept-quest-ember') handleAcceptQuest('ember');
+    else if (action === 'accept-quest-highland') handleAcceptQuest('highland');
+    else if (action === 'accept-quest-night') handleAcceptQuest('night');
+    else if (action === 'turnin-quest-ember') handleTurnInQuest('ember');
+    else if (action === 'turnin-quest-highland') handleTurnInQuest('highland');
+    else if (action === 'turnin-quest-night') handleTurnInQuest('night');
+  }
+
+  /** Keeps an open dialogue tree in sync when time/quest state changed underneath it. */
+  function refreshOpenDialogueAfterStateChange(): void {
+    if (!dialogueOpen || !dialogueNpcId) return;
+    // While a player is mid-conversation the current node is kept stable; fresh
+    // quest branches are built the next time the dialogue is opened.
   }
 
   function buildDialogueView() {
@@ -1231,19 +1345,6 @@ function boot(ui: ReturnType<typeof createUI>): void {
       showChoices: choices.length > 0,
       choices,
     };
-  }
-
-  function executeDialogueAction(action: DialogueAction | null): void {
-    if (!action) return;
-    // Quest actions are connected in Phase 03-C C4; C3 keeps dialogue browsing safe.
-    audio.playUiClick();
-  }
-
-  /** Keeps an open dialogue tree in sync when time/quest state changed underneath it. */
-  function refreshOpenDialogueAfterStateChange(): void {
-    if (!dialogueOpen || !dialogueNpcId) return;
-    // While a player is mid-conversation the current node is kept stable; fresh
-    // quest branches are built the next time the dialogue is opened.
   }
 
   function openDialogue(npcId: NpcId): void {
@@ -1320,46 +1421,75 @@ function boot(ui: ReturnType<typeof createUI>): void {
   }
 
   function buildQuestLogEntries(): QuestLogEntryView[] {
-    return [
-      {
-        id: 'ember-relit',
-        title: '驿火重燃',
-        giver: '岑岚',
-        status: 'not-started',
-        statusLabel: '未接取',
-        stepLabel: '还未与守望者岑岚深谈。',
-        objective: '收集星辉草与沉霜木，制作灯油并交付给驿火。',
-        reward: '基础恢复药剂 ×2',
-        progressText: '',
-      },
-      {
-        id: 'highland-clearing',
-        title: '高地驱扰',
-        giver: '岑岚',
-        status: 'not-started',
-        statusLabel: '未接取',
-        stepLabel: '完成驿火重燃后再向岑岚询问。',
-        objective: '肃清星风营地的星蚀游荡者，并回星岚驿复命。',
-        reward: '基础护符 ×1、基础恢复药剂 ×2',
-        progressText: '',
-      },
-      {
-        id: 'night-watch',
-        title: '夜巡星岚',
-        giver: '云朔',
-        status: 'not-started',
-        statusLabel: '未接取',
-        stepLabel: '去广场东侧找夜巡旅人云朔。',
-        objective: '入夜后携带点亮的提灯巡查三处星道，再返回复命。',
-        reward: '灯油 ×2、基础恢复药剂 ×1',
-        progressText: '',
-      },
-    ];
+    const state = gameStore.getState();
+    const entries: QuestLogEntry[] = getQuestLogEntries(state.quests, state.inventory);
+    return entries.map((entry) => ({
+      id: entry.id,
+      title: entry.title,
+      giver: entry.giver,
+      status: entry.status,
+      statusLabel: entry.statusLabel,
+      stepLabel: entry.progress ? `${entry.objective} · ${entry.progress}` : entry.objective,
+      objective: entry.objective,
+      reward: QUEST_REWARD_TEXT[entry.id],
+      progressText: entry.progress ?? '',
+    }));
   }
 
   function refreshQuestLogUI(): void {
     if (!questLogOpen) return;
     ui.showQuestLog(buildQuestLogEntries());
+  }
+
+  let questSyncAccumulator = 0;
+
+  function handleQuestEvents(events: readonly string[], quests: GameState['quests']): void {
+    for (const event of events) {
+      if (event === 'ember-became-craftable') {
+        ui.toast('材料齐备', '前往星岚工坊制作 1 瓶灯油。', 'good');
+      } else if (event === 'ember-became-deliverable') {
+        ui.toast('灯油已完成', '把灯油交给驿火旁的岑岚。', 'good');
+      } else if (event === 'highland-return') {
+        ui.toast('营地已肃清', '回星岚驿向岑岚复命。', 'good');
+        void persistGame('营地肃清', false);
+      } else if (event === 'night-patrol-start') {
+        ui.toast('夜巡开始', '提灯亮着，沿星道巡查广场、东林与镜池三处。', 'good');
+      } else if (event.startsWith('patrol-')) {
+        const siteId = event.slice('patrol-'.length);
+        if ((PATROL_SITE_IDS as readonly string[]).includes(siteId)) {
+          const site = PATROL_SITES[siteId as keyof typeof PATROL_SITES];
+          const visited = countPatrolVisited(quests);
+          ui.toast(`已巡查 · ${site.name}`, `夜巡进度 ${visited}/3。`, 'good');
+        }
+      } else if (event === 'night-all-patrolled') {
+        ui.toast('三处已巡完', '回星岚驿向云朔复命。', 'good');
+        void persistGame('夜巡完成', false);
+      }
+    }
+    if (events.length > 0) hudTimer = 1;
+  }
+
+  /**
+   * Projects world state (bag contents, night phase, lantern, patrol position,
+   * camp clear) into the pure quest state machine. Called on a 5 Hz budget
+   * during active exploration and explicitly after key state transitions.
+   */
+  function syncQuestWorld(force = false): void {
+    if (mode !== 'playing') return;
+    if (!force && (overlays.size() > 0 || playerRespawnTimer > 0)) return;
+    const state = gameStore.getState();
+    const ctx: QuestWorldContext = {
+      inventory: state.inventory,
+      phase: getTimePhase(state.worldTime.minuteOfDay),
+      lanternActive: getLanternBoost() > 0,
+      x: player.position.x,
+      z: player.position.z,
+      campCleared: isCampClearedNow(state),
+    };
+    const result = advanceQuestState(state.quests, ctx);
+    if (!result.changed) return;
+    commitState('quest-world-sync', (current) => ({ ...current, quests: result.quests }));
+    handleQuestEvents(result.events, result.quests);
   }
 
   function openQuestLog(): void {
@@ -1693,6 +1823,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
       world: { flags: { ...state.world.flags, campCleared: true } },
       combat: { ...state.combat, playerHp: playerCombat.hp },
     }));
+    syncQuestWorld(true);
     audio.playCampCleared();
     ui.toast('营地已肃清', '残火渐息，这片高地的星光重新安静下来。', 'good');
     hudTimer = 1;
@@ -1918,6 +2049,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
   function persistGame(reason: string, flash = true): Promise<SaveGame | null> {
     const run = async (): Promise<SaveGame | null> => {
       try {
+        if (mode === 'playing') syncQuestWorld(true);
         const current = gameStore.getState();
         const save = saveFromState(
           {
@@ -2009,6 +2141,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
       },
       worldTime: { ...save.worldTime },
       npcs: { talked: { ...save.npcs.talked } },
+      quests: cloneQuests(save.quests),
     }));
     lastWorldPhase = getTimePhase(save.worldTime.minuteOfDay);
     refreshDayNightEnvironment();
@@ -2025,6 +2158,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
     playerCombat.setHp(save.combat.playerHp);
     enemySystem.resetAll();
     enemySystem.restoreDefeated(save.combat.defeatedEnemies);
+    syncQuestWorld(true);
     cameraController.setView(save.camera.yaw, save.camera.pitch);
     cameraController.setDistance(4.35);
     syncWorldFromProgress(true);
@@ -2076,8 +2210,10 @@ function boot(ui: ReturnType<typeof createUI>): void {
         life: { ...fresh.life, depletedNodes: {} },
         worldTime: { ...fresh.worldTime },
         npcs: { talked: {} },
+        quests: createInitialQuests(),
       };
     });
+    questSyncAccumulator = 0;
     lastWorldPhase = getTimePhase(gameStore.getState().worldTime.minuteOfDay);
     refreshDayNightEnvironment();
     npcSystem.snapToSchedule(gameStore.getState().worldTime.minuteOfDay);
@@ -2815,6 +2951,15 @@ function boot(ui: ReturnType<typeof createUI>): void {
             }
           : { open: false, npcId: null, nodeId: null, lineIndex: 0, text: '', isLastLine: false, choices: [] },
       overlayTop: overlays.top()?.kind ?? null,
+      quests: {
+        ember: { ...state.quests.ember },
+        highland: { ...state.quests.highland },
+        night: { ...state.quests.night },
+        flags: { ...state.quests.flags },
+        patrolSites: { ...state.quests.patrolSites },
+        patrolVisited: countPatrolVisited(state.quests),
+        tracker: getQuestTracker(state.quests, state.inventory),
+      },
       ui: {
         inventoryOpen,
         stationOpen: stationOpenId !== null,
@@ -2845,6 +2990,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
         mode: state.mode,
         defeatedEnemyIds: [...state.combat.defeatedEnemies],
         worldFlags: { ...state.world.flags },
+        quests: cloneQuests(state.quests),
       },
       perf: perf.getSummary(),
       audio: {
@@ -2964,6 +3110,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
         combat: { ...state.combat, defeatedEnemies: [], enemiesDefeated: 0 },
         world: { flags: { ...state.world.flags, campCleared: false } },
       }));
+      syncQuestWorld(true);
       hudTimer = 1;
       updateHUDNow();
       return getSnapshot();
@@ -3096,6 +3243,11 @@ function boot(ui: ReturnType<typeof createUI>): void {
     if (mode === 'playing' && overlays.size() === 0) {
       advanceWorldClockTick(dt);
     }
+    questSyncAccumulator -= dt;
+    if (questSyncAccumulator <= 0) {
+      questSyncAccumulator = 0.2;
+      syncQuestWorld();
+    }
     dayNightSampleTimer += dt;
     if (dayNightSampleTimer >= 0.15) {
       dayNightSampleTimer = 0;
@@ -3193,6 +3345,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
         },
         worldTime: { ...loaded.worldTime },
         npcs: { talked: { ...loaded.npcs.talked } },
+        quests: cloneQuests(loaded.quests),
       }));
       lastWorldPhase = getTimePhase(loaded.worldTime.minuteOfDay);
       refreshDayNightEnvironment();

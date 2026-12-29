@@ -22,6 +22,7 @@ import {
   type WorldTimeState,
 } from './worldTime';
 import { NPC_IDS } from './npcData';
+import { cloneQuests, createInitialQuests, sanitizeQuests, type SaveQuests } from './quests';
 
 export interface SaveNpcs {
   talked: Record<string, number>;
@@ -85,6 +86,7 @@ export interface SaveGame {
   life: SaveLife;
   worldTime: WorldTimeState;
   npcs: SaveNpcs;
+  quests: SaveQuests;
 }
 
 const isFiniteNumber = (value: unknown): value is number =>
@@ -218,6 +220,7 @@ export function createSaveGame(input: {
   life?: SaveLife;
   worldTime?: WorldTimeState;
   npcs?: SaveNpcs;
+  quests?: SaveQuests;
   savedAt?: string;
 }): SaveGame {
   return {
@@ -248,6 +251,7 @@ export function createSaveGame(input: {
     npcs: input.npcs
       ? { talked: { ...input.npcs.talked } }
       : createInitialNpcs(),
+    quests: input.quests ? cloneQuests(input.quests) : createInitialQuests(),
   };
 }
 
@@ -306,6 +310,7 @@ function parseCommon(raw: Record<string, unknown>, now: number): SaveGame | null
     life: sanitizeLife(raw.life, now),
     worldTime: sanitizeWorldTime(raw.worldTime),
     npcs: sanitizeNpcs(raw.npcs),
+    quests: sanitizeQuests(raw.quests),
   };
 }
 

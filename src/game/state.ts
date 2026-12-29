@@ -13,6 +13,11 @@ import {
   type SaveNpcs,
   type SaveWorld,
 } from './save';
+import {
+  cloneQuests,
+  createInitialQuests,
+  type SaveQuests,
+} from './quests';
 import { createInitialWorldTime, type WorldTimeState } from './worldTime';
 
 /**
@@ -36,6 +41,7 @@ export interface GameState {
   life: SaveLife;
   worldTime: WorldTimeState;
   npcs: SaveNpcs;
+  quests: SaveQuests;
 }
 
 export function createInitialGameState(): GameState {
@@ -55,6 +61,7 @@ export function createInitialGameState(): GameState {
     life: createInitialLife(),
     worldTime: createInitialWorldTime(),
     npcs: createInitialNpcs(),
+    quests: createInitialQuests(),
   };
 }
 
@@ -80,6 +87,7 @@ export function createGameStateStore(initial?: SaveGame | null): Store<GameState
     life: { ...initial.life, depletedNodes: { ...initial.life.depletedNodes } },
     worldTime: { ...initial.worldTime },
     npcs: { talked: { ...initial.npcs.talked } },
+    quests: cloneQuests(initial.quests),
   });
 }
 
@@ -100,6 +108,7 @@ export function saveFromState(state: GameState, input: {
     life: state.life,
     worldTime: state.worldTime,
     npcs: state.npcs,
+    quests: state.quests,
     savedAt: input.savedAt,
   });
 }

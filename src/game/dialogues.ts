@@ -24,6 +24,7 @@ export type DialogueAction =
   | 'accept-quest-ember'
   | 'accept-quest-highland'
   | 'accept-quest-night'
+  | 'turnin-quest-ember'
   | 'turnin-quest-highland'
   | 'turnin-quest-night';
 
@@ -105,11 +106,26 @@ function buildKeeperTree(ctx: DialogueContext): DialogueTree {
         lines: ['材料齐了？把星辉草和沉霜木带到星岚工坊，按旧方熬成灯油。'],
         choices: [{ label: '去工坊熬油', next: 'bye' }],
       });
+    } else if (ctx.ember.step === 'deliver' && ctx.hasLampOil) {
+      nodes.push(
+        {
+          id: 'start',
+          lines: ['灯油已经熬好了？驿火就在广场东南侧。交给我吧，我来续上这缕灯芯。'],
+          choices: [
+            { label: '交付灯油 · 完成驿火重燃', action: 'turnin-quest-ember', next: 'ember-thanks' },
+            { label: '我再留一会儿', next: 'bye' },
+          ],
+        },
+        {
+          id: 'ember-thanks',
+          lines: ['火盆认了这缕灯油，暖意重新漫开。这两瓶药剂是驿站的心意，收好。'],
+        },
+      );
     } else {
       nodes.push({
         id: 'start',
-        lines: ['灯油已经熬好了？驿火就在广场东南侧，把灯油倒进火盆，火会自己认回来。'],
-        choices: [{ label: '去驿火交付', next: 'bye' }],
+        lines: ['灯油还差一步。星岚工坊就在广场西侧，按 E 开炉熬一瓶灯油。'],
+        choices: [{ label: '去工坊', next: 'bye' }],
       });
     }
     return makeTree('keeper', 'start', nodes);
@@ -155,7 +171,7 @@ function buildKeeperTree(ctx: DialogueContext): DialogueTree {
       });
       nodes.push({
         id: 'highland-thanks',
-        lines: ['营地的风安静了。这枚护符和两瓶药剂你收好，路上用得着。'],
+        lines: ['营地的风安静了。这瓶灯油和一瓶药剂你收好，路上用得着。'],
       });
     } else {
       nodes.push({
@@ -216,6 +232,17 @@ function buildRangerTree(ctx: DialogueContext): DialogueTree {
   const phaseLabel = TIME_PHASE_LABELS[ctx.phase];
 
   if (ctx.night.status === 'not-started') {
+    if (ctx.highland.status !== 'completed') {
+      nodes.push({
+        id: 'start',
+        lines: [
+          `现在是${phaseLabel}。入夜之后，星道上会有雾里的游魂，我一个人巡不过来。`,
+          '不过你先把驿火和高地的事处理完再来找我——星岚驿的夜巡不欠人情。',
+        ],
+        choices: [{ label: '我先去忙驿里的事', next: 'bye' }],
+      });
+      return makeTree('ranger', 'start', nodes);
+    }
     nodes.push(
       {
         id: 'start',

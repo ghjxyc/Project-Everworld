@@ -52,8 +52,30 @@ describe('dialogue data and state machine (Phase 03-C)', () => {
     const deliverTree = buildDialogueTree('keeper', {
       ...ctx,
       ember: { status: 'active', step: 'deliver' },
+      hasLampOil: true,
     });
     expect(getCurrentDialogueLine(deliverTree, createDialogueSession(deliverTree))).toContain('驿火');
+  });
+
+  it('keeper offers the ember turn-in only when the player actually carries lamp oil', () => {
+    const ctx = baseContext();
+    const deliverable = buildDialogueTree('keeper', {
+      ...ctx,
+      ember: { status: 'active', step: 'deliver' },
+      hasLampOil: true,
+    });
+    const choice = deliverable.nodes[deliverable.start]!.choices?.[0];
+    expect(choice?.action).toBe('turnin-quest-ember');
+    expect(choice?.next).toBe('ember-thanks');
+    expect(deliverable.nodes['ember-thanks']).toBeDefined();
+
+    const stale = buildDialogueTree('keeper', {
+      ...ctx,
+      ember: { status: 'active', step: 'deliver' },
+      hasLampOil: false,
+    });
+    expect(stale.nodes[stale.start]!.choices?.some((item) => item.action === 'turnin-quest-ember')).toBe(false);
+    expect(getCurrentDialogueLine(stale, createDialogueSession(stale))).toContain('工坊');
   });
 
   it('keeper offers highland clearing after ember completion and adapts if the camp is already cleared', () => {
@@ -116,9 +138,16 @@ describe('dialogue data and state machine (Phase 03-C)', () => {
     expect(getCurrentDialogueLine(smelling, createDialogueSession(smelling))).toContain('灯油熬出来了');
   });
 
-  it('ranger gating distinguishes day, unlit night, lit night and ready-to-turn-in states', () => {
+  it('ranger gating distinguishes locked, day, unlit night, lit night and ready-to-turn-in states', () => {
     const ctx = baseContext();
-    const notStarted = buildDialogueTree('ranger', ctx);
+    const locked = buildDialogueTree('ranger', ctx);
+    expect(locked.nodes[locked.start]!.choices?.some((choice) => choice.action === 'accept-quest-night')).toBe(false);
+    expect(locked.nodes[locked.start]!.lines.join('')).toContain('先把驿火和高地的事处理完');
+
+    const notStarted = buildDialogueTree('ranger', {
+      ...ctx,
+      highland: { status: 'completed', step: 'done' },
+    });
     expect(notStarted.nodes[notStarted.start]!.choices?.[0]?.action).toBe('accept-quest-night');
 
     const dayPrep = buildDialogueTree('ranger', {

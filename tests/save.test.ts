@@ -373,4 +373,70 @@ describe('save data codec', () => {
     expect(parsed).not.toBeNull();
     expect(parsed!.npcs.talked).toEqual({ keeper: 3 });
   });
+
+  it('v2 saves migrate with default quest and NPC slices', () => {
+    const migrated = migrateSaveGame({
+      version: 2,
+      savedAt: '2026-12-29T05:00:00.000Z',
+      player: { x: 0, y: 2, z: 35, yaw: 0 },
+      camera: { yaw: 0, pitch: 0.2 },
+      progress: createInitialProgress(),
+      stats: { playTime: 1, distanceTraveled: 2 },
+      settings: { soundEnabled: true },
+    });
+    expect(migrated?.fromVersion).toBe(2);
+    expect(migrated?.save.version).toBe(4);
+    expect(migrated?.save.quests.ember).toEqual({ status: 'not-started', step: '' });
+    expect(migrated?.save.quests.highland.status).toBe('not-started');
+    expect(migrated?.save.quests.night.status).toBe('not-started');
+  });
+
+  it('v4 round-trips active quest progress, patrol sites and flags', () => {
+    const raw = {
+      version: 4,
+      savedAt: '2026-12-29T05:00:00.000Z',
+      player: { x: 0, y: 2, z: 35, yaw: 0 },
+      camera: { yaw: 0, pitch: 0.2 },
+      progress: createInitialProgress(),
+      stats: { playTime: 5, distanceTraveled: 20 },
+      settings: { soundEnabled: true },
+      quests: {
+        ember: { status: 'completed', step: 'done' },
+        highland: { status: 'completed', step: 'done' },
+        night: { status: 'active', step: 'patrol' },
+        flags: { campCleared: true, rewardEmber: true, rewardHighland: true, rewardNight: false },
+        patrolSites: { square: true, grove: true, pool: false },
+      },
+    };
+    const parsed = parseSaveGame(raw);
+    expect(parsed?.quests.night).toEqual({ status: 'active', step: 'patrol' });
+    expect(parsed?.quests.patrolSites).toEqual({ square: true, grove: true, pool: false });
+    expect(parsed?.quests.flags.rewardNight).toBe(false);
+    const resaved = parseSaveGame(JSON.parse(JSON.stringify(parsed)));
+    expect(resaved?.quests).toEqual(parsed?.quests);
+  });
+
+  it('v4 tampered quest slices are repaired rather than trusted', () => {
+    const raw = {
+      version: 4,
+      savedAt: '2026-12-29T05:00:00.000Z',
+      player: { x: 0, y: 2, z: 35, yaw: 0 },
+      camera: { yaw: 0, pitch: 0.2 },
+      progress: createInitialProgress(),
+      stats: { playTime: 1, distanceTraveled: 2 },
+      settings: { soundEnabled: true },
+      quests: {
+        ember: { status: 'active', step: 'deliver' },
+        highland: { status: 'completed', step: 'done' },
+        night: { status: 'completed', step: 'done' },
+        flags: { rewardHighland: true, rewardNight: true },
+      },
+    };
+    const parsed = parseSaveGame(raw);
+    expect(parsed?.quests.ember).toEqual({ status: 'active', step: 'deliver' });
+    expect(parsed?.quests.highland.status).toBe('not-started');
+    expect(parsed?.quests.night.status).toBe('not-started');
+    expect(parsed?.quests.flags.rewardHighland).toBe(false);
+    expect(parsed?.quests.flags.rewardNight).toBe(false);
+  });
 });
