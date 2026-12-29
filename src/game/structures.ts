@@ -5,9 +5,14 @@ import {
   ASTRAL_GATE,
   BEACONS,
   BRIDGE,
+  GATE_BEACON_IDS,
+  GATE_BEACON_COUNT,
   OBSERVATORY,
   PAVILION,
   START_POSITION,
+  WETLAND_DECKS,
+  WETLAND_SPOTS,
+  isGateBeaconId,
   type BeaconDefinition,
 } from './config';
 import { terrainHeightAt } from './terrain';
@@ -38,6 +43,16 @@ const lanternMaterial = new THREE.MeshStandardMaterial({
   emissive: '#ffb358',
   emissiveIntensity: 2.4,
   roughness: 0.4,
+});
+const wetlandGlassMaterial = new THREE.MeshStandardMaterial({
+  color: '#b58f5b',
+  roughness: 0.42,
+  metalness: 0.08,
+});
+const clothMaterial = new THREE.MeshStandardMaterial({
+  color: '#8f7b64',
+  roughness: 0.96,
+  side: THREE.DoubleSide,
 });
 
 function addMesh(
@@ -464,7 +479,8 @@ function createGateVisual(
   halo.scale.setScalar(11);
   root.add(halo);
 
-  const nodes: GateNodeVisual[] = BEACONS.map((beacon, index) => {
+  const gateBeacons = BEACONS.filter((beacon) => GATE_BEACON_IDS.includes(beacon.id));
+  const nodes: GateNodeVisual[] = gateBeacons.map((beacon, index) => {
     const angle = [-2.4, -0.55, 1.1][index]!;
     const material = new THREE.MeshStandardMaterial({
       color: '#5e5848',
@@ -690,6 +706,483 @@ function createObservatory(scene: THREE.Scene, colliders: Collider[]): { update(
   };
 }
 
+/** Static wetland landmarks: entrance steps/gate, old ferry, reed boardwalk, camp and lost tower. */
+function createWetlandStructures(scene: THREE.Scene, colliders: Collider[]): void {
+  const root = new THREE.Group();
+  root.name = 'wetland-structures';
+  scene.add(root);
+  const ground = (x: number, z: number): number => terrainHeightAt(x, z);
+
+  // ---------- ① Entrance: stone steps, low side walls and a half-collapsed gate ----------
+  for (let i = 0; i < 6; i += 1) {
+    const z = 63.7 + i * 1.02;
+    const width = 3.35 - i * 0.07;
+    const slab = addMesh(
+      root,
+      new THREE.BoxGeometry(width, 0.16, 0.94),
+      i % 2 === 0 ? paleStoneMaterial : stoneMaterial,
+      0,
+      ground(0, z) + 0.05,
+      z,
+    );
+    slab.rotation.x = (i % 2 === 0 ? 1 : -1) * 0.012;
+  }
+  const sideWallZ = [64.4, 66.0, 67.6, 69.2];
+  for (const side of [-1, 1]) {
+    sideWallZ.forEach((z, index) => {
+      if (side === 1 && index === 3) return; // broken south end on one side
+      const wall = addMesh(
+        root,
+        new THREE.BoxGeometry(0.52, 0.72, 1.5),
+        index % 2 === 0 ? stoneMaterial : darkStoneMaterial,
+        side * 2.18,
+        ground(side * 2.18, z) + 0.28,
+        z,
+      );
+      wall.rotation.y = side * 0.015;
+      const cap = addMesh(
+        root,
+        new THREE.BoxGeometry(0.66, 0.14, 1.56),
+        paleStoneMaterial,
+        side * 2.18,
+        ground(side * 2.18, z) + 0.68,
+        z,
+      );
+      cap.rotation.y = side * 0.015;
+      colliders.push({ kind: 'box', x: side * 2.18, z, halfX: 0.3, halfZ: 0.82 });
+    });
+  }
+  const gateZ = 69.55;
+  const gateBaseY = ground(0, gateZ);
+  const pillarXs = [-2.78, 2.78];
+  pillarXs.forEach((x, index) => {
+    const height = index === 0 ? 4.5 : 3.05;
+    const baseY = ground(x, gateZ);
+    addMesh(root, new THREE.BoxGeometry(1.05, 0.42, 1.05), darkStoneMaterial, x, baseY + 0.2, gateZ);
+    const pillar = addMesh(
+      root,
+      new THREE.CylinderGeometry(0.36, 0.44, height, 8),
+      index === 0 ? stoneMaterial : darkStoneMaterial,
+      x,
+      baseY + 0.4 + height / 2,
+      gateZ,
+    );
+    pillar.rotation.y = 0.35;
+    colliders.push({ kind: 'circle', x, z: gateZ, radius: 0.56 });
+    if (index === 0) {
+      addMesh(root, new THREE.BoxGeometry(1.15, 0.22, 1.15), paleStoneMaterial, x, baseY + 0.4 + height + 0.1, gateZ);
+      const cap = addMesh(root, new THREE.ConeGeometry(0.88, 0.58, 4), roofMaterial, x, baseY + 0.4 + height + 0.55, gateZ);
+      cap.rotation.y = Math.PI / 4;
+    } else {
+      // jagged broken top
+      const stump = addMesh(root, new THREE.BoxGeometry(0.62, 0.34, 0.62), stoneMaterial, x + 0.08, baseY + 0.4 + height + 0.08, gateZ - 0.05);
+      stump.rotation.y = 0.4;
+      stump.rotation.z = 0.18;
+    }
+  });
+  const lintel = addMesh(
+    root,
+    new THREE.BoxGeometry(6.6, 0.38, 0.55),
+    darkWoodMaterial,
+    0.1,
+    gateBaseY + 4.42,
+    gateZ,
+  );
+  lintel.rotation.z = -0.15;
+  const brokenLintel = addMesh(
+    root,
+    new THREE.BoxGeometry(1.9, 0.28, 0.44),
+    woodMaterial,
+    -2.55,
+    gateBaseY + 3.4,
+    gateZ + 0.12,
+  );
+  brokenLintel.rotation.z = 0.62;
+  brokenLintel.rotation.y = 0.2;
+
+  // ---------- ③ 古渡口: pier, wrecked ferry, stele, old lamp post, voyage log ----------
+  const ferry = WETLAND_SPOTS.ferry;
+  for (let i = 0; i < 7; i += 1) {
+    const angle = (i / 7) * Math.PI * 2;
+    const x = ferry.x + Math.cos(angle) * 2.3;
+    const z = ferry.z + Math.sin(angle) * 2.3;
+    if (Math.abs(x - ferry.x) < 1.2 && z < ferry.z) continue;
+    const slab = addMesh(
+      root,
+      new THREE.BoxGeometry(1.1, 0.12, 0.8),
+      i % 3 === 0 ? paleStoneMaterial : stoneMaterial,
+      x,
+      ground(x, z) + 0.03,
+      z,
+    );
+    slab.rotation.y = angle * 0.6;
+  }
+
+  const pier = WETLAND_DECKS[0]!;
+  const pierDx = pier.bx - pier.ax;
+  const pierDz = pier.bz - pier.az;
+  const pierLength = Math.hypot(pierDx, pierDz);
+  const pierGroup = new THREE.Group();
+  pierGroup.position.set((pier.ax + pier.bx) / 2, pier.deckY, (pier.az + pier.bz) / 2);
+  pierGroup.rotation.y = Math.atan2(pierDx, pierDz);
+  root.add(pierGroup);
+  addMesh(pierGroup, new THREE.BoxGeometry(pier.width, 0.16, pierLength), darkWoodMaterial, 0, -0.08, 0);
+  const plankCount = 12;
+  for (let i = 0; i < plankCount; i += 1) {
+    const localZ = -pierLength / 2 + 0.36 + (i / (plankCount - 1)) * (pierLength - 0.72);
+    const plank = addMesh(
+      pierGroup,
+      new THREE.BoxGeometry(pier.width + 0.18, 0.09, 0.48),
+      i % 3 === 0 ? darkWoodMaterial : woodMaterial,
+      0,
+      0.045,
+      localZ,
+    );
+    if (i === plankCount - 1) {
+      plank.rotation.x = 0.07;
+      plank.position.z -= 0.08;
+    }
+    if (i === plankCount - 2) plank.rotation.y = 0.05;
+  }
+  for (const side of [-1, 1]) {
+    addMesh(
+      pierGroup,
+      new THREE.BoxGeometry(0.16, 0.2, pierLength),
+      darkWoodMaterial,
+      side * (pier.width / 2 - 0.1),
+      -0.22,
+      0,
+    );
+    for (let i = 0; i <= 4; i += 1) {
+      const z = -pierLength / 2 + 0.35 + (i / 4) * (pierLength - 0.7);
+      addMesh(
+        pierGroup,
+        new THREE.CylinderGeometry(0.11, 0.15, 2.8, 6),
+        darkWoodMaterial,
+        side * (pier.width / 2 - 0.08),
+        -1.2,
+        z,
+      );
+      if (side === -1 || i < 3) {
+        const postHeight = i === 4 && side === 1 ? 0.42 : 0.92 + (i % 2) * 0.1;
+        addMesh(
+          pierGroup,
+          new THREE.CylinderGeometry(0.075, 0.09, postHeight, 6),
+          woodMaterial,
+          side * (pier.width / 2 - 0.08),
+          0.09 + postHeight / 2,
+          z,
+        );
+      }
+    }
+  }
+  addMesh(pierGroup, new THREE.BoxGeometry(0.045, 0.045, pierLength * 0.72), woodMaterial, -(pier.width / 2 - 0.08), 0.76, -pierLength * 0.1);
+  addMesh(pierGroup, new THREE.BoxGeometry(0.045, 0.045, pierLength * 0.4), darkWoodMaterial, pier.width / 2 - 0.08, 0.7, pierLength * 0.2);
+  // a fallen plank hanging from the end
+  const fallen = addMesh(pierGroup, new THREE.BoxGeometry(0.42, 0.08, 1.5), woodMaterial, 0.52, 0.1, pierLength / 2 + 0.25);
+  fallen.rotation.x = 0.72;
+  fallen.rotation.y = 0.32;
+  // mooring bollard by the shore
+  const bollardX = pier.ax - 0.9;
+  const bollardZ = pier.az + 0.6;
+  addMesh(root, new THREE.CylinderGeometry(0.18, 0.23, 1.0, 7), darkWoodMaterial, bollardX, ground(bollardX, bollardZ) + 0.42, bollardZ);
+  addMesh(root, new THREE.CylinderGeometry(0.24, 0.24, 0.12, 7), darkStoneMaterial, bollardX, ground(bollardX, bollardZ) + 0.94, bollardZ);
+
+  // Wrecked ferry boat, half sunk in the shallows near the pier end.
+  const boat = new THREE.Group();
+  boat.position.set(-13.2, -0.3, 92.0);
+  boat.rotation.set(0.9, 0.55, 0.26);
+  root.add(boat);
+  addMesh(boat, new THREE.BoxGeometry(4.3, 0.18, 1.45), darkWoodMaterial, 0, 0, 0);
+  for (const side of [-1, 1]) {
+    const wall = addMesh(boat, new THREE.BoxGeometry(4.2, 0.58, 0.14), woodMaterial, 0, 0.32, side * 0.7);
+    wall.rotation.x = side * 0.18;
+    const rail = addMesh(boat, new THREE.BoxGeometry(4.35, 0.12, 0.16), darkWoodMaterial, 0, 0.62, side * 0.82);
+    rail.rotation.x = side * 0.18;
+  }
+  const bow = addMesh(boat, new THREE.ConeGeometry(0.72, 1.55, 4, 1), woodMaterial, 2.25, 0.24, 0);
+  bow.rotation.z = -Math.PI / 2;
+  bow.rotation.y = Math.PI / 4;
+  bow.scale.set(1, 1, 0.72);
+  const stern = addMesh(boat, new THREE.BoxGeometry(0.45, 0.55, 1.35), darkWoodMaterial, -2.15, 0.26, 0);
+  stern.rotation.z = 0.18;
+  for (const x of [-0.85, 0.85]) {
+    addMesh(boat, new THREE.BoxGeometry(0.28, 0.09, 1.22), darkWoodMaterial, x, 0.36, 0);
+  }
+  const mast = addMesh(boat, new THREE.CylinderGeometry(0.07, 0.11, 2.9, 6), darkWoodMaterial, -0.4, 1.05, 0.1);
+  mast.rotation.z = 0.42;
+  const boom = addMesh(boat, new THREE.CylinderGeometry(0.05, 0.06, 1.8, 5), woodMaterial, -0.15, 1.35, 0.15);
+  boom.rotation.z = 1.05;
+  const tornSail = addMesh(boat, new THREE.BoxGeometry(1.35, 0.92, 0.035), clothMaterial, -1.0, 1.05, 0.2);
+  tornSail.rotation.z = 0.35;
+  tornSail.rotation.y = 0.2;
+  const oar = addMesh(boat, new THREE.CylinderGeometry(0.045, 0.055, 2.5, 5), woodMaterial, 1.1, 0.7, 0.55);
+  oar.rotation.z = 1.05;
+  colliders.push({ kind: 'circle', x: -13.2, z: 92.0, radius: 1.9 });
+
+  // Ferry stele (渡口石碑)
+  const stele = WETLAND_SPOTS.ferryStele;
+  const steleY = ground(stele.x, stele.z);
+  addMesh(root, new THREE.BoxGeometry(1.35, 0.34, 0.72), darkStoneMaterial, stele.x, steleY + 0.15, stele.z);
+  const steleSlab = addMesh(root, new THREE.BoxGeometry(0.88, 1.62, 0.22), paleStoneMaterial, stele.x, steleY + 1.12, stele.z);
+  steleSlab.rotation.y = 0.28;
+  steleSlab.rotation.z = -0.04;
+  for (let row = 0; row < 4; row += 1) {
+    const mark = addMesh(
+      root,
+      new THREE.BoxGeometry(0.5 - (row % 2) * 0.12, 0.05, 0.03),
+      darkStoneMaterial,
+      stele.x + Math.sin(0.28) * 0.12,
+      steleY + 1.62 - row * 0.24,
+      stele.z + Math.cos(0.28) * 0.12,
+    );
+    mark.rotation.y = 0.28;
+  }
+  colliders.push({ kind: 'circle', x: stele.x, z: stele.z, radius: 0.55 });
+
+  // Old ferry lamp post (渡口旧灯柱) — visual only in 04-A, daily quest hook lands in 04-C.
+  const lamp = WETLAND_SPOTS.ferryLamp;
+  const lampY = ground(lamp.x, lamp.z);
+  addMesh(root, new THREE.CylinderGeometry(0.28, 0.38, 0.55, 6), darkStoneMaterial, lamp.x, lampY + 0.25, lamp.z);
+  addMesh(root, new THREE.CylinderGeometry(0.12, 0.17, 3.3, 7), darkWoodMaterial, lamp.x, lampY + 2.1, lamp.z);
+  const arm = addMesh(root, new THREE.BoxGeometry(1.15, 0.11, 0.11), woodMaterial, lamp.x + 0.48, lampY + 3.62, lamp.z);
+  arm.rotation.z = 0.06;
+  addMesh(root, new THREE.CylinderGeometry(0.03, 0.03, 0.34, 5), darkWoodMaterial, lamp.x + 0.92, lampY + 3.42, lamp.z);
+  addMesh(root, new THREE.ConeGeometry(0.24, 0.2, 6), roofMaterial, lamp.x + 0.92, lampY + 3.28, lamp.z);
+  addMesh(root, new THREE.CylinderGeometry(0.16, 0.19, 0.3, 6), wetlandGlassMaterial, lamp.x + 0.92, lampY + 3.05, lamp.z);
+  addMesh(root, new THREE.CylinderGeometry(0.2, 0.16, 0.06, 6), darkWoodMaterial, lamp.x + 0.92, lampY + 2.88, lamp.z);
+  colliders.push({ kind: 'circle', x: lamp.x, z: lamp.z, radius: 0.32 });
+
+  // Half voyage log (半截航簿) on a small crate beside the boat.
+  const log = WETLAND_SPOTS.ferryLog;
+  const logY = ground(log.x, log.z);
+  addMesh(root, new THREE.BoxGeometry(0.78, 0.62, 0.62), woodMaterial, log.x, logY + 0.31, log.z);
+  const logTilt = addMesh(root, new THREE.BoxGeometry(0.82, 0.1, 0.66), darkWoodMaterial, log.x, logY + 0.56, log.z);
+  logTilt.rotation.y = 0.25;
+  const bookA = addMesh(root, new THREE.BoxGeometry(0.46, 0.05, 0.34), paleStoneMaterial, log.x - 0.06, logY + 0.69, log.z + 0.04);
+  bookA.rotation.y = 0.35;
+  bookA.rotation.z = 0.08;
+  const bookB = addMesh(root, new THREE.BoxGeometry(0.42, 0.045, 0.32), paleStoneMaterial, log.x + 0.17, logY + 0.68, log.z - 0.07);
+  bookB.rotation.y = -0.18;
+  bookB.rotation.x = 0.05;
+  colliders.push({ kind: 'box', x: log.x, z: log.z, halfX: 0.44, halfZ: 0.36 });
+  // shore crates near the ferry
+  const crate = addMesh(root, new THREE.BoxGeometry(0.7, 0.7, 0.7), woodMaterial, -21.0, ground(-21.0, 87.4) + 0.34, 87.4);
+  crate.rotation.y = 0.3;
+  addMesh(root, new THREE.BoxGeometry(0.74, 0.08, 0.74), darkWoodMaterial, -21.0, ground(-21.0, 87.4) + 0.68, 87.4).rotation.y = 0.3;
+  colliders.push({ kind: 'box', x: -21.0, z: 87.4, halfX: 0.42, halfZ: 0.42 });
+
+  // ---------- ④ 芦苇荡: boardwalk and the carved old post ----------
+  const walk = WETLAND_DECKS[1]!;
+  const walkDx = walk.bx - walk.ax;
+  const walkDz = walk.bz - walk.az;
+  const walkLength = Math.hypot(walkDx, walkDz);
+  const walkGroup = new THREE.Group();
+  walkGroup.position.set((walk.ax + walk.bx) / 2, walk.deckY, (walk.az + walk.bz) / 2);
+  walkGroup.rotation.y = Math.atan2(walkDx, walkDz);
+  root.add(walkGroup);
+  addMesh(walkGroup, new THREE.BoxGeometry(walk.width, 0.14, walkLength), darkWoodMaterial, 0, -0.07, 0);
+  const walkPlanks = 12;
+  for (let i = 0; i < walkPlanks; i += 1) {
+    const localZ = -walkLength / 2 + 0.35 + (i / (walkPlanks - 1)) * (walkLength - 0.7);
+    const plank = addMesh(
+      walkGroup,
+      new THREE.BoxGeometry(walk.width + 0.14, 0.08, 0.44),
+      i % 2 === 0 ? woodMaterial : darkWoodMaterial,
+      0,
+      0.04,
+      localZ,
+    );
+    if (i === 5) plank.rotation.y = 0.04;
+  }
+  for (const side of [-1, 1]) {
+    for (let i = 0; i <= 4; i += 1) {
+      const z = -walkLength / 2 + 0.35 + (i / 4) * (walkLength - 0.7);
+      addMesh(
+        walkGroup,
+        new THREE.CylinderGeometry(0.1, 0.13, 1.9, 6),
+        darkWoodMaterial,
+        side * (walk.width / 2 - 0.08),
+        -0.75,
+        z,
+      );
+      if (side === 1 || i % 2 === 0) {
+        addMesh(
+          walkGroup,
+          new THREE.CylinderGeometry(0.055, 0.065, 0.72, 5),
+          woodMaterial,
+          side * (walk.width / 2 - 0.08),
+          0.38,
+          z,
+        );
+      }
+    }
+  }
+  addMesh(walkGroup, new THREE.BoxGeometry(0.035, 0.035, walkLength * 0.8), woodMaterial, walk.width / 2 - 0.08, 0.72, 0);
+  const postX = walk.bx + 0.75;
+  const postZ = walk.bz + 0.35;
+  const postY = ground(postX, postZ);
+  addMesh(root, new THREE.CylinderGeometry(0.15, 0.19, 1.65, 7), darkWoodMaterial, postX, postY + 0.8, postZ);
+  for (let i = 0; i < 3; i += 1) {
+    addMesh(root, new THREE.CylinderGeometry(0.175, 0.175, 0.06, 7), i === 1 ? paleStoneMaterial : goldMaterial, postX, postY + 0.95 + i * 0.2, postZ);
+  }
+  colliders.push({ kind: 'circle', x: postX, z: postZ, radius: 0.24 });
+
+  // ---------- ⑤ 沉星营地: old ferrymen's shelter, crates, fire ring and tattered flag ----------
+  const camp = WETLAND_SPOTS.camp;
+  const campY = ground(camp.x, camp.z);
+  const campGroup = new THREE.Group();
+  campGroup.position.set(camp.x, campY, camp.z);
+  root.add(campGroup);
+  const shed = { x: -1.1, z: 1.1 };
+  const shedPosts: [number, number][] = [
+    [-3.05, -0.45],
+    [0.85, -0.45],
+    [-3.05, 2.55],
+    [0.85, 2.55],
+  ];
+  for (const [lx, lz] of shedPosts) {
+    addMesh(campGroup, new THREE.CylinderGeometry(0.14, 0.18, 2.65, 7), darkWoodMaterial, lx, 1.32, lz);
+    colliders.push({ kind: 'circle', x: camp.x + lx, z: camp.z + lz, radius: 0.25 });
+  }
+  for (const lx of [-3.05, 0.85]) {
+    addMesh(campGroup, new THREE.BoxGeometry(0.16, 0.16, 3.35), darkWoodMaterial, lx, 2.58, shed.z);
+  }
+  const roofA = addMesh(campGroup, new THREE.BoxGeometry(4.35, 0.13, 1.85), roofMaterial, -1.1, 2.92, 0.72);
+  roofA.rotation.x = -0.28;
+  const roofB = addMesh(campGroup, new THREE.BoxGeometry(2.2, 0.09, 1.7), woodMaterial, -2.05, 2.45, 2.05);
+  roofB.rotation.x = 0.52;
+  roofB.rotation.z = 0.08;
+  const tarp = addMesh(campGroup, new THREE.BoxGeometry(1.6, 0.035, 2.6), clothMaterial, 0.45, 2.3, 1.1);
+  tarp.rotation.z = -0.24;
+  for (let i = 0; i < 6; i += 1) {
+    const lx = -2.9 + i * 0.66;
+    const plank = addMesh(campGroup, new THREE.BoxGeometry(0.56, 1.86, 0.1), i % 2 === 0 ? woodMaterial : darkWoodMaterial, lx, 1.02, 2.58);
+    plank.rotation.x = i === 4 ? 0.14 : 0;
+  }
+  addMesh(campGroup, new THREE.BoxGeometry(3.8, 0.12, 0.14), darkWoodMaterial, -1.1, 1.92, 2.52);
+  // camp props (world coords via group-local offsets)
+  const propCrate = addMesh(campGroup, new THREE.BoxGeometry(0.8, 0.76, 0.8), woodMaterial, 1.55, 0.38, -1.65);
+  propCrate.rotation.y = 0.28;
+  addMesh(campGroup, new THREE.BoxGeometry(0.84, 0.09, 0.84), darkWoodMaterial, 1.55, 0.78, -1.65).rotation.y = 0.28;
+  colliders.push({ kind: 'box', x: camp.x + 1.55, z: camp.z - 1.65, halfX: 0.46, halfZ: 0.46 });
+  const propCrate2 = addMesh(campGroup, new THREE.BoxGeometry(0.66, 0.6, 0.66), darkWoodMaterial, -0.4, 0.3, -2.1);
+  propCrate2.rotation.y = -0.2;
+  colliders.push({ kind: 'box', x: camp.x - 0.4, z: camp.z - 2.1, halfX: 0.38, halfZ: 0.38 });
+  addMesh(campGroup, new THREE.CylinderGeometry(0.3, 0.34, 0.78, 10), woodMaterial, 2.25, 0.4, 0.65);
+  addMesh(campGroup, new THREE.TorusGeometry(0.32, 0.035, 5, 12), darkWoodMaterial, 2.25, 0.62, 0.65).rotation.x = Math.PI / 2;
+  colliders.push({ kind: 'circle', x: camp.x + 2.25, z: camp.z + 0.65, radius: 0.36 });
+  // fire ring
+  addMesh(campGroup, new THREE.CylinderGeometry(0.62, 0.66, 0.08, 12), darkStoneMaterial, 0.45, 0.045, -0.85);
+  for (let i = 0; i < 8; i += 1) {
+    const angle = (i / 8) * Math.PI * 2 + 0.2;
+    const stone = addMesh(
+      campGroup,
+      new THREE.DodecahedronGeometry(0.18 + (i % 2) * 0.04, 0),
+      i % 2 === 0 ? stoneMaterial : darkStoneMaterial,
+      0.45 + Math.cos(angle) * 0.66,
+      0.14,
+      -0.85 + Math.sin(angle) * 0.66,
+    );
+    stone.scale.set(1.1, 0.75, 0.95);
+  }
+  colliders.push({ kind: 'circle', x: camp.x + 0.45, z: camp.z - 0.85, radius: 0.62 });
+  // tattered flag pole
+  const flagX = 2.95;
+  const flagZ = -1.15;
+  addMesh(campGroup, new THREE.CylinderGeometry(0.07, 0.1, 3.9, 6), darkWoodMaterial, flagX, 1.95, flagZ);
+  const flag = addMesh(campGroup, new THREE.BoxGeometry(1.35, 0.72, 0.035), clothMaterial, flagX + 0.7, 3.3, flagZ);
+  flag.rotation.z = -0.12;
+  flag.rotation.y = 0.35;
+  colliders.push({ kind: 'circle', x: camp.x + flagX, z: camp.z + flagZ, radius: 0.22 });
+  // drying rack
+  for (const lx of [-3.9, -2.4]) {
+    addMesh(campGroup, new THREE.CylinderGeometry(0.06, 0.07, 1.8, 5), woodMaterial, lx, 0.9, -1.2);
+  }
+  addMesh(campGroup, new THREE.CylinderGeometry(0.05, 0.05, 1.75, 5), darkWoodMaterial, -3.15, 1.66, -1.2).rotation.z = Math.PI / 2;
+  for (const lx of [-3.55, -3.1, -2.7]) {
+    addMesh(campGroup, new THREE.BoxGeometry(0.34, 0.62, 0.03), clothMaterial, lx, 1.25, -1.17);
+  }
+  colliders.push({ kind: 'box', x: camp.x - 3.15, z: camp.z - 1.2, halfX: 0.95, halfZ: 0.22 });
+
+  // ---------- ⑥ 落星台: ruined observation tower with an enterable hollow ring ----------
+  const tower = WETLAND_SPOTS.tower;
+  const towerBase = ground(tower.x, tower.z);
+  const towerGroup = new THREE.Group();
+  towerGroup.position.set(tower.x, towerBase, tower.z);
+  root.add(towerGroup);
+  // Raised floor (walkableHeightAt adds the same 0.18 offset inside radius 3.05).
+  addMesh(towerGroup, new THREE.CylinderGeometry(3.05, 3.15, 0.18, 28), paleStoneMaterial, 0, 0.09, 0);
+  addMesh(towerGroup, new THREE.CylinderGeometry(2.12, 2.12, 0.2, 24), darkStoneMaterial, 0, 0.1, 0);
+  const wallRadius = 2.42;
+  const columnCount = 16;
+  for (let i = 0; i < columnCount; i += 1) {
+    const angle = (i / columnCount) * Math.PI * 2;
+    const doorDiff = Math.abs(Math.atan2(Math.sin(angle - Math.PI), Math.cos(angle - Math.PI)));
+    if (doorDiff < 0.43) continue; // west-facing doorway gap
+    const upperArc = Math.cos(angle - 0.7) > 0.1;
+    const rowCount = 3 + (upperArc ? 1 + (i % 3 === 0 ? 1 : 0) : i % 4 === 0 ? 1 : 0);
+    const radial = wallRadius + (i % 2 === 0 ? 0.04 : -0.02);
+    const bx = Math.cos(angle) * radial;
+    const bz = Math.sin(angle) * radial;
+    for (let row = 0; row < rowCount; row += 1) {
+      const jitter = ((i * 7 + row * 13) % 5 - 2) * 0.025;
+      const block = addMesh(
+        towerGroup,
+        new THREE.BoxGeometry(0.98, 1.12, 0.48 - (row % 2) * 0.05),
+        (i + row) % 3 === 0 ? stoneMaterial : row % 2 === 0 ? darkStoneMaterial : paleStoneMaterial,
+        bx - Math.cos(angle) * jitter,
+        0.18 + 0.56 + row * 1.1,
+        bz - Math.sin(angle) * jitter,
+      );
+      block.rotation.y = -(angle + Math.PI / 2) + ((i + row) % 3 - 1) * 0.025;
+      block.rotation.z = ((i * 3 + row) % 4 - 1.5) * 0.012;
+    }
+    colliders.push({ kind: 'circle', x: tower.x + bx, z: tower.z + bz, radius: 0.5 });
+  }
+  // broken door lintel across the west gap
+  const lintelA = addMesh(towerGroup, new THREE.BoxGeometry(1.35, 0.62, 0.5), darkStoneMaterial, -2.2, 3.42, 0.85);
+  lintelA.rotation.z = 0.42;
+  lintelA.rotation.y = 0.28;
+  // exposed broken timbers
+  const beamA = addMesh(towerGroup, new THREE.BoxGeometry(4.1, 0.15, 0.17), darkWoodMaterial, 0.2, 5.86, -0.25);
+  beamA.rotation.y = 0.55;
+  beamA.rotation.z = 0.08;
+  const beamB = addMesh(towerGroup, new THREE.BoxGeometry(3.2, 0.13, 0.15), woodMaterial, -0.35, 4.12, 0.35);
+  beamB.rotation.y = -0.7;
+  beamB.rotation.z = -0.16;
+  const beamC = addMesh(towerGroup, new THREE.BoxGeometry(2.4, 0.13, 0.15), darkWoodMaterial, 0.5, 6.92, 0.15);
+  beamC.rotation.y = 1.15;
+  beamC.rotation.z = 0.25;
+  // interior remnants: inscription slab (lore-tower-plate) and log lectern (lore-tower-page)
+  addMesh(towerGroup, new THREE.BoxGeometry(0.95, 0.24, 0.5), darkStoneMaterial, 0.25, 0.3, -1.55);
+  const plaque = addMesh(towerGroup, new THREE.BoxGeometry(0.88, 1.2, 0.14), paleStoneMaterial, 0.25, 0.95, -1.62);
+  plaque.rotation.x = -0.12;
+  for (let row = 0; row < 3; row += 1) {
+    addMesh(towerGroup, new THREE.BoxGeometry(0.48, 0.045, 0.03), darkStoneMaterial, 0.25, 1.24 - row * 0.24, -1.5);
+  }
+  addMesh(towerGroup, new THREE.BoxGeometry(0.55, 0.68, 0.42), darkStoneMaterial, 0.5, 0.52, 0.55);
+  const lecternTop = addMesh(towerGroup, new THREE.BoxGeometry(0.72, 0.09, 0.56), stoneMaterial, 0.5, 0.9, 0.55);
+  lecternTop.rotation.x = 0.32;
+  const page = addMesh(towerGroup, new THREE.BoxGeometry(0.42, 0.03, 0.32), paleStoneMaterial, 0.5, 0.96, 0.55);
+  page.rotation.x = 0.32;
+  // fallen exterior masonry
+  const chunkA = addMesh(towerGroup, new THREE.BoxGeometry(1.1, 0.72, 0.86), stoneMaterial, 3.35, 0.36, -1.15);
+  chunkA.rotation.y = 0.4;
+  chunkA.rotation.z = 0.12;
+  colliders.push({ kind: 'circle', x: tower.x + 3.35, z: tower.z - 1.15, radius: 0.72 });
+  const chunkB = addMesh(towerGroup, new THREE.BoxGeometry(0.8, 0.55, 0.68), darkStoneMaterial, 2.85, 0.27, 2.25);
+  chunkB.rotation.y = -0.3;
+  colliders.push({ kind: 'circle', x: tower.x + 2.85, z: tower.z + 2.25, radius: 0.56 });
+
+  // ---------- ⑦ 西侧苇塘: quiet sandbank marker + small mooring stake ----------
+  const west = WETLAND_SPOTS.westPool;
+  const westY = ground(west.x, west.z);
+  addMesh(root, new THREE.CylinderGeometry(0.16, 0.2, 1.5, 6), darkWoodMaterial, west.x + 1.25, westY + 0.7, west.z - 0.55);
+  addMesh(root, new THREE.BoxGeometry(0.5, 0.34, 0.48), stoneMaterial, west.x - 0.6, westY + 0.15, west.z + 0.4);
+  bakeStaticGroup(root);
+}
+
 function createPlazaPaving(scene: THREE.Scene): void {
   const ground = terrainHeightAt(START_POSITION.x, START_POSITION.z);
   const pavingMaterial = new THREE.MeshStandardMaterial({
@@ -761,6 +1254,7 @@ export function createStructures(scene: THREE.Scene, colliders: Collider[]): Str
   const pavilionWarmLight = createPavilion(scene, colliders);
   createBridge(scene);
   const observatory = createObservatory(scene, colliders);
+  createWetlandStructures(scene, colliders);
 
   const lanternPositions: [number, number][] = [
     [2.9, 28.5],
@@ -786,6 +1280,9 @@ export function createStructures(scene: THREE.Scene, colliders: Collider[]): Str
       createBeaconVisual(definition, scene, colliders, glowTexture, runeTexture),
     );
   }
+  // Only the three legacy beacons feed the Astral Gate; the fourth wetland
+  // beacon is independent exploration content.
+  const gateBeacons = BEACONS.filter((beacon) => GATE_BEACON_IDS.includes(beacon.id));
   const gate = createGateVisual(scene, colliders, glowTexture, runeTexture);
 
   const getBeaconPosition = (id: string): THREE.Vector3 => {
@@ -802,14 +1299,23 @@ export function createStructures(scene: THREE.Scene, colliders: Collider[]): Str
       visual.target = activated ? 1 : 0;
       if (immediate) visual.level = visual.target;
 
-      const beaconIndex = BEACONS.findIndex((beacon) => beacon.id === id);
-      const node = gate.nodes[beaconIndex];
-      if (node) {
-        node.target = activated ? 1 : 0;
-        if (immediate) node.level = node.target;
+      if (isGateBeaconId(id)) {
+        const beaconIndex = gateBeacons.findIndex((beacon) => beacon.id === id);
+        const node = gate.nodes[beaconIndex];
+        if (node) {
+          node.target = activated ? 1 : 0;
+          if (immediate) node.level = node.target;
+        }
       }
-      const activatedCount = [...beaconVisuals.values()].filter((entry) => entry.target > 0.5).length;
-      gate.unlockTarget = activatedCount === BEACONS.length ? 1 : activatedCount / BEACONS.length * 0.35;
+      // Only the three legacy gate beacons feed the Astral Gate; the 4th
+      // wetland beacon is independent exploration content.
+      const activatedGateCount = gateBeacons.filter(
+        (beacon) => (beaconVisuals.get(beacon.id)?.target ?? 0) > 0.5,
+      ).length;
+      gate.unlockTarget =
+        activatedGateCount === GATE_BEACON_COUNT
+          ? 1
+          : (activatedGateCount / GATE_BEACON_COUNT) * 0.35;
     },
     setGateCompleted(completed, immediate = false) {
       gate.completeTarget = completed ? 1 : 0;

@@ -8,6 +8,7 @@ import {
 } from '../src/game/inventory';
 import {
   SAVE_VERSION,
+  createInitialWetland,
   createSaveGame,
   migrateSaveGame,
   parseSaveGame,
@@ -48,12 +49,12 @@ const makeSave = () => {
 };
 
 describe('save data codec', () => {
-  it('round-trips a valid v5 save including inventory, life and proficiency slices', () => {
+  it('round-trips a valid v6 save including inventory, life and proficiency slices', () => {
     const save = makeSave();
     const parsed = parseSaveGame(JSON.parse(JSON.stringify(save)), 1_800_000_000_000);
 
     expect(parsed).toEqual(save);
-    expect(SAVE_VERSION).toBe(5);
+    expect(SAVE_VERSION).toBe(6);
     expect(parsed!.inventory.slots[0]).toEqual({ itemId: 'starlight-grass', count: 3 });
     expect(parsed!.inventory.equipment).toEqual({ weapon: null, charm: 'ward-charm' });
     expect(parsed!.life.restCount).toBe(2);
@@ -79,8 +80,13 @@ describe('save data codec', () => {
     });
 
     expect(parsed).not.toBeNull();
-    expect(parsed!.player.x).toBe(70);
-    expect(parsed!.player.z).toBe(-70);
+    // x/z are first clamped to the new world box then projected onto the
+    // unified walkable region (legacy circle ∪ corridor ∪ wetland).
+    const projectedRadius = 64 - 0.42;
+    const rawDistance = Math.hypot(74, -70);
+    expect(parsed!.player.x).toBeCloseTo((74 * projectedRadius) / rawDistance, 4);
+    expect(parsed!.player.z).toBeCloseTo((-70 * projectedRadius) / rawDistance, 4);
+    expect(Math.hypot(parsed!.player.x, parsed!.player.z)).toBeCloseTo(projectedRadius, 4);
     expect(parsed!.camera.pitch).toBe(0.92);
     expect(parsed!.progress.activatedBeacons).toEqual(['grove']);
     expect(parsed!.progress.gateCompleted).toBe(false);
@@ -148,7 +154,7 @@ describe('save data codec', () => {
     const migrated = migrateSaveGame(v1);
     expect(migrated).not.toBeNull();
     expect(migrated!.fromVersion).toBe(1);
-    expect(migrated!.save.version).toBe(5);
+    expect(migrated!.save.version).toBe(SAVE_VERSION);
     expect(migrated!.save.progress.activatedBeacons).toEqual(['grove', 'pool']);
     expect(migrated!.save.combat.playerHp).toBe(120);
     expect(migrated!.save.combat.defeatedEnemies).toEqual([]);
@@ -178,7 +184,7 @@ describe('save data codec', () => {
     const migrated = migrateSaveGame(v2, 1_800_000_000_000);
     expect(migrated).not.toBeNull();
     expect(migrated!.fromVersion).toBe(2);
-    expect(migrated!.save.version).toBe(5);
+    expect(migrated!.save.version).toBe(SAVE_VERSION);
     expect(migrated!.save.combat.playerHp).toBe(95);
     expect(migrated!.save.combat.defeatedEnemies).toHaveLength(3);
     expect(migrated!.save.world.flags).toEqual({ campCleared: true });
@@ -350,7 +356,7 @@ describe('save data codec', () => {
     const migrated = migrateSaveGame(v3, now);
     expect(migrated).not.toBeNull();
     expect(migrated!.fromVersion).toBe(3);
-    expect(migrated!.save.version).toBe(5);
+    expect(migrated!.save.version).toBe(SAVE_VERSION);
     expect(migrated!.save.combat.playerHp).toBe(101);
     expect(migrated!.save.inventory.equipment).toEqual({ weapon: null, charm: 'ward-charm' });
     expect(migrated!.save.inventory.slots[0]).toEqual({ itemId: 'lamp-oil', count: 2 });
@@ -393,7 +399,7 @@ describe('save data codec', () => {
       settings: { soundEnabled: true },
     });
     expect(migrated?.fromVersion).toBe(2);
-    expect(migrated?.save.version).toBe(5);
+    expect(migrated?.save.version).toBe(SAVE_VERSION);
     expect(migrated?.save.quests.ember).toEqual({ status: 'not-started', step: '' });
     expect(migrated?.save.quests.highland.status).toBe('not-started');
     expect(migrated?.save.quests.night.status).toBe('not-started');
@@ -471,7 +477,7 @@ describe('save data codec', () => {
     });
     expect(migrated).not.toBeNull();
     expect(migrated!.fromVersion).toBe(4);
-    expect(migrated!.save.version).toBe(5);
+    expect(migrated!.save.version).toBe(SAVE_VERSION);
     expect(migrated!.save.inventory.equipment).toEqual({ weapon: null, charm: 'ward-charm' });
     expect(migrated!.save.proficiency).toEqual(createInitialProficiency(3));
     expect(migrated!.save.worldTime.day).toBe(3);
@@ -568,5 +574,124 @@ describe('save data codec', () => {
     expect(parseSaveGame('not-an-object')).toBeNull();
     expect(parseSaveGame({ version: 5, savedAt: '2026-12-29T06:00:00.000Z', player: 'x' })).toBeNull();
     expect(parseSaveGame({ version: 5, savedAt: 'not-a-date', player: { x: 0, y: 0, z: 0 }, camera: {} })).toBeNull();
+  });
+
+  it('migrates v5 saves to v6 keeping gateCompleted and three gate beacons intact', () => {
+    const v5 = {
+      version: 5,
+      savedAt: '2026-12-29T06:00:00.000Z',
+      player: { x: 30, y: 2.5, z: 100, yaw: 0.4 },
+      camera: { yaw: 0.4, pitch: 0.2 },
+      progress: { activatedBeacons: ['grove', 'pool', 'ridge'], gateCompleted: true },
+      stats: { playTime: 900, distanceTraveled: 600 },
+      settings: { soundEnabled: true },
+      combat: { playerHp: 110, maxHp: 120, defeatedEnemies: ['marauder-1'], enemiesDefeated: 1 },
+      world: { flags: { campCleared: true, gateAwakened: true } },
+      inventory: { capacity: 12, slots: [{ itemId: 'gale-blade', count: 1 }, null], equipment: { weapon: 'gale-blade' } },
+      life: { depletedNodes: {}, lanternOilUntil: 0, restCount: 3, crafts: 4, totalGathered: 9 },
+      worldTime: { day: 4, minuteOfDay: 700, timeScale: 0.8 },
+      npcs: { talked: { keeper: 2 } },
+      quests: { ember: { status: 'completed', step: 'done' } },
+      proficiency: {
+        exploration: { xp: 125, level: 3 },
+        combat: { xp: 150, level: 3 },
+        life: { xp: 330, level: 5 },
+        claimedEvents: ['beacon:grove', 'beacon:pool', 'beacon:ridge', 'gate:completed'],
+        daily: { day: 4, exploration: 0, combat: 16, life: 24 },
+      },
+    };
+    const migrated = migrateSaveGame(v5);
+    expect(migrated).not.toBeNull();
+    expect(migrated!.fromVersion).toBe(5);
+    expect(migrated!.save.version).toBe(6);
+    expect(migrated!.save.progress).toEqual({
+      activatedBeacons: ['grove', 'pool', 'ridge'],
+      gateCompleted: true,
+    });
+    expect(migrated!.save.wetland).toEqual(createInitialWetland());
+    expect(migrated!.save.player.x).toBe(30);
+    expect(migrated!.save.player.z).toBe(100);
+    expect(migrated!.save.proficiency.exploration.level).toBe(3);
+    expect(migrated!.save.inventory.equipment.weapon).toBe('gale-blade');
+    expect(migrated!.save.quests.ember.status).toBe('completed');
+    expect(migrated!.save.world.flags.gateAwakened).toBe(true);
+    expect(migrated!.save.worldTime.day).toBe(4);
+  });
+
+  it('keeps legacy partial gateCompleted true on old saves but rejects tampered v6 flag', () => {
+    const legacy = migrateSaveGame({
+      version: 5,
+      savedAt: '2026-12-29T06:00:00.000Z',
+      player: { x: 0, y: 2, z: 35, yaw: 0 },
+      camera: { yaw: 0, pitch: 0.2 },
+      progress: { activatedBeacons: ['grove'], gateCompleted: true },
+      stats: { playTime: 1, distanceTraveled: 2 },
+      settings: { soundEnabled: true },
+    });
+    expect(legacy!.save.progress.gateCompleted).toBe(true);
+    expect(legacy!.save.progress.activatedBeacons).toEqual(['grove']);
+
+    const current = parseSaveGame({
+      version: 6,
+      savedAt: '2026-12-29T06:00:00.000Z',
+      player: { x: 0, y: 2, z: 35, yaw: 0 },
+      camera: { yaw: 0, pitch: 0.2 },
+      progress: { activatedBeacons: ['grove', 'wetland'], gateCompleted: true },
+      stats: { playTime: 1, distanceTraveled: 2 },
+      settings: { soundEnabled: true },
+    });
+    expect(current!.progress.gateCompleted).toBe(false);
+    expect(current!.progress.activatedBeacons).toEqual(['grove', 'wetland']);
+  });
+
+  it('sanitizes v6 wetland slice and resets daily drops across world days', () => {
+    const parsed = parseSaveGame({
+      version: 6,
+      savedAt: '2026-12-29T06:00:00.000Z',
+      player: { x: 0, y: 2, z: 35, yaw: 0 },
+      camera: { yaw: 0, pitch: 0.2 },
+      progress: createInitialProgress(),
+      stats: { playTime: 1, distanceTraveled: 2 },
+      settings: { soundEnabled: true },
+      worldTime: { day: 3, minuteOfDay: 600, timeScale: 0.8 },
+      wetland: {
+        visited: 'yes',
+        loreRead: ['lore:fake', 7],
+        campCleared: 1,
+        captainDefeated: null,
+        openedChests: ['wetland-camp', 'wetland-camp', 'unknown', 'captain-cache'],
+        dailyDrops: { day: 2, mireKills: 99, captainDay: 2 },
+      },
+    });
+    expect(parsed!.wetland).toEqual({
+      visited: false,
+      loreRead: [],
+      campCleared: false,
+      captainDefeated: false,
+      openedChests: ['wetland-camp', 'captain-cache'],
+      dailyDrops: { day: 0, mireKills: 0, captainDay: 0 },
+    });
+
+    const sameDay = parseSaveGame({
+      version: 6,
+      savedAt: '2026-12-29T06:00:00.000Z',
+      player: { x: 28, y: 2.5, z: 110, yaw: 0 },
+      camera: { yaw: 0, pitch: 0.2 },
+      progress: createInitialProgress(),
+      stats: { playTime: 1, distanceTraveled: 2 },
+      settings: { soundEnabled: true },
+      worldTime: { day: 3, minuteOfDay: 600, timeScale: 0.8 },
+      wetland: {
+        visited: true,
+        campCleared: true,
+        openedChests: ['wetland-camp'],
+        dailyDrops: { day: 3, mireKills: -4, captainDay: 2.9 },
+      },
+    });
+    expect(sameDay!.wetland.visited).toBe(true);
+    expect(sameDay!.wetland.openedChests).toEqual(['wetland-camp']);
+    expect(sameDay!.wetland.dailyDrops).toEqual({ day: 3, mireKills: 0, captainDay: 2 });
+    expect(sameDay!.player.x).toBe(28);
+    expect(sameDay!.player.z).toBe(110);
   });
 });

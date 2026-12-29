@@ -1,9 +1,17 @@
 import * as THREE from 'three';
 import { clamp, damp, dampAngle } from '../core/math';
-import { resolveCircleMovement, type Collider } from '../core/collision';
-import { PLAYER_RADIUS, PLAYABLE_RADIUS } from './config';
+import { resolveCircleMovementInBounds, type Collider } from '../core/collision';
+import { PLAYER_RADIUS } from './config';
 import type { CharacterMotionState } from './character';
-import { walkableHeightAt, waterDepthAt } from './terrain';
+import {
+  MAX_WADE_DEPTH,
+  SPRINT_MAX_DEPTH,
+  WADE_START_DEPTH,
+  clampToPlayableRegion,
+  walkableHeightAt,
+  waterDepthAt,
+  waterSpeedMultiplier,
+} from './terrain';
 
 const WALK_SPEED = 4.3;
 const SPRINT_SPEED = 7.4;
@@ -11,8 +19,12 @@ const GRAVITY = 18.5;
 const JUMP_SPEED = 6.3;
 const STEP_HEIGHT = 0.52;
 const SNAP_DOWN = 0.46;
-const MAX_WADE_DEPTH = 0.88;
 const STAMINA_MAX = 100;
+
+const projectPlayerBounds = (x: number, z: number, radius: number) => {
+  const projected = clampToPlayableRegion(x, z, radius);
+  return { x: projected.x, z: projected.z, collided: projected.clamped };
+};
 
 export interface PlayerMoveOverride {
   /** Multiplier applied to normal input speed (0 while dead/staggered). */
@@ -90,7 +102,7 @@ export function createPlayer(startX: number, startZ: number, startYaw: number): 
       if (inputMagnitude > 0.001 && !forced) moveDir.normalize();
 
       const depthAtCurrent = waterDepthAt(position.x, position.z);
-      const speedMultiplier = 1 - clamp(depthAtCurrent / 0.95, 0, 1) * 0.58;
+      const speedMultiplier = waterSpeedMultiplier(depthAtCurrent);
       const wantsSprint =
         !forced &&
         speedScale > 0.5 &&
@@ -98,7 +110,7 @@ export function createPlayer(startX: number, startZ: number, startYaw: number): 
         inputMagnitude > 0.1 &&
         !controller.exhausted &&
         controller.stamina > 0.5 &&
-        depthAtCurrent < 0.35;
+        depthAtCurrent < SPRINT_MAX_DEPTH;
       const targetSpeed = forced
         ? 1
         : (wantsSprint ? SPRINT_SPEED : WALK_SPEED) * inputMagnitude * speedMultiplier * speedScale;
@@ -114,36 +126,36 @@ export function createPlayer(startX: number, startZ: number, startYaw: number): 
       const oldZ = position.z;
       const oldY = position.y;
 
-      const result = resolveCircleMovement(
+      const result = resolveCircleMovementInBounds(
         oldX,
         oldZ,
         velocityX * safeDt,
         velocityZ * safeDt,
         PLAYER_RADIUS,
         colliders,
-        PLAYABLE_RADIUS,
+        projectPlayerBounds,
       );
       let nextX = result.x;
       let nextZ = result.z;
 
       if (waterDepthAt(nextX, nextZ) > MAX_WADE_DEPTH) {
-        const xOnly = resolveCircleMovement(
+        const xOnly = resolveCircleMovementInBounds(
           oldX,
           oldZ,
           velocityX * safeDt,
           0,
           PLAYER_RADIUS,
           colliders,
-          PLAYABLE_RADIUS,
+          projectPlayerBounds,
         );
-        const zOnly = resolveCircleMovement(
+        const zOnly = resolveCircleMovementInBounds(
           oldX,
           oldZ,
           0,
           velocityZ * safeDt,
           PLAYER_RADIUS,
           colliders,
-          PLAYABLE_RADIUS,
+          projectPlayerBounds,
         );
         if (waterDepthAt(xOnly.x, xOnly.z) <= MAX_WADE_DEPTH) {
           nextX = xOnly.x;
@@ -214,7 +226,7 @@ export function createPlayer(startX: number, startZ: number, startYaw: number): 
       controller.distanceTraveled += movedDistance;
       controller.moving = actualSpeed > 0.25 || inputMagnitude > 0.1;
       controller.sprinting = wantsSprint && actualSpeed > WALK_SPEED + 0.5;
-      controller.wading = waterDepthAt(position.x, position.z) > 0.06;
+      controller.wading = waterDepthAt(position.x, position.z) > WADE_START_DEPTH;
 
       if (controller.sprinting) {
         controller.stamina = Math.max(0, controller.stamina - 17 * safeDt);
