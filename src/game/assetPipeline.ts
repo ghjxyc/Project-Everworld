@@ -88,6 +88,14 @@ export const ASSET_MANIFEST: AssetManifest = {
       notes: 'Phase 06-B rigged Watchkeeper 岑岚 NPC with Idle/Walk/Talk/Turn/Rest clips; procedural keeper stays as fallback.',
     },
     {
+      id: 'npc.artisan.rigged',
+      slot: 'character',
+      kind: 'gltf',
+      url: 'assets/models/npc-artisan.glb',
+      license: 'Original work — Project Everworld (author-owned); generated in-repo, no third-party content.',
+      notes: 'Phase 07-A rigged Starfall artisan 闻砚 NPC with Idle/Walk/Talk/Turn/Rest/Work clips; procedural artisan stays as fallback.',
+    },
+    {
       id: 'enemy.mire-marauder.rigged',
       slot: 'enemy',
       kind: 'gltf',

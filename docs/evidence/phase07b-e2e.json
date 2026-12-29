@@ -1,0 +1,81 @@
+{
+  "phase": "07-B",
+  "ranAt": "2026-12-29T18:27:02.492Z",
+  "passed": true,
+  "total": 14,
+  "passedCount": 14,
+  "checks": [
+    {
+      "name": "mire GLB loaded with 8 clips",
+      "ok": true,
+      "detail": "{\"mode\":\"glb\",\"clips\":[\"Idle\",\"Walk\",\"Chase\",\"Alert\",\"Attack\",\"Hit\",\"Stagger\",\"Death\"],\"tris\":2320}"
+    },
+    {
+      "name": "spawn variants: mire-1 default, mire-2/3 elite, mire-4 alpha",
+      "ok": true,
+      "detail": "{\"mire-1\":\"default\",\"mire-2\":\"elite\",\"mire-3\":\"elite\",\"mire-4\":\"alpha\"}"
+    },
+    {
+      "name": "all four mire variants run GLB clip routing",
+      "ok": true,
+      "detail": "{\"mire-1\":\"idle\",\"mire-2\":\"idle\",\"mire-3\":\"idle\",\"mire-4\":\"idle\"}"
+    },
+    {
+      "name": "day 1 wetland event is still-mist and unclaimed",
+      "ok": true,
+      "detail": "{\"kind\":\"still-mist\",\"name\":\"静雾低潮\",\"day\":1,\"claimed\":false,\"siteX\":4,\"siteZ\":88,\"rewardItem\":\"starlight-grass\",\"rewardQty\":2}"
+    },
+    {
+      "name": "entering wetland marks visited and keeps event unclaimed before E",
+      "ok": true,
+      "detail": "{\"visited\":true,\"ev\":{\"kind\":\"still-mist\",\"name\":\"静雾低潮\",\"day\":1,\"claimed\":false,\"siteX\":4,\"siteZ\":88,\"rewardItem\":\"starlight-grass\",\"rewardQty\":2}}"
+    },
+    {
+      "name": "E claims day-1 still-mist reward (+2 starlight-grass) and marks claimed",
+      "ok": true,
+      "detail": "{\"ev\":{\"kind\":\"still-mist\",\"name\":\"静雾低潮\",\"day\":1,\"claimed\":true,\"siteX\":4,\"siteZ\":88,\"rewardItem\":\"starlight-grass\",\"rewardQty\":2},\"before\":0,\"after\":2,\"wetland\":{\"d\":1,\"c\":1}}"
+    },
+    {
+      "name": "repeat E same day grants nothing",
+      "ok": true,
+      "detail": "{\"after\":2,\"claims\":1}"
+    },
+    {
+      "name": "day 2 event rotates to lantern-tide and resets claimed",
+      "ok": true,
+      "detail": "{\"kind\":\"lantern-tide\",\"name\":\"灯潮\",\"day\":2,\"claimed\":false,\"siteX\":-19.5,\"siteZ\":88.6,\"rewardItem\":\"lamp-oil\",\"rewardQty\":1}"
+    },
+    {
+      "name": "day-2 lantern-tide claim grants lamp-oil +1",
+      "ok": true,
+      "detail": "{\"ev\":{\"kind\":\"lantern-tide\",\"name\":\"灯潮\",\"day\":2,\"claimed\":true,\"siteX\":-19.5,\"siteZ\":88.6,\"rewardItem\":\"lamp-oil\",\"rewardQty\":1},\"oil\":1,\"wetland\":{\"d\":2,\"c\":2}}"
+    },
+    {
+      "name": "reload restores day-2 event claimed, claims count, day and lamp-oil",
+      "ok": true,
+      "detail": "{\"ev\":{\"kind\":\"lantern-tide\",\"name\":\"灯潮\",\"day\":2,\"claimed\":true,\"siteX\":-19.5,\"siteZ\":88.6,\"rewardItem\":\"lamp-oil\",\"rewardQty\":1},\"wetland\":{\"d\":2,\"c\":2},\"oil\":1}"
+    },
+    {
+      "name": "save persisted with version 6",
+      "ok": true,
+      "detail": "storedVersion=6"
+    },
+    {
+      "name": "event rotation wraps: day3 reed-bloom, day4 still-mist",
+      "ok": true,
+      "detail": "{\"d3\":{\"kind\":\"reed-bloom\",\"name\":\"芦花返青\",\"day\":3,\"claimed\":false,\"siteX\":9,\"siteZ\":86,\"rewardItem\":\"frostwood\",\"rewardQty\":2},\"d4\":{\"kind\":\"still-mist\",\"name\":\"静雾低潮\",\"day\":4,\"claimed\":false,\"siteX\":4,\"siteZ\":88,\"rewardItem\":\"starlight-grass\",\"rewardQty\":2}}"
+    },
+    {
+      "name": "elite mire-2 active while in wetland uses GLB clip (not procedural/none)",
+      "ok": true,
+      "detail": "{\"mire-1\":\"idle\",\"mire-2\":\"chase\",\"mire-3\":\"chase\",\"mire-4\":\"idle\"}"
+    },
+    {
+      "name": "player mode playing, no unexpected console/page errors",
+      "ok": true,
+      "detail": "{\"consoleErrors\":[],\"pageErrors\":[]}"
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": []
+}

@@ -8,6 +8,12 @@ export default defineConfig({
     // Phase 03-D (D4)：把 Three.js 引擎代码拆到独立的长缓存 vendor chunk，应用代码单独成块，
     // 首屏并行下载、且更新玩法代码时玩家不必重新下载引擎。
     rolldownOptions: {
+      // Phase 07-D release hygiene: the graybox is NOT part of the default
+      // production/release bundle. It remains available in dev (`npm run dev`
+      // -> /graybox.html) or opt-in via EVERWORLD_BUILD_GRAYBOX=1.
+      input: process.env.EVERWORLD_BUILD_GRAYBOX === '1'
+        ? { main: 'index.html', graybox: 'graybox.html' }
+        : { main: 'index.html' },
       output: {
         codeSplitting: {
           groups: [

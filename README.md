@@ -2,30 +2,43 @@
 
 浏览器首发的原创 3D 开放世界游戏：**3D 开放世界动作 RPG + 生活模拟 + 沙盒冒险**。原创东西方融合幻想世界，第三人称越肩视角，TypeScript + Three.js + WebGL。
 
-> **当前状态：Phase 06 — 资产管线扩展与性能稳定化（v0.9.0，存档 v6）已完成并发布。** 在 v0.8.0（旅者/芦苇/石灯 3 GLB）基础上：**06-A 性能余量与加载优化**完成树/花减面、湿地芦苇 6-tri 交叉卡片阴影代理、GLB 单飞预取缓存（16 项 / 24 MiB）、帧时间 p50/p99/>16.67ms 分布；**06-B NPC 真实 3D 资产**新增原创 **岑岚 `npc-keeper.glb`**（2,788 tris / 23 骨骼 / 5 clip：Idle,Walk,Talk,Turn,Rest）并接入四时段日常/对话/任务，保留回退；**06-C 敌人真实 3D 资产**新增原创 **湿地游荡者 `mire-marauder.glb`**（2,320 tris / 23 骨骼 / 8 clip）与 4 实例战斗 AI/动画同步（Attack 与判定同进度、Stagger/Death/距离降频、fallback）；**06-D 整合验收**完成 173 项全量回归、有头 1080p 13 阶段 + 185 s 长跑（湿地战斗 654 calls / 699,028 tris，余量 178,972，10% 余量目标通过）、视觉补拍、文档与 GitHub Pages 发布。详见 `PHASE_06_AUDIT.md`、`PHASE_06_A_REPORT.md`、`PHASE_06_B_REPORT.md`、`PHASE_06_C_REPORT.md`、`PHASE_06_FINAL_REPORT.md` 与 `ART_PIPELINE.md`。
+> **当前状态：Phase 07 — 星岚生活圈扩展与第三片探索区预研（v1.0.0，存档 v6）已完成本地验收与文档同步。** 在 v0.9.0 基础上：**07-A 星岚生活圈扩展**新增第二位原创 GLB 常驻 NPC **闻砚 `npc-artisan.glb`**（3,044 tris / 23 骨骼 / 6 clip：Idle,Walk,Talk,Turn,Rest,Work）、四时段独立日程、支线「旧模的余温」、6 种日常物品赠礼（每日 1 次、原子事务）、3 日轮换每日委托；**07-B 湿地生态丰富化**新增 mire elite/alpha 视觉变体（共用原 GLB/骨骼/AI）、队长轮廓强化与按日湿地事件轮换（still-mist / lantern-tide / reed-bloom，每日一次原子领取）；**07-C 第三片区域预研**完成三候选概念对比（推荐 **A 霜垣盐原**，候选未批准）与隔离灰盒（180×150 m，6 calls / 20,508 tris / p50 4.2 ms，不读写存档，**默认生产构建不包含 graybox.html**，不进入正式发布包）；**07-D 技术债与验收**完成 KI-40 越肩肩位自适应（0.56–0.90 m 平滑）、KI-38 切换计时复核、300 s CDP 内存长跑、三档软件画质档（high/standard/low，非真实低端硬件）、首屏/Draw Calls 复核、完整回归与发布卫生。
+
+### 版本与验证摘要（v1.0.0 / Phase 07）
+
+- 版本：`1.0.0` ｜ 存档：`SAVE_VERSION = 6`（**未升版**；兼容 v1–v6 旧档；07-A 新增 additive `artisan` 状态、07-B 新增可选 `wetland.eventDay/eventClaims`）｜ 快照版本：`phase07-visual`
+- 原创 GLB：**6 个**（旅者 2,960、芦苇 98、石灯 456、岑岚 2,788、闻砚 3,044、湿地游荡者 2,320 tris），全部 author-owned、零第三方模型/贴图；记录于 `public/assets/models/ASSET_SOURCES.md`、`ART_PIPELINE.md`
+- 地图：正式可玩 **两片**（星岚驿、沉星渡湿地）；第三片 **霜垣盐原仅为候选概念 + 隔离灰盒**，未经用户批准不建正式地图
+- 本地验证（2026-12-30）：`npm run ci` **PASS**（ESLint 0 错误、tsc 0、Vitest **30 文件 / 296 项**、Vite build v1.0.0）；07-A E2E **21/21**、07-B E2E **14/14**、07-D E2E **9/9**、灰盒 **10/10**、Phase 06 基线回归 **173/173**；有头 1080p 性能 `passed=true`：**湿地战斗 high 616 calls / 689,602 tris**（预算 933 / 878,000，10% 目标 ≤790,200 通过）、standard 652 / 696,692、low（软件档，运行中切换后仍有 2 帧 1000 ms 停顿，未通过稳定性宣称）545 / 635,049；首屏 titleShown 1220.7 ms / firstFrame 2867.7 ms；GPU 帧时间/显存 `null`（不可得）
+- 300 s 内存长跑（无头 1280×720 + CDP Heap Snapshot）：强制 GC 后 snapshot self size 31.964→33.391 MB（**+1.427 MB**）、节点 +17,542；前后半 Heap 均值 24.253→33.820 MB（+9.567 MB）；Detached 16→16、事件监听 69→69、GLB 缓存 6/6 稳定；Renderer geometries 435→539 / textures 73→194（**可疑资源保留，对象级归因未验证，不宣称零泄漏**）
+- 重要边界：无头 E2E 不等于真人试玩；性能仅代表本机有头 RTX 5060 Laptop / Edge 1080p；低/标准档为软件限制模拟，非真实低端硬件；GitHub Actions / Pages 线上结果见 `PHASE_07_FINAL_REPORT.md` 发布记录，未确认前不宣称线上通过
 
 - 公开仓库：<https://github.com/ghjxyc/Project-Everworld>
 - 远程 CI：<https://github.com/ghjxyc/Project-Everworld/actions>
 - 在线游玩（GitHub Pages）：<https://ghjxyc.github.io/Project-Everworld/>（随 `main` 更新自动部署；线上存档与本地存档互不影响）
 
-> **Phase 06 进展**：审计 `PHASE_06_AUDIT.md` → 06-A 性能与加载（提交 `cd9bcd1`，合入 develop `0bc2498`）→ 06-B 岑岚 NPC GLB（提交 `9be0389`，合入 `ff881b8`）→ 06-C 湿地游荡者 GLB（提交 `18819a2`，合入 `9faeea3`）→ 06-D 整合验收与 v0.9.0 发布。
+### 文档入口
 
-## 当前阶段
+- 审计与阶段报告：`PHASE_07_AUDIT.md`、`PHASE_07_A_REPORT.md`、`PHASE_07_B_REPORT.md`、`PHASE_07_C_REGION_CONCEPT.md`、`PHASE_07_C_GRAYBOX_REPORT.md`、`PHASE_07_D_REPORT.md`、`PHASE_07_FINAL_REPORT.md`
+- 设计与资产：`GAME_DESIGN_DOCUMENT.md`（§17–§20）、`ART_PIPELINE.md`（§11–§14）、`public/assets/models/ASSET_SOURCES.md`
+- 质量与运维：`docs/PERFORMANCE.md`（§0-E）、`KNOWN_ISSUES.md`、`TEST_REPORT.md`、`docs/SAVE_SYSTEM.md`、`PROJECT_STATUS.md`、`TASK_BOARD.md`
+- 历史阶段：`PHASE_06_FINAL_REPORT.md`、`PHASE_05_FINAL_REPORT.md` 等保留
 
-- 阶段：**Phase 06 — 资产管线扩展与性能稳定化（v0.9.0）**
-- 版本：`0.9.0` ｜ 存档：`SAVE_VERSION = 6`（**未升版**，兼容 v1–v6 旧档；无新增持久化字段） ｜ 快照版本：`phase06-visual`
-- 核心内容：
-  - **06-A 性能余量与加载**：乔木/花树/松树/野花减面；湿地芦苇近景阴影改用 6 tris/clump 交叉卡片代理（`wetland-reeds-shadow`，680 实例本体 98 tris GLB 不再投射原几何阴影），近景阴影 pass 66,640→4,080 tris；GLB 单飞预取缓存（16 项 / 24 MiB LRU，`assetPipeline.ts`）；帧时间新增 p50/p99/max 与 >16.67ms/>33.33ms 统计；`scripts/perf-phase06.mjs` 13 阶段 + 185 s 长跑。`compileAsync` 预热实测劣化已回退。
-  - **06-B 原创岑岚 NPC GLB**：`public/assets/models/npc-keeper.glb`（2,788 tris / 10 primitives / 23 骨骼 / 5 clip：Idle,Walk,Talk,Turn,Rest）由 `tools/assetgen/build-keeper.mjs` 生成；`npcAsset.ts` + `npcSystem.ts` 状态路由（Talk/Walk/Rest/Turn synced/Idle，夜间提灯增强，缺 clip/加载失败回退程序化）；原有四时段日常、锚点巡逻、对话分支、任务、存档/读档未改。
-  - **06-C 原创湿地游荡者敌人 GLB**：`public/assets/models/mire-marauder.glb`（2,320 tris / 10 primitives / 23 骨骼 / 8 clip：Idle,Walk,Chase,Alert,Attack,Hit,Stagger,Death）由 `tools/assetgen/build-mire-marauder.mjs` 生成；`enemyAsset.ts` 克隆 4 实例独立 mixer/材质，Attack 与 `windup+recover` 1.67 s 同进度，Stagger 前 0.28 s 用 Hit 尾段，死亡 synced，>22 m/>36 m 降频；原有属性、仇恨/警戒、巡逻/追击、攻击判定冷却、硬直/失衡/脱战/死亡/复活/掉落/经验/清场/日常奖励限制全部保留，fallback 完整。
-  - **06-D 整合验收**：`npm run regression` **173/173 PASS**（Phase 02→06 全功能 + v1–v6 存档迁移/损坏存档/刷新恢复）；有头 Edge 1920×1080 13 阶段 + 185 s 长跑 `passed=true / budgetPassed=true`：默认 735 calls / 542,764 tris，**湿地战斗 654 / 699,028（预算 933 / 878,000，余量 178,972；10% 目标 ≤790,200 通过）**，NPC 聚集 364 / 295,304，长跑 662 / 700,768；GPU 帧时间/显存 `null`（不编造）。
-  - **资产总览**：5 个原创 GLB（旅者 2,960、芦苇 98、石灯 456、岑岚 2,788、湿地游荡者 2,320）；全部 author-owned、零第三方模型/贴图，来源/许可/面数/骨骼/动画/fallback 记录于 `public/assets/models/ASSET_SOURCES.md` 与 `ART_PIPELINE.md`；QA `getAssetState()` 查看 `character/environment/npcs.keeper/enemies.mireMarauder`，`setNpcAssetMode` / `setEnemyAssetMode` 可切换 auto/procedural。
-- 实测（详见 `PHASE_06_FINAL_REPORT.md`、`TEST_REPORT.md`、`docs/PERFORMANCE.md`）：
-  - `npm run ci`：ESLint 0 错误 0 警告、`tsc --noEmit` 0、Vitest **26 文件 / 276 项**通过、Vite 生产构建成功（v0.9.0：three-vendor 632.92 kB / gz 154.84；index 365.22 / gz 123.41；gltf-loader 44.90 / gz 13.03；CSS 35.82 / gz 8.55，Node zlib）
-  - `npm run e2e:phase06b` **12/12 PASS**、`npm run e2e:phase06c` **15/15 PASS**、`npm run regression`（`browser-phase06-regression.mjs`）**173/173 PASS**、视觉补拍 `browser-phase06d-visual.mjs` `passed=true`
-  - `npm run perf`（有头 GUI Edge 1920×1080，13 阶段 + 185 s 长跑）：`passed=true / budgetPassed=true`，`docs/evidence/phase06-perf-after.json` + 13 张截图；长跑 Heap 51.90→39.98 MB（上半均值 44.92 → 下半均值 49.21，+4.30 MB；不宣称零泄漏）
-  - `npm run pages:probe`：线上探针 `scripts/pages-phase06-live-probe.mjs`，结果见 `PHASE_06_FINAL_REPORT.md` §9；未实际在线通过前不宣称线上通过
-  - 重要声明：无头 E2E 只验证功能链路；性能只代表本机有头设备，不外推；无真人完整试玩（见 `KNOWN_ISSUES.md`）
+## 快速开始
+
+```powershell
+npm install
+npm run assets:build   # 重新生成 6 个原创 GLB + asset-manifest.generated.json
+npm run dev            # 本地开发（灰盒：/graybox.html，仅 dev/显式开关，不进入默认生产构建）
+npm run verify         # lint + typecheck + test + build + Phase 05-A E2E + Phase 06 全量回归（173 项）
+npm run e2e:phase07a   # 闻砚生活圈 E2E（21 项，需先 npm run build）
+npm run e2e:phase07b   # 湿地生态事件 E2E（14 项，需先 npm run build）
+npm run e2e:phase07d   # 镜头遮挡/画质档/切换 E2E（9 项，需先 npm run build）
+npm run perf:phase07   # 有头 1080p 性能档/战斗/NPC 聚集（约 50 s，会弹出浏览器窗口）
+npm run memory:phase07 # 300 s 无头长跑 + CDP Heap Snapshot（可用 EVERWORLD_LONGRUN_SEC 调整秒数）
+npm run graybox:phase07c # 隔离灰盒 12 s 采样（dev server，有头）
+npm run pages:probe    # GitHub Pages 线上探针（Phase 07：版本/schema/6 GLB/资产/质量档/灰盒未发布）
+```
 
 ### Phase 05（历史）
   - **05-A 战斗交互规则（KI-33）**：新增 `interactionRules.ts`。`instant`（信标/星门）与 `read`（环境叙事 lore）在未倒地/未处于动作中时可交互，即使 8.5 m 内有敌对威胁；`service`（NPC / 工坊 / 休憩 / 采集 / 宝箱 / 渡口灯柱）在战斗威胁内阻断，杜绝借交互绕过战斗；HUD 提示后缀（`（战斗中不可用）` 等）与 `E` 执行共用同一判定；交互优先级/距离/id 排序保持不变。

@@ -38,6 +38,7 @@ export const INTERACTION_POLICY: Record<InteractionKind, InteractionPolicy> = {
   resource: 'service',
   chest: 'service',
   'ferry-lamp': 'service',
+  tide: 'service',
 };
 
 /** Player phases in which the player cannot start any interaction. */

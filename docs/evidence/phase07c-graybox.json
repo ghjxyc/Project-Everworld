@@ -1,0 +1,126 @@
+{
+  "phase": "07-C",
+  "ranAt": "2026-12-29T18:27:49.628Z",
+  "mode": "local headed Edge 1920x1080 (actual machine)",
+  "isolatedPage": "/graybox.html (dev-only; not linked from index.html)",
+  "passed": true,
+  "total": 10,
+  "passedCount": 10,
+  "checks": [
+    {
+      "name": "graybox page loaded isolated API",
+      "ok": true,
+      "detail": "{\"region\":\"霜垣盐原 · Graybox Probe (Candidate A)\",\"loadMs\":564.5999999940395}"
+    },
+    {
+      "name": "terrain is 180×150 m / 13,500 tris with 4 walkable samples and out-of-bounds rejected",
+      "ok": true,
+      "detail": "{\"terrain\":{\"width\":180,\"depth\":150,\"segmentsX\":90,\"segmentsZ\":75,\"triangles\":13500},\"samples\":{\"gate\":true,\"basin\":true,\"ridge\":true,\"eastShelf\":true,\"outOfBounds\":false}}"
+    },
+    {
+      "name": "instanced placeholders placed: rocks/arches/reeds",
+      "ok": true,
+      "detail": "{\"rockInstances\":120,\"reedInstances\":260,\"archInstances\":27,\"total\":407}"
+    },
+    {
+      "name": "WASD moves player on the graybox heightfield",
+      "ok": true,
+      "detail": "moved=7.10m"
+    },
+    {
+      "name": "teleport to basin stays walkable and updates zone",
+      "ok": true,
+      "detail": "盐镜盆地"
+    },
+    {
+      "name": "teleport to wind ridge stays walkable",
+      "ok": true,
+      "detail": "{\"zone\":\"风蚀脊地\",\"x\":38,\"z\":-34,\"y\":7.308881867897999}"
+    },
+    {
+      "name": "graybox writes nothing to localStorage/sessionStorage (no save contamination)",
+      "ok": true,
+      "detail": "{\"local\":0,\"session\":0}"
+    },
+    {
+      "name": "sampled at least 300 frames in 12 s",
+      "ok": true,
+      "detail": "frames=2883"
+    },
+    {
+      "name": "render stats captured",
+      "ok": true,
+      "detail": "{\"calls\":6,\"triangles\":20508,\"geometries\":8,\"textures\":1,\"programs\":3}"
+    },
+    {
+      "name": "no unexpected console or page errors",
+      "ok": true,
+      "detail": "{\"consoleErrors\":[],\"pageErrors\":[]}"
+    }
+  ],
+  "perf": {
+    "ready": true,
+    "isolated": true,
+    "region": "霜垣盐原 · Graybox Probe (Candidate A)",
+    "player": {
+      "x": -8,
+      "y": 1.0911929428629914,
+      "z": 0,
+      "yaw": 2.0420352248333655,
+      "vy": 0
+    },
+    "camera": {
+      "x": -13.21718596575414,
+      "y": 3.950570681348207,
+      "z": 2.658289024296903
+    },
+    "terrain": {
+      "width": 180,
+      "depth": 150,
+      "segmentsX": 90,
+      "segmentsZ": 75,
+      "triangles": 13500
+    },
+    "zone": "盐镜盆地",
+    "render": {
+      "calls": 6,
+      "triangles": 20508,
+      "geometries": 8,
+      "textures": 1,
+      "programs": 3
+    },
+    "perf": {
+      "frames": 2883,
+      "fps": 240.00000000000173,
+      "p50": 4.199999999998909,
+      "p95": 4.300000000000182,
+      "p99": 4.300000000001091,
+      "max": 4.5,
+      "over16_67": 0,
+      "over33_33": 0,
+      "windowMs": 12011.899999976158
+    },
+    "heapMB": 12.109281539916992,
+    "loadMs": 564.5999999940395,
+    "resources": {
+      "rockInstances": 120,
+      "reedInstances": 260,
+      "archInstances": 27,
+      "total": 407
+    },
+    "walkableSamples": {
+      "gate": true,
+      "basin": true,
+      "ridge": true,
+      "eastShelf": true,
+      "outOfBounds": false
+    }
+  },
+  "storage": {
+    "local": 0,
+    "session": 0
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "gpuNote": "GPU frame time and VRAM unavailable in this browser context; reported as null. Headed local run only, not low-end hardware."
+}

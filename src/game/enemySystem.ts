@@ -135,7 +135,14 @@ export interface EnemySystem {
    * logic, stats, AI, loot and camp state stay unchanged.
    */
   attachMireMarauderSource(source: MireMarauderSource | null, enabled?: boolean): void;
-  getAssetStates(): Array<{ id: string; kind: EnemyKind; mode: 'procedural' | 'glb'; activeClip: string }>;
+  getAssetStates(): Array<{ id: string; kind: EnemyKind; mode: 'procedural' | 'glb'; activeClip: string; variant: 'default' | 'elite' | 'alpha' }>;
+}
+
+/** Phase 07-B: same mire-marauder skeleton/clips/AI, only visual variant differs. */
+export function mireVariantFor(id: string): 'default' | 'elite' | 'alpha' {
+  if (id === 'mire-2' || id === 'mire-3') return 'elite';
+  if (id === 'mire-4') return 'alpha';
+  return 'default';
 }
 
 interface EnemyDefinition {
@@ -658,6 +665,19 @@ function createSentinelVisual(variant: 'default' | 'captain' = 'default'): Enemy
     crest.position.set(0, 0.46, 0.02);
     crest.rotation.x = 0.28;
     hover.add(crest);
+    // Phase 07-B: crown of three crystal shards + shoulder pauldrons for a clearer
+    // captain silhouette; geometry only, stats/AI/collider untouched.
+    for (const [cx, cy, cz, h] of [[0, 0.54, 0.08, 0.34], [-0.17, 0.49, 0.02, 0.24], [0.17, 0.49, 0.02, 0.24]] as const) {
+      const crown = new THREE.Mesh(new THREE.ConeGeometry(0.045, h, 5), crystalMat);
+      crown.position.set(cx, cy, cz);
+      hover.add(crown);
+    }
+    for (const side of [-1, 1]) {
+      const pauldron = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 5, 0, Math.PI * 2, 0, Math.PI * 0.55), brassMat);
+      pauldron.position.set(0.3 * side, 0.18, 0);
+      pauldron.scale.set(1, 0.7, 1);
+      hover.add(pauldron);
+    }
   }
 
   const glowMat = new THREE.SpriteMaterial({
@@ -1466,7 +1486,7 @@ export function createEnemySystem(
         for (const child of entity.root.children) child.visible = true;
       }
       if (enabled && mireSource) {
-        const skin = createMireMarauderSkin(mireSource);
+        const skin = createMireMarauderSkin(mireSource, mireVariantFor(entity.id));
         for (const child of entity.root.children) child.visible = false;
         entity.root.add(skin.root);
         entity.skin = skin;
@@ -1648,6 +1668,7 @@ export function createEnemySystem(
         kind: entity.kind,
         mode: entity.skin ? 'glb' as const : 'procedural' as const,
         activeClip: entity.skin ? entity.skin.activeClip : 'procedural',
+        variant: entity.kind === 'mire-marauder' ? mireVariantFor(entity.id) : 'default' as const,
       }));
     },
   };

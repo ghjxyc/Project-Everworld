@@ -39,6 +39,11 @@ import {
   type NpcChoices,
   type SaveDaily,
 } from './wetlandStory';
+import {
+  createInitialArtisan,
+  sanitizeArtisan,
+  type SaveArtisan,
+} from './artisanStory';
 
 export interface SaveNpcs {
   talked: Record<string, number>;
@@ -62,6 +67,9 @@ export interface SaveWetland {
   captainDefeated: boolean;
   openedChests: string[];
   dailyDrops: { day: number; mireKills: number; captainDay: number };
+  /** Phase 07-B wetland event rotation: last claimed world day + lifetime claim count (additive in v6). */
+  eventDay?: number;
+  eventClaims?: number;
 }
 
 export function createInitialWetland(): SaveWetland {
@@ -72,6 +80,8 @@ export function createInitialWetland(): SaveWetland {
     captainDefeated: false,
     openedChests: [],
     dailyDrops: { day: 0, mireKills: 0, captainDay: 0 },
+    eventDay: 0,
+    eventClaims: 0,
   };
 }
 
@@ -110,6 +120,11 @@ export function sanitizeWetland(value: unknown, currentDay = 0): SaveWetland {
       };
     }
   }
+  // Phase 07-B: legacy v6 slices lack these fields; default to "never claimed".
+  // eventDay is persisted independently of currentDay so a reload after day
+  // rollover still rejects a same-day re-claim.
+  result.eventDay = isFiniteNumber(raw.eventDay) ? clamp(Math.floor(raw.eventDay), 0, 999_999) : 0;
+  result.eventClaims = isFiniteNumber(raw.eventClaims) ? clamp(Math.floor(raw.eventClaims), 0, 999_999) : 0;
   return result;
 }
 
@@ -173,6 +188,8 @@ export interface SaveGame {
   daily: SaveDaily;
   /** Phase 04-C one-time NPC branch choices (whitelisted keys/options). */
   npcChoices: NpcChoices;
+  /** Phase 07-A artisan 闻砚 relationship, side story and daily commission (additive in save v6). */
+  artisan: SaveArtisan;
 }
 
 export function createInitialEquipmentUpgrades(): Record<string, number> {
@@ -316,6 +333,7 @@ export function createSaveGame(input: {
   equipmentUpgrades?: Record<string, number>;
   daily?: SaveDaily;
   npcChoices?: NpcChoices;
+  artisan?: SaveArtisan;
   savedAt?: string;
 }): SaveGame {
   return {
@@ -358,6 +376,8 @@ export function createSaveGame(input: {
           captainDefeated: input.wetland.captainDefeated === true,
           openedChests: [...input.wetland.openedChests],
           dailyDrops: { ...input.wetland.dailyDrops },
+          eventDay: input.wetland.eventDay ?? 0,
+          eventClaims: input.wetland.eventClaims ?? 0,
         }
       : createInitialWetland(),
     equipmentUpgrades: input.equipmentUpgrades
@@ -367,6 +387,9 @@ export function createSaveGame(input: {
       ? sanitizeDaily(input.daily, input.worldTime?.day ?? input.daily.day)
       : createInitialDaily(input.worldTime?.day ?? 1),
     npcChoices: input.npcChoices ? sanitizeNpcChoices(input.npcChoices) : {},
+    artisan: input.artisan
+      ? sanitizeArtisan(input.artisan, input.worldTime?.day ?? 1)
+      : createInitialArtisan(input.worldTime?.day ?? 1),
   };
 }
 
@@ -444,6 +467,7 @@ function parseCommon(raw: Record<string, unknown>, now: number): SaveGame | null
     equipmentUpgrades: sanitizeEquipmentUpgrades(raw.equipmentUpgrades),
     daily: sanitizeDaily(raw.daily, worldTime.day),
     npcChoices: sanitizeNpcChoices(raw.npcChoices),
+    artisan: sanitizeArtisan(raw.artisan, worldTime.day),
   };
 }
 

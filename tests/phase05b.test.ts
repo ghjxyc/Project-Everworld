@@ -48,6 +48,7 @@ describe('Phase 05-B GLB asset deliverables', () => {
     const gltfEntries = ASSET_MANIFEST.entries.filter((entry) => entry.kind === 'gltf');
     expect(gltfEntries.map((entry) => entry.url).sort()).toEqual([
       'assets/models/mire-marauder.glb',
+      'assets/models/npc-artisan.glb',
       'assets/models/npc-keeper.glb',
       'assets/models/traveler-rigged.glb',
       'assets/models/wetland-reed-cluster.glb',
@@ -90,6 +91,7 @@ describe('Phase 05-B GLB asset deliverables', () => {
     const files = Object.keys(generated.assets).sort();
     expect(files).toEqual([
       'mire-marauder.glb',
+      'npc-artisan.glb',
       'npc-keeper.glb',
       'traveler-rigged.glb',
       'wetland-reed-cluster.glb',
@@ -108,6 +110,7 @@ describe('Phase 05-B GLB asset deliverables', () => {
     expect(generated.assets['wetland-stone-lantern.glb']?.triangles).toBe(456);
     expect(generated.assets['traveler-rigged.glb']?.triangles).toBe(2960);
     expect(generated.assets['npc-keeper.glb']?.triangles).toBe(2788);
+    expect(generated.assets['npc-artisan.glb']?.triangles).toBe(3044);
     expect(generated.assets['mire-marauder.glb']?.triangles).toBe(2320);
   });
 });

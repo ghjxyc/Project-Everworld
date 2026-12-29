@@ -440,3 +440,53 @@ Phase 02 是验证未来完整游戏技术与核心体验的**样板**，不是�
 - **06-D 系统整合与验收**：173/173 全量回归（含两片地图、全部系统、v1–v6 迁移/损坏存档/刷新恢复/新资产缺失读档）；有头 Edge 1920×1080 有头 13 阶段 + 185 s 长跑 `passed=true / budgetPassed=true`：`wetlandCombat` **654 calls / 699,028 tris**（预算 933 / 878,000，余量 178,972；10% 目标 ≤790,200 通过），`idleOverview` 735 / 542,764，`npcGathering` 364 / 295,304，`longRun` 662 / 700,768；`consoleErrors=[]`；GPU 帧时间/显存 `null`（本机未暴露扩展）；长跑 Heap 51.90→39.98 MB、上下半均值 +4.30 MB（周期 GC 回落明显，仍不宣称零泄漏）；视觉补拍 `phase06-visual-{keeper,mire}.png` 抽查风格统一/辨识度/阴影/LOD/材质无明显异常；首屏 `titleShownMs 1367.4 / firstFrameMs 2925.9`，5 个 GLB 预取命中 `5/5`（1,616,888 B），GLB 加载不阻塞标题与可操作。
 - **版本与资产清单**：`package.json` / `package-lock.json` 0.9.0；快照 `phase06-visual`；5 个原创 GLB（旅者 2,960、芦苇 98、石灯 456、岑岚 2,788、游荡者 2,320 tris），来源/许可/sha256/fallback 记录于 `public/assets/models/ASSET_SOURCES.md`、`ART_PIPELINE.md`、`PHASE_06_FINAL_REPORT.md`。
 - **范围约束**：未新增第三片地图、敌人/NPC 新种类、新战斗系统、联机或经济系统；本阶段重点是资产管线扩展与性能稳定化。Phase 07 路线建议见 `PHASE_06_FINAL_REPORT.md` §11（待用户确认，不视为已批准）。
+
+## 17. Phase 07-A 已实现内容（星岚生活圈扩展，存档 v6）
+
+- **闻砚 GLB**：`npc-artisan.glb`（3,044 tris / 10 材质 / 23 骨骼 / 6 clip：Idle,Walk,Talk,Turn,Rest,Work / 529,204 B）；棕色皮甲围裙、铜护目镜、工具卷、腰带锤、青色 Glow；与岑岚守望者轮廓区分。夜间 Glow 增强；加载/解析失败回退程序化闻砚。
+- **独立日程**：清晨西井台打水（patrol）→ 白天工坊炉前（work，播放 Work）→ 黄昏收工具沿东廊（patrol）→ 夜晚东廊工坊间歇息（rest，8.6,28.6，避开岑岚 7.9,31.0）。
+- **支线「旧模的余温」**：闻砚接取 → 星岚工坊真实制作一次 → 进入沉星渡湿地 → 回闻砚交付；一次性奖励灯油 ×1、基础恢复药剂 ×2；完成后起始对话变化；重复交付拒绝。
+- **赠礼**：仅 6 种现有日常物品（星辉草/霜木/回复药剂 +1，星铁矿石/沉星砂/灯油 +2）；消耗 1 件；每日 1 次、累计 6 点、满点拒收；装备/唯一物品/未知 id 拒绝且零扣除；`applyGift` 原子；关系标签初识/熟识/信赖/挚友。
+- **每日委托轮换**：按 `(worldTime.day - 1) % 3` 轮换：Day1 炉渣矿石（星铁矿 ×2 → 灯油 ×1）、Day2 草药捆（星辉草 ×3 → 基础恢复药剂 ×1）、Day3 砂纸打磨（沉星砂 ×1 → 灯油 ×1）；接取/交付原子、缺料零扣除、重复拒绝、跨日重置 accepting/completed 而保留支线与赠礼。
+- **存档**：`SAVE_VERSION = 6` 不变；`SaveGame.artisan` 为 v6 内 additive 字段，旧 v6 缺字段默认填充；保留 v1–v6 迁移；不删除/不重置玩家数据。完整实现/证据/债务见 `PHASE_07_AUDIT.md`、`PHASE_07_A_REPORT.md`。
+
+## 18. Phase 07-B 已实现内容（湿地生态丰富化，存档 v6）
+
+- **mire 视觉变体**：复用 `mire-marauder.glb` 骨架/8 clip；mire-1 default、mire-2/mire-3 营地精英（1.14×、板岩紫甲/刃、头部 3 棘冠）、mire-4 塔前守卫 alpha（1.24×、锈红甲/刃、更大棘冠）；所有属性、仇恨/警戒、攻击判定、冷却、受击/失衡、死亡/复活、掉落/经验/清场/每日上限与碰撞半径均未改。
+- **哨兵队长轮廓**：程序化 captain 追加 3 枚晶体冠饰与双肩甲（几何/材质，不改属性/AI/碰撞）。
+- **湿地事件轮换**：按 `(worldTime.day - 1) % 3` 轮换：静雾低潮（(4,88)，星辉草 ×2）→ 灯潮（(-19.5,88.6)，灯油 ×1）→ 芦花返青（(9,86)，霜木 ×2）；进入湿地后出现 1 个可选拾遗点（统一交互 `tide`，2 draw-call additive 标记），每世界日只能领取 1 次，跨日自动换新；`SaveWetland.eventDay/eventClaims` 为 v6 内 additive 可选字段（缺省 0），领取原子：背包满则失败且不推进 `eventDay`。事件不移动/不删除/不额外生成敌人，不触碰任务/宝箱/主线状态，不阻断既有任务与探索路线。
+- **隔离/回退**：GLB 失败时 mire 全部回退程序化视觉（变体 id 仍保留）；新增 `tide` 交互在 `interactionRules` 为 `service`（战斗威胁中不可用）。详见 `PHASE_07_B_REPORT.md`。
+
+## 19. Phase 07-C 预研状态（候选未批准 / 灰盒隔离）
+
+- 三候选：A 霜垣盐原（星岚北侧盐镜/风蚀拱，推荐）、B 栖星梯田（东北梯田水镜）、C 暮炉熔谷（残塔东南地热裂谷）；**均仅为候选，正式世界观/主题/建图需用户批准**。详见 `PHASE_07_C_REGION_CONCEPT.md`。
+- 仅实现候选 A 的 dev-only 灰盒 `graybox.html`（180×150 m、90×75 段、13,500 tris、4 区域、坡度/边界碰撞、第三人称占位相机）；独立于正式游戏与存档，`index.html` 不链接；有头 1920×1080 12 s 实测 6 calls / 20,508 tris / p50 4.20 ms / p95 4.30 ms / p99 4.40 ms / >16.67 ms 0 帧 / 加载 674.1 ms / Heap 6.73 MB；GPU 指标 null；非正式地图、非低端设备验证。详见 `PHASE_07_C_GRAYBOX_REPORT.md`。
+
+
+---
+
+## 20. Phase 07 — 星岚生活圈扩展、湿地生态与第三片区域预研（v1.0.0）
+
+### 20.1 07-A 星岚生活圈（已正式进入游戏）
+- 第二位原创 GLB 常驻 NPC **闻砚**（工匠，`npc-artisan.glb` 3,044 tris / 23 骨骼 / 6 clip：Idle,Walk,Talk,Turn,Rest,Work）。选角理由：与岑岚（守护者/渡口秩序）在职业、性格、动线、服饰配色上差异最大；既有工坊/强化/材料话题可自然扩展；不新增与既有设定冲突的角色关系。
+- 四时段独立日程（`npcData.ts`）：清晨西井台打水巡逻（约 -2.6,34.35 → -1.5,35.6 → -0.1,36.1 → 回）；白天工坊炉前 Work；黄昏东廊收工具巡逻（-2.6,34.35 → 2.8,32.4 → 6.2,30.2 → 8.6,28.6）；夜晚东廊工坊间休息（8.6,28.6）。与岑岚日程不重叠；对话中锁定行为；刷新/读档恢复。
+- 支线「旧模的余温」：接取 → 工作台真实制作 → 进入湿地 → 交付一次性奖励 `lamp-oil ×1 + healing-potion ×2`；完成后 NPC 对话变化；防重复领取。
+- 轻量赠礼：可赠 6 种日常物品——`starlight-grass / frostwood / healing-potion`（+1 好感），`star-ore / sunken-sand / lamp-oil`（+2 好感）；每日 1 次（按 `worldTime.day`），累计上限 6 点；装备/未知物品/已满/当日已赠拒绝；**消耗赠礼物品**；先校验后同事务提交，失败零扣除；状态存于 `SaveArtisan`。
+- 闻砚每日委托 3 日轮换 `(day-1)%3`：`flue-ore`（star-ore×2 → lamp-oil×1）、`herb-bundle`（starlight-grass×3 → healing-potion×1）、`sand-polish`（sunken-sand×1 → lamp-oil×1）；原子交付、缺料不扣、同日不重复领奖、跨日重置且保留支线/赠礼状态。
+- 存档：`SAVE_VERSION = 6` 未升版；`SaveGame.artisan` 为 additive 字段，旧 v6 缺省默认；v1–v6 迁移兼容。
+
+### 20.2 07-B 湿地生态（已正式进入游戏）
+- 湿地游荡者复用 `mire-marauder.glb`（2,320 tris / 23 骨骼 / 8 clip），新增 `MireMarauderVariant = default | elite | alpha`：mire-1 default；mire-2/3 elite（1.14×、板岩蓝甲 `#2f3b4a`、紫光、紫刃、头部 3 紫晶棘冠）；mire-4 alpha（1.24×、锈红甲 `#4a2f36`、橙光、锈红刃、头部 3 大棘冠）。基础属性/奖励/AI/状态机/判定/碰撞均未改。
+- 湿地队长程序化视觉追加 3 晶冠 + 双肩甲（仅视觉，不改属性/AI/碰撞）。
+- 湿地事件 `(day-1)%3` 轮换：`still-mist`（site 4,88，starlight-grass×2，色 #9fe8ff）、`lantern-tide`（-19.5,88.6，lamp-oil×1，#ffd08a）、`reed-bloom`（9,86，frostwood×2，#a6efcf）；仅 `wetland.visited` 后可交互（kind `tide`）；每日一次原子领取，同日重复不重复奖励；`SaveWetland.eventDay/eventClaims` additive；标记为 1 Sprite + 1 Octahedron（湿地可见时 2 draw calls，无新增点光源）。
+
+### 20.3 07-C 第三片区域（仅候选 + 隔离灰盒，未批准、未进入正式发布）
+- 三候选：**A 霜垣盐原 Frostwall Salt Flats**（推荐；星岚北侧，白盐台地/盐镜盆地/风蚀拱/听风脊/旧观星台，中低资产、低–中性能风险）、B 栖星梯田 Starfall Terraces（东北坡水田/水车/索桥，水 shader/垂直风险中高）、C 暮炉熔谷 Duskforge Caldera（东南熔岩/地热，粒子/后效/新环境伤害风险高）。
+- 灰盒：`graybox.html` + `src/graybox/{terrain,main}.ts`，180×150 m / 90×75 段 / 13,500 tris / 4 区 / 坡度与边界碰撞 / 第三人称占位相机 / 260 盐苇 + 120 岩石 + 27 拱构件实例；无存档读写；默认生产构建不包含 `graybox.html`；有头 1920×1080 12 s 实测 6 draw calls / 20,508 tris / p50 4.2 ms / p95 4.3 / p99 4.4 / >16.67ms 0 帧 / 加载 674.1 ms / Heap 6.73 MB / localStorage 0。
+- **世界设定与正式建图等待用户确认**；不得把灰盒视为已上线可玩区域。
+
+### 20.4 07-D 技术债与质量（v1.0.0 口径）
+- KI-40：越肩肩位自适应 0.56–0.90 m（前方走廊目标触发、阻尼平滑、无目标回落）；未实现遮挡物透明化/SphereCast 选目标，真人视觉验收未做。
+- 画质档：high / standard / low 为软件限制档位（分辨率比例、far、阴影、bloom、雾密度）；vegetationScale/lodBias 尚未接入植被/LOD；low 为模拟档，不是真实低端硬件验证；运行中切换低档仍有一次重编译停顿。
+- 长跑：300.99 s 无头 + CDP 快照；强制 GC 后 +1.427 MB、Renderer geometries +104 / textures +121、Detached 16→16、监听 69→69；判定为可疑资源保留、对象级归因未验证、不宣称零泄漏。
+- 详见 `PHASE_07_D_REPORT.md`、`PHASE_07_FINAL_REPORT.md`。

@@ -130,3 +130,12 @@ interface SaveGame {
 
 - Phase 04-C 已在 v6 内完成 `daily`、`npcChoices` 与 `wetland.loreRead` 的增量，未升 v7；Phase 04-A/04-B v6 旧档缺字段自动补默认，v5 旧档继续沿迁移链升到 v6，已解锁的星门完成状态保留。
 - 后续如涉及破坏性结构变化（如多存档槽、切片重排）再统一评估 schema v7；当前保持 v6 向后兼容。
+
+---
+
+## Phase 07 增量（v1.0.0，`SAVE_VERSION = 6` 未升版）
+
+- `SaveGame.artisan: SaveArtisan`（07-A，additive，必填于新存档；旧 v6 缺省由 `normalizeArtisan` 补默认）：`sideStage: 'not-started' | 'active' | 'craft' | 'travel' | 'return' | 'completed'`；`giftPoints: 0..6`；`giftDay / giftCount / giftLastItem`；`commissionDay / commissionAccepted / commissionCompleted`。跨日重置每日赠礼与委托，但保留支线阶段与累计好感。
+- `SaveWetland.eventDay?: number` 与 `eventClaims?: number`（07-B，additive，可选）：默认 0；sanitize 缺省 0、clamp 0..999999；`createSaveGame/applySaveToGame/snapshot/load` 均保留；事件内容由 `(day-1)%3` 确定性推导，不另存事件 id 列表。
+- 兼容与安全：`parseSaveGame` 继续接受 v1–v6 并逐级迁移；旧存档缺 `artisan` / `wetland.eventDay/eventClaims` 自动补默认；不删除玩家数据、不重置既有任务、不重复发放一次性奖励（赠礼/委托/湿地事件均为「校验→同事务提交」；缺料/袋满/非法物品/当日已领零扣除）；灰盒页面不读写存档。
+- 验证：`tests/phase07a.test.ts`（8 项）、`tests/phase07b.test.ts`（5 项）、`save.test.ts` 及全量 Vitest 30 文件 296 项；07-A E2E 21/21（保存→刷新→恢复支线/赠礼/委托）、07-B E2E 14/14（saveNow→刷新恢复 eventDay/eventClaims/物品，同日重复不重复发奖）；173 项 Phase 06 基线回归含 v1–v6 迁移/损坏存档/刷新恢复。

@@ -17,7 +17,9 @@ import { createThirdPersonCamera } from './camera';
 import { createCharacter } from './character';
 import { loadTravelerAsset, TRAVELER_ASSET_URL, type TravelerSkinHandle } from './travelerAsset';
 import {
+  ARTISAN_ASSET_URL,
   KEEPER_ASSET_URL,
+  loadArtisanAsset,
   loadKeeperAsset,
   type KeeperSkinHandle,
 } from './npcAsset';
@@ -162,6 +164,13 @@ import {
 } from './enemyAsset';
 import { createWetlandChests } from './wetlandChests';
 import { createWetlandLampGlow } from './wetlandLamp';
+import { getQualityProfile, type QualityProfileName } from './qualityProfiles';
+import {
+  claimWetlandEvent,
+  isWetlandEventClaimed,
+  wetlandEventForDay,
+} from './wetlandEvents';
+import { createWetlandEventMarker } from './wetlandEventMarker';
 import {
   createInteractionCandidate,
   resolveInteractionTarget,
@@ -201,6 +210,18 @@ import {
   type MinimapObjective,
   type SaveDaily,
 } from './wetlandStory';
+import {
+  acceptArtisanSide,
+  acceptCommission,
+  applyGift,
+  getDailyCommission,
+  normalizeArtisan,
+  onArtisanCrafted,
+  syncArtisanTravel,
+  turnInArtisanSide,
+  turnInCommission,
+  type SaveArtisan,
+} from './artisanStory';
 import {
   WETLAND_CHESTS,
   applyWetlandDailyDrop,
@@ -312,6 +333,18 @@ interface DebugSnapshot {
     pitch: number;
     distance: number;
     fov: number;
+  };
+  /** Phase 07-D (KI-40): over-shoulder occlusion adaptation diagnostics. */
+  cameraOcclusion: { shoulderOffset: number; focusActive: boolean };
+  quality: {
+    profile: QualityProfileName;
+    pixelRatio: number;
+    cameraFar: number;
+    shadows: boolean;
+    bloom: boolean;
+    fogDensity: number;
+    vegetationScale: number;
+    lodBias: number;
   };
   progress: GameProgress;
   stats: {
@@ -429,6 +462,17 @@ interface DebugSnapshot {
   daily: SaveDaily;
   npcChoices: Record<string, string>;
   dailyStatus: { ferryLamp: string; shallowSample: string };
+  artisan: SaveArtisan;
+  wetlandEvent: {
+    kind: string;
+    name: string;
+    day: number;
+    claimed: boolean;
+    siteX: number;
+    siteZ: number;
+    rewardItem: string;
+    rewardQty: number;
+  };
   lore: { open: boolean; id: string | null; title: string; category: string };
   ferryLamp: { lit: boolean; glowVisible: boolean; x: number; z: number };
   minimapObjective: MinimapObjective;
@@ -523,6 +567,19 @@ interface RenderBreakdown {
   };
 }
 
+interface NpcAssetStateView {
+  status: 'idle' | 'loading' | 'loaded' | 'fallback';
+  mode: 'procedural' | 'glb';
+  preference: 'auto' | 'procedural';
+  clips: string[];
+  missingClips: string[];
+  triangles: number;
+  meshes: number;
+  loadMs: number;
+  activeClip: string;
+  error: string | null;
+}
+
 interface AssetStateView {
   character: {
     status: 'idle' | 'loading' | 'loaded' | 'fallback';
@@ -538,18 +595,8 @@ interface AssetStateView {
   };
   environment: EnvironmentAssetState;
   npcs: {
-    keeper: {
-      status: 'idle' | 'loading' | 'loaded' | 'fallback';
-      mode: 'procedural' | 'glb';
-      preference: 'auto' | 'procedural';
-      clips: string[];
-      missingClips: string[];
-      triangles: number;
-      meshes: number;
-      loadMs: number;
-      activeClip: string;
-      error: string | null;
-    };
+    keeper: NpcAssetStateView;
+    artisan: NpcAssetStateView;
   };
   enemies: {
     mireMarauder: {
@@ -562,6 +609,7 @@ interface AssetStateView {
       meshes: number;
       loadMs: number;
       activeClips: Record<string, string>;
+      variants: Record<string, 'default' | 'elite' | 'alpha'>;
       error: string | null;
     };
   };
@@ -606,7 +654,9 @@ interface EverworldDebugApi {
   setCharacterAssetMode(mode: 'auto' | 'procedural'): AssetStateView;
   setNpcAssetMode(mode: 'auto' | 'procedural'): AssetStateView;
   setEnemyAssetMode(mode: 'auto' | 'procedural'): AssetStateView;
+  setQualityProfile(name: QualityProfileName): DebugSnapshot;
   skipIntro(): DebugSnapshot;
+  artisanAction(action: 'accept-side' | 'turnin-side' | 'accept-commission' | 'turnin-commission' | 'gift', itemId?: string): DebugSnapshot;
   saveNow(): Promise<DebugSnapshot>;
   clearSave(): Promise<DebugSnapshot>;
 }
@@ -727,6 +777,10 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
   let npcAssetError: string | null = null;
   let npcAssetLoadMs = 0;
   let npcAssetHandle: KeeperSkinHandle | null = null;
+  let artisanAssetStatus: 'idle' | 'loading' | 'loaded' | 'fallback' = 'idle';
+  let artisanAssetError: string | null = null;
+  let artisanAssetLoadMs = 0;
+  let artisanAssetHandle: KeeperSkinHandle | null = null;
   let enemyAssetMode: 'auto' | 'procedural' = 'auto';
   let enemyAssetStatus: 'idle' | 'loading' | 'loaded' | 'fallback' = 'idle';
   let enemyAssetError: string | null = null;
@@ -746,6 +800,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     const base = import.meta.env.BASE_URL;
     prefetchGltf(TRAVELER_ASSET_URL);
     prefetchGltf(KEEPER_ASSET_URL);
+    prefetchGltf(ARTISAN_ASSET_URL);
     prefetchGltf(MIRE_MARAUDER_ASSET_URL);
     prefetchGltf(`${base}${STONE_LANTERN_MODEL_URL}`);
     prefetchGltf(`${base}${REED_CLUSTER_MODEL_URL}`);
@@ -792,6 +847,28 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
   }
 
   /**
+   * Phase 07-A: load 闻砚 artisan GLB through the same pipeline as 岑岚.
+   * Failure keeps the procedural artisan and never blocks dialogue or quests.
+   */
+  async function loadArtisanNpcAsset(): Promise<void> {
+    if (artisanAssetHandle || artisanAssetStatus === 'loading') return;
+    artisanAssetStatus = 'loading';
+    const startedAt = performance.now();
+    try {
+      const handle = await loadArtisanAsset();
+      artisanAssetHandle = handle;
+      artisanAssetLoadMs = Math.round((performance.now() - startedAt) * 10) / 10;
+      artisanAssetStatus = 'loaded';
+      artisanAssetError = null;
+      if (npcAssetMode === 'auto') npcSystem.attachSkin('artisan', handle);
+    } catch (error) {
+      artisanAssetStatus = 'fallback';
+      artisanAssetError = error instanceof Error ? error.message : String(error);
+      console.warn('[Everworld] Artisan NPC GLB unavailable — keeping procedural NPC:', artisanAssetError);
+    }
+  }
+
+  /**
    * Phase 06-C: load the mire-marauder GLB after traveler/keeper. Failure
    * keeps every procedural marauder and never blocks combat or saves.
    */
@@ -820,7 +897,9 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       .catch(() => {
         // loadCharacterAsset records fallback state internally.
       })
-      .then(() => loadKeeperNpcAsset().finally(() => loadMireMarauderAsset()));
+      .then(() => loadKeeperNpcAsset())
+      .then(() => loadArtisanNpcAsset())
+      .finally(() => loadMireMarauderAsset());
     void loadEnvironmentAssets({
       scene: world.scene,
       nature: world.nature,
@@ -877,12 +956,28 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
           activeClip: npcAssetHandle?.activeClip ?? 'none',
           error: npcAssetError,
         },
+        artisan: {
+          status: artisanAssetStatus,
+          mode: npcSystem.getSkinStates().find((state) => state.id === 'artisan')?.mode ?? 'procedural',
+          preference: npcAssetMode,
+          clips: artisanAssetHandle?.clipNames ?? [],
+          missingClips: artisanAssetHandle?.missingClips ?? [],
+          triangles: artisanAssetHandle?.triangles ?? 0,
+          meshes: artisanAssetHandle?.meshes ?? 0,
+          loadMs: artisanAssetLoadMs,
+          activeClip: artisanAssetHandle?.activeClip ?? 'none',
+          error: artisanAssetError,
+        },
       },
       enemies: {
         mireMarauder: (() => {
           const states = enemySystem.getAssetStates().filter((state) => state.kind === 'mire-marauder');
           const activeClips: Record<string, string> = {};
-          for (const state of states) activeClips[state.id] = state.activeClip;
+          const variants: Record<string, 'default' | 'elite' | 'alpha'> = {};
+          for (const state of states) {
+            activeClips[state.id] = state.activeClip;
+            variants[state.id] = state.variant;
+          }
           return {
             status: enemyAssetStatus,
             mode: states.some((state) => state.mode === 'glb') ? 'glb' as const : 'procedural' as const,
@@ -893,6 +988,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
             meshes: enemyAssetSource?.meshes ?? 0,
             loadMs: enemyAssetLoadMs,
             activeClips,
+            variants,
             error: enemyAssetError,
           };
         })(),
@@ -920,6 +1016,29 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
   composer.addPass(renderPass);
   composer.addPass(bloomPass);
   composer.addPass(outputPass);
+
+  // Phase 07-D: selectable quality tier (applied at runtime; default high).
+  let qualityProfileName: QualityProfileName = 'high';
+  const baseFogDensity = (() => {
+    const fog = world.scene.fog;
+    return fog && 'density' in fog ? (fog as THREE.FogExp2).density : 0;
+  })();
+  function applyQualityProfile(name: QualityProfileName): void {
+    qualityProfileName = name;
+    const profile = getQualityProfile(name);
+    const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
+    const nextRatio = Math.min(profile.maxPixelRatio, dpr * profile.pixelRatioScale);
+    renderer.setPixelRatio(nextRatio);
+    composer.setPixelRatio(nextRatio);
+    composer.setSize(window.innerWidth, window.innerHeight);
+    cameraController.camera.far = profile.cameraFar;
+    cameraController.camera.updateProjectionMatrix();
+    renderer.shadowMap.enabled = profile.shadows;
+    bloomPass.enabled = profile.bloom;
+    if (baseFogDensity > 0 && world.scene.fog && 'density' in world.scene.fog) {
+      (world.scene.fog as THREE.FogExp2).density = baseFogDensity * profile.fogScale;
+    }
+  }
 
   // Unified state store. `mode`, `progress` and `stats` below are synchronized
   // mirrors for legacy call-sites; every write funnels through the helpers
@@ -1048,6 +1167,17 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     gameStore.getState().wetland.openedChests,
   );
   const wetlandLamp = createWetlandLampGlow(world.scene);
+  const wetlandEventMarker = createWetlandEventMarker(world.scene, terrainHeightAt);
+  let wetlandEventDayShown = -1;
+  const syncWetlandEventMarker = (): void => {
+    const st = gameStore.getState();
+    const day = st.worldTime.day;
+    if (day !== wetlandEventDayShown) {
+      wetlandEventDayShown = day;
+      wetlandEventMarker.setEvent(wetlandEventForDay(day));
+    }
+    wetlandEventMarker.update(worldTime, st.wetland.visited);
+  };
   const enemySystem: EnemySystem = createEnemySystem(
     world.colliders,
     {
@@ -1937,9 +2067,116 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       commitState('daily-reset', (current) => ({ ...current, daily: normalized }));
     }
     const latest = gameStore.getState();
+    // Phase 07-A: rollover 闻砚's daily commission + follow wetland travel progress.
+    const normalizedArtisan = normalizeArtisan(latest.artisan, latest.worldTime.day);
+    const traveledArtisan = syncArtisanTravel(normalizedArtisan, latest.wetland.visited);
+    if (
+      traveledArtisan.sideStage !== latest.artisan.sideStage ||
+      traveledArtisan.commissionDay !== latest.artisan.commissionDay ||
+      traveledArtisan.commissionAccepted !== latest.artisan.commissionAccepted ||
+      traveledArtisan.commissionCompleted !== latest.artisan.commissionCompleted
+    ) {
+      commitState('artisan-day-sync', (current) => ({ ...current, artisan: traveledArtisan }));
+    }
     const lit = isDailyLampLit(latest.daily);
     if (wetlandLamp.isLit() !== lit) wetlandLamp.setLit(lit);
     return !dailyEquals(normalized, state.daily);
+  }
+
+  const artisanFailureText = (reason: string | undefined): string => {
+    if (reason === 'daily-limit') return '闻砚今天已经收过礼物了，明天再来。';
+    if (reason === 'max-affection') return '与闻砚已是挚友，不再收礼。';
+    if (reason === 'not-giftable') return '闻砚不收这个。只收常用的草、木、矿、砂、灯油与药剂。';
+    if (reason === 'missing-item') return '行囊里没有这件物品。';
+    if (reason === 'inventory-full') return '行囊已满，未扣材料、未发奖励。';
+    if (reason === 'already-completed') return '今日委托已结，明日再来。';
+    if (reason === 'not-accepted') return '还没有接取今天的委托。';
+    if (reason === 'missing-items') return '材料不足，未扣除任何物品。';
+    if (reason === 'not-ready') return '支线还没到交付这一步。';
+    return '当前无法完成这项操作。';
+  };
+
+  function handleArtisanSide(action: 'accept' | 'turnin'): boolean {
+    const state = gameStore.getState();
+    if (action === 'accept') {
+      const next = acceptArtisanSide(state.artisan);
+      if (next === state.artisan) return true;
+      commitState('artisan-side-accept', (current) => ({ ...current, artisan: next }));
+      audio.playInteract();
+      ui.toast('接取支线 · 旧模的余温', '先在星岚工坊试制一件器物，再去沉星渡湿地查看砂脉。', 'good');
+      void persistGame('接取支线', true);
+      return true;
+    }
+    const result = turnInArtisanSide(state.artisan, state.inventory);
+    if (!result.ok) {
+      audio.playDenied();
+      ui.toast('无法交付 · 旧模的余温', artisanFailureText(result.reason), 'warn');
+      return false;
+    }
+    commitState('artisan-side-turnin', (current) => ({
+      ...current, artisan: result.nextArtisan, inventory: result.nextInventory,
+    }));
+    audio.playEquip();
+    ui.toast('支线完成 · 旧模的余温', '奖励：灯油 ×1、基础恢复药剂 ×2。', 'good');
+    hudTimer = 1;
+    refreshQuestLogUI();
+    updateHUDNow();
+    updateInteractionPrompt();
+    void persistGame('完成支线', true);
+    return true;
+  }
+
+  function handleArtisanCommission(action: 'accept' | 'turnin'): boolean {
+    const state = gameStore.getState();
+    const day = state.worldTime.day;
+    const def = getDailyCommission(day);
+    if (action === 'accept') {
+      const next = acceptCommission(state.artisan, day);
+      commitState('artisan-commission-accept', (current) => ({ ...current, artisan: next }));
+      audio.playInteract();
+      ui.toast(`接取委托 · ${def.title}`, `需要 ${def.need.name} ×${def.need.count}。`, 'good');
+      void persistGame('接取闻砚委托', true);
+      return true;
+    }
+    const result = turnInCommission(state.artisan, state.inventory, day);
+    if (!result.ok) {
+      audio.playDenied();
+      ui.toast(`无法交付 · ${def.title}`, artisanFailureText(result.reason), 'warn');
+      return false;
+    }
+    commitState('artisan-commission-turnin', (current) => ({
+      ...current, artisan: result.nextArtisan, inventory: result.nextInventory,
+    }));
+    audio.playEquip();
+    ui.toast(`完成委托 · ${def.title}`, `奖励：${def.reward.name} ×${def.reward.count}。`, 'good');
+    hudTimer = 1;
+    refreshQuestLogUI();
+    updateHUDNow();
+    updateInteractionPrompt();
+    void persistGame('交付闻砚委托', true);
+    return true;
+  }
+
+  function handleArtisanGift(itemId: string): boolean {
+    const state = gameStore.getState();
+    const result = applyGift(state.artisan, state.inventory, itemId, state.worldTime.day);
+    if (!result.ok) {
+      audio.playDenied();
+      ui.toast('赠礼未送出', artisanFailureText(result.reason), 'warn');
+      return false;
+    }
+    commitState('artisan-gift', (current) => ({
+      ...current, artisan: result.nextArtisan, inventory: result.nextInventory,
+    }));
+    if (dialogueTree) dialogueTree = { ...dialogueTree, nodes: { ...dialogueTree.nodes, 'p07-gift-reply': { id: 'p07-gift-reply', lines: [result.reply] } } };
+    audio.playEquip();
+    ui.toast('赠礼 · 闻砚', `好感 +${result.pointsGained}。${result.reply}`, 'good');
+    hudTimer = 1;
+    refreshQuestLogUI();
+    updateHUDNow();
+    updateInteractionPrompt();
+    void persistGame('赠送闻砚礼物', true);
+    return true;
   }
 
   function dailyFailureText(reason: DailyFailureReason | undefined): string {
@@ -2172,6 +2409,15 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       },
       craftedEquipment: hasCraftedEquipmentNow(state),
       claimedEvents: [...state.proficiency.claimedEvents],
+      artisan: state.artisan,
+      artisanItems: {
+        'starlight-grass': countItem(state.inventory, 'starlight-grass'),
+        'frostwood': countItem(state.inventory, 'frostwood'),
+        'star-ore': countItem(state.inventory, 'star-ore'),
+        'sunken-sand': countItem(state.inventory, 'sunken-sand'),
+        'lamp-oil': countItem(state.inventory, 'lamp-oil'),
+        'healing-potion': countItem(state.inventory, 'healing-potion'),
+      },
     };
   }
 
@@ -2256,6 +2502,11 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     if (action === 'npc-milestone:keeper') return handleNpcMilestoneAction('keeper');
     if (action === 'npc-milestone:artisan') return handleNpcMilestoneAction('artisan');
     if (action === 'npc-milestone:ranger') return handleNpcMilestoneAction('ranger');
+    if (action === 'accept-artisan-side') return handleArtisanSide('accept');
+    if (action === 'turnin-artisan-side') return handleArtisanSide('turnin');
+    if (action === 'accept-artisan-commission') return handleArtisanCommission('accept');
+    if (action === 'turnin-artisan-commission') return handleArtisanCommission('turnin');
+    if (action.startsWith('gift-artisan:')) return handleArtisanGift(action.slice('gift-artisan:'.length));
     const npcChoice = parseNpcChoiceAction(action);
     if (npcChoice) return handleNpcChoiceAction(npcChoice.key, npcChoice.option);
     return true;
@@ -2520,6 +2771,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       ...current,
       inventory: result.inventory,
       life: { ...current.life, crafts: current.life.crafts + 1 },
+      artisan: onArtisanCrafted(current.artisan),
       world: craftedEquipment
         ? { flags: { ...current.world.flags, craftedEquipment: true } }
         : current.world,
@@ -3159,6 +3411,20 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       );
     }
 
+    const tideEvent = wetlandEventForDay(state.worldTime.day);
+    if (state.wetland.visited) {
+      const claimed = isWetlandEventClaimed(state.wetland, state.worldTime.day);
+      push(
+        'tide',
+        'wetland-tide',
+        tideEvent.site.x,
+        tideEvent.site.z,
+        2.0,
+        `拾取 · ${tideEvent.name}`,
+        !claimed,
+      );
+    }
+
     const resolved = resolveInteractionTarget(candidates);
     if (!resolved) return null;
     // Phase 05-A (KI-33): combat rules are evaluated on the resolved target so
@@ -3172,6 +3438,52 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       blockReason: rule.reason,
       inCombatThreat: rule.inCombatThreat,
     };
+  }
+
+  let cameraFocusActive = false;
+  const cameraFocusScratch = new THREE.Vector3();
+  /** Phase 07-D (KI-40): pick the nearest forward aim target so the camera can widen its shoulder offset smoothly. */
+  function updateCameraOcclusionFocus(): void {
+    const fx = -Math.sin(cameraController.yaw);
+    const fz = -Math.cos(cameraController.yaw);
+    const px = player.position.x;
+    const pz = player.position.z;
+    let bestScore = Number.POSITIVE_INFINITY;
+    let bestX = 0;
+    let bestZ = 0;
+    let found = false;
+    const consider = (x: number, z: number, maxDist: number, weight: number): void => {
+      const dx = x - px;
+      const dz = z - pz;
+      const dist = Math.hypot(dx, dz);
+      if (dist < 0.8 || dist > maxDist) return;
+      const forwardDist = dx * fx + dz * fz;
+      if (forwardDist <= 0.25) return;
+      const lateral = Math.abs(dx * fz - dz * fx);
+      const corridor = 0.95 + dist * 0.14;
+      if (lateral > corridor) return;
+      const score = dist + lateral * 3 - weight;
+      if (score < bestScore) {
+        bestScore = score;
+        bestX = x;
+        bestZ = z;
+        found = true;
+      }
+    };
+    for (const enemy of enemySystem.getEnemies()) {
+      if (!enemy.alive) continue;
+      consider(enemy.x, enemy.z, 12, enemy.aggro ? 2.5 : 0.8);
+    }
+    for (const npc of npcSystem.getNpcs()) {
+      consider(npc.x, npc.z, 9, 0.6);
+    }
+    cameraFocusActive = found;
+    if (found) {
+      cameraFocusScratch.set(bestX, player.position.y + 1.15, bestZ);
+      cameraController.setFocusPoint(cameraFocusScratch);
+    } else {
+      cameraController.setFocusPoint(null);
+    }
   }
 
   function currentInteractionContext(): InteractionCombatContext {
@@ -3326,10 +3638,13 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         captainDefeated: save.wetland.captainDefeated,
         openedChests: [...save.wetland.openedChests],
         dailyDrops: { ...save.wetland.dailyDrops },
+        eventDay: save.wetland.eventDay ?? 0,
+        eventClaims: save.wetland.eventClaims ?? 0,
       },
       equipmentUpgrades: { ...save.equipmentUpgrades },
       daily: sanitizeDaily(save.daily, save.worldTime.day),
       npcChoices: { ...save.npcChoices },
+      artisan: normalizeArtisan(save.artisan, save.worldTime.day),
     }));
     wetlandChests.update(0, save.wetland.openedChests);
     wetlandLamp.setLit(isDailyLampLit(gameStore.getState().daily));
@@ -3408,6 +3723,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         equipmentUpgrades: {},
         daily: fresh.daily,
         npcChoices: {},
+        artisan: fresh.artisan,
       };
     });
     wetlandChests.update(0, []);
@@ -3611,7 +3927,45 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       case 'ferry-lamp':
         handleFerryLampInteract();
         break;
+      case 'tide':
+        handleWetlandTide();
+        break;
     }
+  }
+
+  function handleWetlandTide(): void {
+    const state = gameStore.getState();
+    const day = state.worldTime.day;
+    const event = wetlandEventForDay(day);
+    const claim = claimWetlandEvent(state.wetland, day);
+    if (!claim.ok || !claim.reward) {
+      audio.playDenied();
+      if (claim.reason === 'already-claimed') {
+        ui.toast(`${event.name} · 今日已拾遗`, '潮汐的痕迹要等下一个世界日才会换新。', 'warn');
+      }
+      updateInteractionPrompt();
+      return;
+    }
+    const added = addItem(state.inventory, claim.reward.itemId, claim.reward.qty);
+    if (!added.ok) {
+      // Atomic: nothing committed, claim stays available once there is room.
+      audio.playDenied();
+      ui.toast('行囊已满', `${event.name}的拾遗无法全部放下，奖励未领取。`, 'warn');
+      updateInteractionPrompt();
+      return;
+    }
+    commitState('wetland-event-claim', (current) => ({
+      ...current,
+      inventory: added.inventory,
+      wetland: claim.wetland,
+    }));
+    audio.playEquip();
+    const itemName = getItemDefinition(claim.reward.itemId)?.name ?? claim.reward.itemId;
+    ui.toast(`湿地事件 · ${event.name}`, `拾得 ${itemName} ×${claim.reward.qty}。今日该事件不再重复发放。`, 'good');
+    hudTimer = 1;
+    updateHUDNow();
+    updateInteractionPrompt();
+    void persistGame('湿地事件拾遗', true);
   }
 
   function chestAccessMessage(reason: 'already-opened' | 'camp-not-cleared' | 'captain-not-defeated' | undefined): string {
@@ -3891,6 +4245,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
 
     wetlandChests.update(worldTime, gameStore.getState().wetland.openedChests);
     wetlandLamp.update(worldTime);
+    syncWetlandEventMarker();
     enemySystem.update(dt, worldTime, {
       playerX: player.position.x,
       playerY: player.position.y,
@@ -3906,6 +4261,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       weaponDrawn: combatFrame.weaponDrawn,
       lanternBoost: getLanternBoost(),
     });
+    updateCameraOcclusionFocus();
     cameraController.update(dt, player.position, world.colliders);
     audio.update(worldTime, dt, {
       speed: player.speed,
@@ -4233,7 +4589,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     const lanternRemainingMs = Math.max(0, state.life.lanternOilUntil - now);
     const inventory = state.inventory;
     return {
-      version: 'phase06-visual',
+      version: 'phase07-visual',
       mode: state.mode,
       player: {
         x: player.position.x,
@@ -4256,6 +4612,24 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         distance: cameraController.distance,
         fov: camera.fov,
       },
+      cameraOcclusion: {
+        shoulderOffset: cameraController.shoulderOffset,
+        focusActive: cameraFocusActive,
+      },
+      quality: (() => {
+        const profile = getQualityProfile(qualityProfileName);
+        const fog = world.scene.fog;
+        return {
+          profile: qualityProfileName,
+          pixelRatio: renderer.getPixelRatio(),
+          cameraFar: cameraController.camera.far,
+          shadows: renderer.shadowMap.enabled,
+          bloom: bloomPass.enabled,
+          fogDensity: fog && 'density' in fog ? (fog as THREE.FogExp2).density : 0,
+          vegetationScale: profile.vegetationScale,
+          lodBias: profile.lodBias,
+        };
+      })(),
       progress: {
         activatedBeacons: [...progress.activatedBeacons],
         gateCompleted: progress.gateCompleted,
@@ -4411,6 +4785,20 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         ferryLamp: getFerryLampStatus(state.daily, state.worldTime.day, state.wetland.visited),
         shallowSample: getShallowSampleStatus(state.daily, state.worldTime.day, state.wetland.visited),
       },
+      artisan: { ...state.artisan },
+      wetlandEvent: (() => {
+        const ev = wetlandEventForDay(state.worldTime.day);
+        return {
+          kind: ev.kind,
+          name: ev.name,
+          day: state.worldTime.day,
+          claimed: isWetlandEventClaimed(state.wetland, state.worldTime.day),
+          siteX: ev.site.x,
+          siteZ: ev.site.z,
+          rewardItem: ev.reward.itemId,
+          rewardQty: ev.reward.qty,
+        };
+      })(),
       lore: (() => {
         const top = overlays.top();
         const entry = top?.kind === 'lore' && top.id ? getLoreEntry(top.id) : null;
@@ -4472,6 +4860,8 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
           captainDefeated: state.wetland.captainDefeated,
           openedChests: [...state.wetland.openedChests],
           dailyDrops: { ...state.wetland.dailyDrops },
+          eventDay: state.wetland.eventDay ?? 0,
+          eventClaims: state.wetland.eventClaims ?? 0,
         },
         equipmentUpgrades: { ...state.equipmentUpgrades },
         daily: {
@@ -4773,10 +5163,12 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       npcAssetMode = mode;
       if (mode === 'procedural') {
         npcSystem.attachSkin('keeper', null, { dispose: false });
-      } else if (npcAssetHandle) {
-        npcSystem.attachSkin('keeper', npcAssetHandle);
+        npcSystem.attachSkin('artisan', null, { dispose: false });
       } else {
-        void loadKeeperNpcAsset();
+        if (npcAssetHandle) npcSystem.attachSkin('keeper', npcAssetHandle);
+        else void loadKeeperNpcAsset();
+        if (artisanAssetHandle) npcSystem.attachSkin('artisan', artisanAssetHandle);
+        else void loadArtisanNpcAsset();
       }
       return collectAssetState();
     },
@@ -4790,6 +5182,18 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         void loadMireMarauderAsset();
       }
       return collectAssetState();
+    },
+    setQualityProfile(name: QualityProfileName) {
+      applyQualityProfile(name);
+      return getSnapshot();
+    },
+    artisanAction(action, itemId) {
+      if (action === 'accept-side') handleArtisanSide('accept');
+      else if (action === 'turnin-side') handleArtisanSide('turnin');
+      else if (action === 'accept-commission') handleArtisanCommission('accept');
+      else if (action === 'turnin-commission') handleArtisanCommission('turnin');
+      else if (action === 'gift' && itemId) handleArtisanGift(itemId);
+      return getSnapshot();
     },
     resetPerf(keepHeap = false) {
       perf.resetSamples({ keepHeap });
@@ -4989,6 +5393,8 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
           captainDefeated: loaded.wetland.captainDefeated,
           openedChests: [...loaded.wetland.openedChests],
           dailyDrops: { ...loaded.wetland.dailyDrops },
+          eventDay: loaded.wetland.eventDay ?? 0,
+          eventClaims: loaded.wetland.eventClaims ?? 0,
         },
         equipmentUpgrades: { ...loaded.equipmentUpgrades },
         daily: sanitizeDaily(loaded.daily, loaded.worldTime.day),

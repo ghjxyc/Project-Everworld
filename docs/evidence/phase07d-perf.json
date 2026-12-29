@@ -1,0 +1,2005 @@
+{
+  "phase": "07-D",
+  "timestamp": "2026-12-29T18:23:06.461Z",
+  "startedAt": "2026-12-29T18:22:14.134Z",
+  "passed": true,
+  "headless": false,
+  "benchmarkKind": "headed-gui-playwright-controlled",
+  "browser": "159.0.4402.78",
+  "executablePath": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "deviceScaleFactor": 1,
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+  "firstScreen": {
+    "apiReadyMs": 1267,
+    "titleReadyMs": 1273,
+    "wallTimeToPlayingMs": 5942,
+    "sceneLoadMs": 2704.300000011921,
+    "bootProfile": {
+      "stages": [
+        {
+          "name": "entry",
+          "atMs": 162.2,
+          "deltaMs": 162.2
+        },
+        {
+          "name": "ui-init",
+          "atMs": 162.8,
+          "deltaMs": 0.6
+        },
+        {
+          "name": "renderer-init",
+          "atMs": 440.2,
+          "deltaMs": 277.4
+        },
+        {
+          "name": "world:terrain",
+          "atMs": 637.7,
+          "deltaMs": 197.5
+        },
+        {
+          "name": "world:peaks",
+          "atMs": 640.3,
+          "deltaMs": 2.6
+        },
+        {
+          "name": "world:sky",
+          "atMs": 642.5,
+          "deltaMs": 2.2
+        },
+        {
+          "name": "world:nature",
+          "atMs": 766.4,
+          "deltaMs": 123.9
+        },
+        {
+          "name": "world:structures",
+          "atMs": 800,
+          "deltaMs": 33.6
+        },
+        {
+          "name": "world-create",
+          "atMs": 800,
+          "deltaMs": 0
+        },
+        {
+          "name": "environment-pmrem",
+          "atMs": 996.2,
+          "deltaMs": 196.2
+        },
+        {
+          "name": "character-create",
+          "atMs": 1008.5,
+          "deltaMs": 12.3
+        },
+        {
+          "name": "enemies-create",
+          "atMs": 1178.8,
+          "deltaMs": 170.3
+        },
+        {
+          "name": "npcs-create",
+          "atMs": 1194.6,
+          "deltaMs": 15.8
+        },
+        {
+          "name": "systems-init",
+          "atMs": 1194.6,
+          "deltaMs": 0
+        },
+        {
+          "name": "save-load",
+          "atMs": 1220.5,
+          "deltaMs": 25.9
+        },
+        {
+          "name": "title-shown",
+          "atMs": 1220.7,
+          "deltaMs": 0.2
+        },
+        {
+          "name": "asset-prefetch-start",
+          "atMs": 1220.7,
+          "deltaMs": 0
+        },
+        {
+          "name": "shader-compile-start",
+          "atMs": 1222,
+          "deltaMs": 1.3
+        },
+        {
+          "name": "shader-compile-ready",
+          "atMs": 1222,
+          "deltaMs": 0
+        },
+        {
+          "name": "first-frame",
+          "atMs": 2867.7,
+          "deltaMs": 1645.7
+        }
+      ],
+      "navigation": {
+        "domInteractiveMs": 22.6,
+        "domContentLoadedMs": 1195.3,
+        "loadEventEndMs": 1196.8,
+        "responseEndMs": 11
+      },
+      "resources": [
+        {
+          "name": "main-DAPSddOA.js",
+          "initiatorType": "script",
+          "durationMs": 53.9,
+          "transferSize": 131442,
+          "encodedBodySize": 131142
+        },
+        {
+          "name": "modulepreload-polyfill-BnyTyFZV.js",
+          "initiatorType": "other",
+          "durationMs": 32.5,
+          "transferSize": 962,
+          "encodedBodySize": 662
+        },
+        {
+          "name": "main-e1GGJlkE.css",
+          "initiatorType": "link",
+          "durationMs": 35.2,
+          "transferSize": 8898,
+          "encodedBodySize": 8598
+        },
+        {
+          "name": "three-vendor-8R4d_FIc.js",
+          "initiatorType": "other",
+          "durationMs": 58.2,
+          "transferSize": 155771,
+          "encodedBodySize": 155471
+        },
+        {
+          "name": "gltf-loader-BKrMjORl.js",
+          "initiatorType": "script",
+          "durationMs": 19.8,
+          "transferSize": 13356,
+          "encodedBodySize": 13056
+        },
+        {
+          "name": "npc-keeper.glb",
+          "initiatorType": "fetch",
+          "durationMs": 21.7,
+          "transferSize": 480276,
+          "encodedBodySize": 479976
+        },
+        {
+          "name": "traveler-rigged.glb",
+          "initiatorType": "fetch",
+          "durationMs": 23.8,
+          "transferSize": 627800,
+          "encodedBodySize": 627500
+        },
+        {
+          "name": "npc-artisan.glb",
+          "initiatorType": "fetch",
+          "durationMs": 22.1,
+          "transferSize": 529504,
+          "encodedBodySize": 529204
+        },
+        {
+          "name": "mire-marauder.glb",
+          "initiatorType": "fetch",
+          "durationMs": 21.2,
+          "transferSize": 448380,
+          "encodedBodySize": 448080
+        },
+        {
+          "name": "wetland-stone-lantern.glb",
+          "initiatorType": "fetch",
+          "durationMs": 19.9,
+          "transferSize": 48660,
+          "encodedBodySize": 48360
+        },
+        {
+          "name": "wetland-reed-cluster.glb",
+          "initiatorType": "fetch",
+          "durationMs": 24.4,
+          "transferSize": 13272,
+          "encodedBodySize": 12972
+        }
+      ],
+      "firstFrameMs": 2867.7,
+      "titleShownMs": 1220.7,
+      "sceneLoadMs": 2867.7,
+      "uiInitMs": 0.6,
+      "rendererInitMs": 277.4,
+      "worldCreateMs": 359.8,
+      "environmentMs": 196.2,
+      "systemsInitMs": 198.4,
+      "saveLoadMs": 25.9,
+      "firstRenderMs": 1647
+    }
+  },
+  "budget": {
+    "drawCalls": 933,
+    "triangles": 878000,
+    "margin10Triangles": 790200
+  },
+  "budgetPassed": {
+    "wetlandCombatHigh": true,
+    "margin10": true
+  },
+  "bundle": {
+    "totalJsKb": 1077.44,
+    "totalJsGzipKb": 303.92,
+    "jsChunks": 5,
+    "files": [
+      {
+        "file": "dist/assets/three-vendor-8R4d_FIc.js",
+        "bytes": 632924,
+        "kb": 632.92,
+        "gzipBytes": 154844,
+        "gzipKb": 154.84,
+        "kind": "js"
+      },
+      {
+        "file": "dist/assets/main-DAPSddOA.js",
+        "bytes": 389170,
+        "kb": 389.17,
+        "gzipBytes": 130974,
+        "gzipKb": 130.97,
+        "kind": "js"
+      },
+      {
+        "file": "dist/assets/gltf-loader-BKrMjORl.js",
+        "bytes": 44901,
+        "kb": 44.9,
+        "gzipBytes": 13034,
+        "gzipKb": 13.03,
+        "kind": "js"
+      },
+      {
+        "file": "dist/assets/main-e1GGJlkE.css",
+        "bytes": 35823,
+        "kb": 35.82,
+        "gzipBytes": 8552,
+        "gzipKb": 8.55,
+        "kind": "css"
+      },
+      {
+        "file": "dist/assets/graybox-B1Jpshwg.js",
+        "bytes": 9788,
+        "kb": 9.79,
+        "gzipBytes": 4673,
+        "gzipKb": 4.67,
+        "kind": "js"
+      },
+      {
+        "file": "dist/assets/modulepreload-polyfill-BnyTyFZV.js",
+        "bytes": 662,
+        "kb": 0.66,
+        "gzipBytes": 391,
+        "gzipKb": 0.39,
+        "kind": "js"
+      }
+    ]
+  },
+  "phases": {
+    "idleHigh": {
+      "requestedDurationMs": 5000,
+      "measuredDurationMs": 5021,
+      "summary": {
+        "sampleCount": 1139,
+        "elapsedSeconds": 5,
+        "fps": 227.6,
+        "frameMsAvg": 4.26,
+        "frameMsP50": 4.2,
+        "frameMsP95": 4.3,
+        "frameMsP99": 8.3,
+        "frameMsMax": 8.4,
+        "framesOver16_67": 0,
+        "framesOver33_33": 0,
+        "framesOver16_67Ratio": 0,
+        "framesOver33_33Ratio": 0,
+        "cpuFrameMsAvg": 3.48,
+        "cpuFrameMsP95": 4.5,
+        "renderMsAvg": 3.05,
+        "renderMsP95": 4,
+        "drawCalls": 708,
+        "triangles": 548356,
+        "points": 260,
+        "geometries": 350,
+        "textures": 70,
+        "jsHeapMb": 52.27,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 5,
+        "heapTrendMb": {
+          "first": 42.81,
+          "last": 36.87,
+          "min": 32.39,
+          "max": 42.94,
+          "delta": -5.94
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 2704.300000011921,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "quality": {
+        "profile": "high",
+        "pixelRatio": 1.0000000298023224,
+        "cameraFar": 460,
+        "shadows": true,
+        "bloom": true,
+        "fogDensity": 0.005808669463648482,
+        "vegetationScale": 1,
+        "lodBias": 1
+      },
+      "cameraOcclusion": {
+        "shoulderOffset": 0.56,
+        "focusActive": false
+      },
+      "render": {
+        "calls": 708,
+        "triangles": 548356,
+        "geometries": 350,
+        "textures": 70,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "combat": {
+        "phase": "idle",
+        "playerHp": 120,
+        "aliveEnemies": 9
+      },
+      "npcs": [
+        {
+          "id": "keeper",
+          "moving": false,
+          "activity": "rest"
+        },
+        {
+          "id": "artisan",
+          "moving": false,
+          "activity": "patrol"
+        },
+        {
+          "id": "ranger",
+          "moving": false,
+          "activity": "patrol"
+        }
+      ]
+    },
+    "wetlandCombatHigh": {
+      "requestedDurationMs": 7000,
+      "measuredDurationMs": 7021,
+      "summary": {
+        "sampleCount": 749,
+        "elapsedSeconds": 7.01,
+        "fps": 106.9,
+        "frameMsAvg": 5.03,
+        "frameMsP50": 4.2,
+        "frameMsP95": 8.4,
+        "frameMsP99": 8.5,
+        "frameMsMax": 8.5,
+        "framesOver16_67": 0,
+        "framesOver33_33": 0,
+        "framesOver16_67Ratio": 0,
+        "framesOver33_33Ratio": 0,
+        "cpuFrameMsAvg": 4.02,
+        "cpuFrameMsP95": 5,
+        "renderMsAvg": 3.52,
+        "renderMsP95": 4.3,
+        "drawCalls": 616,
+        "triangles": 689602,
+        "points": 260,
+        "geometries": 406,
+        "textures": 73,
+        "jsHeapMb": 36.89,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 5,
+        "heapTrendMb": {
+          "first": 48.24,
+          "last": 40.74,
+          "min": 38.56,
+          "max": 55.37,
+          "delta": -7.5
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 2704.300000011921,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "quality": {
+        "profile": "high",
+        "pixelRatio": 1.0000000298023224,
+        "cameraFar": 460,
+        "shadows": true,
+        "bloom": true,
+        "fogDensity": 0.005828311509207191,
+        "vegetationScale": 1,
+        "lodBias": 1
+      },
+      "cameraOcclusion": {
+        "shoulderOffset": 0.5600157745680456,
+        "focusActive": false
+      },
+      "render": {
+        "calls": 616,
+        "triangles": 689602,
+        "geometries": 406,
+        "textures": 73,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "combat": {
+        "phase": "attack",
+        "playerHp": 120,
+        "aliveEnemies": 8
+      },
+      "npcs": [
+        {
+          "id": "keeper",
+          "moving": false,
+          "activity": "rest"
+        },
+        {
+          "id": "artisan",
+          "moving": false,
+          "activity": "patrol"
+        },
+        {
+          "id": "ranger",
+          "moving": false,
+          "activity": "patrol"
+        }
+      ]
+    },
+    "wetlandCombatStandard": {
+      "requestedDurationMs": 7000,
+      "measuredDurationMs": 7020,
+      "summary": {
+        "sampleCount": 1269,
+        "elapsedSeconds": 7,
+        "fps": 181.4,
+        "frameMsAvg": 5.53,
+        "frameMsP50": 4.2,
+        "frameMsP95": 8.4,
+        "frameMsP99": 12.5,
+        "frameMsMax": 16.6,
+        "framesOver16_67": 0,
+        "framesOver33_33": 0,
+        "framesOver16_67Ratio": 0,
+        "framesOver33_33Ratio": 0,
+        "cpuFrameMsAvg": 4.4,
+        "cpuFrameMsP95": 6.6,
+        "renderMsAvg": 3.89,
+        "renderMsP95": 5.7,
+        "drawCalls": 652,
+        "triangles": 696692,
+        "points": 260,
+        "geometries": 406,
+        "textures": 73,
+        "jsHeapMb": 40.97,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 7,
+        "heapTrendMb": {
+          "first": 46.51,
+          "last": 56.1,
+          "min": 35.34,
+          "max": 56.1,
+          "delta": 9.59
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 2704.300000011921,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "quality": {
+        "profile": "standard",
+        "pixelRatio": 0.850000025331974,
+        "cameraFar": 400,
+        "shadows": true,
+        "bloom": true,
+        "fogDensity": 0.005905744780433917,
+        "vegetationScale": 0.85,
+        "lodBias": 1.15
+      },
+      "cameraOcclusion": {
+        "shoulderOffset": 0.5619964284268015,
+        "focusActive": false
+      },
+      "render": {
+        "calls": 652,
+        "triangles": 696692,
+        "geometries": 406,
+        "textures": 73,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "combat": {
+        "phase": "attack",
+        "playerHp": 122,
+        "aliveEnemies": 8
+      },
+      "npcs": [
+        {
+          "id": "keeper",
+          "moving": false,
+          "activity": "rest"
+        },
+        {
+          "id": "artisan",
+          "moving": false,
+          "activity": "patrol"
+        },
+        {
+          "id": "ranger",
+          "moving": false,
+          "activity": "patrol"
+        }
+      ]
+    },
+    "wetlandCombatLow": {
+      "requestedDurationMs": 7000,
+      "measuredDurationMs": 7019,
+      "summary": {
+        "sampleCount": 189,
+        "elapsedSeconds": 7.01,
+        "fps": 27,
+        "frameMsAvg": 14.84,
+        "frameMsP50": 4.2,
+        "frameMsP95": 4.3,
+        "frameMsP99": 1000,
+        "frameMsMax": 1000,
+        "framesOver16_67": 2,
+        "framesOver33_33": 2,
+        "framesOver16_67Ratio": 0.0106,
+        "framesOver33_33Ratio": 0.0106,
+        "cpuFrameMsAvg": 35.96,
+        "cpuFrameMsP95": 4.1,
+        "renderMsAvg": 35.5,
+        "renderMsP95": 3.6,
+        "drawCalls": 545,
+        "triangles": 635049,
+        "points": 260,
+        "geometries": 406,
+        "textures": 62,
+        "jsHeapMb": 44.54,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 3,
+        "heapTrendMb": {
+          "first": 39.58,
+          "last": 60.25,
+          "min": 39.58,
+          "max": 60.25,
+          "delta": 20.67
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 2704.300000011921,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "quality": {
+        "profile": "low",
+        "pixelRatio": 0.7000000208616256,
+        "cameraFar": 320,
+        "shadows": false,
+        "bloom": false,
+        "fogDensity": 0.005943515441647029,
+        "vegetationScale": 0.65,
+        "lodBias": 1.35
+      },
+      "cameraOcclusion": {
+        "shoulderOffset": 0.7080261648293834,
+        "focusActive": true
+      },
+      "render": {
+        "calls": 545,
+        "triangles": 635049,
+        "geometries": 406,
+        "textures": 62,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "combat": {
+        "phase": "idle",
+        "playerHp": 122,
+        "aliveEnemies": 9
+      },
+      "npcs": [
+        {
+          "id": "keeper",
+          "moving": false,
+          "activity": "rest"
+        },
+        {
+          "id": "artisan",
+          "moving": false,
+          "activity": "patrol"
+        },
+        {
+          "id": "ranger",
+          "moving": false,
+          "activity": "patrol"
+        }
+      ]
+    },
+    "npcGatheringHigh": {
+      "requestedDurationMs": 5000,
+      "measuredDurationMs": 5016,
+      "summary": {
+        "sampleCount": 1088,
+        "elapsedSeconds": 5,
+        "fps": 217.4,
+        "frameMsAvg": 4.17,
+        "frameMsP50": 4.2,
+        "frameMsP95": 4.3,
+        "frameMsP99": 4.3,
+        "frameMsMax": 4.4,
+        "framesOver16_67": 0,
+        "framesOver33_33": 0,
+        "framesOver16_67Ratio": 0,
+        "framesOver33_33Ratio": 0,
+        "cpuFrameMsAvg": 2.23,
+        "cpuFrameMsP95": 2.7,
+        "renderMsAvg": 1.86,
+        "renderMsP95": 2.2,
+        "drawCalls": 375,
+        "triangles": 300860,
+        "points": 260,
+        "geometries": 406,
+        "textures": 73,
+        "jsHeapMb": 34.18,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 5,
+        "heapTrendMb": {
+          "first": 44.35,
+          "last": 44.78,
+          "min": 32.99,
+          "max": 57.41,
+          "delta": 0.43
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 2704.300000011921,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "quality": {
+        "profile": "high",
+        "pixelRatio": 1.0000000298023224,
+        "cameraFar": 460,
+        "shadows": true,
+        "bloom": true,
+        "fogDensity": 0.004132791566712479,
+        "vegetationScale": 1,
+        "lodBias": 1
+      },
+      "cameraOcclusion": {
+        "shoulderOffset": 0.56,
+        "focusActive": false
+      },
+      "render": {
+        "calls": 375,
+        "triangles": 300860,
+        "geometries": 406,
+        "textures": 73,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "combat": {
+        "phase": "idle",
+        "playerHp": 122,
+        "aliveEnemies": 9
+      },
+      "npcs": [
+        {
+          "id": "keeper",
+          "moving": false,
+          "activity": "patrol"
+        },
+        {
+          "id": "artisan",
+          "moving": false,
+          "activity": "work"
+        },
+        {
+          "id": "ranger",
+          "moving": false,
+          "activity": "rest"
+        }
+      ]
+    },
+    "assetSwitch": {
+      "requestedDurationMs": 2500,
+      "measuredDurationMs": 2523,
+      "summary": {
+        "sampleCount": 381,
+        "elapsedSeconds": 2.51,
+        "fps": 151.6,
+        "frameMsAvg": 6.61,
+        "frameMsP50": 4.2,
+        "frameMsP95": 4.3,
+        "frameMsP99": 4.3,
+        "frameMsMax": 933.3,
+        "framesOver16_67": 1,
+        "framesOver33_33": 1,
+        "framesOver16_67Ratio": 0.0026,
+        "framesOver33_33Ratio": 0.0026,
+        "cpuFrameMsAvg": 4.65,
+        "cpuFrameMsP95": 2.7,
+        "renderMsAvg": 4.3,
+        "renderMsP95": 2.3,
+        "drawCalls": 394,
+        "triangles": 300862,
+        "points": 260,
+        "geometries": 421,
+        "textures": 74,
+        "jsHeapMb": 38.9,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 3,
+        "heapTrendMb": {
+          "first": 39.9,
+          "last": 47.22,
+          "min": 39.9,
+          "max": 54.21,
+          "delta": 7.32
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 2704.300000011921,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "quality": {
+        "profile": "high",
+        "pixelRatio": 1.0000000298023224,
+        "cameraFar": 460,
+        "shadows": true,
+        "bloom": true,
+        "fogDensity": 0.004138424925486316,
+        "vegetationScale": 1,
+        "lodBias": 1
+      },
+      "cameraOcclusion": {
+        "shoulderOffset": 0.56,
+        "focusActive": false
+      },
+      "render": {
+        "calls": 394,
+        "triangles": 300862,
+        "geometries": 421,
+        "textures": 74,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "combat": {
+        "phase": "idle",
+        "playerHp": 122,
+        "aliveEnemies": 9
+      },
+      "npcs": [
+        {
+          "id": "keeper",
+          "moving": false,
+          "activity": "patrol"
+        },
+        {
+          "id": "artisan",
+          "moving": false,
+          "activity": "work"
+        },
+        {
+          "id": "ranger",
+          "moving": false,
+          "activity": "rest"
+        }
+      ]
+    }
+  },
+  "renderBreakdown": {
+    "high": {
+      "groups": [
+        {
+          "name": "enemySystem",
+          "meshes": 246,
+          "visibleMeshes": 83,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 77,
+          "visibleTriangles": 10448
+        },
+        {
+          "name": "resource-nodes",
+          "meshes": 66,
+          "visibleMeshes": 46,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 36,
+          "visibleTriangles": 5988
+        },
+        {
+          "name": "station-rest",
+          "meshes": 15,
+          "visibleMeshes": 15,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 7,
+          "visibleTriangles": 1512
+        },
+        {
+          "name": "Group#42",
+          "meshes": 14,
+          "visibleMeshes": 14,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 8,
+          "visibleTriangles": 4650
+        },
+        {
+          "name": "station-workbench",
+          "meshes": 14,
+          "visibleMeshes": 14,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 6,
+          "visibleTriangles": 1812
+        },
+        {
+          "name": "character",
+          "meshes": 69,
+          "visibleMeshes": 13,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 49,
+          "visibleTriangles": 3010
+        },
+        {
+          "name": "wetland-structures",
+          "meshes": 9,
+          "visibleMeshes": 9,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 9,
+          "visibleTriangles": 4240
+        },
+        {
+          "name": "wetland-chests",
+          "meshes": 9,
+          "visibleMeshes": 9,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 4,
+          "visibleTriangles": 200
+        },
+        {
+          "name": "Group#38",
+          "meshes": 9,
+          "visibleMeshes": 8,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 5,
+          "visibleTriangles": 1738
+        },
+        {
+          "name": "Group#39",
+          "meshes": 9,
+          "visibleMeshes": 8,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 5,
+          "visibleTriangles": 1738
+        },
+        {
+          "name": "Group#40",
+          "meshes": 9,
+          "visibleMeshes": 8,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 5,
+          "visibleTriangles": 1738
+        },
+        {
+          "name": "Group#41",
+          "meshes": 9,
+          "visibleMeshes": 8,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 5,
+          "visibleTriangles": 1738
+        },
+        {
+          "name": "Group#29",
+          "meshes": 8,
+          "visibleMeshes": 8,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 7,
+          "visibleTriangles": 916
+        },
+        {
+          "name": "Group#30",
+          "meshes": 8,
+          "visibleMeshes": 8,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 7,
+          "visibleTriangles": 1776
+        },
+        {
+          "name": "Group#31",
+          "meshes": 8,
+          "visibleMeshes": 8,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 7,
+          "visibleTriangles": 4128
+        },
+        {
+          "name": "Group#33",
+          "meshes": 5,
+          "visibleMeshes": 5,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 4,
+          "visibleTriangles": 204
+        },
+        {
+          "name": "Group#34",
+          "meshes": 5,
+          "visibleMeshes": 5,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 4,
+          "visibleTriangles": 204
+        },
+        {
+          "name": "Group#35",
+          "meshes": 5,
+          "visibleMeshes": 5,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 4,
+          "visibleTriangles": 204
+        },
+        {
+          "name": "Group#36",
+          "meshes": 5,
+          "visibleMeshes": 5,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 4,
+          "visibleTriangles": 204
+        },
+        {
+          "name": "Group#37",
+          "meshes": 5,
+          "visibleMeshes": 5,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 4,
+          "visibleTriangles": 204
+        },
+        {
+          "name": "wetland-stone-lanterns",
+          "meshes": 3,
+          "visibleMeshes": 3,
+          "instancedMeshes": 3,
+          "instances": 15,
+          "shadowCasters": 3,
+          "visibleTriangles": 2280
+        },
+        {
+          "name": "xinglan-terrain",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 83168
+        },
+        {
+          "name": "mountain-ring",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 1408
+        },
+        {
+          "name": "mountain-ring",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 1408
+        },
+        {
+          "name": "mountain-ring",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 1152
+        },
+        {
+          "name": "Mesh#4",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 2976
+        },
+        {
+          "name": "mirror-pool-water",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 2
+        },
+        {
+          "name": "sunken-wetland-water",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 2
+        },
+        {
+          "name": "trees-ginkgo",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 1,
+          "instances": 23,
+          "shadowCasters": 1,
+          "visibleTriangles": 19780
+        },
+        {
+          "name": "trees-pine",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 1,
+          "instances": 45,
+          "shadowCasters": 1,
+          "visibleTriangles": 8820
+        },
+        {
+          "name": "trees-blossom",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 1,
+          "instances": 8,
+          "shadowCasters": 1,
+          "visibleTriangles": 6240
+        },
+        {
+          "name": "meadow-grass",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 1,
+          "instances": 14500,
+          "shadowCasters": 0,
+          "visibleTriangles": 43500
+        },
+        {
+          "name": "wildflowers-0",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 1,
+          "instances": 108,
+          "shadowCasters": 0,
+          "visibleTriangles": 4536
+        },
+        {
+          "name": "wildflowers-1",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 1,
+          "instances": 127,
+          "shadowCasters": 0,
+          "visibleTriangles": 5334
+        },
+        {
+          "name": "wildflowers-2",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 1,
+          "instances": 125,
+          "shadowCasters": 0,
+          "visibleTriangles": 5250
+        },
+        {
+          "name": "boulders-0",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 1,
+          "instances": 13,
+          "shadowCasters": 1,
+          "visibleTriangles": 1404
+        },
+        {
+          "name": "boulders-1",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 1,
+          "instances": 14,
+          "shadowCasters": 1,
+          "visibleTriangles": 1512
+        },
+        {
+          "name": "boulders-2",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 1,
+          "instances": 19,
+          "shadowCasters": 1,
+          "visibleTriangles": 2052
+        },
+        {
+          "name": "mirror-pool-reeds",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 1,
+          "instances": 49,
+          "shadowCasters": 1,
+          "visibleTriangles": 1176
+        },
+        {
+          "name": "wetland-reeds",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 1,
+          "instances": 680,
+          "shadowCasters": 0,
+          "visibleTriangles": 66640
+        },
+        {
+          "name": "wetland-reeds-shadow",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 1,
+          "instances": 680,
+          "shadowCasters": 1,
+          "visibleTriangles": 4080
+        },
+        {
+          "name": "wetland-sedge",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 1,
+          "instances": 3600,
+          "shadowCasters": 0,
+          "visibleTriangles": 10800
+        },
+        {
+          "name": "waystation-plaza",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 72
+        },
+        {
+          "name": "Mesh#27",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 160
+        },
+        {
+          "name": "Mesh#28",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 160
+        },
+        {
+          "name": "wetland-event-marker",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 8
+        },
+        {
+          "name": "npc-artisan",
+          "meshes": 34,
+          "visibleMeshes": 0,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 0
+        },
+        {
+          "name": "npc-keeper",
+          "meshes": 33,
+          "visibleMeshes": 0,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 0
+        },
+        {
+          "name": "npc-ranger",
+          "meshes": 24,
+          "visibleMeshes": 0,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 0
+        },
+        {
+          "name": "HemisphereLight#5",
+          "meshes": 0,
+          "visibleMeshes": 0,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 0
+        },
+        {
+          "name": "DirectionalLight#6",
+          "meshes": 0,
+          "visibleMeshes": 0,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 0
+        },
+        {
+          "name": "Object3D#7",
+          "meshes": 0,
+          "visibleMeshes": 0,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 0
+        },
+        {
+          "name": "DirectionalLight#8",
+          "meshes": 0,
+          "visibleMeshes": 0,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 0
+        },
+        {
+          "name": "Points#11",
+          "meshes": 0,
+          "visibleMeshes": 0,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 0
+        },
+        {
+          "name": "wetland-ferry-lamp-glow",
+          "meshes": 0,
+          "visibleMeshes": 0,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 0
+        },
+        {
+          "name": "life-stations",
+          "meshes": 0,
+          "visibleMeshes": 0,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 0
+        }
+      ],
+      "totals": {
+        "meshes": 646,
+        "visibleMeshes": 312,
+        "shadowCasters": 268,
+        "visibleTriangles": 320572,
+        "materials": 270,
+        "geometries": 588,
+        "textures": 4
+      }
+    },
+    "low": {
+      "groups": [
+        {
+          "name": "enemySystem",
+          "meshes": 245,
+          "visibleMeshes": 95,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 77,
+          "visibleTriangles": 12582
+        },
+        {
+          "name": "resource-nodes",
+          "meshes": 66,
+          "visibleMeshes": 46,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 36,
+          "visibleTriangles": 5988
+        },
+        {
+          "name": "station-rest",
+          "meshes": 15,
+          "visibleMeshes": 15,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 7,
+          "visibleTriangles": 1512
+        },
+        {
+          "name": "Group#42",
+          "meshes": 14,
+          "visibleMeshes": 14,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 8,
+          "visibleTriangles": 4650
+        },
+        {
+          "name": "station-workbench",
+          "meshes": 14,
+          "visibleMeshes": 14,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 6,
+          "visibleTriangles": 1812
+        },
+        {
+          "name": "character",
+          "meshes": 69,
+          "visibleMeshes": 12,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 49,
+          "visibleTriangles": 2962
+        },
+        {
+          "name": "wetland-structures",
+          "meshes": 9,
+          "visibleMeshes": 9,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 9,
+          "visibleTriangles": 4240
+        },
+        {
+          "name": "wetland-chests",
+          "meshes": 9,
+          "visibleMeshes": 9,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 4,
+          "visibleTriangles": 200
+        },
+        {
+          "name": "Group#38",
+          "meshes": 9,
+          "visibleMeshes": 8,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 5,
+          "visibleTriangles": 1738
+        },
+        {
+          "name": "Group#39",
+          "meshes": 9,
+          "visibleMeshes": 8,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 5,
+          "visibleTriangles": 1738
+        },
+        {
+          "name": "Group#40",
+          "meshes": 9,
+          "visibleMeshes": 8,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 5,
+          "visibleTriangles": 1738
+        },
+        {
+          "name": "Group#41",
+          "meshes": 9,
+          "visibleMeshes": 8,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 5,
+          "visibleTriangles": 1738
+        },
+        {
+          "name": "Group#29",
+          "meshes": 8,
+          "visibleMeshes": 8,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 7,
+          "visibleTriangles": 916
+        },
+        {
+          "name": "Group#30",
+          "meshes": 8,
+          "visibleMeshes": 8,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 7,
+          "visibleTriangles": 1776
+        },
+        {
+          "name": "Group#31",
+          "meshes": 8,
+          "visibleMeshes": 8,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 7,
+          "visibleTriangles": 4128
+        },
+        {
+          "name": "Group#33",
+          "meshes": 5,
+          "visibleMeshes": 5,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 4,
+          "visibleTriangles": 204
+        },
+        {
+          "name": "Group#34",
+          "meshes": 5,
+          "visibleMeshes": 5,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 4,
+          "visibleTriangles": 204
+        },
+        {
+          "name": "Group#35",
+          "meshes": 5,
+          "visibleMeshes": 5,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 4,
+          "visibleTriangles": 204
+        },
+        {
+          "name": "Group#36",
+          "meshes": 5,
+          "visibleMeshes": 5,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 4,
+          "visibleTriangles": 204
+        },
+        {
+          "name": "Group#37",
+          "meshes": 5,
+          "visibleMeshes": 5,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 4,
+          "visibleTriangles": 204
+        },
+        {
+          "name": "wetland-stone-lanterns",
+          "meshes": 3,
+          "visibleMeshes": 3,
+          "instancedMeshes": 3,
+          "instances": 15,
+          "shadowCasters": 3,
+          "visibleTriangles": 2280
+        },
+        {
+          "name": "xinglan-terrain",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 83168
+        },
+        {
+          "name": "mountain-ring",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 1408
+        },
+        {
+          "name": "mountain-ring",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 1408
+        },
+        {
+          "name": "mountain-ring",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 1152
+        },
+        {
+          "name": "Mesh#4",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 2976
+        },
+        {
+          "name": "mirror-pool-water",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 2
+        },
+        {
+          "name": "sunken-wetland-water",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 2
+        },
+        {
+          "name": "trees-ginkgo",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 1,
+          "instances": 23,
+          "shadowCasters": 1,
+          "visibleTriangles": 19780
+        },
+        {
+          "name": "trees-pine",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 1,
+          "instances": 45,
+          "shadowCasters": 1,
+          "visibleTriangles": 8820
+        },
+        {
+          "name": "trees-blossom",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 1,
+          "instances": 8,
+          "shadowCasters": 1,
+          "visibleTriangles": 6240
+        },
+        {
+          "name": "meadow-grass",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 1,
+          "instances": 14500,
+          "shadowCasters": 0,
+          "visibleTriangles": 43500
+        },
+        {
+          "name": "wildflowers-0",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 1,
+          "instances": 108,
+          "shadowCasters": 0,
+          "visibleTriangles": 4536
+        },
+        {
+          "name": "wildflowers-1",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 1,
+          "instances": 127,
+          "shadowCasters": 0,
+          "visibleTriangles": 5334
+        },
+        {
+          "name": "wildflowers-2",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 1,
+          "instances": 125,
+          "shadowCasters": 0,
+          "visibleTriangles": 5250
+        },
+        {
+          "name": "boulders-0",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 1,
+          "instances": 13,
+          "shadowCasters": 1,
+          "visibleTriangles": 1404
+        },
+        {
+          "name": "boulders-1",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 1,
+          "instances": 14,
+          "shadowCasters": 1,
+          "visibleTriangles": 1512
+        },
+        {
+          "name": "boulders-2",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 1,
+          "instances": 19,
+          "shadowCasters": 1,
+          "visibleTriangles": 2052
+        },
+        {
+          "name": "mirror-pool-reeds",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 1,
+          "instances": 49,
+          "shadowCasters": 1,
+          "visibleTriangles": 1176
+        },
+        {
+          "name": "wetland-reeds",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 1,
+          "instances": 680,
+          "shadowCasters": 0,
+          "visibleTriangles": 66640
+        },
+        {
+          "name": "wetland-reeds-shadow",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 1,
+          "instances": 680,
+          "shadowCasters": 1,
+          "visibleTriangles": 4080
+        },
+        {
+          "name": "wetland-sedge",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 1,
+          "instances": 3600,
+          "shadowCasters": 0,
+          "visibleTriangles": 10800
+        },
+        {
+          "name": "waystation-plaza",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 72
+        },
+        {
+          "name": "Mesh#27",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 160
+        },
+        {
+          "name": "Mesh#28",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 160
+        },
+        {
+          "name": "wetland-event-marker",
+          "meshes": 1,
+          "visibleMeshes": 1,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 8
+        },
+        {
+          "name": "npc-artisan",
+          "meshes": 34,
+          "visibleMeshes": 0,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 0
+        },
+        {
+          "name": "npc-keeper",
+          "meshes": 33,
+          "visibleMeshes": 0,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 0
+        },
+        {
+          "name": "npc-ranger",
+          "meshes": 24,
+          "visibleMeshes": 0,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 0
+        },
+        {
+          "name": "HemisphereLight#5",
+          "meshes": 0,
+          "visibleMeshes": 0,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 0
+        },
+        {
+          "name": "DirectionalLight#6",
+          "meshes": 0,
+          "visibleMeshes": 0,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 0
+        },
+        {
+          "name": "Object3D#7",
+          "meshes": 0,
+          "visibleMeshes": 0,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 0
+        },
+        {
+          "name": "DirectionalLight#8",
+          "meshes": 0,
+          "visibleMeshes": 0,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 0
+        },
+        {
+          "name": "Points#11",
+          "meshes": 0,
+          "visibleMeshes": 0,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 0
+        },
+        {
+          "name": "wetland-ferry-lamp-glow",
+          "meshes": 0,
+          "visibleMeshes": 0,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 0
+        },
+        {
+          "name": "life-stations",
+          "meshes": 0,
+          "visibleMeshes": 0,
+          "instancedMeshes": 0,
+          "instances": 0,
+          "shadowCasters": 0,
+          "visibleTriangles": 0
+        }
+      ],
+      "totals": {
+        "meshes": 645,
+        "visibleMeshes": 323,
+        "shadowCasters": 268,
+        "visibleTriangles": 322658,
+        "materials": 269,
+        "geometries": 587,
+        "textures": 4
+      }
+    }
+  },
+  "assetState": {
+    "character": {
+      "status": "loaded",
+      "mode": "external",
+      "preference": "auto",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Jump",
+        "Dodge",
+        "Attack1",
+        "Attack2",
+        "Attack3",
+        "Heavy",
+        "Hurt",
+        "Dead",
+        "Gather",
+        "Craft",
+        "Rest"
+      ],
+      "missingClips": [],
+      "triangles": 2960,
+      "meshes": 11,
+      "loadMs": 266.7,
+      "activeClip": "idle",
+      "error": null
+    },
+    "environment": {
+      "status": "glb",
+      "reedStatus": "glb",
+      "lanternStatus": "glb",
+      "lanternCount": 5,
+      "lanternInstancedMeshes": 3,
+      "reedSource": "glb",
+      "reedTrianglesPerClump": 98,
+      "loadMs": 268.2,
+      "error": null
+    },
+    "npcs": {
+      "keeper": {
+        "status": "loaded",
+        "mode": "glb",
+        "preference": "auto",
+        "clips": [
+          "Idle",
+          "Walk",
+          "Talk",
+          "Turn",
+          "Rest"
+        ],
+        "missingClips": [],
+        "triangles": 2788,
+        "meshes": 10,
+        "loadMs": 4.5,
+        "activeClip": "idle",
+        "error": null
+      },
+      "artisan": {
+        "status": "loaded",
+        "mode": "glb",
+        "preference": "auto",
+        "clips": [
+          "Idle",
+          "Walk",
+          "Talk",
+          "Turn",
+          "Rest",
+          "Work"
+        ],
+        "missingClips": [],
+        "triangles": 3044,
+        "meshes": 10,
+        "loadMs": 2.3,
+        "activeClip": "work",
+        "error": null
+      }
+    },
+    "enemies": {
+      "mireMarauder": {
+        "status": "loaded",
+        "mode": "glb",
+        "preference": "auto",
+        "clips": [
+          "Idle",
+          "Walk",
+          "Chase",
+          "Alert",
+          "Attack",
+          "Hit",
+          "Stagger",
+          "Death"
+        ],
+        "missingClips": [],
+        "triangles": 2320,
+        "meshes": 10,
+        "loadMs": 2.2,
+        "activeClips": {
+          "mire-1": "walk",
+          "mire-2": "idle",
+          "mire-3": "walk",
+          "mire-4": "idle"
+        },
+        "variants": {
+          "mire-1": "default",
+          "mire-2": "elite",
+          "mire-3": "elite",
+          "mire-4": "alpha"
+        },
+        "error": null
+      }
+    }
+  },
+  "assetPipelineStats": {
+    "cachedBuffers": 6,
+    "cachedBytes": 2146092,
+    "hits": 6,
+    "misses": 6,
+    "prefetches": 6,
+    "evictions": 0,
+    "loaderPreloaded": true,
+    "cacheMaxEntries": 16,
+    "cacheMaxBytes": 25165824
+  },
+  "rendererMemory": {
+    "geometries": 421,
+    "textures": 74,
+    "programs": 132
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "notes": [
+    "Headed Edge window on this single local Windows desktop; results are NOT generalized to other devices.",
+    "standard/low tiers are software-limit quality profiles (pixelRatioScale, cameraFar, shadows, bloom, fog density) — NOT real low-end hardware testing.",
+    "vegetationScale and lodBias are recorded in the quality profile/snapshot but are not yet consumed by vegetation/LOD subsystems in this phase (not verified as visual density change).",
+    "GPU frame time / VRAM unavailable on this device: null.",
+    "Runtime quality-profile switches can cause one-off shader/render-target recompilation stalls (observed in an earlier run without settle waits); each tier phase here starts after a 2.6-2.8 s settle wait and measures steady state only. Setting a tier before play begins is the recommended real flow; runtime-switch hitch is a known follow-up.",
+    "Low-tier visual check via phase07d-perf-wetland-combat-low.png and phase07d-quality-low.png; human visual acceptance is still pending.",
+    "300 s long-run memory evidence is separate in phase07d-longrun.json (headless 1280x720, CDP)."
+  ]
+}

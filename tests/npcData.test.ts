@@ -60,15 +60,17 @@ describe('NPC schedules and deterministic poses (Phase 03-C)', () => {
     expect(night.z).toBeLessThan(32.5);
   });
 
-  it('artisan works beside the Xinglan workbench through the day and rests at night', () => {
+  it('artisan hauls water at dawn, works at the bench by day, carries tools east at dusk and rests at night', () => {
     const artisan = NPC_BY_ID.artisan;
-    for (const minute of [6 * 60, 10 * 60, 17 * 60 + 45]) {
-      const pose = getNpcPose(artisan, minute);
-      expect(pose.activity).toBe('work');
-      expect(Math.hypot(pose.x - -2.6, pose.z - 34.35)).toBeLessThan(0.05);
-      expect(Math.hypot(pose.x - -5.2, pose.z - 33.4)).toBeLessThan(4);
-    }
-    expect(getNpcPose(artisan, 23 * 60).activity).toBe('rest');
+    expect(getNpcPose(artisan, 6 * 60).activity).toBe('patrol');
+    const day = getNpcPose(artisan, 10 * 60);
+    expect(day.activity).toBe('work');
+    expect(Math.hypot(day.x - -2.6, day.z - 34.35)).toBeLessThan(0.05);
+    expect(Math.hypot(day.x - -5.2, day.z - 33.4)).toBeLessThan(4);
+    expect(getNpcPose(artisan, 17 * 60 + 45).activity).toBe('patrol');
+    const night = getNpcPose(artisan, 23 * 60);
+    expect(night.activity).toBe('rest');
+    expect(Math.hypot(night.x - 8.6, night.z - 28.6)).toBeLessThan(0.05);
   });
 
   it('ranger sleeps by the pavilion in daytime and patrols the star road at night', () => {
