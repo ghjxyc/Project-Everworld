@@ -19,6 +19,7 @@ import {
   type SaveQuests,
 } from './quests';
 import { createInitialWorldTime, type WorldTimeState } from './worldTime';
+import { cloneProficiency, createInitialProficiency, type ProficiencyState } from './proficiency';
 
 /**
  * Single source of truth for cross-system game state. Rendering, UI, combat,
@@ -42,6 +43,7 @@ export interface GameState {
   worldTime: WorldTimeState;
   npcs: SaveNpcs;
   quests: SaveQuests;
+  proficiency: ProficiencyState;
 }
 
 export function createInitialGameState(): GameState {
@@ -62,6 +64,7 @@ export function createInitialGameState(): GameState {
     worldTime: createInitialWorldTime(),
     npcs: createInitialNpcs(),
     quests: createInitialQuests(),
+    proficiency: createInitialProficiency(),
   };
 }
 
@@ -88,6 +91,7 @@ export function createGameStateStore(initial?: SaveGame | null): Store<GameState
     worldTime: { ...initial.worldTime },
     npcs: { talked: { ...initial.npcs.talked } },
     quests: cloneQuests(initial.quests),
+    proficiency: cloneProficiency(initial.proficiency),
   });
 }
 
@@ -109,6 +113,7 @@ export function saveFromState(state: GameState, input: {
     worldTime: state.worldTime,
     npcs: state.npcs,
     quests: state.quests,
+    proficiency: state.proficiency,
     savedAt: input.savedAt,
   });
 }

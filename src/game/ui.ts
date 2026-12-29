@@ -1,4 +1,13 @@
-import type { ItemIconId } from './items';
+import type { EquipmentSlot, ItemIconId } from './items';
+
+export interface ProficiencyHudView {
+  track: string;
+  shortName: string;
+  level: number;
+  progress: number;
+  levelLabel: string;
+  detail: string;
+}
 
 export type AppMode = 'loading' | 'title' | 'intro' | 'playing' | 'paused' | 'complete';
 
@@ -20,6 +29,7 @@ export interface HudData {
   worldPhase: string;
   questTracker: QuestTrackerView | null;
   questLogCount: number;
+  proficiency: ProficiencyHudView[];
 }
 
 export interface QuestTrackerView {
@@ -71,12 +81,22 @@ export interface InventorySlotView {
   usable: boolean;
   equippable: boolean;
   statsLabel: string;
+  /** Affix summary lines, e.g. "锋锐（攻击 +2）"; empty for non-equipment. */
+  affixesLabel: string;
+  /** Whether this item is currently worn in its slot. */
+  equipped: boolean;
+  /** Equip-slot name, e.g. "武器"; empty for non-equipment. */
+  equipSlotLabel: string;
+  /** Comparison against currently equipped item when equipment is selectable. */
+  comparisonText: string;
 }
 
 export interface EquippedCharmView {
+  itemId: string;
   name: string;
   description: string;
   statsLabel: string;
+  affixesLabel: string;
   icon: ItemIconId;
 }
 
@@ -84,7 +104,7 @@ export interface InventoryView {
   capacity: number;
   usedSlots: number;
   slots: InventorySlotView[];
-  equipment: EquippedCharmView | null;
+  equipment: Record<EquipmentSlot, EquippedCharmView | null>;
   selectedIndex: number | null;
   selected: InventorySlotView | null;
   stats: {
@@ -93,6 +113,7 @@ export interface InventoryView {
     attack: number;
     defense: number;
     critChance: number;
+    maxStamina: number;
   };
   feedback: { text: string; tone: 'normal' | 'good' | 'warn' } | null;
 }
@@ -167,7 +188,7 @@ export interface UIHooks {
   onInventorySelect(index: number): void;
   onInventoryUse(): void;
   onInventoryEquip(): void;
-  onInventoryUnequip(): void;
+  onInventoryUnequip(slot: EquipmentSlot): void;
   onInventoryDrop(): void;
   onInventoryClose(): void;
   onRecipeCraft(recipeId: string): void;
@@ -232,6 +253,7 @@ const ICON_SVGS: Record<ItemIconId, string> = {
   potion: `<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="potionFluid" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff9d7b"/><stop offset="100%" stop-color="#b43c46"/></linearGradient></defs><path d="M20 6h8v4l-2 2v6c5 2 9 6 9 12 0 7-5 12-11 12s-11-5-11-12c0-6 4-10 9-12v-6l-2-2Z" fill="rgba(190,235,227,.16)" stroke="#bfe6df" stroke-width="1.6"/><path d="M15 29c0-5 4-8 9-8s9 3 9 8c0 6-4 10-9 10s-9-4-9-10Z" fill="url(#potionFluid)"/><ellipse cx="21" cy="27" rx="2.6" ry="1.4" fill="#ffd3bd" opacity=".7" transform="rotate(-24 21 27)"/><path d="M17 9h14" stroke="#d0ad64" stroke-width="2.6" stroke-linecap="round"/><circle cx="31" cy="33" r="1.3" fill="#ffe6bd"/><circle cx="19" cy="35" r="1" fill="#ffe6bd" opacity=".8"/></svg>`,
   oil: `<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="oilFlame" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#ff8b3a"/><stop offset="65%" stop-color="#ffd06b"/><stop offset="100%" stop-color="#fff7d6"/></linearGradient></defs><rect x="17" y="6" width="14" height="5" rx="2" fill="#b69358"/><path d="M19 11h10v6l5 7v11c0 4-4 6-10 6s-10-2-10-6V24l5-7Z" fill="rgba(190,225,220,.14)" stroke="#c9a86c" stroke-width="1.7"/><path d="M18 28c0-2 2-4 6-4s6 2 6 4v6c0 3-2 5-6 5s-6-2-6-5Z" fill="#e6b95d" opacity=".72"/><path d="M24 16c3 4 5 6 5 9a5 5 0 0 1-10 0c0-3 2-5 5-9Z" fill="url(#oilFlame)"/><circle cx="24" cy="26" r="1.6" fill="#fff8de"/><circle cx="35" cy="15" r="1.3" fill="#ffd796"/><circle cx="12" cy="30" r="1" fill="#ffd796" opacity=".7"/></svg>`,
   charm: `<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="charmGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fbe6b4"/><stop offset="50%" stop-color="#d0ad64"/><stop offset="100%" stop-color="#7c5a2a"/></linearGradient><linearGradient id="charmGem" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#d9fff7"/><stop offset="55%" stop-color="#67d9c6"/><stop offset="100%" stop-color="#1e6e6a"/></linearGradient></defs><path d="M24 4 34 17 24 44 14 17Z" fill="url(#charmGold)" stroke="#6e4e24" stroke-width="1.4"/><path d="M14 17h20" stroke="#7f5c2a" stroke-width="1.4"/><path d="M19 17 24 44 29 17" fill="none" stroke="#8d6a35" stroke-width="1.1" opacity=".8"/><path d="M24 12 29 20 24 28 19 20Z" fill="url(#charmGem)" stroke="#e7fffa" stroke-width="1"/><circle cx="24" cy="20" r="2.1" fill="#fff3c4"/><circle cx="24" cy="7.5" r="1.6" fill="none" stroke="#d0ad64" stroke-width="1.4"/><path d="M38 9l1 2.4L41.4 12.5 39 13.6 38 16l-1-2.4L34.6 12.5 37 11.4Z" fill="#f8e2b2" opacity=".8"/></svg>`,
+  blade: `<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="bladeSteel" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#7f9aa3"/><stop offset="50%" stop-color="#e4f6f7"/><stop offset="100%" stop-color="#b6e9ee"/></linearGradient></defs><path d="M39 7 41 11 19 34 14 29Z" fill="url(#bladeSteel)" stroke="#38515b" stroke-width="1.3"/><path d="M37 11 16 31" stroke="#fff" stroke-width="1" opacity=".7"/><path d="M11 27 20 36 17 39 8 30Z" fill="#d0ad64" stroke="#6e4e24" stroke-width="1.2"/><path d="M9 33 5 43 15 39Z" fill="#6b4a2f" stroke="#3a2718" stroke-width="1.2"/><circle cx="24" cy="24" r="1.7" fill="#b9fff0"/><path d="M35 14l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1Z" fill="#f8e2b2" opacity=".85"/></svg>`,
 };
 
 
@@ -324,10 +346,22 @@ export function createUI(): UISystem {
   const inventoryScreen = requireElement<HTMLElement>('inventory-screen');
   const inventoryGrid = requireElement<HTMLDivElement>('inventory-grid');
   const inventoryCapacityLabel = requireElement<HTMLSpanElement>('inventory-capacity-label');
+  const btnWeaponSlot = requireElement<HTMLButtonElement>('btn-weapon-slot');
+  const weaponSlotIcon = requireElement<HTMLSpanElement>('weapon-slot-icon');
+  const weaponSlotName = requireElement<HTMLElement>('weapon-slot-name');
+  const weaponSlotStats = requireElement<HTMLElement>('weapon-slot-stats');
   const btnEquipSlot = requireElement<HTMLButtonElement>('btn-equip-slot');
   const equipSlotIcon = requireElement<HTMLSpanElement>('equip-slot-icon');
   const equipSlotName = requireElement<HTMLElement>('equip-slot-name');
   const equipSlotStats = requireElement<HTMLElement>('equip-slot-stats');
+  const proficiencyHud = requireElement<HTMLDivElement>('proficiency-hud');
+  const proficiencyRows = new Map<string, { level: HTMLElement; fill: HTMLElement; row: HTMLElement }>();
+  for (const row of Array.from(proficiencyHud.querySelectorAll<HTMLElement>('.proficiency-row'))) {
+    const track = row.dataset.track;
+    const level = row.querySelector<HTMLElement>('.prof-level');
+    const fill = row.querySelector<HTMLElement>('.prof-bar i');
+    if (track && level && fill) proficiencyRows.set(track, { level, fill, row });
+  }
   const inventoryDetail = requireElement<HTMLDivElement>('inventory-detail');
   const btnInventoryUse = requireElement<HTMLButtonElement>('btn-inventory-use');
   const btnInventoryEquip = requireElement<HTMLButtonElement>('btn-inventory-equip');
@@ -452,23 +486,34 @@ export function createUI(): UISystem {
       inventoryGrid.append(button);
     }
 
-    if (view.equipment) {
-      btnEquipSlot.classList.remove('empty');
-      btnEquipSlot.dataset.itemId = view.equipment.name;
-      btnEquipSlot.setAttribute('aria-label', `已装备 ${view.equipment.name}，点击卸下`);
-      equipSlotIcon.innerHTML = ICON_SVGS[view.equipment.icon] ?? '';
-      equipSlotName.textContent = view.equipment.name;
-      equipSlotStats.textContent = `${view.equipment.statsLabel} · 点击卸下`;
-      btnEquipSlot.disabled = false;
-    } else {
-      btnEquipSlot.classList.add('empty');
-      delete btnEquipSlot.dataset.itemId;
-      btnEquipSlot.setAttribute('aria-label', '护符栏为空');
-      equipSlotIcon.innerHTML = '';
-      equipSlotName.textContent = '未佩戴护符';
-      equipSlotStats.textContent = '从行囊中选择基础护符并装备';
-      btnEquipSlot.disabled = true;
-    }
+    const renderEquipSlot = (
+      slot: EquipmentSlot,
+      button: HTMLButtonElement,
+      iconElement: HTMLSpanElement,
+      nameElement: HTMLElement,
+      statsElement: HTMLElement,
+    ): void => {
+      const item = view.equipment[slot];
+      if (item) {
+        button.classList.remove('empty');
+        button.dataset.itemId = item.itemId;
+        button.setAttribute('aria-label', `已装备 ${item.name}，点击卸下`);
+        iconElement.innerHTML = ICON_SVGS[item.icon] ?? '';
+        nameElement.textContent = item.name;
+        statsElement.textContent = `${item.statsLabel} · 点击卸下`;
+        button.disabled = false;
+      } else {
+        button.classList.add('empty');
+        delete button.dataset.itemId;
+        button.setAttribute('aria-label', slot === 'charm' ? '护符栏为空' : '武器栏为空');
+        iconElement.innerHTML = '';
+        nameElement.textContent = slot === 'charm' ? '未佩戴护符' : '未装备武器';
+        statsElement.textContent = slot === 'charm' ? '从行囊中选择基础护符并装备' : '从行囊中选择武器并装备';
+        button.disabled = true;
+      }
+    };
+    renderEquipSlot('weapon', btnWeaponSlot, weaponSlotIcon, weaponSlotName, weaponSlotStats);
+    renderEquipSlot('charm', btnEquipSlot, equipSlotIcon, equipSlotName, equipSlotStats);
 
     inventoryDetail.replaceChildren();
     if (view.selected) {
@@ -497,6 +542,23 @@ export function createUI(): UISystem {
         stats.textContent = selected.statsLabel;
         inventoryDetail.append(stats);
       }
+      if (selected.affixesLabel) {
+        const affixes = document.createElement('div');
+        affixes.className = 'item-detail-affixes';
+        affixes.textContent = `词缀：${selected.affixesLabel}`;
+        inventoryDetail.append(affixes);
+      }
+      if (selected.equipped) {
+        const badge = document.createElement('div');
+        badge.className = 'item-detail-equipped';
+        badge.textContent = `当前已装备 · ${selected.equipSlotLabel}`;
+        inventoryDetail.append(badge);
+      } else if (selected.comparisonText) {
+        const compare = document.createElement('div');
+        compare.className = 'item-detail-compare';
+        compare.textContent = selected.comparisonText;
+        inventoryDetail.append(compare);
+      }
       const meta = document.createElement('div');
       meta.className = 'item-detail-meta';
       meta.textContent = `持有 ${selected.count} / 堆叠上限 ${selected.stackLimit}`;
@@ -518,6 +580,7 @@ export function createUI(): UISystem {
       `攻击 ${Math.round(view.stats.attack * 10) / 10}`,
       `防御 ${Math.round(view.stats.defense * 10) / 10}`,
       `暴击 ${Math.round(view.stats.critChance * 100)}%`,
+      `体力上限 ${Math.round(view.stats.maxStamina)}`,
     ];
     for (const text of statItems) {
       const span = document.createElement('span');
@@ -720,7 +783,10 @@ export function createUI(): UISystem {
       btnInventoryEquip.addEventListener('click', () => hooks?.onInventoryEquip());
       btnInventoryDrop.addEventListener('click', () => hooks?.onInventoryDrop());
       btnEquipSlot.addEventListener('click', () => {
-        if (!btnEquipSlot.disabled) hooks?.onInventoryUnequip();
+        if (!btnEquipSlot.disabled) hooks?.onInventoryUnequip('charm');
+      });
+      btnWeaponSlot.addEventListener('click', () => {
+        if (!btnWeaponSlot.disabled) hooks?.onInventoryUnequip('weapon');
       });
       inventoryGrid.addEventListener('click', (event) => {
         const target = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('.inventory-slot') : null;
@@ -866,6 +932,15 @@ export function createUI(): UISystem {
       } else {
         questTrackerElement.classList.add('hidden');
         questTrackerElement.dataset.questId = '';
+      }
+      for (const view of data.proficiency) {
+        const row = proficiencyRows.get(view.track);
+        if (!row) continue;
+        row.row.dataset.level = String(view.level);
+        row.level.textContent = `Lv.${view.level}`;
+        row.fill.style.width = `${Math.round(Math.max(0, Math.min(1, view.progress)) * 100)}%`;
+        row.row.title = view.detail;
+        row.row.setAttribute('aria-label', `${view.shortName} ${view.levelLabel}`);
       }
       if (data.lanternRemainingMs > 0) {
         hudLampStatus.classList.remove('hidden');

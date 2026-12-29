@@ -4,6 +4,7 @@ import {
   INVENTORY_CAPACITY,
   addItem,
   createInventory,
+  equipFromSlot,
 } from '../src/game/inventory';
 import {
   SAVE_VERSION,
@@ -12,6 +13,11 @@ import {
   parseSaveGame,
 } from '../src/game/save';
 import { MAX_LANTERN_OIL_MS, MAX_RESOURCE_RESPAWN_MS } from '../src/game/lifeData';
+import {
+  DAILY_REPEAT_XP_CAP,
+  PROFICIENCY_MAX_XP,
+  createInitialProficiency,
+} from '../src/game/proficiency';
 
 const makeSave = () => {
   const inventory = createInventory();
@@ -29,7 +35,7 @@ const makeSave = () => {
       enemiesDefeated: 1,
     },
     world: { flags: { campCleared: false, gateAwakened: true } },
-    inventory: { ...withItems, equipment: { charm: 'ward-charm' } },
+    inventory: { ...withItems, equipment: { weapon: null, charm: 'ward-charm' } },
     life: {
       depletedNodes: { 'herb-1': 1_800_000_020_000 },
       lanternOilUntil: 0,
@@ -42,16 +48,17 @@ const makeSave = () => {
 };
 
 describe('save data codec', () => {
-  it('round-trips a valid v4 save including inventory and life slices', () => {
+  it('round-trips a valid v5 save including inventory, life and proficiency slices', () => {
     const save = makeSave();
     const parsed = parseSaveGame(JSON.parse(JSON.stringify(save)), 1_800_000_000_000);
 
     expect(parsed).toEqual(save);
-    expect(SAVE_VERSION).toBe(4);
+    expect(SAVE_VERSION).toBe(5);
     expect(parsed!.inventory.slots[0]).toEqual({ itemId: 'starlight-grass', count: 3 });
-    expect(parsed!.inventory.equipment.charm).toBe('ward-charm');
+    expect(parsed!.inventory.equipment).toEqual({ weapon: null, charm: 'ward-charm' });
     expect(parsed!.life.restCount).toBe(2);
     expect(parsed!.life.crafts).toBe(3);
+    expect(parsed!.proficiency).toEqual(createInitialProficiency());
   });
 
   it('rejects unsupported versions and malformed input', () => {
@@ -128,7 +135,7 @@ describe('save data codec', () => {
     expect(parsed!.world.flags).toEqual({ campCleared: true });
   });
 
-  it('migrates Phase 02 v1 saves into v4 with default combat/world/inventory/life slices', () => {
+  it('migrates Phase 02 v1 saves into v5 with default combat/world/inventory/life/proficiency slices', () => {
     const v1 = {
       version: 1,
       savedAt: '2026-12-29T04:47:00.000Z',
@@ -141,7 +148,7 @@ describe('save data codec', () => {
     const migrated = migrateSaveGame(v1);
     expect(migrated).not.toBeNull();
     expect(migrated!.fromVersion).toBe(1);
-    expect(migrated!.save.version).toBe(4);
+    expect(migrated!.save.version).toBe(5);
     expect(migrated!.save.progress.activatedBeacons).toEqual(['grove', 'pool']);
     expect(migrated!.save.combat.playerHp).toBe(120);
     expect(migrated!.save.combat.defeatedEnemies).toEqual([]);
@@ -171,13 +178,14 @@ describe('save data codec', () => {
     const migrated = migrateSaveGame(v2, 1_800_000_000_000);
     expect(migrated).not.toBeNull();
     expect(migrated!.fromVersion).toBe(2);
-    expect(migrated!.save.version).toBe(4);
+    expect(migrated!.save.version).toBe(5);
     expect(migrated!.save.combat.playerHp).toBe(95);
     expect(migrated!.save.combat.defeatedEnemies).toHaveLength(3);
     expect(migrated!.save.world.flags).toEqual({ campCleared: true });
     expect(migrated!.save.progress.gateCompleted).toBe(true);
     expect(migrated!.save.inventory.slots.every((slot) => slot === null)).toBe(true);
-    expect(migrated!.save.inventory.equipment).toEqual({ charm: null });
+    expect(migrated!.save.inventory.equipment).toEqual({ weapon: null, charm: null });
+    expect(migrated!.save.proficiency).toEqual(createInitialProficiency());
     expect(migrated!.save.life).toEqual({ depletedNodes: {}, lanternOilUntil: 0, restCount: 0, crafts: 0, totalGathered: 0 });
   });
 
@@ -310,7 +318,7 @@ describe('save data codec', () => {
     expect(corrupt!.worldTime).toEqual({ day: 1, minuteOfDay: 1050, timeScale: 0.8 });
   });
 
-  it('migrates Phase 03-B v3 saves into v4 preserving inventory, equipment, life and combat state', () => {
+  it('migrates Phase 03-B v3 saves into v5 preserving inventory, equipment, life and combat state', () => {
     const now = 1_800_000_000_000;
     const v3 = {
       version: 3,
@@ -342,9 +350,9 @@ describe('save data codec', () => {
     const migrated = migrateSaveGame(v3, now);
     expect(migrated).not.toBeNull();
     expect(migrated!.fromVersion).toBe(3);
-    expect(migrated!.save.version).toBe(4);
+    expect(migrated!.save.version).toBe(5);
     expect(migrated!.save.combat.playerHp).toBe(101);
-    expect(migrated!.save.inventory.equipment.charm).toBe('ward-charm');
+    expect(migrated!.save.inventory.equipment).toEqual({ weapon: null, charm: 'ward-charm' });
     expect(migrated!.save.inventory.slots[0]).toEqual({ itemId: 'lamp-oil', count: 2 });
     expect(migrated!.save.life.restCount).toBe(4);
     expect(migrated!.save.life.depletedNodes['herb-1']).toBe(now + 10_000);
@@ -385,7 +393,7 @@ describe('save data codec', () => {
       settings: { soundEnabled: true },
     });
     expect(migrated?.fromVersion).toBe(2);
-    expect(migrated?.save.version).toBe(4);
+    expect(migrated?.save.version).toBe(5);
     expect(migrated?.save.quests.ember).toEqual({ status: 'not-started', step: '' });
     expect(migrated?.save.quests.highland.status).toBe('not-started');
     expect(migrated?.save.quests.night.status).toBe('not-started');
@@ -438,5 +446,127 @@ describe('save data codec', () => {
     expect(parsed?.quests.night.status).toBe('not-started');
     expect(parsed?.quests.flags.rewardHighland).toBe(false);
     expect(parsed?.quests.flags.rewardNight).toBe(false);
+  });
+
+  it('v4 saves migrate to v5 with default proficiency slice and no weapon equipped', () => {
+    const migrated = migrateSaveGame({
+      version: 4,
+      savedAt: '2026-12-29T06:00:00.000Z',
+      player: { x: 2, y: 2.1, z: 31, yaw: 0.2 },
+      camera: { yaw: 0.2, pitch: 0.24 },
+      progress: { activatedBeacons: ['grove', 'pool', 'ridge'], gateCompleted: true },
+      stats: { playTime: 300, distanceTraveled: 210 },
+      settings: { soundEnabled: true },
+      combat: { playerHp: 88, maxHp: 130, defeatedEnemies: ['marauder-1'], enemiesDefeated: 1 },
+      world: { flags: { campCleared: true } },
+      inventory: {
+        capacity: 12,
+        slots: [{ itemId: 'ward-charm', count: 1 }, { itemId: 'lamp-oil', count: 2 }, null],
+        equipment: { charm: 'ward-charm' },
+      },
+      life: { depletedNodes: {}, lanternOilUntil: 0, restCount: 3, crafts: 4, totalGathered: 9 },
+      worldTime: { day: 3, minuteOfDay: 615, timeScale: 0.8 },
+      npcs: { talked: { keeper: 2 } },
+      quests: { ember: { status: 'completed', step: 'done' }, highland: { status: 'active', step: 'clear-camp' } },
+    });
+    expect(migrated).not.toBeNull();
+    expect(migrated!.fromVersion).toBe(4);
+    expect(migrated!.save.version).toBe(5);
+    expect(migrated!.save.inventory.equipment).toEqual({ weapon: null, charm: 'ward-charm' });
+    expect(migrated!.save.proficiency).toEqual(createInitialProficiency(3));
+    expect(migrated!.save.worldTime.day).toBe(3);
+    expect(migrated!.save.quests.ember.status).toBe('completed');
+    expect(migrated!.save.npcs.talked).toEqual({ keeper: 2 });
+    expect(migrated!.save.combat.playerHp).toBe(88);
+  });
+
+  it('v5 round-trips proficiency growth and both equipment slots', () => {
+    let inventory = addItem(createInventory(), 'gale-blade', 1).inventory;
+    inventory = addItem(inventory, 'frost-charm', 1).inventory;
+    inventory = equipFromSlot(inventory, inventory.slots.findIndex((slot) => slot?.itemId === 'gale-blade')).inventory;
+    inventory = equipFromSlot(inventory, inventory.slots.findIndex((slot) => slot?.itemId === 'frost-charm')).inventory;
+    const save = createSaveGame({
+      player: { x: 4, y: 2.5, z: 12, yaw: 0.5 },
+      camera: { yaw: 0.25, pitch: -0.2 },
+      progress: { activatedBeacons: ['grove'], gateCompleted: false },
+      stats: { playTime: 500, distanceTraveled: 120 },
+      settings: { soundEnabled: true },
+      inventory,
+      proficiency: {
+        exploration: { xp: 125, level: 3 },
+        combat: { xp: 150, level: 3 },
+        life: { xp: 330, level: 5 },
+        claimedEvents: ['beacon:grove', 'landmark:square', 'enemy:marauder-1', 'quest:ember', 'camp:cleared'],
+        daily: { day: 4, exploration: 0, combat: 16, life: 24 },
+      },
+      worldTime: { day: 4, minuteOfDay: 700, timeScale: 0.8 },
+    });
+    const parsed = parseSaveGame(JSON.parse(JSON.stringify(save)));
+    expect(parsed).toEqual(save);
+    expect(parsed!.proficiency.exploration.level).toBe(3);
+    expect(parsed!.proficiency.life.level).toBe(5);
+    expect(parsed!.proficiency.claimedEvents).toHaveLength(5);
+    expect(parsed!.inventory.equipment).toEqual({ weapon: 'gale-blade', charm: 'frost-charm' });
+  });
+
+  it('sanitizes tampered v5 proficiency and equipment data instead of trusting it', () => {
+    const parsed = parseSaveGame({
+      version: SAVE_VERSION,
+      savedAt: '2026-12-29T06:00:00.000Z',
+      player: { x: 0, y: 2, z: 35, yaw: 0 },
+      camera: { yaw: 0, pitch: 0.2 },
+      progress: createInitialProgress(),
+      stats: { playTime: 1, distanceTraveled: 2 },
+      settings: { soundEnabled: true },
+      worldTime: { day: 2, minuteOfDay: 1080, timeScale: 0.8 },
+      inventory: {
+        capacity: 12,
+        slots: [{ itemId: 'gale-blade', count: 1 }],
+        equipment: { weapon: 'ward-charm', charm: 'not-real' },
+      },
+      proficiency: {
+        exploration: { xp: 50_000, level: -3 },
+        combat: { xp: 'lots', level: 9 },
+        life: 300,
+        claimedEvents: ['quest:ember', 'quest:ember', 'quest:fake', 'gather', 7],
+        daily: { day: 2, exploration: 75, combat: -1, life: 999 },
+      },
+    });
+    expect(parsed).not.toBeNull();
+    const p = parsed!.proficiency;
+    expect(p.exploration).toEqual({ xp: PROFICIENCY_MAX_XP, level: 10 });
+    expect(p.combat).toEqual({ xp: 0, level: 1 });
+    expect(p.life).toEqual({ xp: 300, level: 4 });
+    expect(p.claimedEvents).toEqual(['quest:ember']);
+    expect(p.daily).toEqual({
+      day: 2,
+      exploration: DAILY_REPEAT_XP_CAP.exploration,
+      combat: 0,
+      life: DAILY_REPEAT_XP_CAP.life,
+    });
+    // Wrong-slot and unknown equipment are dropped.
+    expect(parsed!.inventory.equipment).toEqual({ weapon: null, charm: null });
+  });
+
+  it('falls back to default proficiency when the v5 slice is corrupt', () => {
+    const parsed = parseSaveGame({
+      version: SAVE_VERSION,
+      savedAt: '2026-12-29T06:00:00.000Z',
+      player: { x: 0, y: 2, z: 35, yaw: 0 },
+      camera: { yaw: 0, pitch: 0.2 },
+      progress: createInitialProgress(),
+      stats: { playTime: 1, distanceTraveled: 2 },
+      settings: { soundEnabled: true },
+      worldTime: { day: 5, minuteOfDay: 1050, timeScale: 0.8 },
+      proficiency: ['corrupt', 'array'],
+    });
+    expect(parsed).not.toBeNull();
+    expect(parsed!.proficiency).toEqual(createInitialProficiency(5));
+  });
+
+  it('rejects structurally broken v5 saves safely', () => {
+    expect(parseSaveGame('not-an-object')).toBeNull();
+    expect(parseSaveGame({ version: 5, savedAt: '2026-12-29T06:00:00.000Z', player: 'x' })).toBeNull();
+    expect(parseSaveGame({ version: 5, savedAt: 'not-a-date', player: { x: 0, y: 0, z: 0 }, camera: {} })).toBeNull();
   });
 });
