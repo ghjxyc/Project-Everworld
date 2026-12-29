@@ -23,6 +23,12 @@ import {
 } from './worldTime';
 import { NPC_IDS } from './npcData';
 import { cloneQuests, createInitialQuests, sanitizeQuests, type SaveQuests } from './quests';
+import {
+  cloneProficiency,
+  createInitialProficiency,
+  sanitizeProficiency,
+  type ProficiencyState,
+} from './proficiency';
 
 export interface SaveNpcs {
   talked: Record<string, number>;
@@ -32,7 +38,7 @@ export function createInitialNpcs(): SaveNpcs {
   return { talked: {} };
 }
 
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 export const SAVE_KEY = 'slot-1';
 
 export interface SaveCombat {
@@ -87,6 +93,7 @@ export interface SaveGame {
   worldTime: WorldTimeState;
   npcs: SaveNpcs;
   quests: SaveQuests;
+  proficiency: ProficiencyState;
 }
 
 const isFiniteNumber = (value: unknown): value is number =>
@@ -221,6 +228,7 @@ export function createSaveGame(input: {
   worldTime?: WorldTimeState;
   npcs?: SaveNpcs;
   quests?: SaveQuests;
+  proficiency?: ProficiencyState;
   savedAt?: string;
 }): SaveGame {
   return {
@@ -252,6 +260,9 @@ export function createSaveGame(input: {
       ? { talked: { ...input.npcs.talked } }
       : createInitialNpcs(),
     quests: input.quests ? cloneQuests(input.quests) : createInitialQuests(),
+    proficiency: input.proficiency
+      ? cloneProficiency(input.proficiency)
+      : createInitialProficiency(),
   };
 }
 
@@ -277,6 +288,7 @@ function parseCommon(raw: Record<string, unknown>, now: number): SaveGame | null
   const activatedBeacons = Array.isArray(progress.activatedBeacons)
     ? [...new Set(progress.activatedBeacons.filter((id): id is string => typeof id === 'string' && validIds.has(id)))]
     : [];
+  const worldTime = sanitizeWorldTime(raw.worldTime);
 
   return {
     version: SAVE_VERSION,
@@ -308,21 +320,23 @@ function parseCommon(raw: Record<string, unknown>, now: number): SaveGame | null
       : defaultWorld(),
     inventory: sanitizeInventory(raw.inventory),
     life: sanitizeLife(raw.life, now),
-    worldTime: sanitizeWorldTime(raw.worldTime),
+    worldTime,
     npcs: sanitizeNpcs(raw.npcs),
     quests: sanitizeQuests(raw.quests),
+    proficiency: sanitizeProficiency(raw.proficiency, worldTime.day),
   };
 }
 
 /**
  * Full migration chain: v1 -> v2 (combat/world slices) -> v3 (inventory/life)
- * -> v4 (world clock, NPC and quest slices). Each version parses through the
- * same sanitizer, filling defaults for slices absent in older saves.
+ * -> v4 (world clock, NPC and quest slices) -> v5 (proficiency growth slice,
+ * weapon equipment slot and deterministic affixes). Each version runs through
+ * the same sanitizer, filling defaults for slices absent in older saves.
  */
 export function parseSaveGame(raw: unknown, now = Date.now()): SaveGame | null {
   if (!raw || typeof raw !== 'object') return null;
   const value = raw as Record<string, unknown>;
-  if (value.version === 1 || value.version === 2 || value.version === 3 || value.version === SAVE_VERSION) {
+  if (value.version === 1 || value.version === 2 || value.version === 3 || value.version === 4 || value.version === SAVE_VERSION) {
     return parseCommon(value, now);
   }
   return null;

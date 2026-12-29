@@ -49,6 +49,24 @@
             <div class="quest-tracker-more">按 <kbd>L</kbd> 查看札记</div>
           </div>
 
+          <div id="proficiency-hud" class="proficiency-hud" aria-label="熟练度">
+            <div class="proficiency-row" data-track="exploration">
+              <span class="prof-name">探索</span>
+              <span class="prof-level">Lv.1</span>
+              <span class="prof-bar"><i style="width: 0%"></i></span>
+            </div>
+            <div class="proficiency-row" data-track="combat">
+              <span class="prof-name">战斗</span>
+              <span class="prof-level">Lv.1</span>
+              <span class="prof-bar"><i style="width: 0%"></i></span>
+            </div>
+            <div class="proficiency-row" data-track="life">
+              <span class="prof-name">生活</span>
+              <span class="prof-level">Lv.1</span>
+              <span class="prof-bar"><i style="width: 0%"></i></span>
+            </div>
+          </div>
+
           <div id="enemy-bar" class="enemy-bar hidden">
             <div class="enemy-bar-head">
               <span id="enemy-name" class="enemy-name">苔铠游荡者</span>
@@ -211,6 +229,16 @@
               <div class="inventory-tip">点击物品查看详情 · 按 <kbd>B</kbd> 或 <kbd>Esc</kbd> 关闭</div>
             </div>
             <aside class="inventory-side">
+              <div class="equip-card">
+                <div class="inventory-section-label"><span>武器栏</span><span>WEAPON</span></div>
+                <button id="btn-weapon-slot" class="equip-slot" type="button" aria-label="武器装备栏">
+                  <span id="weapon-slot-icon" class="item-icon equip-icon"></span>
+                  <span class="equip-slot-copy">
+                    <strong id="weapon-slot-name">未装备武器</strong>
+                    <small id="weapon-slot-stats">从行囊中选择武器并装备</small>
+                  </span>
+                </button>
+              </div>
               <div class="equip-card">
                 <div class="inventory-section-label"><span>护符栏</span><span>CHARM</span></div>
                 <button id="btn-equip-slot" class="equip-slot" type="button" aria-label="护符装备栏">

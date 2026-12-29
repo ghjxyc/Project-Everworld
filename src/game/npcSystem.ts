@@ -12,6 +12,7 @@ import {
   type NpcId,
 } from './npcData';
 import type { TimePhase } from './worldTime';
+import { bakeStaticGroup } from './renderBatch';
 
 export interface NpcSnapshot {
   id: NpcId;
@@ -249,9 +250,14 @@ function createNpcModel(def: NpcDefinition): {
     rightArm.add(lampCap);
   }
 
-  head.traverse((child) => {
-    child.userData.noBake = true;
-  });
+  // Phase 03-D (D4)：按刚体部件合批（头、双臂、双腿各自为一个刚体；静态躯干直接挂在 rig 上）。
+  // 每个部件内部仍保留原材质与阴影标志，动画只旋转枢轴 Group，不改变外观。
+  bakeStaticGroup(head);
+  bakeStaticGroup(leftArm);
+  bakeStaticGroup(rightArm);
+  bakeStaticGroup(leftLeg);
+  bakeStaticGroup(rightLeg);
+  bakeStaticGroup(rig, { directOnly: true });
   rig.add(head);
 
   return {

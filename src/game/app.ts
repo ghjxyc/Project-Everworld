@@ -20,7 +20,6 @@ import { createMinimap } from './minimap';
 import {
   createUI,
   type AppMode,
-  type EquippedCharmView,
   type HudData,
   type InventorySlotView,
   type InventoryView,
@@ -91,12 +90,31 @@ import {
 } from './inventory';
 import {
   RECIPE_DEFINITIONS,
+  describeEquipmentComparison,
   getEquipmentModifiers,
+  getItemAffixes,
   getItemDefinition,
   getRecipeDefinition,
+  STAT_LABELS,
+  formatModifierValue,
+  type EquipmentSlot,
   type ItemCategory,
   type RecipeDefinition,
 } from './items';
+import {
+  DAILY_REPEAT_XP_CAP,
+  LANDMARKS,
+  PROFICIENCY_TRACK_DEFINITIONS,
+  awardProficiency,
+  cloneProficiency,
+  createInitialProficiency,
+  describeProficiencyBonuses,
+  getGatherDurationMultiplier,
+  getProficiencyModifiers,
+  getProficiencyViews,
+  type ProficiencyState,
+  type ProficiencyTrack,
+} from './proficiency';
 import {
   LANTERN_OIL_DURATION_MS,
   LIFE_STATIONS,
@@ -249,7 +267,7 @@ interface DebugSnapshot {
     capacity: number;
     usedSlots: number;
     slots: Array<{ itemId: string; count: number } | null>;
-    equipment: { charm: string | null };
+    equipment: { weapon: string | null; charm: string | null };
     selectedIndex: number | null;
     open: boolean;
   };
@@ -324,6 +342,18 @@ interface DebugSnapshot {
     worldFlags: Record<string, boolean>;
     quests: SaveQuests;
     npcs: { talked: Record<string, number> };
+    proficiency: ProficiencyState;
+  };
+  proficiency: ProficiencyState & {
+    views: Array<{
+      track: ProficiencyTrack;
+      level: number;
+      xp: number;
+      progress: number;
+      maxLevel: boolean;
+    }>;
+    dailyCaps: Record<ProficiencyTrack, number>;
+    landmarks: Array<{ id: string; name: string; claimed: boolean }>;
   };
   quests: SaveQuests & {
     patrolVisited: number;
@@ -349,6 +379,29 @@ interface DebugSnapshot {
   fps: number;
 }
 
+interface RenderBreakdownGroup {
+  name: string;
+  meshes: number;
+  visibleMeshes: number;
+  instancedMeshes: number;
+  instances: number;
+  shadowCasters: number;
+  visibleTriangles: number;
+}
+
+interface RenderBreakdown {
+  groups: RenderBreakdownGroup[];
+  totals: {
+    meshes: number;
+    visibleMeshes: number;
+    shadowCasters: number;
+    visibleTriangles: number;
+    materials: number;
+    geometries: number;
+    textures: number;
+  };
+}
+
 interface EverworldDebugApi {
   getSnapshot(): DebugSnapshot;
   teleport(x: number, z: number, yaw?: number): DebugSnapshot;
@@ -361,6 +414,7 @@ interface EverworldDebugApi {
   teleportToNpc(id: string): DebugSnapshot;
   resetResources(): DebugSnapshot;
   grantItem(itemId: string, count?: number): DebugSnapshot;
+  awardProficiency(eventId: string): DebugSnapshot;
   resetEnemies(): DebugSnapshot;
   setPlayerHp(hp: number): DebugSnapshot;
   damagePlayer(amount: number): DebugSnapshot;
@@ -368,6 +422,7 @@ interface EverworldDebugApi {
   setTimeScale(scale: number): DebugSnapshot;
   advanceGameMinutes(minutes: number): DebugSnapshot;
   getPerf(): PerfSummary;
+  getRenderBreakdown(): RenderBreakdown;
   resetPerf(keepHeap?: boolean): PerfSummary;
   skipIntro(): DebugSnapshot;
   saveNow(): Promise<DebugSnapshot>;
@@ -701,6 +756,14 @@ function boot(ui: ReturnType<typeof createUI>): void {
           }
         : null,
       questLogCount: logEntries.filter((entry) => entry.status === 'active' || entry.statusLabel === '可接取').length,
+      proficiency: getProficiencyViews(state.proficiency).map((view) => ({
+        track: view.track,
+        shortName: view.shortName,
+        level: view.level,
+        progress: view.levelProgress,
+        levelLabel: view.maxLevel ? `Lv.${view.level} 已满级` : `Lv.${view.level}（${view.xpIntoLevel}/${view.xpForNextLevel}）`,
+        detail: `${view.name} Lv.${view.level} · ${view.maxLevel ? '已满级' : `${view.xpIntoLevel}/${view.xpForNextLevel}`} · ${describeProficiencyBonuses(view.track, view.level)}`,
+      })),
     };
   }
 
@@ -726,8 +789,11 @@ function boot(ui: ReturnType<typeof createUI>): void {
   // ======================= Phase 03-B: inventory, crafting & life loop =======================
 
   function getDerivedAttributes() {
-    const inventory = gameStore.getState().inventory;
-    return deriveAttributes(PLAYER_BASE_ATTRIBUTES, getEquipmentModifiers(inventory.equipment));
+    const state = gameStore.getState();
+    return deriveAttributes(PLAYER_BASE_ATTRIBUTES, [
+      ...getEquipmentModifiers(state.inventory.equipment),
+      ...getProficiencyModifiers(state.proficiency),
+    ]);
   }
 
   function getLanternBoost(): number {
@@ -738,6 +804,12 @@ function boot(ui: ReturnType<typeof createUI>): void {
     const attrs = getDerivedAttributes();
     const previousMax = playerCombat.maxHp;
     playerCombat.setMaxHp(attrs.maxHp, healDelta);
+    // Phase 03-D: stamina ceiling is part of the same derived attribute chain
+    // (exploration proficiency + steadfast charm affix), so keep the controller in sync.
+    const previousMaxStamina = player.maxStamina;
+    if (Math.abs(previousMaxStamina - attrs.maxStamina) > 0.001) {
+      player.setMaxStamina(attrs.maxStamina, healDelta);
+    }
     if (previousMax !== playerCombat.maxHp) {
       commitState('equipment-max-hp', (state) => ({
         ...state,
@@ -773,9 +845,21 @@ function boot(ui: ReturnType<typeof createUI>): void {
           usable: false,
           equippable: false,
           statsLabel: '',
+          affixesLabel: '',
+          equipped: false,
+          equipSlotLabel: '',
+          comparisonText: '',
         };
       }
       const def = getItemDefinition(slot.itemId);
+      const equipSlot = def?.equippable ? def.equipSlot ?? null : null;
+      const equipped = Boolean(equipSlot && inventory.equipment[equipSlot] === slot.itemId);
+      const affixText = def
+        ? getItemAffixes(def)
+            .map((affix) => `${affix.name}（${STAT_LABELS[affix.stat].name} ${formatModifierValue(affix.stat, affix.value)}）`)
+            .join(' · ')
+        : '';
+      const comparison = equipSlot ? describeEquipmentComparison(slot.itemId, inventory.equipment[equipSlot]) : null;
       return {
         index,
         itemId: slot.itemId,
@@ -789,20 +873,29 @@ function boot(ui: ReturnType<typeof createUI>): void {
         usable: def?.usable === true,
         equippable: def?.equippable === true,
         statsLabel: def?.statsLabel ?? '',
+        affixesLabel: affixText,
+        equipped,
+        equipSlotLabel: equipSlot ? (equipSlot === 'weapon' ? '武器栏' : '护符栏') : '',
+        comparisonText: comparison && !equipped ? comparison.text : '',
       };
     });
     const selected = selectedSlotIndex !== null ? slots[selectedSlotIndex] ?? null : null;
-    let equipment: EquippedCharmView | null = null;
-    if (inventory.equipment.charm) {
-      const def = getItemDefinition(inventory.equipment.charm);
-      if (def) {
-        equipment = {
-          name: def.name,
-          description: def.description,
-          statsLabel: def.statsLabel ?? '',
-          icon: def.icon,
-        };
-      }
+    const equipment: InventoryView['equipment'] = { weapon: null, charm: null };
+    for (const slot of ['weapon', 'charm'] as const) {
+      const equippedId = inventory.equipment[slot];
+      if (!equippedId) continue;
+      const def = getItemDefinition(equippedId);
+      if (!def) continue;
+      equipment[slot] = {
+        itemId: equippedId,
+        name: def.name,
+        description: def.description,
+        statsLabel: def.statsLabel ?? '',
+        affixesLabel: getItemAffixes(def)
+          .map((affix) => `${affix.name}（${STAT_LABELS[affix.stat].name} ${formatModifierValue(affix.stat, affix.value)}）`)
+          .join(' · '),
+        icon: def.icon,
+      };
     }
     return {
       capacity: inventory.capacity,
@@ -817,6 +910,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
         attack: attrs.attack,
         defense: attrs.defense,
         critChance: attrs.critChance,
+        maxStamina: attrs.maxStamina,
       },
       feedback: inventoryFeedback ? { ...inventoryFeedback } : null,
     };
@@ -1140,41 +1234,109 @@ function boot(ui: ReturnType<typeof createUI>): void {
       return;
     }
     const equippedSlotIndex = selectedSlotIndex;
+    const slot = state.inventory.slots[equippedSlotIndex];
+    const itemId = slot?.itemId ?? '';
     commitState('equip-item', (current) => ({ ...current, inventory: result.inventory }));
     if (!result.inventory.slots[equippedSlotIndex]) {
-      const nextIndex = result.inventory.slots.findIndex((slot) => slot !== null);
+      const nextIndex = result.inventory.slots.findIndex((entry) => entry !== null);
       selectedSlotIndex = nextIndex >= 0 ? nextIndex : null;
     }
-    const def = getItemDefinition('ward-charm');
+    const def = getItemDefinition(itemId);
+    const slotName = def?.equipSlot === 'weapon' ? '武器' : '护符';
     syncEquipmentStats(true);
-    setInventoryFeedback(`已装备${def?.name ?? '护符'}：${def?.statsLabel ?? ''}。`, 'good');
+    setInventoryFeedback(`已装备${def?.name ?? '装备'}：${def?.statsLabel ?? ''}。`, 'good');
     audio.playEquip();
-    ui.toast('已装备 · 基础护符', '防御 +3 · 生命上限 +10', 'good');
+    ui.toast(`已装备 · ${def?.name ?? '装备'}`, (def?.statsLabel ?? '').replace(/^装备：/, ''), 'good');
     finalizeInventoryUse();
-    void persistGame('装备护符', true);
+    void persistGame(`装备${slotName}`, true);
   }
 
-  function unequipCharm(): void {
+  function unequipSlotItem(slot: EquipmentSlot): void {
     if (!inventoryOpen) return;
     const state = gameStore.getState();
-    const result = unequipSlot(state.inventory);
+    const equippedId = state.inventory.equipment[slot];
+    const def = equippedId ? getItemDefinition(equippedId) : undefined;
+    const result = unequipSlot(state.inventory, slot);
     if (!result.ok) {
       setInventoryFeedback(failureTextForReason(result.reason), 'warn');
       audio.playDenied();
       refreshInventoryUI();
       return;
     }
+    const slotLabel = slot === 'weapon' ? '武器' : '护符';
     commitState('unequip-item', (current) => ({ ...current, inventory: result.inventory }));
     if (selectedSlotIndex === null || !result.inventory.slots[selectedSlotIndex]) {
-      const charmIndex = result.inventory.slots.findIndex((slot) => slot?.itemId === 'ward-charm');
-      if (charmIndex >= 0) selectedSlotIndex = charmIndex;
+      const returnedIndex = result.inventory.slots.findIndex((entry) => entry?.itemId === equippedId);
+      if (returnedIndex >= 0) selectedSlotIndex = returnedIndex;
     }
     syncEquipmentStats(false);
-    setInventoryFeedback('已卸下基础护符，防御与生命上限恢复为基础值。', 'normal');
+    setInventoryFeedback(`已卸下${def?.name ?? slotLabel}，属性已即时更新。`, 'normal');
     audio.playEquip();
-    ui.toast('已卸下护符', '基础护符已返回行囊。', 'normal');
+    ui.toast(`已卸下${slotLabel}`, `${def?.name ?? slotLabel}已返回行囊。`, 'normal');
     finalizeInventoryUse();
-    void persistGame('卸下护符', true);
+    void persistGame(`卸下${slotLabel}`, true);
+  }
+
+  // ======================= Phase 03-D: proficiency growth =======================
+
+  function awardProficiencyEvent(eventId: string, announce = false): boolean {
+    const before = gameStore.getState();
+    const result = awardProficiency(before.proficiency, eventId, before.worldTime.day);
+    if (result.event && result.awarded > 0 && announce && result.levelUps.length === 0) {
+      const def = PROFICIENCY_TRACK_DEFINITIONS[result.event.track];
+      ui.toast(`成长 · ${def.shortName}熟练度`, `${eventDisplayName(eventId)} · ${def.name} +${result.awarded}`, 'good');
+    }
+    if (result.changed) {
+      commitState('proficiency-award', (current) => ({ ...current, proficiency: result.state }));
+    }
+    if (result.event && result.levelUps.length > 0) {
+      const track = result.event.track;
+      const afterLevel = trackLevel(result.state, track);
+      const def = PROFICIENCY_TRACK_DEFINITIONS[track];
+      ui.toast(`${def.name}提升 · Lv.${afterLevel}`, describeProficiencyBonuses(track, afterLevel), 'good');
+      audio.playBeaconChime(Math.min(3, Math.max(1, afterLevel - 1)));
+      syncEquipmentStats(true);
+      refreshInventoryUI();
+    }
+    if (mode === 'playing') hudTimer = 1;
+    return result.awarded > 0;
+  }
+
+  function trackLevel(proficiency: ProficiencyState, track: ProficiencyTrack): number {
+    const view = getProficiencyViews(proficiency).find((entry) => entry.track === track);
+    return view?.level ?? 1;
+  }
+
+  function eventDisplayName(eventId: string): string {
+    if (eventId.startsWith('landmark:')) {
+      const id = eventId.slice('landmark:'.length);
+      return `发现地标「${LANDMARKS.find((landmark) => landmark.id === id)?.name ?? id}」`;
+    }
+    if (eventId.startsWith('beacon:')) return '信标重新回应';
+    if (eventId.startsWith('enemy:')) return '首次击败敌人';
+    if (eventId === 'camp:cleared') return '肃清星风营地';
+    if (eventId === 'gate:completed') return '星门重新贯通';
+    if (eventId === 'quest:ember') return '完成委托「驿火重燃」';
+    if (eventId === 'quest:highland') return '完成委托「高地驱扰」';
+    if (eventId === 'quest:night') return '完成委托「夜巡星岚」';
+    if (eventId === 'gather') return '采集';
+    if (eventId === 'craft') return '制作';
+    if (eventId === 'combat:repeat-kill') return '再次击败敌人';
+    return eventId;
+  }
+
+  /** Discovers named landmarks once the player steps inside their radius. */
+  function syncLandmarks(): void {
+    if (mode !== 'playing' || overlays.size() > 0) return;
+    const state = gameStore.getState();
+    for (const landmark of LANDMARKS) {
+      const eventId = `landmark:${landmark.id}`;
+      if (state.proficiency.claimedEvents.includes(eventId)) continue;
+      if (Math.hypot(player.position.x - landmark.x, player.position.z - landmark.z) <= landmark.radius) {
+        awardProficiencyEvent(eventId, true);
+        return;
+      }
+    }
   }
 
   function dropSelectedItem(): void {
@@ -1297,6 +1459,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
       quests: result.quests,
       inventory: result.inventory,
     }));
+    awardProficiencyEvent(`quest:${id}`);
     audio.playEquip();
     ui.toast('委托完成', `「${QUEST_TITLE[id]}」已完成。奖励：${QUEST_REWARD_TEXT[id]}。`, 'good');
     hudTimer = 1;
@@ -1574,6 +1737,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
     };
     audio.playCraft();
     ui.toast('制作完成', `${outputDef?.name ?? '物品'} 已放入行囊。`, 'good');
+    awardProficiencyEvent('craft');
     hudTimer = 1;
     updateHUDNow();
     refreshStationUI();
@@ -1642,7 +1806,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
       return;
     }
     facePoint(def.x, def.z);
-    gatherState = { nodeId, elapsed: 0, duration: def.gatherTime };
+    gatherState = { nodeId, elapsed: 0, duration: def.gatherTime * getGatherDurationMultiplier(state.proficiency) };
     input.clearTransient();
     hideInteractionPrompt();
     audio.playGatherStart();
@@ -1699,6 +1863,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
       showDamageAt(node.x, node.y + 1.05, node.z, `+${def.yieldCount} ${def.name}`, 'gain');
     }
     ui.toast(`采集 · ${def.name}`, `获得${def.name}×${def.yieldCount}，节点将在 ${def.respawnSeconds} 秒后重生。`, 'good');
+    awardProficiencyEvent('gather');
     hudTimer = 1;
     minimapTimer = 1;
     updateHUDNow();
@@ -1710,7 +1875,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
   function finishRest(): void {
     restState = null;
     input.clearTransient();
-    player.stamina = 100;
+    player.stamina = player.maxStamina;
     player.exhausted = false;
     playerCombat.refillHp();
     commitState('rest-complete', (current) => ({
@@ -1809,6 +1974,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
   }
 
   function handleEnemyDefeated(enemy: EnemySnapshot): void {
+    const alreadyDefeated = gameStore.getState().combat.defeatedEnemies.includes(enemy.id);
     commitState('enemy-defeated', (state) => {
       const already = state.combat.defeatedEnemies.includes(enemy.id);
       const defeatedEnemies = already
@@ -1823,6 +1989,9 @@ function boot(ui: ReturnType<typeof createUI>): void {
         },
       };
     });
+    // First defeat per enemy ID pays one-time XP; repeat kills (after respawn)
+    // pay the bounded repeatable reward.
+    awardProficiencyEvent(alreadyDefeated ? 'combat:repeat-kill' : `enemy:${enemy.id}`);
     audio.playEnemyDeath();
     hudTimer = 1;
   }
@@ -1836,6 +2005,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
     syncQuestWorld(true);
     audio.playCampCleared();
     ui.toast('营地已肃清', '残火渐息，这片高地的星光重新安静下来。', 'good');
+    awardProficiencyEvent('camp:cleared');
     hudTimer = 1;
     void persistGame('营地已肃清', true);
   }
@@ -1871,7 +2041,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
     playerRespawnTimer = 0;
     closeLifePanels();
     resetQaView(START_POSITION.x, START_POSITION.z, START_POSITION.yaw);
-    player.stamina = 100;
+    player.stamina = player.maxStamina;
     player.exhausted = false;
     playerCombat.revive(Math.round(playerCombat.maxHp * 0.6));
     enemySystem.resetAll();
@@ -2152,6 +2322,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
       worldTime: { ...save.worldTime },
       npcs: { talked: { ...save.npcs.talked } },
       quests: cloneQuests(save.quests),
+      proficiency: cloneProficiency(save.proficiency),
     }));
     lastWorldPhase = getTimePhase(save.worldTime.minuteOfDay);
     refreshDayNightEnvironment();
@@ -2159,11 +2330,11 @@ function boot(ui: ReturnType<typeof createUI>): void {
     audio.setEnabled(save.settings.soundEnabled);
     updateSoundUI();
     player.placeAt(save.player.x, save.player.z, save.player.yaw);
-    player.stamina = 100;
     player.exhausted = false;
     playerRespawnTimer = 0;
-    // Equipment-derived max HP is applied before restoring the saved HP value.
+    // Equipment/growth-derived max HP and stamina ceiling are applied before restoring saved HP.
     syncEquipmentStats(false);
+    player.stamina = player.maxStamina;
     playerCombat.refillHp();
     playerCombat.setHp(save.combat.playerHp);
     enemySystem.resetAll();
@@ -2221,6 +2392,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
         worldTime: { ...fresh.worldTime },
         npcs: { talked: {} },
         quests: createInitialQuests(),
+        proficiency: createInitialProficiency(1),
       };
     });
     questSyncAccumulator = 0;
@@ -2229,10 +2401,10 @@ function boot(ui: ReturnType<typeof createUI>): void {
     npcSystem.snapToSchedule(gameStore.getState().worldTime.minuteOfDay);
     autoSaveTimer = 0;
     player.placeAt(START_POSITION.x, START_POSITION.z, START_POSITION.yaw);
-    player.stamina = 100;
     player.exhausted = false;
     playerRespawnTimer = 0;
     syncEquipmentStats(false);
+    player.stamina = player.maxStamina;
     playerCombat.refillHp();
     enemySystem.resetAll();
     cameraController.setView(START_POSITION.yaw, 0.24);
@@ -2323,6 +2495,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
     if (!result.changed) return;
     commitState('beacon-activated', (state) => ({ ...state, progress: result.progress }));
     world.structures.setBeaconActivated(beaconId, true);
+    awardProficiencyEvent(`beacon:${beaconId}`);
     audio.playBeaconChime(beacon.order);
     const count = getActivatedBeaconCount(progress);
     const objective = getObjective(progress);
@@ -2351,6 +2524,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
     if (!result.changed) return;
     commitState('gate-completed', (state) => ({ ...state, progress: result.progress }));
     world.structures.setGateCompleted(true);
+    awardProficiencyEvent('gate:completed');
     audio.playGateComplete();
     updateWorldStateAfterProgress();
     void persistGame('星门苏醒', true);
@@ -2717,8 +2891,8 @@ function boot(ui: ReturnType<typeof createUI>): void {
     onInventoryEquip() {
       equipSelectedItem();
     },
-    onInventoryUnequip() {
-      unequipCharm();
+    onInventoryUnequip(slot) {
+      unequipSlotItem(slot);
     },
     onInventoryDrop() {
       dropSelectedItem();
@@ -2821,6 +2995,86 @@ function boot(ui: ReturnType<typeof createUI>): void {
   });
 
   // Debug / QA API (read, teleport, save; interaction itself is exercised through real key input).
+  function getRenderBreakdown(): RenderBreakdown {
+    const groups: RenderBreakdownGroup[] = [];
+    const materialIds = new Set<string>();
+    const geometryIds = new Set<string>();
+    const textureIds = new Set<string>();
+    const total = { meshes: 0, visibleMeshes: 0, shadowCasters: 0, visibleTriangles: 0 };
+    const collectTextures = (material: THREE.Material): void => {
+      for (const value of Object.values(material)) {
+        if (value && typeof value === 'object' && (value as THREE.Texture).isTexture) {
+          textureIds.add((value as THREE.Texture).uuid);
+        }
+      }
+    };
+    const children = world.scene.children;
+    children.forEach((rootChild, index) => {
+      const group: RenderBreakdownGroup = {
+        name:
+          rootChild === character.group
+            ? 'character'
+            : rootChild === enemySystem.group
+              ? 'enemySystem'
+              : rootChild.name || `${rootChild.type}#${index}`,
+        meshes: 0,
+        visibleMeshes: 0,
+        instancedMeshes: 0,
+        instances: 0,
+        shadowCasters: 0,
+        visibleTriangles: 0,
+      };
+      const walk = (object: THREE.Object3D, parentVisible: boolean): void => {
+        const visible = parentVisible && object.visible;
+        const mesh = object as THREE.Mesh;
+        if (mesh.isMesh) {
+          group.meshes += 1;
+          total.meshes += 1;
+          const instanced = (mesh as THREE.InstancedMesh).isInstancedMesh === true;
+          const count = instanced ? (mesh as THREE.InstancedMesh).count : 1;
+          if (instanced) {
+            group.instancedMeshes += 1;
+            group.instances += count;
+          }
+          const geometry = mesh.geometry;
+          const triangles = geometry
+            ? Math.floor((geometry.index ? geometry.index.count : (geometry.getAttribute('position')?.count ?? 0)) / 3) * count
+            : 0;
+          if (visible) {
+            group.visibleMeshes += 1;
+            group.visibleTriangles += triangles;
+            total.visibleMeshes += 1;
+            total.visibleTriangles += triangles;
+          }
+          if (mesh.castShadow) {
+            group.shadowCasters += 1;
+            total.shadowCasters += 1;
+          }
+          if (geometry) geometryIds.add(geometry.uuid);
+          const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+          for (const material of materials) {
+            if (!material) continue;
+            materialIds.add(material.uuid);
+            collectTextures(material);
+          }
+        }
+        for (const child of object.children) walk(child, visible);
+      };
+      walk(rootChild, true);
+      groups.push(group);
+    });
+    groups.sort((a, b) => b.visibleMeshes - a.visibleMeshes || b.meshes - a.meshes);
+    return {
+      groups,
+      totals: {
+        ...total,
+        materials: materialIds.size,
+        geometries: geometryIds.size,
+        textures: textureIds.size,
+      },
+    };
+  }
+
   function getSnapshot(): DebugSnapshot {
     const camera = cameraController.camera;
     const info = renderer.info;
@@ -2830,7 +3084,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
     const lanternRemainingMs = Math.max(0, state.life.lanternOilUntil - now);
     const inventory = state.inventory;
     return {
-      version: 'phase03c-world-simulation',
+      version: 'phase03d-growth-equipment',
       mode: state.mode,
       player: {
         x: player.position.x,
@@ -3002,6 +3256,33 @@ function boot(ui: ReturnType<typeof createUI>): void {
         worldFlags: { ...state.world.flags },
         quests: cloneQuests(state.quests),
         npcs: { talked: { ...state.npcs.talked } },
+        proficiency: {
+          exploration: { ...state.proficiency.exploration },
+          combat: { ...state.proficiency.combat },
+          life: { ...state.proficiency.life },
+          claimedEvents: [...state.proficiency.claimedEvents],
+          daily: { ...state.proficiency.daily },
+        },
+      },
+      proficiency: {
+        exploration: { ...state.proficiency.exploration },
+        combat: { ...state.proficiency.combat },
+        life: { ...state.proficiency.life },
+        claimedEvents: [...state.proficiency.claimedEvents],
+        daily: { ...state.proficiency.daily },
+        views: getProficiencyViews(state.proficiency).map((view) => ({
+          track: view.track,
+          level: view.level,
+          xp: view.xp,
+          progress: view.levelProgress,
+          maxLevel: view.maxLevel,
+        })),
+        dailyCaps: { ...DAILY_REPEAT_XP_CAP },
+        landmarks: LANDMARKS.map((landmark) => ({
+          id: landmark.id,
+          name: landmark.name,
+          claimed: state.proficiency.claimedEvents.includes(`landmark:${landmark.id}`),
+        })),
       },
       perf: perf.getSummary(),
       audio: {
@@ -3027,7 +3308,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
   function resetQaView(x: number, z: number, yaw: number): void {
     cancelLifeChannel();
     player.teleport(x, z, yaw);
-    player.stamina = 100;
+    player.stamina = player.maxStamina;
     player.exhausted = false;
     cameraController.setView(yaw, 0.24);
     cameraController.setDistance(4.35);
@@ -3103,6 +3384,10 @@ function boot(ui: ReturnType<typeof createUI>): void {
       updateInteractionPrompt();
       return getSnapshot();
     },
+    awardProficiency(eventId: string) {
+      awardProficiencyEvent(eventId);
+      return getSnapshot();
+    },
     grantItem(itemId: string, count = 1) {
       const result = addItem(gameStore.getState().inventory, itemId, count);
       if (result.ok) {
@@ -3174,6 +3459,9 @@ function boot(ui: ReturnType<typeof createUI>): void {
     },
     getPerf() {
       return perf.getSummary();
+    },
+    getRenderBreakdown() {
+      return getRenderBreakdown();
     },
     resetPerf(keepHeap = false) {
       perf.resetSamples({ keepHeap });
@@ -3258,6 +3546,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
     if (questSyncAccumulator <= 0) {
       questSyncAccumulator = 0.2;
       syncQuestWorld();
+      syncLandmarks();
     }
     dayNightSampleTimer += dt;
     if (dayNightSampleTimer >= 0.15) {
@@ -3357,6 +3646,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
         worldTime: { ...loaded.worldTime },
         npcs: { talked: { ...loaded.npcs.talked } },
         quests: cloneQuests(loaded.quests),
+        proficiency: cloneProficiency(loaded.proficiency),
       }));
       lastWorldPhase = getTimePhase(loaded.worldTime.minuteOfDay);
       refreshDayNightEnvironment();

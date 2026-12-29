@@ -152,7 +152,7 @@ src/
 - JS Heap：Chromium `performance.memory`（缺失则 `null`），每 ≥1 s 采样一次，最多 3600 点，输出 `heapTrendMb{first,last,min,max,delta}`。
 - GPU 帧时间：尝试 `EXT_disjoint_timer_query_webgl2` 硬件查询；不可用时 `gpuFrameMs=null`、`gpuTimerSupported=false` 并写明原因。`gpuMemoryMb` 恒为 `null`（WebGL 无可靠显存接口）。
 - 场景加载耗时 `sceneLoadMs`：`boot()` 开始至首帧 `composer.render` 完成。
-- `resetSamples()` 由 QA `resetPerf()` 调用以隔离各采样阶段；`npm run perf` 在**有头 GUI Edge** 1920×1080 运行 6 个阶段（idleOverview / exploration / combat / lifeSimulation / worldSimulation / longRun 30 s，longRun 以 10× 时钟从 04:30 扫到 ~08:30 跨越夜→黎明→白昼）并写入 `docs/evidence/phase03c-perf-headed.json`；无头 smoke 仅验证链路，`phase03b-perf-headed.json` 等历史证据保持不覆盖。`npm run regression` 运行 Phase 03-C 命名空间的历史回归脚本（173 项，输出 `phase03c-reg-*`），不覆盖 03-B 证据。
+- `resetSamples()` 由 QA `resetPerf()` 调用以隔离各采样阶段；Phase 03-D 起 `npm run perf`（`scripts/perf-phase03d.mjs <label>`）在**有头 GUI Edge** 1920×1080 运行 7 个阶段（idleOverview 5 s / exploration 6 s / combat 7 s / lifeSimulation 12 s / dayNightCycle 9 s / npcDialogue 10 s / longRun 62 s，31 s 处跳至第 2 日 04:40 覆盖黄昏→夜晚→黎明→白昼与 UI 开关），每阶段输出 `fps`、`frameMsAvg`、`frameMsP95`、`cpuFrameMsAvg/P95`、`renderMsAvg/P95`、`drawCalls`、`triangles`、`jsHeapMb`、`fpsConsistency{fps, impliedFpsFromAvgFrameMs, ratio}` 与 `idleRenderBreakdown` / `longRunTimeline` / `longRunHeapSummary`，写入 `docs/evidence/phase03d-perf-<label>.json` + 7 张截图；`scripts/probe-phase03d.mjs <label>` 是快速 Draw Calls 拆解探针；`scripts/perf-phase03c.mjs` 保留为历史脚本（`npm run perf:phase03c`）。无头 smoke 仅验证链路，历史 `phase03b-*` / `phase03c-*` 证据保持不覆盖。`npm run regression` 运行 `scripts/browser-phase03d-regression.mjs`（173 项，输出 `phase03d-reg-*`）。
 
 ### 5.3 资产管线预备（`game/assetPipeline.ts`、`game/environment.ts`）
 
@@ -168,7 +168,7 @@ src/
 - **水体**：镜池水面平面 + 自定义 shader（波纹、深浅色、边缘泡沫），水深由 `terrain.ts` 纯函数计算，涉水/深水阻挡与视觉一致。
 - **植被**：InstancedMesh 合批；草丛通过 `onBeforeCompile` 注入风摆；树/石带圆形碰撞（仅较大者）。
 - **建筑**：全部由 Three.js 基础几何体 + 程序化 Canvas 贴图/材质组成；星门 portal 为自定义 shader（uniform：`time`、`gatePower`、`innerColor`、`outerColor`；注意 `active` 是 GLSL 保留字，禁止改回）；信标与星门均有 `level/target` 阻尼状态与调试输出。
-- **生活场景程序化资产（03-B）**：资源节点（3 类共 7 个）与生活站点（工坊/休憩处）均为统一暮色风格的代码建模（几何 + 共享 PBR 材质 + 加性光晕 Sprite + 真实 `PointLight`）；每个节点/站点的静态网格由 `bakeStaticGroup` 按 `(material, castShadow, receiveShadow)` 合并为少量 Mesh（`BufferGeometryUtils.mergeGeometries`），仅保留火焰、炭火、星徽、发光精灵等需要动画的部分独立；未烘焙前无头起点画面 Draw Calls 为 1318，烘焙后降到 1046（同一视角），有头 1080p 各阶段帧率仍维持 217–240 fps。
+- **生活场景程序化资产（03-B）与通用静态合批（03-D）**：`src/game/renderBatch.ts` 的 `bakeStaticGroup(root, { directOnly, exclude, minBucket })` 是通用静态刚体合批工具：按 `material.uuid + castShadow + receiveShadow + 顶点属性布局` 分桶，用 `BufferGeometryUtils.mergeGeometries` 合并相对 root 变换后的几何体，自动跳过透明 / `depthWrite=false` / 非 NormalBlending / 非 Standard|Basic 材质 / `renderOrder≠0` / 负行列式 / `userData.noBake` 子树 / 带子节点 Mesh / InstancedMesh / SkinnedMesh / morph，合并失败保留原 Mesh。接入位置：`structures.ts`（亭 / 桥 / 观星台塔身 / 5 石灯 / 3 信标底座散石 / 星门石构金饰；水晶、轨道环、浑天仪、门环节点、符文盘、光柱等动态件标 `userData.noBake`）、`npcSystem.ts`（各 NPC 头 / 双臂 / 双腿枢轴内合批 + 静态躯干件）、`enemySystem.ts`（躯干件、头、双肩、双腿）、`character.ts`（静态躯干件、头、帽子、上臂、前臂、大腿、小腿、收鞘剑柄、手持剑、提灯）；资源节点（03-B）与生活站点同样走静态合批，仅保留火焰、炭火、星徽、发光精灵等动画件独立。结果：默认 idle 视角 Draw Calls 1166→811、阴影投射体 339→204、网格 551→387、几何体 543→379、可见三角面 339,506 不变（见 `docs/PERFORMANCE.md`）。
 - **后处理**：Bloom 参数经实测下调避免过曝；`renderer.info.autoReset=false` 以跨 pass 累加统计。
 - **光照**：太阳平行光（2048 阴影）+ 半球环境光 + 轮廓光；信标/星门/提灯（`character.ts` 新增随身 `PointLight`）/工坊炭炉/驿火点光随状态变化；灯油增益将提灯点光强度/距离由 0.9/4.6 提升至 13.5/12.5（阻尼过渡），驿火在休憩时亮度 ×1.35。
 
@@ -176,52 +176,78 @@ src/
 
 - 玩家胶囊以 2D 圆（半径 0.42）处理水平碰撞，高度由 `walkableHeightAt` 决定地面；上坡/台阶按 `STEP_HEIGHT=0.52` 平滑过渡，下坡按 `SNAP_DOWN=0.46` 吸附，超出则进入重力/跳跃。
 - 移动方向由相机 yaw 旋转输入向量；碰撞解算 2 次迭代并夹紧世界半径；涉水按水深限速，超过 `MAX_WADE_DEPTH=0.88` 禁止继续深入。
-- 体力：100 上限，疾行 17/s 消耗，停止后 12.5/s 恢复；耗尽进入 `exhausted`，需恢复阈值后解除。
+- 体力：上限为派生属性 `maxStamina`（基础 100，探索熟练度每级 +2，沉稳词缀 +6；经 `syncEquipmentStats()` → `player.setMaxStamina()` 同步），疾行 17/s 消耗，停止后 12.5/s 恢复；耗尽进入 `exhausted`，需恢复阈值后解除。
 - 相机：目标点在玩家 `+ (0, 1.48, 0) + right*0.56`，默认距离 4.35（2.8–6.4），pitch `[-0.2, 0.92]`（正值为相机升高俯视），yaw 右移减小；阻尼跟随；沿玩家→相机方向步进检测大型障碍并贴地抬高；`snap` 用于读档/传送后避免跨越。
 
-## 8. 状态与存档（v4）
+## 8. 状态与存档（v5）
 
-- `SaveGame`：`version: 4`、`savedAt`、`player{x,z,yaw}`、`camera{yaw,pitch}`、`progress{activatedBeacons,gateCompleted}`、`stats{playTime,distanceTraveled}`、`settings{soundEnabled}`、`combat{playerHp,maxHp,defeatedEnemies[],enemiesDefeated}`、`world{flags}`、`inventory{capacity,slots[{itemId,count}],equipment{charm}}`、`life{depletedNodes{nodeId:epochMs},lanternOilUntil,restCount,crafts,totalGathered}`、`worldTime{day,minuteOfDay,timeScale}`、`quests{ember,highland,night,flags,patrolSites}`、`npcs{talked{keeper,artisan,ranger}}`。
-- `parseSaveGame(raw)` 接受 v1/v2/v3/v4，其他版本/损坏结构返回 `null`；`migrateSaveGame(raw)` 返回 `{save, fromVersion}`：v1→v2 补齐战斗/world，v2→v3 补齐 inventory/life，v3→v4 补齐默认 `worldTime`（第 1 日 17:30、timeScale 0.8）、默认未接取任务与空 `npcs.talked`；随后统一清洗：HP 范围、去重限长击败 id、过滤非布尔 flags、pitch 夹取；背包经 `sanitizeInventory`；life 丢弃过期/未知耗尽节点并夹取灯油上限；worldTime day≥1 取整、minuteOfDay 取模规范、timeScale 夹取 0.05–10；quests 经 `sanitizeQuests` 修复非法阶段、断链后续任务、奖励标志与已完成夜巡巡查点；`npcs.talked` 仅保留已知 NPC ID 且计数非负取整。保存时 HP 最低写 1。
-- 写入：自动存档（新游戏进入、信标激活、星门完成、营地肃清、每 20 s、暂停、返回标题、开始旅程、采集完成、制作完成、物品使用/装备/丢弃、休憩完成、任务接取/交付/奖励） + 手动存档；`persistGame` 开头强制 `syncQuestWorld(true)` 以防任务投影落后。
-- 读取：启动时读取并校验后，hydrate 到 store（含 `inventory`、`life`、`worldTime`、`quests`、`npcs` 深拷贝），按装备派生属性并同步 `playerCombat.setMaxHp` 后 `setHp`，按 `worldTime` 重建天空/NPC 日程，恢复标题世界视觉、已击败敌人与资源节点耗尽态；点击继续时 `applySaveToGame` 恢复玩家位置/朝向、相机、体力、HP、击败列表、任务/时钟/NPC 对话计数并同步 HUD/舆图/背包/节点/任务追踪/NPC；损坏存档返回 `null`，标题安全回退为“开始新的旅程”。
-- IndexedDB 不可用或超时（1.8 s）时回退 localStorage；标题“继续”按钮由缓存有效存档决定。
+- `SaveGame`：`version: 5`、`savedAt`、`player{x,y,z,yaw}`、`camera{yaw,pitch}`、`progress{activatedBeacons,gateCompleted}`、`stats{playTime,distanceTraveled}`、`settings{soundEnabled}`、`combat{playerHp,maxHp,defeatedEnemies[],enemiesDefeated}`、`world{flags}`、`inventory{capacity,slots[{itemId,count}],equipment{weapon,charm}}`、`life{depletedNodes{nodeId:epochMs},lanternOilUntil,restCount,crafts,totalGathered}`、`worldTime{day,minuteOfDay,timeScale}`、`quests{ember,highland,night,flags,patrolSites}`、`npcs{talked{keeper,artisan,ranger}}`、`proficiency{tracks{exploration,combat,life}{xp,level},claimedEvents,daily{day,exploration,combat,life}}`。完整字段与清洗规则见 `docs/SAVE_SYSTEM.md`。
+- `parseSaveGame(raw, now)` 接受 v1/v2/v3/v4/v5，其他版本/损坏结构返回 `null`；所有版本走**同一条** `parseCommon(raw, now)` 管线：基础字段校验 → 先 `sanitizeWorldTime` 得到当天 `day` → 各切片 `sanitize*` 补齐默认值并清洗（v1→v2 补 combat/world；v2→v3 补 inventory/life；v3→v4 补 worldTime/quests/npcs；v4→v5 补 proficiency 与双槽 equipment、确定性词缀物品定义）。`migrateSaveGame(raw)` 返回 `{save, fromVersion}`；`createSaveGame` 始终写出 v5。
+- 清洗：HP 范围、击败 ID 去重限长、flags 仅布尔合法 key、pitch 夹取、位置夹取（x/z ∈ [-70,70]、y ∈ [-10,30]）；`sanitizeInventory` 拒绝未知物品、数量夹取堆叠上限、合并重复堆叠、装备槽位类型匹配校验；`sanitizeLife` 丢弃过期/未知节点并夹取重生与灯油时间戳；`sanitizeWorldTime` day≥1 取整、minuteOfDay 取模、timeScale 夹取；`sanitizeQuests` 修复非法阶段、断链后续任务、奖励标志与已完成夜巡巡查点；`sanitizeNpcs` 仅保留已知 NPC；`sanitizeProficiency(raw, day)` 对 XP 取整夹取 `[0, 1170]`、等级由 XP 重算、`claimedEvents` 过滤去重限 256、`daily` 计数夹取到上限，防原型链污染。
+- 写入：自动存档（新游戏进入、信标激活、地标/任务/营地/击杀/采集/制作触发成长后的持久化点、星门完成、营地肃清、每 20 s、暂停、返回标题、开始旅程、采集完成、制作完成、物品使用/装备/丢弃/卸下、休憩完成、任务接取/交付/奖励） + 手动存档；`persistGame` 开头强制 `syncQuestWorld(true)` 以防任务投影落后。
+- 读取：启动时读取并校验后，hydrate 到 store（含 `inventory`、`life`、`worldTime`、`quests`、`npcs`、`proficiency` 深拷贝）；`applySaveToGame` 顺序为先 `syncEquipmentStats()`（按基础 + 装备 + 熟练度派生 `maxHp` / `maxStamina`），再设置 `player.stamina = player.maxStamina`、`playerCombat.hp = clamp(save.combat.playerHp, 1, maxHp)`，然后恢复玩家位置/朝向、相机、击败列表、任务/时钟/NPC 对话计数并同步 HUD/舆图/背包/装备栏/体力/熟练度条/节点/任务追踪/NPC；损坏存档返回 `null`，标题安全回退为“开始新的旅程”。
+- `storage.ts`：IndexedDB（`everworld-save` / `saves` / `slot-1`）为主，失败或超时（1.8 s）回退 `localStorage`（`everworld-save-slot-1`）；写入 IndexedDB 成功时同步写镜像；清除时两端同时删除。
 
-## 9. 输入、UI 与音频
+## 9. 成长、装备与性能架构（Phase 03-D）
 
-- 输入模块把键盘/鼠标事件转为瞬态队列（跳跃、交互、暂停、视角增量、滚轮缩放、攻击/闪避、背包开关、F3）；`app.ts` 主键盘监听新增 `L` 打开任务札记、对话中 `E`/`Space`/`Enter` 逐句推进、overlay 栈顶层 `Esc` 优先关闭；所有面板打开时输入锁定、释放指针锁；`E` 队列在面板关闭瞬间清空避免误触采集/交谈。`clearTransient()` 清除攻击/闪避/交互队列，不清 F3。
-- UI 不直接访问游戏对象，只通过 `UIHooks` 与 `app.ts` 通信；03-B 已有 `onToggleInventory/.../onStationClose`，03-C 新增 `onDialogueAdvance/onDialogueChoice/onToggleQuestLog/onQuestLogClose` 等 hooks 与 `showDialogue/updateDialogue/hideDialogue`、`showQuestLog/updateQuestLog/hideQuestLog`、`updateQuestTracker`、`updateWorldClock`、`showPrompt` 交谈提示；新增 `#world-clock`、`#quest-tracker`、`#btn-hud-quest-log`、`#dialogue-screen`、`#quest-log-screen` 等 DOM（`index.html`/`style.css`），配色沿用旧金/石青/墨绿，不使用科技蓝模板；图标为内联 SVG。
-- 音频全部由 Web Audio 振荡器/滤波噪声/延迟节点合成，无外部音频文件；首次点击开始时 `resume()`；静音通过总增益与状态控制。战斗/生活音效沿用，03-C 新增夜晚环境音层随 `timeOfDay` 淡入。
+### 9.1 成长数据流（`src/game/proficiency.ts`）
 
-## 10. 验证策略
+- **模块定位**：`proficiency.ts` 为纯函数数据切片与配置表，与既有世界目标 `progression.ts`（信标/星门）并列职责分离；不建平行玩家属性系统。
+- **配置表（全部集中在 `proficiency.ts`）**：`PROFICIENCY_LEVEL_THRESHOLDS = [0, 50, 120, 210, 320, 450, 600, 770, 960, 1170]`、`PROFICIENCY_MAX_LEVEL = 10`、`PROFICIENCY_MAX_XP = 1170`；一次性事件表 `PROFICIENCY_ONCE_EVENTS`（`gate:completed`、`camp:cleared`、`quest:ember`、`quest:highland`、`quest:night` 以及前缀规则 `beacon:` / `landmark:` / `enemy:`）；重复事件表（`gather` / `craft` / `combat:repeat-kill`）；每日上限 `{exploration: 30, combat: 48, life: 60}`；每级加成与里程碑表（探索 体力+2/移速+0.02，战斗 攻+1/生命+2，生活 生命+2、Lv.4/7/10 防御+1）与采集倍率函数 `getGatherDurationMultiplier(level)`。
+- **核心 API**：`createInitialProficiency`、`cloneProficiency`、`awardProficiency(state, eventId, ...)`（纯函数，返回新状态 + 奖励结果；未知事件忽略；一次性事件记入 `claimedEvents` 幂等；重复事件受 `daily` 上限截断）、`sanitizeProficiency(raw, day)`、`getProficiencyViews(state)`（HUD 视图）、`getProficiencyModifiers(state)`（`Modifier[]` 供 `deriveAttributes`）。
+- **事件钩子（`app.ts`，全部绑定真实事件）**：信标激活 → `beacon:<id>`；星门完成 → `gate:completed`；5 Hz `syncLandmarks()` 发现地标 → `landmark:<id>`；任务交付成功 → `quest:<id>`；营地肃清 → `camp:cleared`；敌人首次击败 → `enemy:<id>`、重复击败 → `combat:repeat-kill`；采集完成 → `gather`；制作完成 → `craft`。采集读条时长乘以 `getGatherDurationMultiplier(level)`。
+- **统一派生**：`app.ts` 的 `getDerivedAttributes()` = `deriveAttributes(PLAYER_BASE_ATTRIBUTES, [...getEquipmentModifiers(inventory), ...getProficiencyModifiers(proficiency)])`；`syncEquipmentStats()` 是唯一同步点：刷新 `playerCombat.setMaxHp(attrs.maxHp, healDelta)`、`player.setMaxStamina(attrs.maxStamina, staminaDelta)` 并更新 HUD；升级 / 装备变化 / 读档均调用它。
+
+### 9.2 装备数据流（`src/game/items.ts`、`inventory.ts`）
+
+- `EquipmentSlot = 'weapon' | 'charm'`，`InventoryEquipment = Record<EquipmentSlot, string | null>`；`InventoryState{capacity, slots, equipment}`。
+- 物品定义：`baseModifiers: Modifier[]` + `affixIds: AffixId[]`（装备类）；`AFFIX_DEFINITIONS`（`keen` 锋锐 / `vital` 生息 / `warding` 守御 / `steadfast` 沉稳 / `swift` 轻灵）；`getItemModifiers(itemId)` = 基础 + 词缀求和；`describeModifiers()` 生成 `statsLabel` 并由单测校验一致性。
+- 装备函数：`equipFromSlot(inventory, slotIndex)`（校验物品类型与对应槽位，旧装备回包、满包拒绝）、`unequipSlot(inventory, slot)`、`sanitizeInventory(raw)`（类型-槽位匹配校验）、`describeEquipmentComparison(currentId, candidateId)`。
+- 战斗链路：玩家攻击（`handlePlayerAttackHit` → `enemySystem.applyPlayerHit`）与敌人对玩家伤害（`mitigateDamage`）全部读取 `getDerivedAttributes()`，不存在旁路计算。
+
+### 9.3 打包与性能架构
+
+- `vite.config.ts`：`build.rolldownOptions.output.codeSplitting.groups = [{ name: 'three-vendor', test: /node_modules[\\/]three/ }]`（Vite 8 / Rolldown），将 Three.js 引擎与应用代码拆为两块可并行下载、独立缓存。
+- 合批：见 §6「通用静态合批」；新增静态世界物件默认经 `bakeStaticGroup`，需独立动画/换材质/负缩放的部件通过 `userData.noBake = true` 或 `exclude` 排除。
+- 性能证据：`docs/evidence/phase03d-perf-baseline.json`（旧构建基线）、`phase03d-perf-after.json`（优化后最终构建）、`phase03d-perf-after-run2.json`（同构建复跑，用于量化运行间噪声）；`docs/PERFORMANCE.md` 记录口径、逐项优化、对比表与未优化项。GPU 帧时间与显存恒为 `null`（接口不可得）；fps 同构建运行间波动 15–30%，不据此宣称帧率提升。
+
+## 10. 输入、UI 与音频
+
+- 输入模块把键盘/鼠标事件转为瞬态队列（跳跃、交互、暂停、视角增量、滚轮缩放、攻击/闪避、背包开关、F3）；`app.ts` 主键盘监听包含 `L` 打开任务札记、对话中 `E`/`Space`/`Enter` 逐句推进、overlay 栈顶层 `Esc` 优先关闭；所有面板打开时输入锁定、释放指针锁；`E` 队列在面板关闭瞬间清空避免误触采集/交谈。`clearTransient()` 清除攻击/闪避/交互队列，不清 F3。
+- UI 不直接访问游戏对象，只通过 `UIHooks` 与 `app.ts` 通信；03-B/03-C 的 hooks 与面板保持，03-D 新增熟练度 HUD（`#proficiency-hud`、`.proficiency-row[data-track]`）、武器栏按钮 `#btn-weapon-slot`、物品详情词缀/对比/已装备状态、`#inventory-stats` 增加体力上限、升级 toast 与提示音；`showToast` 区分普通与 `good` 类反馈，E2E 扫描全部 `.toast.good`。
+- 音频全部由 Web Audio 振荡器/滤波噪声/延迟节点合成，无外部音频文件；首次点击开始时 `resume()`；静音通过总增益与状态控制。战斗/生活/夜间环境音层沿用，03-D 增加熟练度升级提示音。
+
+## 11. 验证策略
 
 | 层级 | 工具 | 当前状态 |
 | --- | --- | --- |
-| 静态检查 | ESLint | 已接入且通过 |
-| 类型检查 | `tsc --noEmit` | 已接入且通过 |
-| 单元测试 | Vitest | 142 个测试通过（14 文件；03-C 新增 71 项：worldTime 10 / timeOfDay 9 / overlay 5 / npcData 9 / dialogue 12 / quests 20 / save +6） |
-| 生产构建 | Vite build | 通过（单 chunk 838.12 kB / gzip 230.36 kB） |
-| 无头浏览器端到端 | Playwright Core + Edge | `phase03c-e2e` **73/73** 通过；历史回归 `phase03c-regression` **173/173** 通过；截图 + JSON 证据 `phase03c-smoke.json`、`phase03c-regression.json`（保留 03-B 及更早证据） |
-| 有头性能采样 | Playwright Core + 可见 Edge 1920×1080 | `npm run perf` 通过；`phase03c-perf-headed.json`（6 阶段，含 worldSimulation 与 30 s 跨时段 longRun）；GPU timer/显存为 `null` |
-| 远程 CI | GitHub Actions | 结论见 `TEST_REPORT.md` §7 |
-| 部署验证 | GitHub Pages + 在线打开 | 未开始 |
+| 静态检查 | ESLint | 已接入且通过（0 错误） |
+| 类型检查 | `tsc --noEmit` | 已接入且通过（0 错误） |
+| 单元测试 | Vitest | **18 文件 / 186 测试**通过（03-C 为 14 / 142；新增 `proficiency` 15、`equipment` 16、`renderBatch` 4、`player` 4，`save` 16→21） |
+| 生产构建 | Vite build | 通过（2 JS chunk：`three-vendor` 594.90 kB + 应用 263.25 kB；CSS 34.68 kB；仅 >500 kB 提示） |
+| 无头浏览器端到端 | Playwright Core + Edge | `scripts/browser-phase03d-e2e.mjs` **88/88** 通过（1600×900）；历史回归 `scripts/browser-phase03d-regression.mjs` **173/173** 通过（1440×900）；证据 `docs/evidence/phase03d-e2e.json`、`phase03d-regression.json` 与 12 + 43 张截图（保留 03-C 及更早证据） |
+| 有头性能采样 | Playwright Core + 可见 Edge 1920×1080 | `scripts/perf-phase03d.mjs` 通过；`phase03d-perf-baseline/after/after-run2.json`（7 阶段 + 62 s 长跑）；GPU timer/显存为 `null` |
+| 远程 CI | GitHub Actions | 结论见 `TEST_REPORT.md` §7 与 `PHASE_03D_REPORT.md` §8 |
+| 部署验证 | GitHub Pages + 在线打开 | 未开始（`PHASE_04_PLAN.md` 04-0 候选） |
 
-`npm run verify` / `npm run ci` 是本地质量门；`npm run smoke` 为 Phase 03-C 无头功能浏览器门；`npm run regression` 为历史回归门；`npm run perf` 为有头性能采样门。任一失败不得声称 `VERIFIED`。
+`npm run verify` / `npm run ci` 是本地质量门；`npm run smoke` 为 Phase 03-D 无头功能浏览器门；`npm run regression` 为历史回归门；`npm run perf` 为有头性能采样门。任一失败不得声称 `VERIFIED`。
 
-## 11. 技术风险与应对
+## 12. 技术风险与应对
 
 | 风险 | 影响 | 应对 |
 | --- | --- | --- |
-| 内容与系统过度扩张 | 首发长期不可玩 | 以垂直切片为闸门；Phase 03 按 03-A/B/C/D 子阶段拆分，不扩图，先打通玩法闭环 |
-| 程序化美术接近写实上限 | 不达质量目标 D | 03-A 已建立 GLB/DRACO/AnimationMixer 适配器与 PMREM 环境光；03-B 起按 `docs/GRAPHICS_PIPELINE_RESEARCH.md` P1–P4 接入原创/合规高品质资产并保留回退 |
-| 单 chunk 838.12 kB（gzip 230.36 kB） | 首屏等待、内存 | 03-D 做代码拆分/按需初始化并复测冷启动；03-C 实测 `sceneLoadMs` 约 2.07 s（较 03-B 的 2.65 s 回落，仍需继续观察） |
-| 昼夜/夜间照明与 NPC 让 Draw Calls 上升 | 帧率预算 | 有头 1080p 各阶段 221–240 fps、frame p95 4.3 ms；但 `idleOverview` calls 约 1180（新灯柱/石灯/NPC 与默认视角），列 03-D 用实例化/合批/剔除继续压降；longRun 30 s 跨夜→黎明→白昼 heap 20.1–33.1 MB 锯齿波动、无单调增长 |
-| 场景静态路网/生活实体增加 Draw Calls | 帧率预算 | 03-B 已用 `bakeStaticGroup` 将节点/站点静态网格按材质/阴影分桶合并；有头 1080p 各阶段 217–240 fps、frame p95 4.3 ms；后续新增世界物件沿用合批/实例化 |
-| 制作/采集/装备多入口引发重复结算或复制 | 破坏经济与存档 | 规则函数纯逻辑 + 单例进行中状态 + 完成时重验；单测覆盖重复点击/满包/缺料/异常存档，E2E 真实连点与刷新验证 |
-| 敌人 AI 时序导致手感或测试不确定 | 体验与回归稳定性 | `resetAll` 重置全部 AI 计时；有头/无头实测；后续 03-B/03-C 复用状态机时补状态机单测 |
-| 浏览器性能/内存限制 | 掉帧、崩溃 | 持续真实监控；1080p 60 FPS 预算与阈值见研究文档；长时 Heap 采样；实例化/LOD 列入优化 |
-| GPU 帧时间/显存接口不可用 | 指标缺失 | 明确标记 `null` 与原因，不以估算替代；如需更底层 GPU 指标需系统级工具另立专项 |
-| 无头测试与真实体验差异 | 自动化全绿但手感不佳 | 无头只做功能与回归；性能只用有头 `npm run perf`；手感/美术/乐趣仍以用户真实试玩反馈为准 |
+| 内容与系统过度扩张 | 首发长期不可玩 | 以垂直切片为闸门；Phase 03 按 03-A/B/C/D 子阶段拆分，不扩图，先打通玩法闭环；Phase 04 建议先做单个小区域验证扩展管线 |
+| 程序化美术接近写实上限 | 不达质量目标 D | 03-A 已建立 GLB/DRACO/AnimationMixer 适配器与 PMREM 环境光；按 `docs/GRAPHICS_PIPELINE_RESEARCH.md` P1–P4 接入原创/合规高品质资产并保留回退 |
+| JS 首屏加载 | 首屏等待 | 已拆 vendor/app 两块；`sceneLoadMs` 约 3.7–4.1 s（着色器编译与合成器首帧为主），Phase 04 候选做分段计时/进度条/延后初始化/画质档位 |
+| 帧率测量噪声 | 无法证明帧时间收益 | 同构建运行间 fps 波动 15–30%（240 Hz vsync 量化 + 外负载）；以确定性结构指标（Draw Calls 1166→811、阴影投射体 339→204、三角面不变）为证据，不虚报帧率；后续固定电源多轮取中位数 |
+| 成长/装备数值破坏战斗平衡 | 玩法失衡 | 全部数值集中配置表；单测 + E2E 真实伤害采样（非暴击下限对比）；数值保守起步，待人工试玩调参 |
+| 成长奖励被重复领取 | 存档/数值被刷 | 稳定事件 ID 一次性 `claimedEvents` 幂等 + 重复事件每日上限 + 纯函数 `awardProficiency` + `sanitizeProficiency` 清洗 |
+| 装备显示与伤害不一致 | 玩家不信任 | 所有加成经 `getDerivedAttributes()` 单一链路进入玩家攻击/敌伤/面板；E2E 真实 `J` 轻击 HP 降幅验证 |
+| 存档迁移破坏旧档 | 玩家存档丢失 | v1–v5 共用 `parseCommon + sanitize*` 管线；单测 21 项 + E2E 注入 v1/v3/v4 迁移、篡改 v5 清洗、损坏拒绝 |
+| 合批破坏动画/画面 | 动态部件错位 | 合批跳过带子节点/透明/特殊材质/负行列式；动态件 `noBake`；`renderBatch.test.ts` 4 项；截图对比一致性 |
+| 浏览器性能/内存限制 | 掉帧、崩溃 | 持续真实监控；62 s 长跑 Heap 锯齿无增长；后续延长至 ≥3 分钟并带真实低端设备 |
+| GPU 帧时间/显存接口不可用 | 指标缺失 | 明确标记 `null` 与原因，不以估算替代 |
+| 无头测试与真实体验差异 | 自动化全绿但手感不佳 | 无头只做功能与回归；性能只用有头 `npm run perf`；手感/美术/乐趣仍以用户真实试玩反馈为准（KI-27） |
 | CI 环境无本机 Edge | 远程 CI 只能跑逻辑与构建 | CI 只跑 lint/typecheck/test/build；浏览器端到端与 perf 保留本地脚本 |
-| 指针锁/Esc/鼠标右键浏览器差异 | 暂停/攻击体验不一致 | 已提供 J/K/F 键盘等价键位与拖拽回退；03-D/Phase 06 做跨浏览器矩阵 |
+| 指针锁/Esc/鼠标右键浏览器差异 | 暂停/攻击体验不一致 | 已提供 J/K/F 键盘等价键位与拖拽回退；Phase 04/06 做跨浏览器矩阵 |
 | GitHub 不可用/权限不足 | 无法保存或发布 | 本地 Git 始终完整；远程失败明确报告不伪装成功 |

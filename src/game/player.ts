@@ -34,6 +34,7 @@ export interface PlayerController {
   moving: boolean;
   wading: boolean;
   stamina: number;
+  maxStamina: number;
   exhausted: boolean;
   distanceTraveled: number;
   update(
@@ -46,6 +47,8 @@ export interface PlayerController {
     override?: PlayerMoveOverride,
   ): void;
   spendStamina(amount: number): boolean;
+  /** Phase 03-D: stamina ceiling follows derived attributes (growth/equipment). */
+  setMaxStamina(value: number, grantDelta?: boolean): void;
   teleport(x: number, z: number, yaw?: number): void;
   placeAt(x: number, z: number, yaw: number): void;
   getMotionState(): CharacterMotionState;
@@ -65,6 +68,7 @@ export function createPlayer(startX: number, startZ: number, startYaw: number): 
     moving: false,
     wading: false,
     stamina: STAMINA_MAX,
+    maxStamina: STAMINA_MAX,
     exhausted: false,
     distanceTraveled: 0,
 
@@ -215,7 +219,7 @@ export function createPlayer(startX: number, startZ: number, startYaw: number): 
       if (controller.sprinting) {
         controller.stamina = Math.max(0, controller.stamina - 17 * safeDt);
       } else {
-        controller.stamina = Math.min(STAMINA_MAX, controller.stamina + 12.5 * safeDt);
+        controller.stamina = Math.min(controller.maxStamina, controller.stamina + 12.5 * safeDt);
       }
       if (controller.stamina <= 0.2) controller.exhausted = true;
       if (controller.exhausted && controller.stamina >= 26) controller.exhausted = false;
@@ -233,6 +237,17 @@ export function createPlayer(startX: number, startZ: number, startYaw: number): 
       controller.stamina = Math.max(0, controller.stamina - amount);
       if (controller.stamina <= 0.2) controller.exhausted = true;
       return true;
+    },
+
+    setMaxStamina(value, grantDelta = true) {
+      const next = Number.isFinite(value) ? Math.max(1, value) : STAMINA_MAX;
+      const previous = controller.maxStamina;
+      controller.maxStamina = next;
+      if (grantDelta && next > previous) {
+        controller.stamina = Math.min(next, controller.stamina + (next - previous));
+      } else {
+        controller.stamina = Math.min(next, controller.stamina);
+      }
     },
 
     teleport(x, z, yaw) {
