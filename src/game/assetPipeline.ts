@@ -87,6 +87,14 @@ export const ASSET_MANIFEST: AssetManifest = {
       license: 'Original work — Project Everworld (author-owned); generated in-repo, no third-party content.',
       notes: 'Phase 06-B rigged Watchkeeper 岑岚 NPC with Idle/Walk/Talk/Turn/Rest clips; procedural keeper stays as fallback.',
     },
+    {
+      id: 'enemy.mire-marauder.rigged',
+      slot: 'enemy',
+      kind: 'gltf',
+      url: 'assets/models/mire-marauder.glb',
+      license: 'Original work — Project Everworld (author-owned); generated in-repo, no third-party content.',
+      notes: 'Phase 06-C rigged 沉星渡湿地游荡者 (mire-marauder) with 8 clips; procedural marauder stays as fallback.',
+    },
   ],
 };
 
