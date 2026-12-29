@@ -349,5 +349,28 @@ describe('save data codec', () => {
     expect(migrated!.save.life.restCount).toBe(4);
     expect(migrated!.save.life.depletedNodes['herb-1']).toBe(now + 10_000);
     expect(migrated!.save.worldTime).toEqual({ day: 1, minuteOfDay: 1050, timeScale: 0.8 });
+    expect(migrated!.save.npcs).toEqual({ talked: {} });
+  });
+
+  it('sanitizes v4 NPC talk state: keeps known ids, drops unknown/negative/fractional garbage', () => {
+    const parsed = parseSaveGame({
+      version: 4,
+      savedAt: '2026-12-29T05:00:00.000Z',
+      player: { x: 0, y: 2, z: 35, yaw: 0 },
+      camera: { yaw: 0, pitch: 0.2 },
+      progress: createInitialProgress(),
+      stats: { playTime: 1, distanceTraveled: 2 },
+      settings: { soundEnabled: true },
+      npcs: {
+        talked: {
+          keeper: 3.9,
+          artisan: -2,
+          ranger: 'many',
+          stranger: 99,
+        },
+      },
+    });
+    expect(parsed).not.toBeNull();
+    expect(parsed!.npcs.talked).toEqual({ keeper: 3 });
   });
 });

@@ -1,0 +1,359 @@
+import type { NpcId } from './npcData';
+import type { TimePhase } from './worldTime';
+import { TIME_PHASE_LABELS } from './worldTime';
+
+export type QuestDialogueStatus = 'not-started' | 'active' | 'completed';
+
+export interface DialogueQuestSummary {
+  status: QuestDialogueStatus;
+  step: string;
+}
+
+export interface DialogueContext {
+  phase: TimePhase;
+  ember: DialogueQuestSummary;
+  highland: DialogueQuestSummary;
+  night: DialogueQuestSummary;
+  hasLampOil: boolean;
+  lanternActive: boolean;
+  campCleared: boolean;
+  patrolVisited: number;
+}
+
+export type DialogueAction =
+  | 'accept-quest-ember'
+  | 'accept-quest-highland'
+  | 'accept-quest-night'
+  | 'turnin-quest-highland'
+  | 'turnin-quest-night';
+
+export interface DialogueChoice {
+  label: string;
+  next?: string;
+  action?: DialogueAction;
+}
+
+export interface DialogueNode {
+  id: string;
+  speaker?: string;
+  lines: string[];
+  next?: string;
+  action?: DialogueAction;
+  choices?: DialogueChoice[];
+}
+
+export interface DialogueTree {
+  id: string;
+  npcId: NpcId;
+  start: string;
+  nodes: Record<string, DialogueNode>;
+}
+
+export interface DialogueState {
+  treeId: string;
+  nodeId: string;
+  lineIndex: number;
+}
+
+export interface DialogueStepResult {
+  state: DialogueState;
+  action: DialogueAction | null;
+  done: boolean;
+}
+
+function makeTree(npcId: NpcId, start: string, nodes: DialogueNode[]): DialogueTree {
+  const map: Record<string, DialogueNode> = {};
+  for (const node of nodes) map[node.id] = node;
+  return { id: `${npcId}:${start}`, npcId, start, nodes: map };
+}
+
+function buildKeeperTree(ctx: DialogueContext): DialogueTree {
+  const bye: DialogueNode = { id: 'bye', lines: ['愿星火照亮你的路。'] };
+  const nodes: DialogueNode[] = [bye];
+
+  if (ctx.ember.status === 'not-started') {
+    nodes.push(
+      {
+        id: 'start',
+        lines: [
+          '你是新来的旅人吧。星岚驿的驿火快到换焰的时候了。',
+          '火盆缺一缕灯油。若你愿意，去采两株星辉草和一段沉霜木，在星岚工坊熬一瓶灯油回来。',
+        ],
+        choices: [
+          { label: '接下委托 · 驿火重燃', action: 'accept-quest-ember', next: 'ember-accepted' },
+          { label: '我先四处看看', next: 'bye' },
+        ],
+      },
+      {
+        id: 'ember-accepted',
+        lines: ['工坊就在广场西侧。星辉草长在东径与南坡，沉霜木在南侧林缘。', '材料备齐后，到工坊前按 E 就能开炉。'],
+      },
+    );
+    return makeTree('keeper', 'start', nodes);
+  }
+
+  if (ctx.ember.status === 'active') {
+    if (ctx.ember.step === 'collect') {
+      nodes.push({
+        id: 'start',
+        lines: ['驿火还等着灯油。去采集两株星辉草和一段沉霜木——东径、南坡和林缘都能找到。'],
+        choices: [{ label: '我这就去采集', next: 'bye' }],
+      });
+    } else if (ctx.ember.step === 'craft') {
+      nodes.push({
+        id: 'start',
+        lines: ['材料齐了？把星辉草和沉霜木带到星岚工坊，按旧方熬成灯油。'],
+        choices: [{ label: '去工坊熬油', next: 'bye' }],
+      });
+    } else {
+      nodes.push({
+        id: 'start',
+        lines: ['灯油已经熬好了？驿火就在广场东南侧，把灯油倒进火盆，火会自己认回来。'],
+        choices: [{ label: '去驿火交付', next: 'bye' }],
+      });
+    }
+    return makeTree('keeper', 'start', nodes);
+  }
+
+  // Ember quest completed -> offer / track highland clearing.
+  if (ctx.highland.status === 'not-started') {
+    nodes.push(
+      {
+        id: 'start',
+        lines: [
+          '驿火重新亮起来了，多谢你。',
+          ctx.campCleared
+            ? '西南星风营地的游荡者似乎已经被清掉了？正好，替我去看一趟，把这事记进驿簿。'
+            : '还有一件事：西南高地的星风营地最近有星蚀游荡者盘踞。去营地肃清它们，再回来告诉我。',
+        ],
+        choices: [
+          { label: '接下委托 · 高地驱扰', action: 'accept-quest-highland', next: 'highland-accepted' },
+          { label: '稍后再说', next: 'bye' },
+        ],
+      },
+      {
+        id: 'highland-accepted',
+        lines: [
+          ctx.campCleared
+            ? '营地已经安静了？那就回去核对一下，再向我复命。'
+            : '营地在地图西南方。它们会在靠近时先发现你，别被围住。',
+        ],
+      },
+    );
+    return makeTree('keeper', 'start', nodes);
+  }
+
+  if (ctx.highland.status === 'active') {
+    if (ctx.highland.step === 'return' || ctx.campCleared) {
+      nodes.push({
+        id: 'start',
+        lines: ['你回来了。星风营地那边，情形如何？'],
+        choices: [
+          { label: '复命 · 星风营地已肃清', action: 'turnin-quest-highland', next: 'highland-thanks' },
+          { label: '稍后再说', next: 'bye' },
+        ],
+      });
+      nodes.push({
+        id: 'highland-thanks',
+        lines: ['营地的风安静了。这枚护符和两瓶药剂你收好，路上用得着。'],
+      });
+    } else {
+      nodes.push({
+        id: 'start',
+        lines: ['星风营地在西南高地，沿着旧路向火光外走。小心那些游荡者，也别让它们围住你。'],
+        choices: [{ label: '我记住了', next: 'bye' }],
+      });
+    }
+    return makeTree('keeper', 'start', nodes);
+  }
+
+  nodes.push({
+    id: 'start',
+    lines: ['驿火与星岚驿都记着你的名字，旅人。愿星火常明。', '入夜后星道会有雾，提灯要早些点亮。'],
+    choices: [{ label: '告辞', next: 'bye' }],
+  });
+  return makeTree('keeper', 'start', nodes);
+}
+
+function buildArtisanTree(ctx: DialogueContext): DialogueTree {
+  const nodes: DialogueNode[] = [];
+  const bye: DialogueNode = { id: 'bye', lines: ['炉火还温着，随时来用。'] };
+  nodes.push(bye);
+  let intro = ['工坊的炉火不熄。只要材料够，药剂、灯油和护符都能做。', '需要方子的话，问我一声。'];
+  if (ctx.ember.status === 'active' && ctx.ember.step === 'collect') {
+    intro = ['要熬灯油？星辉草两株、沉霜木一段。东径的草最亮，南林边缘的木最沉。'];
+  } else if (ctx.ember.status === 'active' && ctx.ember.step === 'craft' && !ctx.hasLampOil) {
+    intro = ['材料带齐了就来工作台前按 E。星辉草先下，沉霜木最后压香。'];
+  } else if (ctx.hasLampOil) {
+    intro = ['灯油熬出来了？闻着有星辉草的味道。快送去驿火吧，别让火盆等凉了。'];
+  }
+  nodes.push(
+    {
+      id: 'start',
+      lines: intro,
+      choices: [
+        { label: '询问配方', next: 'recipes' },
+        { label: '只是看看', next: 'bye' },
+      ],
+    },
+    {
+      id: 'recipes',
+      lines: [
+        '基础恢复药剂：星辉草 ×2、星铁矿 ×1。',
+        '灯油：星辉草 ×2、沉霜木 ×1。',
+        '基础护符：星铁矿 ×2、沉霜木 ×2、灯油 ×1。',
+      ],
+      next: 'bye',
+    },
+  );
+  return makeTree('artisan', 'start', nodes);
+}
+
+function buildRangerTree(ctx: DialogueContext): DialogueTree {
+  const nodes: DialogueNode[] = [];
+  const bye: DialogueNode = { id: 'bye', lines: ['夜路当心。'] };
+  nodes.push(bye);
+  const phaseLabel = TIME_PHASE_LABELS[ctx.phase];
+
+  if (ctx.night.status === 'not-started') {
+    nodes.push(
+      {
+        id: 'start',
+        lines: [
+          `现在是${phaseLabel}。入夜之后，星道上会有雾里的游魂，我一个人巡不过来。`,
+          '若你愿意，点亮提灯，入夜后走完东林口、星道中段、镜池岔口三处。',
+        ],
+        choices: [
+          { label: '接下委托 · 夜巡星岚', action: 'accept-quest-night', next: 'night-accepted' },
+          { label: '我还没准备好', next: 'bye' },
+        ],
+      },
+      {
+        id: 'night-accepted',
+        lines: [
+          '驿站东南的休憩处可以歇到入夜，也能恢复体力。灯油在工坊里熬。',
+          '入夜后带着亮着的提灯来找我，我会告诉你巡查的路线。',
+        ],
+      },
+    );
+    return makeTree('ranger', 'start', nodes);
+  }
+
+  if (ctx.night.status === 'active') {
+    if (ctx.night.step === 'return') {
+      nodes.push(
+        {
+          id: 'start',
+          lines: ['三处灯火都还亮着吧？辛苦了，夜里的星道会记得你。'],
+          choices: [
+            { label: '复命 · 夜巡完成', action: 'turnin-quest-night', next: 'night-thanks' },
+            { label: '稍后再说', next: 'bye' },
+          ],
+        },
+        {
+          id: 'night-thanks',
+          lines: ['这是备用的灯油和一瓶药剂。夜还长，路上小心。'],
+        },
+      );
+    } else if (ctx.night.step === 'patrol') {
+      const remaining = Math.max(0, 3 - ctx.patrolVisited);
+      nodes.push({
+        id: 'start',
+        lines: [
+          ctx.phase === 'night'
+            ? ctx.lanternActive
+              ? `提灯还亮着。${remaining > 0 ? `还有 ${remaining} 处没巡完，顺着星道走。` : '三处都巡过了，回来交差吧。'}`
+              : '入夜了，可你的提灯没亮。喝一瓶灯油再来。'
+            : '天亮了，雾里的东西都散了。等入夜再接着巡吧。',
+        ],
+        choices: [{ label: '继续夜巡', next: 'bye' }],
+      });
+    } else {
+      nodes.push({
+        id: 'start',
+        lines: [
+          ctx.phase === 'night'
+            ? ctx.lanternActive
+              ? '灯亮着，正好。东林口、星道中段、镜池岔口，走完三处再回来。'
+              : '还差一步：喝一瓶灯油点亮提灯，巡夜色才作数。'
+            : `现在是${phaseLabel}。先去驿火休憩处歇到入夜，再把提灯点亮。`,
+        ],
+        choices: [{ label: '我明白了', next: 'bye' }],
+      });
+    }
+    return makeTree('ranger', 'start', nodes);
+  }
+
+  nodes.push({
+    id: 'start',
+    lines: ['三处夜巡都记在星图上了。改日要再走夜路，尽管来寻我。'],
+    choices: [{ label: '告辞', next: 'bye' }],
+  });
+  return makeTree('ranger', 'start', nodes);
+}
+
+export function buildDialogueTree(npcId: NpcId, ctx: DialogueContext): DialogueTree {
+  if (npcId === 'keeper') return buildKeeperTree(ctx);
+  if (npcId === 'artisan') return buildArtisanTree(ctx);
+  return buildRangerTree(ctx);
+}
+
+export function createDialogueSession(tree: DialogueTree, startNodeId?: string): DialogueState {
+  const nodeId = startNodeId && tree.nodes[startNodeId] ? startNodeId : tree.start;
+  return { treeId: tree.id, nodeId, lineIndex: 0 };
+}
+
+export function getDialogueNode(tree: DialogueTree, state: DialogueState): DialogueNode {
+  return tree.nodes[state.nodeId] ?? tree.nodes[tree.start]!;
+}
+
+export function getCurrentDialogueLine(tree: DialogueTree, state: DialogueState): string {
+  const node = getDialogueNode(tree, state);
+  return node.lines[Math.min(node.lines.length - 1, Math.max(0, state.lineIndex))] ?? '';
+}
+
+export function isAtLastDialogueLine(tree: DialogueTree, state: DialogueState): boolean {
+  const node = getDialogueNode(tree, state);
+  return state.lineIndex >= node.lines.length - 1;
+}
+
+export function getVisibleDialogueChoices(tree: DialogueTree, state: DialogueState): DialogueChoice[] {
+  const node = getDialogueNode(tree, state);
+  return isAtLastDialogueLine(tree, state) ? node.choices ?? [] : [];
+}
+
+/**
+ * Advance one line. At the end of a node: node.action fires once; if `next`
+ * exists the session moves on, otherwise `done` closes the dialogue. Nodes with
+ * choices wait for chooseDialogueOption instead of auto-finishing.
+ */
+export function advanceDialogue(tree: DialogueTree, state: DialogueState): DialogueStepResult {
+  const node = getDialogueNode(tree, state);
+  if (state.lineIndex < node.lines.length - 1) {
+    return { state: { ...state, lineIndex: state.lineIndex + 1 }, action: null, done: false };
+  }
+  if (node.choices && node.choices.length > 0) {
+    return { state, action: null, done: false };
+  }
+  const action = node.action ?? null;
+  if (node.next && tree.nodes[node.next]) {
+    return { state: { ...state, nodeId: node.next, lineIndex: 0 }, action, done: false };
+  }
+  return { state, action, done: true };
+}
+
+export function chooseDialogueOption(
+  tree: DialogueTree,
+  state: DialogueState,
+  choiceIndex: number,
+): DialogueStepResult {
+  const node = getDialogueNode(tree, state);
+  if (!isAtLastDialogueLine(tree, state)) return { state, action: null, done: false };
+  const choice = node.choices?.[choiceIndex];
+  if (!choice) return { state, action: null, done: false };
+  const action = choice.action ?? null;
+  if (choice.next && tree.nodes[choice.next]) {
+    return { state: { ...state, nodeId: choice.next, lineIndex: 0 }, action, done: false };
+  }
+  return { state, action, done: true };
+}

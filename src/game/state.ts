@@ -6,9 +6,11 @@ import { cloneInventory, createInventory, type InventoryState } from './inventor
 import {
   createSaveGame,
   createInitialLife,
+  createInitialNpcs,
   type SaveCombat,
   type SaveGame,
   type SaveLife,
+  type SaveNpcs,
   type SaveWorld,
 } from './save';
 import { createInitialWorldTime, type WorldTimeState } from './worldTime';
@@ -33,6 +35,7 @@ export interface GameState {
   inventory: InventoryState;
   life: SaveLife;
   worldTime: WorldTimeState;
+  npcs: SaveNpcs;
 }
 
 export function createInitialGameState(): GameState {
@@ -51,6 +54,7 @@ export function createInitialGameState(): GameState {
     inventory: createInventory(),
     life: createInitialLife(),
     worldTime: createInitialWorldTime(),
+    npcs: createInitialNpcs(),
   };
 }
 
@@ -75,6 +79,7 @@ export function createGameStateStore(initial?: SaveGame | null): Store<GameState
     inventory: cloneInventory(initial.inventory),
     life: { ...initial.life, depletedNodes: { ...initial.life.depletedNodes } },
     worldTime: { ...initial.worldTime },
+    npcs: { talked: { ...initial.npcs.talked } },
   });
 }
 
@@ -94,6 +99,7 @@ export function saveFromState(state: GameState, input: {
     inventory: state.inventory,
     life: state.life,
     worldTime: state.worldTime,
+    npcs: state.npcs,
     savedAt: input.savedAt,
   });
 }

@@ -21,6 +21,15 @@ import {
   normalizeMinuteOfDay,
   type WorldTimeState,
 } from './worldTime';
+import { NPC_IDS } from './npcData';
+
+export interface SaveNpcs {
+  talked: Record<string, number>;
+}
+
+export function createInitialNpcs(): SaveNpcs {
+  return { talked: {} };
+}
 
 export const SAVE_VERSION = 4;
 export const SAVE_KEY = 'slot-1';
@@ -75,6 +84,7 @@ export interface SaveGame {
   inventory: InventoryState;
   life: SaveLife;
   worldTime: WorldTimeState;
+  npcs: SaveNpcs;
 }
 
 const isFiniteNumber = (value: unknown): value is number =>
@@ -168,6 +178,20 @@ function sanitizeLife(value: unknown, now: number): SaveLife {
   return result;
 }
 
+function sanitizeNpcs(value: unknown): SaveNpcs {
+  const result: SaveNpcs = { talked: {} };
+  if (!value || typeof value !== 'object') return result;
+  const rawTalked = (value as Record<string, unknown>).talked;
+  if (!rawTalked || typeof rawTalked !== 'object') return result;
+  for (const id of NPC_IDS) {
+    const count = (rawTalked as Record<string, unknown>)[id];
+    if (isFiniteNumber(count) && count > 0) {
+      result.talked[id] = clamp(Math.floor(count), 0, 1_000_000);
+    }
+  }
+  return result;
+}
+
 function sanitizeWorldTime(value: unknown): WorldTimeState {
   const defaults = createInitialWorldTime();
   if (!value || typeof value !== 'object') return defaults;
@@ -193,6 +217,7 @@ export function createSaveGame(input: {
   inventory?: InventoryState;
   life?: SaveLife;
   worldTime?: WorldTimeState;
+  npcs?: SaveNpcs;
   savedAt?: string;
 }): SaveGame {
   return {
@@ -220,6 +245,9 @@ export function createSaveGame(input: {
       ? { ...input.life, depletedNodes: { ...input.life.depletedNodes } }
       : createInitialLife(),
     worldTime: input.worldTime ? { ...input.worldTime } : createInitialWorldTime(),
+    npcs: input.npcs
+      ? { talked: { ...input.npcs.talked } }
+      : createInitialNpcs(),
   };
 }
 
@@ -277,6 +305,7 @@ function parseCommon(raw: Record<string, unknown>, now: number): SaveGame | null
     inventory: sanitizeInventory(raw.inventory),
     life: sanitizeLife(raw.life, now),
     worldTime: sanitizeWorldTime(raw.worldTime),
+    npcs: sanitizeNpcs(raw.npcs),
   };
 }
 

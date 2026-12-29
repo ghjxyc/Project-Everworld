@@ -1,0 +1,477 @@
+import * as THREE from 'three';
+import { clamp, damp } from '../core/math';
+import type { Collider } from '../core/collision';
+import type { EcsWorld } from '../core/ecs';
+import { terrainHeightAt } from './terrain';
+import {
+  NPC_DEFINITIONS,
+  NPC_BY_ID,
+  getNpcPose,
+  type NpcActivity,
+  type NpcDefinition,
+  type NpcId,
+} from './npcData';
+import type { TimePhase } from './worldTime';
+
+export interface NpcSnapshot {
+  id: NpcId;
+  name: string;
+  role: string;
+  epithet: string;
+  x: number;
+  z: number;
+  yaw: number;
+  activity: NpcActivity;
+  activityLabel: string;
+  phase: TimePhase;
+  moving: boolean;
+  interactRadius: number;
+  entityId: number;
+}
+
+export interface NpcSystem {
+  update(
+    dt: number,
+    minuteOfDay: number,
+    playerX: number,
+    playerZ: number,
+    nightFactor: number,
+    simulationActive: boolean,
+  ): void;
+  snapToSchedule(minuteOfDay: number): void;
+  setTalkingNpc(id: NpcId | null): void;
+  getNpcs(): NpcSnapshot[];
+  getNpc(id: NpcId): NpcSnapshot | null;
+  getNearest(playerX: number, playerZ: number): NpcSnapshot | null;
+  getColliders(): Collider[];
+  getEcsEntityIds(): number[];
+}
+
+interface NpcRuntime {
+  def: NpcDefinition;
+  entityId: number;
+  root: THREE.Group;
+  rig: THREE.Group;
+  leftLeg: THREE.Group;
+  rightLeg: THREE.Group;
+  leftArm: THREE.Group;
+  rightArm: THREE.Group;
+  head: THREE.Group;
+  lanternMaterial: THREE.MeshStandardMaterial | null;
+  accentMaterial: THREE.MeshStandardMaterial;
+  collider: Collider & { kind: 'circle' };
+  x: number;
+  z: number;
+  yaw: number;
+  targetX: number;
+  targetZ: number;
+  activity: NpcActivity;
+  activityLabel: string;
+  phase: TimePhase;
+  moving: boolean;
+  walkPhase: number;
+  idlePhase: number;
+}
+
+function shadowMesh(
+  geometry: THREE.BufferGeometry,
+  material: THREE.Material,
+  castShadow = true,
+): THREE.Mesh {
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.castShadow = castShadow;
+  mesh.receiveShadow = castShadow;
+  mesh.userData.noBake = true;
+  return mesh;
+}
+
+function createNpcModel(def: NpcDefinition): {
+  root: THREE.Group;
+  rig: THREE.Group;
+  leftLeg: THREE.Group;
+  rightLeg: THREE.Group;
+  leftArm: THREE.Group;
+  rightArm: THREE.Group;
+  head: THREE.Group;
+  lanternMaterial: THREE.MeshStandardMaterial | null;
+  accentMaterial: THREE.MeshStandardMaterial;
+} {
+  const palette = def.palette;
+  const robeMaterial = new THREE.MeshStandardMaterial({ color: palette.robe, roughness: 0.86, metalness: 0.04 });
+  const trimMaterial = new THREE.MeshStandardMaterial({ color: palette.trim, roughness: 0.55, metalness: 0.28 });
+  const skinMaterial = new THREE.MeshStandardMaterial({ color: palette.skin, roughness: 0.72 });
+  const hairMaterial = new THREE.MeshStandardMaterial({ color: palette.hair, roughness: 0.88 });
+  const darkMaterial = new THREE.MeshStandardMaterial({ color: '#20252b', roughness: 0.9 });
+  const accentMaterial = new THREE.MeshStandardMaterial({
+    color: palette.accent,
+    emissive: palette.accent,
+    emissiveIntensity: 1.2,
+    roughness: 0.4,
+  });
+
+  const root = new THREE.Group();
+  root.name = `npc-${def.id}`;
+  const rig = new THREE.Group();
+  root.add(rig);
+
+  const makeLeg = (side: number): THREE.Group => {
+    const pivot = new THREE.Group();
+    pivot.position.set(side * 0.125, 0.66, 0);
+    const leg = shadowMesh(new THREE.CylinderGeometry(0.11, 0.1, 0.62, 7), darkMaterial);
+    leg.position.y = -0.31;
+    pivot.add(leg);
+    const boot = shadowMesh(new THREE.BoxGeometry(0.2, 0.15, 0.3), trimMaterial, false);
+    boot.position.set(0, -0.58, 0.05);
+    pivot.add(boot);
+    rig.add(pivot);
+    return pivot;
+  };
+  const leftLeg = makeLeg(-1);
+  const rightLeg = makeLeg(1);
+
+  // Layered robe silhouette.
+  const skirt = shadowMesh(new THREE.CylinderGeometry(0.27, 0.37, 0.72, 9), robeMaterial);
+  skirt.position.y = 0.93;
+  rig.add(skirt);
+  const hem = shadowMesh(new THREE.TorusGeometry(0.34, 0.035, 6, 12), trimMaterial, false);
+  hem.rotation.x = Math.PI / 2;
+  hem.position.y = 0.58;
+  rig.add(hem);
+  const torso = shadowMesh(new THREE.CylinderGeometry(0.24, 0.28, 0.48, 9), robeMaterial);
+  torso.position.y = 1.48;
+  rig.add(torso);
+  const belt = shadowMesh(new THREE.CylinderGeometry(0.285, 0.285, 0.075, 9), trimMaterial, false);
+  belt.position.y = 1.24;
+  rig.add(belt);
+  const clasp = shadowMesh(new THREE.OctahedronGeometry(0.075, 0), accentMaterial, false);
+  clasp.position.set(0, 1.47, 0.255);
+  rig.add(clasp);
+  const shoulderMantle = shadowMesh(new THREE.CylinderGeometry(0.2, 0.36, 0.22, 9), robeMaterial);
+  shoulderMantle.position.y = 1.67;
+  rig.add(shoulderMantle);
+
+  const makeArm = (side: number): THREE.Group => {
+    const pivot = new THREE.Group();
+    pivot.position.set(side * 0.33, 1.58, 0);
+    const arm = shadowMesh(new THREE.CylinderGeometry(0.07, 0.06, 0.56, 7), robeMaterial);
+    arm.position.y = -0.26;
+    pivot.add(arm);
+    const cuff = shadowMesh(new THREE.CylinderGeometry(0.072, 0.072, 0.07, 7), trimMaterial, false);
+    cuff.position.y = -0.5;
+    pivot.add(cuff);
+    const hand = shadowMesh(new THREE.SphereGeometry(0.065, 7, 6), skinMaterial, false);
+    hand.position.y = -0.57;
+    pivot.add(hand);
+    rig.add(pivot);
+    return pivot;
+  };
+  const leftArm = makeArm(-1);
+  const rightArm = makeArm(1);
+
+  const head = new THREE.Group();
+  head.position.y = 1.9;
+  const skull = shadowMesh(new THREE.SphereGeometry(0.185, 12, 10), skinMaterial);
+  head.add(skull);
+  const faceShade = shadowMesh(new THREE.SphereGeometry(0.19, 10, 8), hairMaterial, false);
+  faceShade.scale.set(1.03, 0.66, 1.02);
+  faceShade.position.set(0, 0.09, -0.035);
+  head.add(faceShade);
+
+  let lanternMaterial: THREE.MeshStandardMaterial | null = null;
+
+  if (def.id === 'keeper') {
+    // Wide watcher hat with a warm band.
+    const brim = shadowMesh(new THREE.CylinderGeometry(0.36, 0.39, 0.045, 12), hairMaterial);
+    brim.position.y = 0.16;
+    head.add(brim);
+    const crown = shadowMesh(new THREE.CylinderGeometry(0.18, 0.25, 0.2, 12), robeMaterial);
+    crown.position.y = 0.27;
+    head.add(crown);
+    const band = shadowMesh(new THREE.CylinderGeometry(0.235, 0.25, 0.05, 12), trimMaterial, false);
+    band.position.y = 0.19;
+    head.add(band);
+    // Staff planted at the right hand.
+    const staff = shadowMesh(new THREE.CylinderGeometry(0.032, 0.042, 1.72, 6), darkMaterial);
+    staff.position.set(0.08, -0.35, 0.06);
+    rightArm.add(staff);
+    const staffStar = shadowMesh(new THREE.OctahedronGeometry(0.085, 0), accentMaterial, false);
+    staffStar.position.set(0.08, 0.53, 0.06);
+    rightArm.add(staffStar);
+  } else if (def.id === 'artisan') {
+    // Hair bun + goggles + leather apron.
+    const bun = shadowMesh(new THREE.SphereGeometry(0.11, 8, 7), hairMaterial);
+    bun.position.set(0, 0.2, -0.08);
+    head.add(bun);
+    const band = shadowMesh(new THREE.TorusGeometry(0.185, 0.032, 6, 12), trimMaterial, false);
+    band.rotation.x = Math.PI / 2;
+    band.position.y = 0.06;
+    head.add(band);
+    for (const side of [-0.075, 0.075]) {
+      const lens = shadowMesh(new THREE.TorusGeometry(0.055, 0.017, 6, 10), trimMaterial, false);
+      lens.position.set(side, 0.065, 0.175);
+      head.add(lens);
+    }
+    const apron = shadowMesh(new THREE.BoxGeometry(0.36, 0.64, 0.045), trimMaterial, false);
+    apron.position.set(0, 1.08, 0.29);
+    rig.add(apron);
+    const toolRoll = shadowMesh(new THREE.CylinderGeometry(0.055, 0.055, 0.34, 7), darkMaterial, false);
+    toolRoll.rotation.z = Math.PI / 2;
+    toolRoll.position.set(0, 1.27, -0.27);
+    rig.add(toolRoll);
+  } else {
+    // Ranger hood, scarf and handheld lantern.
+    const hood = shadowMesh(new THREE.SphereGeometry(0.225, 10, 8), robeMaterial, false);
+    hood.scale.set(1.02, 1.02, 1.1);
+    hood.position.set(0, 0.07, -0.05);
+    head.add(hood);
+    const cowl = shadowMesh(new THREE.ConeGeometry(0.24, 0.32, 9), robeMaterial, false);
+    cowl.position.set(0, 0.17, -0.12);
+    cowl.rotation.x = -0.32;
+    head.add(cowl);
+    const scarf = shadowMesh(new THREE.TorusGeometry(0.21, 0.055, 6, 12), trimMaterial, false);
+    scarf.rotation.x = Math.PI / 2;
+    scarf.position.y = 1.77;
+    rig.add(scarf);
+    const pole = shadowMesh(new THREE.CylinderGeometry(0.026, 0.032, 0.9, 6), darkMaterial, false);
+    pole.position.set(0.07, -0.48, 0.1);
+    rightArm.add(pole);
+    lanternMaterial = new THREE.MeshStandardMaterial({
+      color: '#ffe0a6',
+      emissive: '#ffb65f',
+      emissiveIntensity: 1.8,
+      roughness: 0.3,
+    });
+    const lamp = shadowMesh(new THREE.CylinderGeometry(0.12, 0.14, 0.26, 8), lanternMaterial, false);
+    lamp.position.set(0.07, -0.92, 0.1);
+    rightArm.add(lamp);
+    const lampCap = shadowMesh(new THREE.ConeGeometry(0.16, 0.12, 8), trimMaterial, false);
+    lampCap.position.set(0.07, -0.75, 0.1);
+    rightArm.add(lampCap);
+  }
+
+  head.traverse((child) => {
+    child.userData.noBake = true;
+  });
+  rig.add(head);
+
+  return {
+    root,
+    rig,
+    leftLeg,
+    rightLeg,
+    leftArm,
+    rightArm,
+    head,
+    lanternMaterial,
+    accentMaterial,
+  };
+}
+
+export function createNpcSystem(
+  scene: THREE.Scene,
+  colliders: Collider[],
+  ecs: EcsWorld,
+): NpcSystem {
+  const runtimes: NpcRuntime[] = [];
+  let talkingNpcId: NpcId | null = null;
+
+  for (const def of NPC_DEFINITIONS) {
+    const model = createNpcModel(def);
+    scene.add(model.root);
+    const collider: Collider & { kind: 'circle' } = {
+      kind: 'circle',
+      x: 0,
+      z: 0,
+      radius: 0.42,
+    };
+    colliders.push(collider);
+    const entityId = ecs.createEntity();
+    ecs.addComponent(entityId, 'transform', { x: 0, y: 0, z: 0, yaw: 0 });
+    ecs.addComponent(entityId, 'npc', { id: def.id, name: def.name, role: def.role });
+    ecs.addComponent(entityId, 'schedule', { activity: 'idle', label: '', phase: 'day' });
+    const runtime: NpcRuntime = {
+      def,
+      entityId,
+      ...model,
+      collider,
+      x: 0,
+      z: 0,
+      yaw: 0,
+      targetX: 0,
+      targetZ: 0,
+      activity: 'idle',
+      activityLabel: '',
+      phase: 'day',
+      moving: false,
+      walkPhase: 0,
+      idlePhase: runtimes.length * 1.7 + 0.4,
+    };
+    runtimes.push(runtime);
+  }
+
+  function applyPose(runtime: NpcRuntime, minuteOfDay: number, snap: boolean, dt = 0): void {
+    const pose = getNpcPose(runtime.def, minuteOfDay);
+    runtime.targetX = pose.x;
+    runtime.targetZ = pose.z;
+    runtime.activity = pose.activity;
+    runtime.activityLabel = pose.label;
+    runtime.phase = pose.phase;
+
+    const dx = runtime.targetX - runtime.x;
+    const dz = runtime.targetZ - runtime.z;
+    const dist = Math.hypot(dx, dz);
+    const talking = talkingNpcId === runtime.def.id;
+
+    if (snap) {
+      runtime.x = runtime.targetX;
+      runtime.z = runtime.targetZ;
+      runtime.yaw = Math.atan2(dx, dz);
+      runtime.moving = false;
+    } else if (dt > 0 && !talking && dist > 0.08) {
+      const step = Math.min(dist, runtime.def.moveSpeed * dt);
+      runtime.x += (dx / dist) * step;
+      runtime.z += (dz / dist) * step;
+      runtime.moving = true;
+      runtime.yaw = damp(runtime.yaw, Math.atan2(dx, dz), 8, dt);
+      runtime.walkPhase += dt * runtime.def.moveSpeed * 4.1;
+    } else {
+      runtime.moving = false;
+    }
+
+    if (!snap && dt > 0 && talking && talkingNpcId) {
+      // Face the player while speaking; the app passes the player position
+      // through the closure below.
+      const toPlayerYaw = Math.atan2(playerX - runtime.x, playerZ - runtime.z);
+      runtime.yaw = damp(runtime.yaw, toPlayerYaw, 9, dt);
+    }
+
+    const groundY = terrainHeightAt(runtime.x, runtime.z);
+    runtime.root.position.set(runtime.x, groundY, runtime.z);
+    runtime.root.rotation.y = runtime.yaw;
+
+    const bob = runtime.moving
+      ? Math.abs(Math.sin(runtime.walkPhase)) * 0.045
+      : Math.sin(idlePhaseClock * 1.35 + runtime.idlePhase) * 0.012;
+    runtime.rig.position.y = bob;
+    runtime.head.rotation.x = talking
+      ? Math.sin(idlePhaseClock * 2.1 + runtime.idlePhase) * 0.035
+      : Math.sin(idlePhaseClock * 0.8 + runtime.idlePhase) * 0.015;
+
+    const swing = runtime.moving ? Math.sin(runtime.walkPhase) * 0.55 : 0;
+    runtime.leftLeg.rotation.x = swing;
+    runtime.rightLeg.rotation.x = -swing;
+    runtime.leftArm.rotation.x = -swing * 0.62;
+    runtime.rightArm.rotation.x = runtime.def.id === 'ranger' ? swing * 0.24 - 0.22 : swing * 0.62;
+
+    runtime.collider.x = runtime.x;
+    runtime.collider.z = runtime.z;
+
+    ecs.addComponent(runtime.entityId, 'transform', {
+      x: runtime.x,
+      y: groundY,
+      z: runtime.z,
+      yaw: runtime.yaw,
+    });
+    ecs.addComponent(runtime.entityId, 'schedule', {
+      activity: runtime.activity,
+      label: runtime.activityLabel,
+      phase: runtime.phase,
+    });
+  }
+
+  let idlePhaseClock = 0;
+  let playerX = 0;
+  let playerZ = 0;
+
+  const system: NpcSystem = {
+    update(dt, minuteOfDay, px, pz, nightFactor, simulationActive) {
+      playerX = px;
+      playerZ = pz;
+      idlePhaseClock += dt;
+      for (const runtime of runtimes) {
+        applyPose(runtime, minuteOfDay, false, simulationActive ? dt : 0);
+        if (runtime.lanternMaterial) {
+          runtime.lanternMaterial.emissiveIntensity = 0.7 + clamp(nightFactor, 0, 1) * 2.8;
+        }
+        runtime.accentMaterial.emissiveIntensity = 0.75 + Math.sin(idlePhaseClock * 1.8 + runtime.idlePhase) * 0.25;
+      }
+    },
+    snapToSchedule(minuteOfDay) {
+      for (const runtime of runtimes) {
+        const previousX = runtime.x;
+        const previousZ = runtime.z;
+        runtime.x = previousX;
+        runtime.z = previousZ;
+        const pose = getNpcPose(runtime.def, minuteOfDay);
+        const dx = pose.x - runtime.x;
+        const dz = pose.z - runtime.z;
+        applyPose(runtime, minuteOfDay, true, 0);
+        runtime.yaw = Math.atan2(dx, dz);
+        runtime.root.rotation.y = runtime.yaw;
+      }
+    },
+    setTalkingNpc(id) {
+      talkingNpcId = id;
+    },
+    getNpcs() {
+      return runtimes.map((runtime) => ({
+        id: runtime.def.id,
+        name: runtime.def.name,
+        role: runtime.def.role,
+        epithet: runtime.def.epithet,
+        x: runtime.x,
+        z: runtime.z,
+        yaw: runtime.yaw,
+        activity: runtime.activity,
+        activityLabel: runtime.activityLabel,
+        phase: runtime.phase,
+        moving: runtime.moving,
+        interactRadius: runtime.def.interactRadius,
+        entityId: runtime.entityId,
+      }));
+    },
+    getNpc(id) {
+      const runtime = runtimes.find((entry) => entry.def.id === id);
+      if (!runtime) return null;
+      return {
+        id: runtime.def.id,
+        name: runtime.def.name,
+        role: runtime.def.role,
+        epithet: runtime.def.epithet,
+        x: runtime.x,
+        z: runtime.z,
+        yaw: runtime.yaw,
+        activity: runtime.activity,
+        activityLabel: runtime.activityLabel,
+        phase: runtime.phase,
+        moving: runtime.moving,
+        interactRadius: runtime.def.interactRadius,
+        entityId: runtime.entityId,
+      };
+    },
+    getNearest(px, pz) {
+      let best: NpcSnapshot | null = null;
+      let bestDistance = Number.POSITIVE_INFINITY;
+      for (const runtime of runtimes) {
+        const distance = Math.hypot(px - runtime.x, pz - runtime.z);
+        if (distance <= runtime.def.interactRadius && distance < bestDistance) {
+          bestDistance = distance;
+          best = system.getNpc(runtime.def.id);
+        }
+      }
+      return best;
+    },
+    getColliders() {
+      return runtimes.map((runtime) => runtime.collider);
+    },
+    getEcsEntityIds() {
+      return runtimes.map((runtime) => runtime.entityId);
+    },
+  };
+
+  return system;
+}
+
+export function getNpcDefinition(id: NpcId): NpcDefinition {
+  return NPC_BY_ID[id];
+}

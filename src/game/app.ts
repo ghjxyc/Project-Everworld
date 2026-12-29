@@ -24,9 +24,27 @@ import {
   type HudData,
   type InventorySlotView,
   type InventoryView,
+  type QuestLogEntryView,
   type RecipeView,
   type StationView,
 } from './ui';
+import { createOverlayStack } from './overlay';
+import { createNpcSystem, type NpcSystem } from './npcSystem';
+import type { NpcId } from './npcData';
+import {
+  advanceDialogue,
+  buildDialogueTree,
+  chooseDialogueOption,
+  createDialogueSession,
+  getCurrentDialogueLine,
+  getDialogueNode,
+  getVisibleDialogueChoices,
+  isAtLastDialogueLine,
+  type DialogueAction,
+  type DialogueContext,
+  type DialogueState,
+  type DialogueTree,
+} from './dialogues';
 import { createDuskEnvironment } from './environment';
 import {
   PerformanceMonitor,
@@ -118,7 +136,7 @@ import {
 } from './timeOfDay';
 
 interface DebugInteraction {
-  kind: 'beacon' | 'gate' | 'resource' | 'workbench' | 'rest';
+  kind: 'beacon' | 'gate' | 'resource' | 'workbench' | 'rest' | 'npc';
   id: string;
   text: string;
   distance: number;
@@ -243,10 +261,34 @@ interface DebugSnapshot {
     fogDensity: number;
     sunDirection: { x: number; y: number; z: number };
   };
+  npcs: Array<{
+    id: string;
+    name: string;
+    role: string;
+    x: number;
+    z: number;
+    activity: string;
+    activityLabel: string;
+    phase: string;
+    moving: boolean;
+    entityId: number;
+  }>;
+  dialogue: {
+    open: boolean;
+    npcId: string | null;
+    nodeId: string | null;
+    lineIndex: number;
+    text: string;
+    isLastLine: boolean;
+    choices: string[];
+  } | null;
+  overlayTop: string | null;
   ui: {
     inventoryOpen: boolean;
     stationOpen: boolean;
     stationId: string | null;
+    dialogueOpen: boolean;
+    questLogOpen: boolean;
     gathering: string | null;
     gatherProgress: number;
     resting: boolean;
@@ -293,6 +335,7 @@ interface EverworldDebugApi {
   teleportNearEnemy(id: string, distance?: number): DebugSnapshot;
   teleportToNode(id: string): DebugSnapshot;
   teleportToStation(id: string): DebugSnapshot;
+  teleportToNpc(id: string): DebugSnapshot;
   resetResources(): DebugSnapshot;
   grantItem(itemId: string, count?: number): DebugSnapshot;
   resetEnemies(): DebugSnapshot;
@@ -458,6 +501,12 @@ function boot(ui: ReturnType<typeof createUI>): void {
   // these locals only hold transient UI selection and timed channels.
   let selectedSlotIndex: number | null = null;
   let inventoryOpen = false;
+  const overlays = createOverlayStack();
+  let questLogOpen = false;
+  let dialogueOpen = false;
+  let dialogueNpcId: NpcId | null = null;
+  let dialogueTree: DialogueTree | null = null;
+  let dialogueState: DialogueState | null = null;
   let inventoryFeedback: LifeFeedback | null = null;
   let stationOpenId: string | null = null;
   let stationFeedback: LifeFeedback | null = null;
@@ -548,6 +597,8 @@ function boot(ui: ReturnType<typeof createUI>): void {
   world.scene.add(enemySystem.group);
   const resourceSystem: ResourceNodeSystem = createResourceNodeSystem(world.scene, world.colliders, gameEcs);
   const lifeStations = createLifeStations(world.scene, world.colliders, gameEcs);
+  const npcSystem: NpcSystem = createNpcSystem(world.scene, world.colliders, gameEcs);
+  npcSystem.snapToSchedule(gameStore.getState().worldTime.minuteOfDay);
 
   function syncWorldFromProgress(immediate = true): void {
     for (const beacon of BEACONS) {
@@ -614,6 +665,8 @@ function boot(ui: ReturnType<typeof createUI>): void {
       lanternRemainingMs,
       worldClockLabel: clock.label,
       worldPhase: getTimePhase(state.worldTime.minuteOfDay),
+      questTracker: null,
+      questLogCount: 0,
     };
   }
 
@@ -837,19 +890,41 @@ function boot(ui: ReturnType<typeof createUI>): void {
   }
 
   function closeLifePanels(): void {
-    if (inventoryOpen) {
-      inventoryOpen = false;
-      ui.hideInventory();
-    }
-    if (stationOpenId) {
-      stationOpenId = null;
-      ui.hideStation();
-    }
+    overlays.clear();
+    inventoryOpen = false;
+    stationOpenId = null;
+    questLogOpen = false;
+    dialogueOpen = false;
+    dialogueTree = null;
+    dialogueState = null;
+    npcSystem.setTalkingNpc(null);
+    dialogueNpcId = null;
+    ui.hideInventory();
+    ui.hideStation();
+    ui.hideDialogue();
+    ui.hideQuestLog();
     craftingState = null;
     stationFeedback = null;
     inventoryFeedback = null;
     selectedSlotIndex = null;
     cancelLifeChannel();
+  }
+
+  function syncOverlayMirrors(): void {
+    const top = overlays.top();
+    inventoryOpen = top?.kind === 'inventory';
+    stationOpenId = top?.kind === 'station' ? top.id ?? null : null;
+    questLogOpen = top?.kind === 'questLog';
+    const nextDialogueOpen = top?.kind === 'dialogue';
+    if (!nextDialogueOpen) {
+      dialogueOpen = false;
+      dialogueTree = null;
+      dialogueState = null;
+      if (dialogueNpcId) npcSystem.setTalkingNpc(null);
+      dialogueNpcId = null;
+    } else {
+      dialogueOpen = true;
+    }
   }
 
   function resumeAfterLifeOverlay(): void {
@@ -869,8 +944,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
   function canOpenLifePanel(): boolean {
     return (
       mode === 'playing' &&
-      !inventoryOpen &&
-      stationOpenId === null &&
+      overlays.size() === 0 &&
       playerRespawnTimer <= 0 &&
       playerCombat.phase === 'idle' &&
       !gatherState &&
@@ -880,13 +954,14 @@ function boot(ui: ReturnType<typeof createUI>): void {
   }
 
   function openInventory(): void {
-    if (mode !== 'playing' || inventoryOpen) return;
+    if (mode !== 'playing' || overlays.isOpen()) return;
     if (!canOpenLifePanel()) {
       audio.playDenied();
       ui.toast('此刻无法打开行囊', '请先脱离战斗、完成当前动作，或等待倒地恢复。', 'warn');
       return;
     }
-    inventoryOpen = true;
+    overlays.open('inventory');
+    syncOverlayMirrors();
     inventoryFeedback = null;
     const state = gameStore.getState();
     if (selectedSlotIndex === null || !state.inventory.slots[selectedSlotIndex]) {
@@ -902,8 +977,9 @@ function boot(ui: ReturnType<typeof createUI>): void {
   }
 
   function closeInventory(): void {
-    if (!inventoryOpen) return;
-    inventoryOpen = false;
+    if (overlays.top()?.kind !== 'inventory') return;
+    overlays.closeTop();
+    syncOverlayMirrors();
     selectedSlotIndex = null;
     inventoryFeedback = null;
     ui.hideInventory();
@@ -1094,7 +1170,8 @@ function boot(ui: ReturnType<typeof createUI>): void {
       ui.toast('此刻无法使用工作台', '请先脱离战斗或完成当前动作。', 'warn');
       return;
     }
-    stationOpenId = def.id;
+    overlays.open('station', def.id);
+    syncOverlayMirrors();
     stationFeedback = null;
     craftingState = null;
     stationUiTimer = 0;
@@ -1107,16 +1184,206 @@ function boot(ui: ReturnType<typeof createUI>): void {
   }
 
   function closeStation(): void {
-    if (!stationOpenId) return;
+    if (overlays.top()?.kind !== 'station' || !stationOpenId) return;
     if (craftingState) {
       stationFeedback = { text: '制作尚未完成，请稍候片刻。', tone: 'normal' };
       refreshStationUI();
       return;
     }
-    stationOpenId = null;
+    overlays.closeTop();
+    syncOverlayMirrors();
     stationFeedback = null;
     craftingState = null;
     ui.hideStation();
+    resumeAfterLifeOverlay();
+  }
+
+  function getDialogueContext(): DialogueContext {
+    const state = gameStore.getState();
+    return {
+      phase: getTimePhase(state.worldTime.minuteOfDay),
+      ember: { status: 'not-started', step: '' },
+      highland: { status: 'not-started', step: '' },
+      night: { status: 'not-started', step: '' },
+      hasLampOil: countItem(state.inventory, 'lamp-oil') > 0,
+      lanternActive: state.life.lanternOilUntil > Date.now(),
+      campCleared: state.world.flags.campCleared === true,
+      patrolVisited: 0,
+    };
+  }
+
+  function buildDialogueView() {
+    if (!dialogueTree || !dialogueState || !dialogueNpcId) return null;
+    const def = npcSystem.getNpc(dialogueNpcId);
+    if (!def) return null;
+    const node = getDialogueNode(dialogueTree, dialogueState);
+    const choices = getVisibleDialogueChoices(dialogueTree, dialogueState).map((choice) => ({
+      label: choice.label,
+    }));
+    return {
+      npcId: def.id,
+      speakerName: def.name,
+      speakerRole: `${def.role} · ${def.epithet}`,
+      text: getCurrentDialogueLine(dialogueTree, dialogueState),
+      lineIndex: dialogueState.lineIndex,
+      lineCount: node.lines.length,
+      isLastLine: isAtLastDialogueLine(dialogueTree, dialogueState),
+      showChoices: choices.length > 0,
+      choices,
+    };
+  }
+
+  function executeDialogueAction(action: DialogueAction | null): void {
+    if (!action) return;
+    // Quest actions are connected in Phase 03-C C4; C3 keeps dialogue browsing safe.
+    audio.playUiClick();
+  }
+
+  /** Keeps an open dialogue tree in sync when time/quest state changed underneath it. */
+  function refreshOpenDialogueAfterStateChange(): void {
+    if (!dialogueOpen || !dialogueNpcId) return;
+    // While a player is mid-conversation the current node is kept stable; fresh
+    // quest branches are built the next time the dialogue is opened.
+  }
+
+  function openDialogue(npcId: NpcId): void {
+    if (mode !== 'playing' || overlays.isOpen()) return;
+    if (!canOpenLifePanel()) {
+      audio.playDenied();
+      ui.toast('此刻无法交谈', '请先脱离战斗或完成当前动作。', 'warn');
+      return;
+    }
+    const tree = buildDialogueTree(npcId, getDialogueContext());
+    overlays.open('dialogue', npcId);
+    dialogueNpcId = npcId;
+    dialogueTree = tree;
+    dialogueState = createDialogueSession(tree);
+    syncOverlayMirrors();
+    npcSystem.setTalkingNpc(npcId);
+    commitState('npc-talk', (current) => ({
+      ...current,
+      npcs: {
+        talked: {
+          ...current.npcs.talked,
+          [npcId]: Math.min(1_000_000, (current.npcs.talked[npcId] ?? 0) + 1),
+        },
+      },
+    }));
+    input.setEnabled(false);
+    input.clearTransient();
+    input.releasePointerLock();
+    hideInteractionPrompt();
+    audio.playInteract();
+    const view = buildDialogueView();
+    if (view) ui.showDialogue(view);
+    hudTimer = 1;
+  }
+
+  function closeDialogue(): void {
+    if (overlays.top()?.kind !== 'dialogue') return;
+    overlays.closeTop();
+    syncOverlayMirrors();
+    ui.hideDialogue();
+    resumeAfterLifeOverlay();
+    hudTimer = 1;
+    updateHUDNow();
+  }
+
+  function handleDialogueAdvance(): void {
+    if (!dialogueTree || !dialogueState || overlays.top()?.kind !== 'dialogue') return;
+    if (getVisibleDialogueChoices(dialogueTree, dialogueState).length > 0) return;
+    const result = advanceDialogue(dialogueTree, dialogueState);
+    dialogueState = result.state;
+    executeDialogueAction(result.action);
+    audio.playUiClick();
+    if (result.done) {
+      closeDialogue();
+      return;
+    }
+    const view = buildDialogueView();
+    if (view) ui.updateDialogue(view);
+  }
+
+  function handleDialogueChoice(choiceIndex: number): void {
+    if (!dialogueTree || !dialogueState || overlays.top()?.kind !== 'dialogue') return;
+    if (getVisibleDialogueChoices(dialogueTree, dialogueState).length === 0) return;
+    const result = chooseDialogueOption(dialogueTree, dialogueState, choiceIndex);
+    dialogueState = result.state;
+    executeDialogueAction(result.action);
+    audio.playUiClick();
+    if (result.done) {
+      closeDialogue();
+      return;
+    }
+    const view = buildDialogueView();
+    if (view) ui.updateDialogue(view);
+  }
+
+  function buildQuestLogEntries(): QuestLogEntryView[] {
+    return [
+      {
+        id: 'ember-relit',
+        title: '驿火重燃',
+        giver: '岑岚',
+        status: 'not-started',
+        statusLabel: '未接取',
+        stepLabel: '还未与守望者岑岚深谈。',
+        objective: '收集星辉草与沉霜木，制作灯油并交付给驿火。',
+        reward: '基础恢复药剂 ×2',
+        progressText: '',
+      },
+      {
+        id: 'highland-clearing',
+        title: '高地驱扰',
+        giver: '岑岚',
+        status: 'not-started',
+        statusLabel: '未接取',
+        stepLabel: '完成驿火重燃后再向岑岚询问。',
+        objective: '肃清星风营地的星蚀游荡者，并回星岚驿复命。',
+        reward: '基础护符 ×1、基础恢复药剂 ×2',
+        progressText: '',
+      },
+      {
+        id: 'night-watch',
+        title: '夜巡星岚',
+        giver: '云朔',
+        status: 'not-started',
+        statusLabel: '未接取',
+        stepLabel: '去广场东侧找夜巡旅人云朔。',
+        objective: '入夜后携带点亮的提灯巡查三处星道，再返回复命。',
+        reward: '灯油 ×2、基础恢复药剂 ×1',
+        progressText: '',
+      },
+    ];
+  }
+
+  function refreshQuestLogUI(): void {
+    if (!questLogOpen) return;
+    ui.showQuestLog(buildQuestLogEntries());
+  }
+
+  function openQuestLog(): void {
+    if (mode !== 'playing' || overlays.isOpen()) return;
+    if (!canOpenLifePanel()) {
+      audio.playDenied();
+      ui.toast('此刻无法翻看札记', '请先脱离战斗或完成当前动作。', 'warn');
+      return;
+    }
+    overlays.open('questLog');
+    syncOverlayMirrors();
+    input.setEnabled(false);
+    input.clearTransient();
+    input.releasePointerLock();
+    hideInteractionPrompt();
+    audio.playUiClick();
+    refreshQuestLogUI();
+  }
+
+  function closeQuestLog(): void {
+    if (overlays.top()?.kind !== 'questLog') return;
+    overlays.closeTop();
+    syncOverlayMirrors();
+    ui.hideQuestLog();
     resumeAfterLifeOverlay();
   }
 
@@ -1202,8 +1469,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
   function canStartLifeAction(): boolean {
     return (
       mode === 'playing' &&
-      !inventoryOpen &&
-      stationOpenId === null &&
+      overlays.size() === 0 &&
       !gatherState &&
       !restState &&
       !craftingState &&
@@ -1382,7 +1648,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
     const hits = enemySystem.applyPlayerHit(
       spec,
       { x: player.position.x, z: player.position.z, yaw: player.facingYaw },
-      PLAYER_BASE_ATTRIBUTES,
+      getDerivedAttributes(),
       Math.random,
     );
     if (hits.length === 0) return;
@@ -1598,14 +1864,26 @@ function boot(ui: ReturnType<typeof createUI>): void {
       }
     }
 
+    for (const npc of npcSystem.getNpcs()) {
+      const distance = Math.hypot(player.position.x - npc.x, player.position.z - npc.z);
+      if (distance <= npc.interactRadius && distance < bestDistance) {
+        bestDistance = distance;
+        best = {
+          kind: 'npc',
+          id: npc.id,
+          text: `交谈 · ${npc.name}（${npc.role}）`,
+          distance,
+        };
+      }
+    }
+
     return best;
   }
 
   function updateInteractionPrompt(): void {
     if (
       mode !== 'playing' ||
-      inventoryOpen ||
-      stationOpenId !== null ||
+      overlays.size() > 0 ||
       gatherState !== null ||
       restState !== null
     ) {
@@ -1730,9 +2008,11 @@ function boot(ui: ReturnType<typeof createUI>): void {
         depletedNodes: { ...save.life.depletedNodes },
       },
       worldTime: { ...save.worldTime },
+      npcs: { talked: { ...save.npcs.talked } },
     }));
     lastWorldPhase = getTimePhase(save.worldTime.minuteOfDay);
     refreshDayNightEnvironment();
+    npcSystem.snapToSchedule(save.worldTime.minuteOfDay);
     audio.setEnabled(save.settings.soundEnabled);
     updateSoundUI();
     player.placeAt(save.player.x, save.player.z, save.player.yaw);
@@ -1795,10 +2075,12 @@ function boot(ui: ReturnType<typeof createUI>): void {
         inventory: cloneInventory(fresh.inventory),
         life: { ...fresh.life, depletedNodes: {} },
         worldTime: { ...fresh.worldTime },
+        npcs: { talked: {} },
       };
     });
     lastWorldPhase = getTimePhase(gameStore.getState().worldTime.minuteOfDay);
     refreshDayNightEnvironment();
+    npcSystem.snapToSchedule(gameStore.getState().worldTime.minuteOfDay);
     autoSaveTimer = 0;
     player.placeAt(START_POSITION.x, START_POSITION.z, START_POSITION.yaw);
     player.stamina = 100;
@@ -1952,6 +2234,9 @@ function boot(ui: ReturnType<typeof createUI>): void {
       case 'rest':
         startRest();
         break;
+      case 'npc':
+        openDialogue(activeInteraction.id as NpcId);
+        break;
     }
   }
 
@@ -1979,9 +2264,10 @@ function boot(ui: ReturnType<typeof createUI>): void {
     const zoom = input.consumeZoom();
     if (zoom !== 0) cameraController.addZoom(zoom);
 
-    if (inventoryOpen || stationOpenId !== null) {
+    if (overlays.size() > 0) {
       // Panels freeze simulation; the workbench still animates the craft gesture.
-      if (stationOpenId === 'workbench') updateStationOverlay(dt);
+      if (overlays.top()?.kind === 'station' && stationOpenId === 'workbench') updateStationOverlay(dt);
+      input.clearTransient();
       return;
     }
 
@@ -2300,6 +2586,22 @@ function boot(ui: ReturnType<typeof createUI>): void {
     onStationClose() {
       closeStation();
     },
+    onToggleQuestLog() {
+      if (questLogOpen) closeQuestLog();
+      else if (!overlays.isOpen()) openQuestLog();
+    },
+    onQuestLogClose() {
+      closeQuestLog();
+    },
+    onDialogueAdvance() {
+      handleDialogueAdvance();
+    },
+    onDialogueChoice(index) {
+      handleDialogueChoice(index);
+    },
+    onDialogueClose() {
+      closeDialogue();
+    },
   });
 
   async function saveGameManually(): Promise<void> {
@@ -2322,23 +2624,47 @@ function boot(ui: ReturnType<typeof createUI>): void {
       return;
     }
     if (mode !== 'playing') return;
-    if (inventoryOpen) {
-      if (event.code === 'Escape' || event.code === 'KeyB') {
-        event.preventDefault();
-        closeInventory();
+    if (overlays.size() > 0) {
+      const top = overlays.top();
+      if (top?.kind === 'inventory') {
+        if (event.code === 'Escape' || event.code === 'KeyB') {
+          event.preventDefault();
+          closeInventory();
+        }
+        return;
       }
-      return;
-    }
-    if (stationOpenId !== null) {
-      if (event.code === 'Escape') {
-        event.preventDefault();
-        closeStation();
+      if (top?.kind === 'station') {
+        if (event.code === 'Escape') {
+          event.preventDefault();
+          closeStation();
+        }
+        return;
+      }
+      if (top?.kind === 'dialogue') {
+        if (event.code === 'Escape') {
+          event.preventDefault();
+          closeDialogue();
+        } else if (event.code === 'KeyE' || event.code === 'Space' || event.code === 'Enter') {
+          event.preventDefault();
+          handleDialogueAdvance();
+        }
+        return;
+      }
+      if (top?.kind === 'questLog') {
+        if (event.code === 'Escape' || event.code === 'KeyL') {
+          event.preventDefault();
+          closeQuestLog();
+        }
+        return;
       }
       return;
     }
     if (event.code === 'KeyB') {
       event.preventDefault();
       openInventory();
+    } else if (event.code === 'KeyL') {
+      event.preventDefault();
+      openQuestLog();
     }
   });
   window.addEventListener('pagehide', () => {
@@ -2358,7 +2684,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
     const lanternRemainingMs = Math.max(0, state.life.lanternOilUntil - now);
     const inventory = state.inventory;
     return {
-      version: 'phase03b-inventory-life',
+      version: 'phase03c-world-simulation',
       mode: state.mode,
       player: {
         x: player.position.x,
@@ -2464,10 +2790,37 @@ function boot(ui: ReturnType<typeof createUI>): void {
           z: dayNightSample.sunDirectionZ,
         },
       },
+      npcs: npcSystem.getNpcs().map((npc) => ({
+        id: npc.id,
+        name: npc.name,
+        role: npc.role,
+        x: npc.x,
+        z: npc.z,
+        activity: npc.activity,
+        activityLabel: npc.activityLabel,
+        phase: npc.phase,
+        moving: npc.moving,
+        entityId: npc.entityId,
+      })),
+      dialogue:
+        dialogueOpen && dialogueTree && dialogueState && dialogueNpcId
+          ? {
+              open: true,
+              npcId: dialogueNpcId,
+              nodeId: dialogueState.nodeId,
+              lineIndex: dialogueState.lineIndex,
+              text: getCurrentDialogueLine(dialogueTree, dialogueState),
+              isLastLine: isAtLastDialogueLine(dialogueTree, dialogueState),
+              choices: getVisibleDialogueChoices(dialogueTree, dialogueState).map((choice) => choice.label),
+            }
+          : { open: false, npcId: null, nodeId: null, lineIndex: 0, text: '', isLastLine: false, choices: [] },
+      overlayTop: overlays.top()?.kind ?? null,
       ui: {
         inventoryOpen,
         stationOpen: stationOpenId !== null,
         stationId: stationOpenId,
+        dialogueOpen,
+        questLogOpen,
         gathering: gatherState?.nodeId ?? null,
         gatherProgress: gatherState ? Math.min(1, gatherState.elapsed / Math.max(0.05, gatherState.duration)) : 0,
         resting: restState !== null,
@@ -2576,6 +2929,13 @@ function boot(ui: ReturnType<typeof createUI>): void {
       }
       return getSnapshot();
     },
+    teleportToNpc(id: string) {
+      const npc = npcSystem.getNpc(id as NpcId);
+      if (mode === 'playing' && npc) {
+        resetQaView(npc.x, npc.z + Math.min(1.6, npc.interactRadius * 0.7), 0);
+      }
+      return getSnapshot();
+    },
     resetResources() {
       commitState('qa-reset-resources', (state) => ({
         ...state,
@@ -2628,8 +2988,10 @@ function boot(ui: ReturnType<typeof createUI>): void {
       }));
       lastWorldPhase = getTimePhase(gameStore.getState().worldTime.minuteOfDay);
       refreshDayNightEnvironment();
+      npcSystem.snapToSchedule(gameStore.getState().worldTime.minuteOfDay);
       hudTimer = 1;
       updateHUDNow();
+      if (dialogueOpen) refreshOpenDialogueAfterStateChange();
       return getSnapshot();
     },
     setTimeScale(scale: number) {
@@ -2646,8 +3008,10 @@ function boot(ui: ReturnType<typeof createUI>): void {
       }));
       lastWorldPhase = getTimePhase(gameStore.getState().worldTime.minuteOfDay);
       refreshDayNightEnvironment();
+      npcSystem.snapToSchedule(gameStore.getState().worldTime.minuteOfDay);
       hudTimer = 1;
       updateHUDNow();
+      if (dialogueOpen) refreshOpenDialogueAfterStateChange();
       return getSnapshot();
     },
     getPerf() {
@@ -2728,8 +3092,8 @@ function boot(ui: ReturnType<typeof createUI>): void {
     }
 
     // Unified world-clock rule: time only advances during active exploration.
-    // Pause, title, intro, inventory and workbench overlays all freeze it.
-    if (mode === 'playing' && !inventoryOpen && stationOpenId === null) {
+    // Pause, title, intro and any overlay (inventory/station/dialogue/journal) freeze it.
+    if (mode === 'playing' && overlays.size() === 0) {
       advanceWorldClockTick(dt);
     }
     dayNightSampleTimer += dt;
@@ -2737,6 +3101,9 @@ function boot(ui: ReturnType<typeof createUI>): void {
       dayNightSampleTimer = 0;
       refreshDayNightEnvironment();
     }
+    const clockNow = gameStore.getState().worldTime.minuteOfDay;
+    const npcSimActive = mode === 'playing' && overlays.size() === 0 && playerRespawnTimer <= 0;
+    npcSystem.update(dt, clockNow, player.position.x, player.position.z, dayNightSample.lampFactor, npcSimActive);
 
     if (mode === 'title' || mode === 'intro') {
       world.update(worldTime, visualDt, cameraController.camera, gateFocus, dayNightSample);
@@ -2825,9 +3192,11 @@ function boot(ui: ReturnType<typeof createUI>): void {
           depletedNodes: { ...loaded.life.depletedNodes },
         },
         worldTime: { ...loaded.worldTime },
+        npcs: { talked: { ...loaded.npcs.talked } },
       }));
       lastWorldPhase = getTimePhase(loaded.worldTime.minuteOfDay);
       refreshDayNightEnvironment();
+      npcSystem.snapToSchedule(loaded.worldTime.minuteOfDay);
       audio.setEnabled(loaded.settings.soundEnabled);
       updateSoundUI();
       syncWorldFromProgress(true);

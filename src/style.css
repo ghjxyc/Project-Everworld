@@ -2042,3 +2042,274 @@ kbd {
     padding: 20px;
   }
 }
+
+/* ===== Phase 03-C: world time, NPC dialogue and quest journal ===== */
+
+.quest-tracker {
+  width: min(280px, 100%);
+  padding: 11px 14px 10px;
+  background: linear-gradient(135deg, rgba(7, 19, 24, 0.82), rgba(12, 30, 35, 0.56));
+  border: 1px solid rgba(226, 192, 131, 0.24);
+  border-left: 2px solid rgba(226, 192, 131, 0.62);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
+  backdrop-filter: blur(8px);
+}
+
+.quest-tracker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.quest-tracker-status {
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: #e7c98f;
+}
+
+.quest-tracker-title {
+  margin-top: 5px;
+  font-family: var(--font-display, 'Noto Serif SC', serif);
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  color: #f6ead3;
+}
+
+.quest-tracker-step {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(232, 226, 211, 0.84);
+}
+
+.quest-tracker-more {
+  margin-top: 7px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: rgba(193, 205, 203, 0.62);
+}
+
+.quest-hud-button {
+  border-color: rgba(226, 192, 131, 0.26);
+}
+
+.dialogue-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 34;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 24px 54px;
+  pointer-events: none;
+}
+
+.dialogue-layer.hidden {
+  display: none;
+}
+
+.dialogue-card {
+  width: min(860px, 100%);
+  padding: 20px 26px 16px;
+  pointer-events: auto;
+  cursor: pointer;
+  background:
+    linear-gradient(180deg, rgba(10, 25, 30, 0.94), rgba(6, 16, 21, 0.96)),
+    radial-gradient(circle at 15% 0%, rgba(226, 192, 131, 0.12), transparent 55%);
+  border: 1px solid rgba(226, 192, 131, 0.34);
+  border-top: 2px solid rgba(226, 192, 131, 0.64);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 240, 210, 0.06);
+  backdrop-filter: blur(12px);
+  user-select: none;
+}
+
+.dialogue-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 9px;
+}
+
+.dialogue-speaker-name {
+  font-family: var(--font-display, 'Noto Serif SC', serif);
+  font-size: 19px;
+  letter-spacing: 0.12em;
+  color: #f3d9a3;
+}
+
+.dialogue-speaker-role {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: rgba(174, 202, 199, 0.8);
+}
+
+.dialogue-text {
+  margin: 0;
+  min-height: 52px;
+  font-size: 16px;
+  line-height: 1.78;
+  color: #f0ede2;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+.dialogue-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.dialogue-choices.hidden {
+  display: none;
+}
+
+.dialogue-choice {
+  width: 100%;
+  padding: 10px 14px;
+  text-align: left;
+  font-family: inherit;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  color: #f2e6cd;
+  cursor: pointer;
+  background: rgba(226, 192, 131, 0.08);
+  border: 1px solid rgba(226, 192, 131, 0.24);
+  border-left: 2px solid rgba(226, 192, 131, 0.58);
+  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.dialogue-choice:hover,
+.dialogue-choice:focus-visible {
+  background: rgba(226, 192, 131, 0.17);
+  border-color: rgba(243, 214, 160, 0.65);
+  transform: translateX(2px);
+  outline: none;
+}
+
+.dialogue-hint {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(226, 192, 131, 0.14);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: rgba(189, 204, 202, 0.62);
+}
+
+.quest-log-card {
+  width: min(820px, 100%);
+  max-height: min(78vh, 720px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.quest-log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.quest-log-summary {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: rgba(207, 216, 210, 0.72);
+}
+
+.quest-log-entry {
+  position: relative;
+  padding: 14px 16px 13px;
+  background: rgba(9, 25, 30, 0.58);
+  border: 1px solid rgba(226, 192, 131, 0.2);
+  border-left: 2px solid rgba(226, 192, 131, 0.62);
+}
+
+.quest-log-entry.completed {
+  border-left-color: rgba(122, 215, 191, 0.72);
+}
+
+.quest-log-entry.not-started {
+  opacity: 0.66;
+  border-left-color: rgba(150, 162, 166, 0.42);
+}
+
+.quest-log-entry-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.quest-log-entry-head strong {
+  font-family: var(--font-display, 'Noto Serif SC', serif);
+  font-size: 17px;
+  letter-spacing: 0.06em;
+  color: #f5e8cf;
+}
+
+.quest-log-status {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: #dfc083;
+  white-space: nowrap;
+}
+
+.quest-log-entry.completed .quest-log-status {
+  color: #9fe3d2;
+}
+
+.quest-log-giver {
+  margin-top: 3px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: rgba(174, 202, 199, 0.74);
+}
+
+.quest-log-objective {
+  margin: 9px 0 6px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: rgba(238, 233, 220, 0.88);
+}
+
+.quest-log-step {
+  font-size: 12px;
+  line-height: 1.55;
+  color: #e8c98e;
+}
+
+.quest-log-entry.completed .quest-log-step {
+  color: #9fd8c9;
+}
+
+.quest-log-reward {
+  margin-top: 6px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: rgba(198, 207, 203, 0.72);
+}
+
+.quest-log-empty {
+  padding: 24px 16px;
+  text-align: center;
+  font-size: 13px;
+  color: rgba(200, 210, 208, 0.7);
+  border: 1px dashed rgba(226, 192, 131, 0.22);
+}
+
+@media (max-width: 860px) {
+  .quest-tracker {
+    width: min(230px, 100%);
+  }
+  .dialogue-layer {
+    padding: 0 12px 28px;
+  }
+  .dialogue-card {
+    padding: 16px 18px 12px;
+  }
+}
