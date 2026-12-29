@@ -4233,7 +4233,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     const lanternRemainingMs = Math.max(0, state.life.lanternOilUntil - now);
     const inventory = state.inventory;
     return {
-      version: 'phase05-visual',
+      version: 'phase06-visual',
       mode: state.mode,
       player: {
         x: player.position.x,

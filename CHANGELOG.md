@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.9.0] — 2026-12-30（Phase 06：资产管线扩展与性能稳定化）
+
+### Added
+
+- **06-B 原创 NPC GLB（岑岚）**：`public/assets/models/npc-keeper.glb`（2,788 tris / 10 primitives / 10 材质 / 23 骨骼 / 5 clip：Idle,Walk,Talk,Turn,Rest / 479,976 B / sha256 `3ed1a088…c03a43`），生成器 `tools/assetgen/build-keeper.mjs`；`src/game/npcAsset.ts`（`loadKeeperAsset`、`createKeeperAssetSkin`，状态路由 Talk/Walk/Rest/Turn synced/Idle，夜间提灯增强，缺 clip 回退）；`npcSystem.ts` 新增 `attachSkin/detachSkin/getSkinStates`；`app.ts` 接入 `getAssetState().npcs.keeper`、`setNpcAssetMode('auto'|'procedural')` 与预取。
+- **06-C 原创敌人 GLB（湿地游荡者）**：`public/assets/models/mire-marauder.glb`（2,320 tris / 10 primitives / 10 材质 / 23 骨骼 / 8 clip：Idle,Walk,Chase,Alert,Attack,Hit,Stagger,Death / 448,080 B / sha256 `cbcbbe18…99c601`），生成器 `tools/assetgen/build-mire-marauder.mjs`；`src/game/enemyAsset.ts`（SkeletonUtils 克隆 4 实例、独立 mixer/材质、Attack 与 windup+recover 1.67 s 同进度、Stagger 前 0.28 s 用 Hit 尾段、死亡 synced、>22 m/>36 m 降频、缺 clip 回退）；`enemySystem.ts` 新增 `attachMireMarauderSource/getAssetStates`；`app.ts` 接入 `getAssetState().enemies.mireMarauder`、`setEnemyAssetMode`。
+- **06-A 性能与加载**：GLB 单飞预取缓存（16 项 / 24 MiB，LRU，`prefetchGltf/preloadGltfLoader/clearGltfBufferCache/parseGlbBuffer/getAssetPipelineStats`）；湿地芦苇 6 tris/clump 交叉卡片阴影代理 `wetland-reeds-shadow`（680 实例，`colorWrite:false`，随滞回显隐，`castShadow=false` 本体）；帧时间新增 p50/p99/max 与 >16.67ms/>33.33ms 统计；`scripts/perf-phase06.mjs`（13 阶段 + 185 s 长跑）。
+- **测试与证据**：`tests/phase06a.test.ts` 5 项、`tests/phase06b.test.ts` 3 项、`tests/phase06c.test.ts` 4 项；`scripts/browser-phase06b-e2e.mjs`（12 项）、`browser-phase06c-e2e.mjs`（15 项）、`browser-phase06-regression.mjs`（173 项）、`browser-phase06d-visual.mjs`（视觉补拍）、`pages-phase06-live-probe.mjs`；证据 `phase06-perf-after.json` + 13 截图、`phase06-regression.json` + `phase06-reg-*.png`、`phase06b-e2e.json`、`phase06c-e2e.json`、`phase06-visual.json`、`phase06-pages-live.json`。
+- **文档**：`PHASE_06_AUDIT.md`、`PHASE_06_A_REPORT.md`、`PHASE_06_B_REPORT.md`、`PHASE_06_C_REPORT.md`、`PHASE_06_FINAL_REPORT.md`。
+
+### Changed
+
+- **版本**：`package.json` / `package-lock.json` `0.8.0 → 0.9.0`；快照版本 `phase05-visual → phase06-visual`；`SAVE_VERSION` 保持 `6`（无新增持久化字段）；`package.json` 门禁脚本切 Phase 06（`regression`→`browser-phase06-regression.mjs`、`e2e:phase06b`、`e2e:phase06c`、`perf`→`perf-phase06.mjs after`、`pages:probe`→`pages-phase06-live-probe.mjs`，保留全部历史入口）。
+- **06-A 优化**：乔木/花树/松树/野花几何减面（树合计约 35.1k tris，较 05 约 −50%；野花 54→42 tris）；湿地近景阴影 pass 66,640→4,080 tris；`attachSkin(null)` 使用 `dispose:false` 修复共享缓存 handle `_cacheIndex` 误释放。
+- **文档同步**：`README.md`、`CHANGELOG.md`、`GAME_DESIGN_DOCUMENT.md` §16、`ART_PIPELINE.md`、`docs/PERFORMANCE.md` §0/§0-D、`KNOWN_ISSUES.md`、`TEST_REPORT.md`、`PROJECT_STATUS.md`、`TASK_BOARD.md`、`public/assets/models/ASSET_SOURCES.md`。
+
+### Fixed
+
+- KI-36 湿地战斗三角面余量不足（Phase 05 853,696）：06-D 全资产终测 **699,028 tris / 654 calls**（预算 933 / 878,000，余量 178,972，10% 目标 ≤790,200 通过）。
+- KI-38 QA 主动切换皮肤时一次 ~908 ms 长帧：如实记录为 QA 测试路径现象（`assetSwitch` 阶段），未隐藏。
+
 ## [0.8.0] — 2026-12-29（Phase 05：世界品质与视觉进化）
 
 ### Added
