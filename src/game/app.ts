@@ -17,7 +17,9 @@ import { createThirdPersonCamera } from './camera';
 import { createCharacter } from './character';
 import { loadTravelerAsset, TRAVELER_ASSET_URL, type TravelerSkinHandle } from './travelerAsset';
 import {
+  ARTISAN_ASSET_URL,
   KEEPER_ASSET_URL,
+  loadArtisanAsset,
   loadKeeperAsset,
   type KeeperSkinHandle,
 } from './npcAsset';
@@ -201,6 +203,18 @@ import {
   type MinimapObjective,
   type SaveDaily,
 } from './wetlandStory';
+import {
+  acceptArtisanSide,
+  acceptCommission,
+  applyGift,
+  getDailyCommission,
+  normalizeArtisan,
+  onArtisanCrafted,
+  syncArtisanTravel,
+  turnInArtisanSide,
+  turnInCommission,
+  type SaveArtisan,
+} from './artisanStory';
 import {
   WETLAND_CHESTS,
   applyWetlandDailyDrop,
@@ -429,6 +443,7 @@ interface DebugSnapshot {
   daily: SaveDaily;
   npcChoices: Record<string, string>;
   dailyStatus: { ferryLamp: string; shallowSample: string };
+  artisan: SaveArtisan;
   lore: { open: boolean; id: string | null; title: string; category: string };
   ferryLamp: { lit: boolean; glowVisible: boolean; x: number; z: number };
   minimapObjective: MinimapObjective;
@@ -523,6 +538,19 @@ interface RenderBreakdown {
   };
 }
 
+interface NpcAssetStateView {
+  status: 'idle' | 'loading' | 'loaded' | 'fallback';
+  mode: 'procedural' | 'glb';
+  preference: 'auto' | 'procedural';
+  clips: string[];
+  missingClips: string[];
+  triangles: number;
+  meshes: number;
+  loadMs: number;
+  activeClip: string;
+  error: string | null;
+}
+
 interface AssetStateView {
   character: {
     status: 'idle' | 'loading' | 'loaded' | 'fallback';
@@ -538,18 +566,8 @@ interface AssetStateView {
   };
   environment: EnvironmentAssetState;
   npcs: {
-    keeper: {
-      status: 'idle' | 'loading' | 'loaded' | 'fallback';
-      mode: 'procedural' | 'glb';
-      preference: 'auto' | 'procedural';
-      clips: string[];
-      missingClips: string[];
-      triangles: number;
-      meshes: number;
-      loadMs: number;
-      activeClip: string;
-      error: string | null;
-    };
+    keeper: NpcAssetStateView;
+    artisan: NpcAssetStateView;
   };
   enemies: {
     mireMarauder: {
@@ -607,6 +625,7 @@ interface EverworldDebugApi {
   setNpcAssetMode(mode: 'auto' | 'procedural'): AssetStateView;
   setEnemyAssetMode(mode: 'auto' | 'procedural'): AssetStateView;
   skipIntro(): DebugSnapshot;
+  artisanAction(action: 'accept-side' | 'turnin-side' | 'accept-commission' | 'turnin-commission' | 'gift', itemId?: string): DebugSnapshot;
   saveNow(): Promise<DebugSnapshot>;
   clearSave(): Promise<DebugSnapshot>;
 }
@@ -727,6 +746,10 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
   let npcAssetError: string | null = null;
   let npcAssetLoadMs = 0;
   let npcAssetHandle: KeeperSkinHandle | null = null;
+  let artisanAssetStatus: 'idle' | 'loading' | 'loaded' | 'fallback' = 'idle';
+  let artisanAssetError: string | null = null;
+  let artisanAssetLoadMs = 0;
+  let artisanAssetHandle: KeeperSkinHandle | null = null;
   let enemyAssetMode: 'auto' | 'procedural' = 'auto';
   let enemyAssetStatus: 'idle' | 'loading' | 'loaded' | 'fallback' = 'idle';
   let enemyAssetError: string | null = null;
@@ -746,6 +769,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     const base = import.meta.env.BASE_URL;
     prefetchGltf(TRAVELER_ASSET_URL);
     prefetchGltf(KEEPER_ASSET_URL);
+    prefetchGltf(ARTISAN_ASSET_URL);
     prefetchGltf(MIRE_MARAUDER_ASSET_URL);
     prefetchGltf(`${base}${STONE_LANTERN_MODEL_URL}`);
     prefetchGltf(`${base}${REED_CLUSTER_MODEL_URL}`);
@@ -792,6 +816,28 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
   }
 
   /**
+   * Phase 07-A: load 闻砚 artisan GLB through the same pipeline as 岑岚.
+   * Failure keeps the procedural artisan and never blocks dialogue or quests.
+   */
+  async function loadArtisanNpcAsset(): Promise<void> {
+    if (artisanAssetHandle || artisanAssetStatus === 'loading') return;
+    artisanAssetStatus = 'loading';
+    const startedAt = performance.now();
+    try {
+      const handle = await loadArtisanAsset();
+      artisanAssetHandle = handle;
+      artisanAssetLoadMs = Math.round((performance.now() - startedAt) * 10) / 10;
+      artisanAssetStatus = 'loaded';
+      artisanAssetError = null;
+      if (npcAssetMode === 'auto') npcSystem.attachSkin('artisan', handle);
+    } catch (error) {
+      artisanAssetStatus = 'fallback';
+      artisanAssetError = error instanceof Error ? error.message : String(error);
+      console.warn('[Everworld] Artisan NPC GLB unavailable — keeping procedural NPC:', artisanAssetError);
+    }
+  }
+
+  /**
    * Phase 06-C: load the mire-marauder GLB after traveler/keeper. Failure
    * keeps every procedural marauder and never blocks combat or saves.
    */
@@ -820,7 +866,9 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       .catch(() => {
         // loadCharacterAsset records fallback state internally.
       })
-      .then(() => loadKeeperNpcAsset().finally(() => loadMireMarauderAsset()));
+      .then(() => loadKeeperNpcAsset())
+      .then(() => loadArtisanNpcAsset())
+      .finally(() => loadMireMarauderAsset());
     void loadEnvironmentAssets({
       scene: world.scene,
       nature: world.nature,
@@ -876,6 +924,18 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
           loadMs: npcAssetLoadMs,
           activeClip: npcAssetHandle?.activeClip ?? 'none',
           error: npcAssetError,
+        },
+        artisan: {
+          status: artisanAssetStatus,
+          mode: npcSystem.getSkinStates().find((state) => state.id === 'artisan')?.mode ?? 'procedural',
+          preference: npcAssetMode,
+          clips: artisanAssetHandle?.clipNames ?? [],
+          missingClips: artisanAssetHandle?.missingClips ?? [],
+          triangles: artisanAssetHandle?.triangles ?? 0,
+          meshes: artisanAssetHandle?.meshes ?? 0,
+          loadMs: artisanAssetLoadMs,
+          activeClip: artisanAssetHandle?.activeClip ?? 'none',
+          error: artisanAssetError,
         },
       },
       enemies: {
@@ -1937,9 +1997,116 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       commitState('daily-reset', (current) => ({ ...current, daily: normalized }));
     }
     const latest = gameStore.getState();
+    // Phase 07-A: rollover 闻砚's daily commission + follow wetland travel progress.
+    const normalizedArtisan = normalizeArtisan(latest.artisan, latest.worldTime.day);
+    const traveledArtisan = syncArtisanTravel(normalizedArtisan, latest.wetland.visited);
+    if (
+      traveledArtisan.sideStage !== latest.artisan.sideStage ||
+      traveledArtisan.commissionDay !== latest.artisan.commissionDay ||
+      traveledArtisan.commissionAccepted !== latest.artisan.commissionAccepted ||
+      traveledArtisan.commissionCompleted !== latest.artisan.commissionCompleted
+    ) {
+      commitState('artisan-day-sync', (current) => ({ ...current, artisan: traveledArtisan }));
+    }
     const lit = isDailyLampLit(latest.daily);
     if (wetlandLamp.isLit() !== lit) wetlandLamp.setLit(lit);
     return !dailyEquals(normalized, state.daily);
+  }
+
+  const artisanFailureText = (reason: string | undefined): string => {
+    if (reason === 'daily-limit') return '闻砚今天已经收过礼物了，明天再来。';
+    if (reason === 'max-affection') return '与闻砚已是挚友，不再收礼。';
+    if (reason === 'not-giftable') return '闻砚不收这个。只收常用的草、木、矿、砂、灯油与药剂。';
+    if (reason === 'missing-item') return '行囊里没有这件物品。';
+    if (reason === 'inventory-full') return '行囊已满，未扣材料、未发奖励。';
+    if (reason === 'already-completed') return '今日委托已结，明日再来。';
+    if (reason === 'not-accepted') return '还没有接取今天的委托。';
+    if (reason === 'missing-items') return '材料不足，未扣除任何物品。';
+    if (reason === 'not-ready') return '支线还没到交付这一步。';
+    return '当前无法完成这项操作。';
+  };
+
+  function handleArtisanSide(action: 'accept' | 'turnin'): boolean {
+    const state = gameStore.getState();
+    if (action === 'accept') {
+      const next = acceptArtisanSide(state.artisan);
+      if (next === state.artisan) return true;
+      commitState('artisan-side-accept', (current) => ({ ...current, artisan: next }));
+      audio.playInteract();
+      ui.toast('接取支线 · 旧模的余温', '先在星岚工坊试制一件器物，再去沉星渡湿地查看砂脉。', 'good');
+      void persistGame('接取支线', true);
+      return true;
+    }
+    const result = turnInArtisanSide(state.artisan, state.inventory);
+    if (!result.ok) {
+      audio.playDenied();
+      ui.toast('无法交付 · 旧模的余温', artisanFailureText(result.reason), 'warn');
+      return false;
+    }
+    commitState('artisan-side-turnin', (current) => ({
+      ...current, artisan: result.nextArtisan, inventory: result.nextInventory,
+    }));
+    audio.playEquip();
+    ui.toast('支线完成 · 旧模的余温', '奖励：灯油 ×1、基础恢复药剂 ×2。', 'good');
+    hudTimer = 1;
+    refreshQuestLogUI();
+    updateHUDNow();
+    updateInteractionPrompt();
+    void persistGame('完成支线', true);
+    return true;
+  }
+
+  function handleArtisanCommission(action: 'accept' | 'turnin'): boolean {
+    const state = gameStore.getState();
+    const day = state.worldTime.day;
+    const def = getDailyCommission(day);
+    if (action === 'accept') {
+      const next = acceptCommission(state.artisan, day);
+      commitState('artisan-commission-accept', (current) => ({ ...current, artisan: next }));
+      audio.playInteract();
+      ui.toast(`接取委托 · ${def.title}`, `需要 ${def.need.name} ×${def.need.count}。`, 'good');
+      void persistGame('接取闻砚委托', true);
+      return true;
+    }
+    const result = turnInCommission(state.artisan, state.inventory, day);
+    if (!result.ok) {
+      audio.playDenied();
+      ui.toast(`无法交付 · ${def.title}`, artisanFailureText(result.reason), 'warn');
+      return false;
+    }
+    commitState('artisan-commission-turnin', (current) => ({
+      ...current, artisan: result.nextArtisan, inventory: result.nextInventory,
+    }));
+    audio.playEquip();
+    ui.toast(`完成委托 · ${def.title}`, `奖励：${def.reward.name} ×${def.reward.count}。`, 'good');
+    hudTimer = 1;
+    refreshQuestLogUI();
+    updateHUDNow();
+    updateInteractionPrompt();
+    void persistGame('交付闻砚委托', true);
+    return true;
+  }
+
+  function handleArtisanGift(itemId: string): boolean {
+    const state = gameStore.getState();
+    const result = applyGift(state.artisan, state.inventory, itemId, state.worldTime.day);
+    if (!result.ok) {
+      audio.playDenied();
+      ui.toast('赠礼未送出', artisanFailureText(result.reason), 'warn');
+      return false;
+    }
+    commitState('artisan-gift', (current) => ({
+      ...current, artisan: result.nextArtisan, inventory: result.nextInventory,
+    }));
+    if (dialogueTree) dialogueTree = { ...dialogueTree, nodes: { ...dialogueTree.nodes, 'p07-gift-reply': { id: 'p07-gift-reply', lines: [result.reply] } } };
+    audio.playEquip();
+    ui.toast('赠礼 · 闻砚', `好感 +${result.pointsGained}。${result.reply}`, 'good');
+    hudTimer = 1;
+    refreshQuestLogUI();
+    updateHUDNow();
+    updateInteractionPrompt();
+    void persistGame('赠送闻砚礼物', true);
+    return true;
   }
 
   function dailyFailureText(reason: DailyFailureReason | undefined): string {
@@ -2172,6 +2339,15 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       },
       craftedEquipment: hasCraftedEquipmentNow(state),
       claimedEvents: [...state.proficiency.claimedEvents],
+      artisan: state.artisan,
+      artisanItems: {
+        'starlight-grass': countItem(state.inventory, 'starlight-grass'),
+        'frostwood': countItem(state.inventory, 'frostwood'),
+        'star-ore': countItem(state.inventory, 'star-ore'),
+        'sunken-sand': countItem(state.inventory, 'sunken-sand'),
+        'lamp-oil': countItem(state.inventory, 'lamp-oil'),
+        'healing-potion': countItem(state.inventory, 'healing-potion'),
+      },
     };
   }
 
@@ -2256,6 +2432,11 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     if (action === 'npc-milestone:keeper') return handleNpcMilestoneAction('keeper');
     if (action === 'npc-milestone:artisan') return handleNpcMilestoneAction('artisan');
     if (action === 'npc-milestone:ranger') return handleNpcMilestoneAction('ranger');
+    if (action === 'accept-artisan-side') return handleArtisanSide('accept');
+    if (action === 'turnin-artisan-side') return handleArtisanSide('turnin');
+    if (action === 'accept-artisan-commission') return handleArtisanCommission('accept');
+    if (action === 'turnin-artisan-commission') return handleArtisanCommission('turnin');
+    if (action.startsWith('gift-artisan:')) return handleArtisanGift(action.slice('gift-artisan:'.length));
     const npcChoice = parseNpcChoiceAction(action);
     if (npcChoice) return handleNpcChoiceAction(npcChoice.key, npcChoice.option);
     return true;
@@ -2520,6 +2701,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       ...current,
       inventory: result.inventory,
       life: { ...current.life, crafts: current.life.crafts + 1 },
+      artisan: onArtisanCrafted(current.artisan),
       world: craftedEquipment
         ? { flags: { ...current.world.flags, craftedEquipment: true } }
         : current.world,
@@ -3330,6 +3512,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       equipmentUpgrades: { ...save.equipmentUpgrades },
       daily: sanitizeDaily(save.daily, save.worldTime.day),
       npcChoices: { ...save.npcChoices },
+      artisan: normalizeArtisan(save.artisan, save.worldTime.day),
     }));
     wetlandChests.update(0, save.wetland.openedChests);
     wetlandLamp.setLit(isDailyLampLit(gameStore.getState().daily));
@@ -3408,6 +3591,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         equipmentUpgrades: {},
         daily: fresh.daily,
         npcChoices: {},
+        artisan: fresh.artisan,
       };
     });
     wetlandChests.update(0, []);
@@ -4411,6 +4595,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         ferryLamp: getFerryLampStatus(state.daily, state.worldTime.day, state.wetland.visited),
         shallowSample: getShallowSampleStatus(state.daily, state.worldTime.day, state.wetland.visited),
       },
+      artisan: { ...state.artisan },
       lore: (() => {
         const top = overlays.top();
         const entry = top?.kind === 'lore' && top.id ? getLoreEntry(top.id) : null;
@@ -4773,10 +4958,12 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       npcAssetMode = mode;
       if (mode === 'procedural') {
         npcSystem.attachSkin('keeper', null, { dispose: false });
-      } else if (npcAssetHandle) {
-        npcSystem.attachSkin('keeper', npcAssetHandle);
+        npcSystem.attachSkin('artisan', null, { dispose: false });
       } else {
-        void loadKeeperNpcAsset();
+        if (npcAssetHandle) npcSystem.attachSkin('keeper', npcAssetHandle);
+        else void loadKeeperNpcAsset();
+        if (artisanAssetHandle) npcSystem.attachSkin('artisan', artisanAssetHandle);
+        else void loadArtisanNpcAsset();
       }
       return collectAssetState();
     },
@@ -4790,6 +4977,14 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         void loadMireMarauderAsset();
       }
       return collectAssetState();
+    },
+    artisanAction(action, itemId) {
+      if (action === 'accept-side') handleArtisanSide('accept');
+      else if (action === 'turnin-side') handleArtisanSide('turnin');
+      else if (action === 'accept-commission') handleArtisanCommission('accept');
+      else if (action === 'turnin-commission') handleArtisanCommission('turnin');
+      else if (action === 'gift' && itemId) handleArtisanGift(itemId);
+      return getSnapshot();
     },
     resetPerf(keepHeap = false) {
       perf.resetSamples({ keepHeap });

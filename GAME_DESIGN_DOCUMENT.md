@@ -440,3 +440,12 @@ Phase 02 是验证未来完整游戏技术与核心体验的**样板**，不是�
 - **06-D 系统整合与验收**：173/173 全量回归（含两片地图、全部系统、v1–v6 迁移/损坏存档/刷新恢复/新资产缺失读档）；有头 Edge 1920×1080 有头 13 阶段 + 185 s 长跑 `passed=true / budgetPassed=true`：`wetlandCombat` **654 calls / 699,028 tris**（预算 933 / 878,000，余量 178,972；10% 目标 ≤790,200 通过），`idleOverview` 735 / 542,764，`npcGathering` 364 / 295,304，`longRun` 662 / 700,768；`consoleErrors=[]`；GPU 帧时间/显存 `null`（本机未暴露扩展）；长跑 Heap 51.90→39.98 MB、上下半均值 +4.30 MB（周期 GC 回落明显，仍不宣称零泄漏）；视觉补拍 `phase06-visual-{keeper,mire}.png` 抽查风格统一/辨识度/阴影/LOD/材质无明显异常；首屏 `titleShownMs 1367.4 / firstFrameMs 2925.9`，5 个 GLB 预取命中 `5/5`（1,616,888 B），GLB 加载不阻塞标题与可操作。
 - **版本与资产清单**：`package.json` / `package-lock.json` 0.9.0；快照 `phase06-visual`；5 个原创 GLB（旅者 2,960、芦苇 98、石灯 456、岑岚 2,788、游荡者 2,320 tris），来源/许可/sha256/fallback 记录于 `public/assets/models/ASSET_SOURCES.md`、`ART_PIPELINE.md`、`PHASE_06_FINAL_REPORT.md`。
 - **范围约束**：未新增第三片地图、敌人/NPC 新种类、新战斗系统、联机或经济系统；本阶段重点是资产管线扩展与性能稳定化。Phase 07 路线建议见 `PHASE_06_FINAL_REPORT.md` §11（待用户确认，不视为已批准）。
+
+## 17. Phase 07-A 已实现内容（星岚生活圈扩展，存档 v6）
+
+- **闻砚 GLB**：`npc-artisan.glb`（3,044 tris / 10 材质 / 23 骨骼 / 6 clip：Idle,Walk,Talk,Turn,Rest,Work / 529,204 B）；棕色皮甲围裙、铜护目镜、工具卷、腰带锤、青色 Glow；与岑岚守望者轮廓区分。夜间 Glow 增强；加载/解析失败回退程序化闻砚。
+- **独立日程**：清晨西井台打水（patrol）→ 白天工坊炉前（work，播放 Work）→ 黄昏收工具沿东廊（patrol）→ 夜晚东廊工坊间歇息（rest，8.6,28.6，避开岑岚 7.9,31.0）。
+- **支线「旧模的余温」**：闻砚接取 → 星岚工坊真实制作一次 → 进入沉星渡湿地 → 回闻砚交付；一次性奖励灯油 ×1、基础恢复药剂 ×2；完成后起始对话变化；重复交付拒绝。
+- **赠礼**：仅 6 种现有日常物品（星辉草/霜木/回复药剂 +1，星铁矿石/沉星砂/灯油 +2）；消耗 1 件；每日 1 次、累计 6 点、满点拒收；装备/唯一物品/未知 id 拒绝且零扣除；`applyGift` 原子；关系标签初识/熟识/信赖/挚友。
+- **每日委托轮换**：按 `(worldTime.day - 1) % 3` 轮换：Day1 炉渣矿石（星铁矿 ×2 → 灯油 ×1）、Day2 草药捆（星辉草 ×3 → 基础恢复药剂 ×1）、Day3 砂纸打磨（沉星砂 ×1 → 灯油 ×1）；接取/交付原子、缺料零扣除、重复拒绝、跨日重置 accepting/completed 而保留支线与赠礼。
+- **存档**：`SAVE_VERSION = 6` 不变；`SaveGame.artisan` 为 v6 内 additive 字段，旧 v6 缺字段默认填充；保留 v1–v6 迁移；不删除/不重置玩家数据。完整实现/证据/债务见 `PHASE_07_AUDIT.md`、`PHASE_07_A_REPORT.md`。

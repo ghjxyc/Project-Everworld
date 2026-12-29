@@ -181,3 +181,28 @@ public/assets/models/
 2. 更多湿地/星岚驿道具（建筑构件、古渡口灯笼、信标底座）：保持单物件 ≤ 4 材质、按 InstancedMesh 布置，先在 `ASSET_MANIFEST` 登记。
 3. 若资产量增长：引入纹理图集/KTX2、按区域分包（动态 import 资产清单）、在空闲时预取邻近区域 GLB。
 4. 若需要 DCC 工作流：可将本生成器的 glTF 2.0 产物作为 Blender 导入/导出校验基线；外部资产必须走本规范 §7 授权登记。
+
+---
+
+## 11. Phase 07-A：闻砚（星岚工坊匠人）NPC GLB 规范
+
+- 资产：`public/assets/models/npc-artisan.glb`（`tools/assetgen/build-artisan.mjs` 生成，`npm run assets:build` 复现）；3,044 tris / 10 primitives / 10 材质 / 23 骨骼 / 6 clip / 529,204 B；零外部贴图与第三方资产。
+- 设计：棕色皮甲与工匠围裙、发髻 + 铜护目镜、背部工具卷、腰带锤、青色 Glow；与岑岚的宽袍斗笠形成守望者/工匠轮廓差异。`+Z` 朝前，风格与旅者/岑岚同一低面数东方幻想语汇。
+- Clip：`Idle`(2.8s) / `Walk`(1.15s) / `Talk`(2.0s) / `Turn`(0.85s) / `Rest`(3.4s) / `Work`(2.2s，炉前敲打/检验动作)；`Work` 为 `build-artisan` 中独立 clip。
+- 接入：`npcAsset.ts` `loadArtisanAsset/createArtisanAssetSkin` 复用 Phase 06 管线；`npcSystem` 状态路由：白天 activity=work → Work，休息 → Rest，对话 → Talk，移动 → Walk，原地转身 → Turn，其余 Idle；夜间 Glow 增强。
+- 回退：GLB 缺失/失败/缺 clip → `status='fallback'` 使用程序化闻砚，仍可对话/日程/任务；`setNpcAssetMode('procedural'|'auto')` 同时切换岑岚+闻砚。
+- 验收证据：`tests/phase07a.test.ts`、`scripts/browser-phase07a-e2e.mjs` 21/21、`docs/evidence/phase07a-e2e.json` 与 3 张截图。
+
+---
+
+## 12. Phase 07-B：湿地队长/精英视觉变体说明
+
+- mire-marauder 复用 Phase 06-C `mire-marauder.glb`（2,320 tris / 23 骨骼 / 8 clip），不新增/不重做 GLB；`createMireMarauderSkin(source, variant)` 仅变体缩放、护甲/刃/眼材质色与头部 3 根棘冠（`elite` 1.14× 板岩紫、`alpha` 1.24× 锈红）；地形碰撞、AI、攻击判定、数值、掉落完全共用。
+- `enemySystem.mireVariantFor(id)`：mire-1 default、mire-2/3 elite、mire-4 alpha；captain 程序化几何追加三晶冠与双肩甲/肩灯轮廓强化（不动属性）。
+- 回退：GLB 解析失败时全部回退程序化视觉（含变体身份仍由 id 决定，不影响 AI/数值）。
+
+## 13. 后续扩展建议
+
+1. 云朔与普通 marauder/sentinel 可继续按本规范 GLB 化，保持每 NPC ≤ 4,000 tris、单物件 ≤ 10 材质。
+2. 第三片区域正式立项后，再按已批准的资产预算（见 `PHASE_07_C_REGION_CONCEPT.md` 推荐方案）分批制作；灰盒不产生正式资产。
+3. 特效与动画精细度受限于程序化关键帧，后续可在不改碰撞/判定的前提下升级 clip。

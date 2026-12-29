@@ -14,6 +14,13 @@ import {
   type NpcChoices,
   type SaveDaily,
 } from './wetlandStory';
+import {
+  ARTISAN_GIFTS,
+  ARTISAN_MAX_GIFT_POINTS,
+  artisanAffectionLabel,
+  getDailyCommission,
+  type SaveArtisan,
+} from './artisanStory';
 
 export type QuestDialogueStatus = 'not-started' | 'active' | 'completed';
 
@@ -41,6 +48,9 @@ export interface DialogueContext {
   materials?: { lampOil: number; sunkenSand: number; starlightGrass: number };
   craftedEquipment?: boolean;
   claimedEvents?: readonly string[];
+  /** Phase 07-A 闻砚 side story, gift and daily commission state. */
+  artisan?: SaveArtisan;
+  artisanItems?: Record<string, number>;
 }
 
 export type DialogueAction =
@@ -57,6 +67,11 @@ export type DialogueAction =
   | 'npc-milestone:keeper'
   | 'npc-milestone:artisan'
   | 'npc-milestone:ranger'
+  | 'accept-artisan-side'
+  | 'turnin-artisan-side'
+  | 'accept-artisan-commission'
+  | 'turnin-artisan-commission'
+  | `gift-artisan:${string}`
   | `npc-choice:${NpcChoiceKey}:${NpcChoiceValue}`;
 
 export interface DialogueChoice {
@@ -253,7 +268,120 @@ function buildArtisanTree(ctx: DialogueContext): DialogueTree {
       next: 'bye',
     },
   );
-  return makeTree('artisan', 'start', nodes);
+  return decorateArtisanPhase07(makeTree('artisan', 'start', nodes), ctx);
+}
+
+function decorateArtisanPhase07(tree: DialogueTree, ctx: DialogueContext): DialogueTree {
+  const day = ctx.currentDay ?? ctx.daily?.day ?? 1;
+  const stage = ctx.artisan?.sideStage ?? 'not-started';
+  const points = ctx.artisan?.giftPoints ?? 0;
+  const giftUsed = Boolean(ctx.artisan && ctx.artisan.giftDay === day && ctx.artisan.giftCount >= 1);
+  const nodes: Record<string, DialogueNode> = { ...tree.nodes };
+  const start = { ...nodes[tree.start]! };
+  start.lines = [...start.lines];
+  start.choices = [...(start.choices ?? [])];
+  const extra: DialogueChoice[] = [];
+
+  if (stage === 'completed') {
+    start.lines.unshift(`灯漆的旧模已经复成了。今日就照常看看炉子——${artisanAffectionLabel(points)}。`);
+  } else {
+    extra.push({ label: '支线 · 旧模的余温', next: 'p07-side' });
+    nodes['p07-side'] = stage === 'not-started'
+      ? {
+          id: 'p07-side',
+          lines: [
+            '柜底压着一副旧灯模，是我师父那辈留下的。纹路里缺一味湿地的砂，我一直没顾上试。',
+            '你若有空，先在工坊试制一件器物替我看看火候，再去沉星渡湿地瞧瞧砂脉。回来告诉我结果。',
+          ],
+          choices: [
+            { label: '接下支线 · 旧模的余温', action: 'accept-artisan-side', next: 'p07-side-accepted' },
+            { label: '我先看看别的', next: 'bye' },
+          ],
+        }
+      : stage === 'active' || stage === 'craft'
+        ? {
+            id: 'p07-side',
+            lines: ['先在星岚工坊做一件东西吧——药、灯油、护符都行，让我看看这炉火听不听话。'],
+            choices: [{ label: '这就去工坊', next: 'bye' }],
+          }
+        : stage === 'travel'
+          ? {
+              id: 'p07-side',
+              lines: ['炉火试过了？那就去沉星渡湿地走一趟，浅滩的砂脉会告诉你还缺哪一味。'],
+              choices: [{ label: '去湿地看看', next: 'bye' }],
+            }
+          : {
+              id: 'p07-side',
+              lines: ['你从湿地回来了？砂脉的成色如何？', '让我看看……嗯，正好能补旧模的纹路。'],
+              choices: [
+                { label: '交付 · 旧模的余温', action: 'turnin-artisan-side', next: 'p07-side-thanks' },
+                { label: '稍后再说', next: 'bye' },
+              ],
+            };
+    nodes['p07-side-accepted'] = {
+      id: 'p07-side-accepted',
+      lines: ['先在工坊试制一件器物，再去沉星渡湿地看看砂脉，回来告诉我。'],
+    };
+    nodes['p07-side-thanks'] = {
+      id: 'p07-side-thanks',
+      lines: ['旧模的纹路对上了，灯漆也调成了。这瓶灯油和两瓶药剂是工坊的谢礼。'],
+    };
+  }
+
+  const commission = getDailyCommission(day);
+  if (ctx.artisan?.commissionCompleted) {
+    extra.push({ label: `今日委托已结 · ${commission.title}`, next: 'p07-commission-done' });
+  } else if (ctx.artisan?.commissionAccepted) {
+    extra.push({ label: `交付 · ${commission.title}（${commission.need.name} ×${commission.need.count}）`, action: 'turnin-artisan-commission', next: 'p07-commission-thanks' });
+  } else {
+    extra.push({ label: `委托 · ${commission.title}`, next: 'p07-commission' });
+  }
+  nodes['p07-commission'] = {
+    id: 'p07-commission',
+    lines: [commission.brief],
+    choices: [
+      { label: `接下委托 · ${commission.title}`, action: 'accept-artisan-commission', next: 'p07-commission-accepted' },
+      { label: '我先看看别的', next: 'bye' },
+    ],
+  };
+  nodes['p07-commission-accepted'] = {
+    id: 'p07-commission-accepted',
+    lines: [`需要${commission.need.name} ×${commission.need.count}。备齐了再来找我，谢礼是${commission.reward.name} ×${commission.reward.count}。`],
+  };
+  nodes['p07-commission-thanks'] = {
+    id: 'p07-commission-thanks',
+    lines: [commission.thanks],
+  };
+  nodes['p07-commission-done'] = {
+    id: 'p07-commission-done',
+    lines: [`今天${commission.title}的活已经结了。明日换一件新活，你再来看看。`],
+  };
+
+  nodes['p07-gift'] = {
+    id: 'p07-gift',
+    lines: [`（${artisanAffectionLabel(points)}）手头有闲的草、木、矿、砂或灯油/药剂，可以匀我一点。一天一回就够。`],
+    choices: [
+      ...ARTISAN_GIFTS.filter((gift) => (ctx.artisanItems?.[gift.itemId] ?? 0) > 0).map((gift) => ({
+        label: `赠礼 · ${gift.name}（持有 ${ctx.artisanItems?.[gift.itemId] ?? 0}）`,
+        action: `gift-artisan:${gift.itemId}` as DialogueAction,
+        next: 'p07-gift-reply',
+      })),
+      { label: '改天再带', next: 'bye' },
+    ],
+  };
+  nodes['p07-gift-reply'] = { id: 'p07-gift-reply', lines: ['……'] };
+  nodes['p07-gift-used'] = { id: 'p07-gift-used', lines: ['今天已经收过你的东西了，明天再来吧。'] };
+  if (points >= ARTISAN_MAX_GIFT_POINTS) {
+    extra.push({ label: '送礼 · 已到挚友', next: 'p07-gift-used' });
+  } else if (giftUsed) {
+    extra.push({ label: '送礼 · 今日已赠', next: 'p07-gift-used' });
+  } else {
+    extra.push({ label: '送礼 · 给闻砚带点东西', next: 'p07-gift' });
+  }
+
+  start.choices = [...start.choices, ...extra];
+  nodes[tree.start] = start;
+  return { ...tree, nodes };
 }
 
 function buildRangerTree(ctx: DialogueContext): DialogueTree {
@@ -483,6 +611,7 @@ export function buildDialogueTree(npcId: NpcId, ctx: DialogueContext): DialogueT
   const base = npcId === 'keeper' ? buildKeeperTree(ctx) : npcId === 'artisan' ? buildArtisanTree(ctx) : buildRangerTree(ctx);
   return decorateWithPhase04C(npcId, base, ctx);
 }
+// Re-export for artisan dialogue tests without widening the public context shape elsewhere.
 
 export function createDialogueSession(tree: DialogueTree, startNodeId?: string): DialogueState {
   const nodeId = startNodeId && tree.nodes[startNodeId] ? startNodeId : tree.start;

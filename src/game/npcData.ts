@@ -123,23 +123,35 @@ export const NPC_DEFINITIONS: readonly NpcDefinition[] = [
     interactRadius: 2.5,
     schedules: {
       dawn: {
-        activity: 'work',
-        label: '在星岚工坊备料',
+        activity: 'patrol',
+        label: '去工坊西侧井台打水',
         anchor: { x: -2.6, z: 34.35 },
+        path: [
+          { x: -2.6, z: 34.35 },
+          { x: -1.5, z: 35.6 },
+          { x: -0.1, z: 36.1 },
+          { x: -2.6, z: 34.35 },
+        ],
       },
       day: {
         activity: 'work',
-        label: '在星岚工坊忙碌',
+        label: '在星岚工坊炉前忙碌',
         anchor: { x: -2.6, z: 34.35 },
       },
       dusk: {
-        activity: 'work',
-        label: '在星岚工坊收拾工具',
-        anchor: { x: -2.6, z: 34.35 },
+        activity: 'patrol',
+        label: '把工具收回东廊工坊间',
+        anchor: { x: 8.6, z: 28.6 },
+        path: [
+          { x: -2.6, z: 34.35 },
+          { x: 2.8, z: 32.4 },
+          { x: 6.2, z: 30.2 },
+          { x: 8.6, z: 28.6 },
+        ],
       },
       night: {
         activity: 'rest',
-        label: '在廊下歇息',
+        label: '在东廊工坊间歇息',
         anchor: { x: 8.6, z: 28.6 },
       },
     },
