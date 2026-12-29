@@ -2,12 +2,20 @@ import { createStore, type Store } from '../core/store';
 import { PLAYER_BASE_ATTRIBUTES } from '../core/combat';
 import type { AppMode } from './ui';
 import { createInitialProgress, type GameProgress } from './progression';
-import { createSaveGame, type SaveCombat, type SaveGame, type SaveWorld } from './save';
+import { cloneInventory, createInventory, type InventoryState } from './inventory';
+import {
+  createSaveGame,
+  createInitialLife,
+  type SaveCombat,
+  type SaveGame,
+  type SaveLife,
+  type SaveWorld,
+} from './save';
 
 /**
  * Single source of truth for cross-system game state. Rendering, UI, combat,
- * quests and save/load read from and write through this store instead of
- * keeping independent copies of persistent fields.
+ * quests, inventory/crafting, world timers and save/load read from and write
+ * through this store instead of keeping independent copies of persistent fields.
  */
 export interface GameState {
   mode: AppMode;
@@ -21,6 +29,8 @@ export interface GameState {
   };
   combat: SaveCombat;
   world: SaveWorld;
+  inventory: InventoryState;
+  life: SaveLife;
 }
 
 export function createInitialGameState(): GameState {
@@ -36,6 +46,8 @@ export function createInitialGameState(): GameState {
       enemiesDefeated: 0,
     },
     world: { flags: {} },
+    inventory: createInventory(),
+    life: createInitialLife(),
   };
 }
 
@@ -57,6 +69,8 @@ export function createGameStateStore(initial?: SaveGame | null): Store<GameState
       enemiesDefeated: initial.combat.enemiesDefeated,
     },
     world: { flags: { ...initial.world.flags } },
+    inventory: cloneInventory(initial.inventory),
+    life: { ...initial.life, depletedNodes: { ...initial.life.depletedNodes } },
   });
 }
 
@@ -73,6 +87,8 @@ export function saveFromState(state: GameState, input: {
     settings: state.settings,
     combat: state.combat,
     world: state.world,
+    inventory: state.inventory,
+    life: state.life,
     savedAt: input.savedAt,
   });
 }
