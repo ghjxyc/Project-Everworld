@@ -1,5 +1,12 @@
 # Test Report
 
+## Phase 06-B — NPC 真实 3D 资产试点（岑岚，2026-12-30）
+
+- 分支 `phase/06-b-npc-assets`。本机实际执行：
+  - `npm run ci`（lint + tsc + Vitest + Vite build）：**PASS**；25 个测试文件 / 272 项（新增 `tests/phase06b.test.ts` 3 项，`phase05b.test.ts` 适配 4 GLB 清单与 keeper 2,788 tris）。日志 `docs/evidence/phase06-ci.log`。
+  - `node scripts/browser-phase06b-e2e.mjs`：**PASS 12/12**，`consoleErrors=0`，`fatal=null`。验证：`npc-keeper.glb` loaded / mode glb / 5 clips（Idle,Walk,Talk,Turn,Rest）/ missingClips [] / 2,788 tris；传送到岑岚附近可交互、按 E 打开 `#dialogue-screen` 且 activeClip 切到 `talk`；`setNpcAssetMode('procedural')` → procedural、`auto` → glb；拦截 `**/npc-keeper.glb`（route.abort）→ status fallback / mode procedural，仍可对话且无页面错误。证据 `docs/evidence/phase06b-e2e.json`、4 张截图（`phase06b-keeper-{idle,talk,procedural,fallback}.png`）。
+- 未覆盖/边界：无头 Playwright 非真人试玩；Turn/Walk/Rest clip 的逐帧动作精度仅由单元测试路由与截图抽查覆盖，未做逐帧视频验收。
+
 ## Phase 06-A — 性能余量与加载优化（2026-12-30，开发中）
 
 - 分支 `phase/06-a-performance`。本机实际执行（Windows 11 / Edge 159 有头 / RTX 5060 Laptop GPU / 1920×1080 dpr 1）：

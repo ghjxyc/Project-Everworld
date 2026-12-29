@@ -152,6 +152,17 @@ public/assets/models/
 
 ---
 
+## 10. Phase 06-B：岑岚（星岚守望者）NPC GLB 规范
+
+- 资产：`public/assets/models/npc-keeper.glb`（`tools/assetgen/build-keeper.mjs` 生成，`npm run assets:build` 复现）。
+- 设计说明：原创东方幻想守望者——宽檐斗笠、深青长袍（`#214247`）与暗青内襟、金边（`#d6b170`）、亚麻披肩、皮革腰包、发髻与额前金环、右手长杖（金箍 + 暖金星核）；`+Z` 朝前，23 骨骼（Root/Hips/Spine/Chest/Neck/Head/四肢/Cape 3 段），每个顶点按骨段距离反比双权重蒙皮；10 材质全部无贴图。面数 2,788 tris（预算 ≤4,000），高约 2.15 m（含帽），与旅者（2,960 tris）风格一致。
+- 动画 Clip：`Idle`(2.8s) / `Walk`(1.15s) / `Talk`(2.0s，左手叙述手势+点头) / `Turn`(0.85s，原地重心转) / `Rest`(3.4s)。
+- 运行时：`src/game/npcAsset.ts`（`createKeeperAssetSkin` / `loadKeeperAsset`）将 clip 映射到 NPC 实时状态：对话→Talk、移动→Walk（速度缩放 0.72–1.35）、休息→Rest、原地转身→Turn（按 turnTimer 同步进度）、默认 Idle；`Glow` 材质 emissive 夜间增强（0.72–1.67×）。`npcSystem.attachSkin/detachSkin` 只替换子模型，保留 LOD、阴影分级、碰撞、日程、对话、任务、存档逻辑。
+- 回退：GLB 缺失/请求失败/解析失败 → 保留程序化 keeper，`getAssetState().npcs.keeper.status='fallback'`；动画 clip 缺失 → 逐项跳过并播放可用 clip；`setNpcAssetMode('procedural'|'auto')` 可切换，`dispose:false` 避免共享 handle 误释放。
+- 验收证据：`tests/phase06b.test.ts`（3 项）、`scripts/browser-phase06b-e2e.mjs` 12/12、`docs/evidence/phase06b-e2e.json` 与 4 张截图。
+
+---
+
 ## 9. 后续扩展建议（Phase 06 候选）
 
 1. NPC（岑岚/闻砚/云朔）与敌人（marauder/sentinel）GLB 皮肤：复用 `CharacterSkin` 与动画 clip 命名规范，逐个替换并保留程序化 fallback。

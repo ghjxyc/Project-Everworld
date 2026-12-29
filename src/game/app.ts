@@ -17,7 +17,11 @@ import { createThirdPersonCamera } from './camera';
 import { createCharacter } from './character';
 import { loadTravelerAsset, TRAVELER_ASSET_URL, type TravelerSkinHandle } from './travelerAsset';
 import {
-  loadEnvironmentAssets,
+  KEEPER_ASSET_URL,
+  loadKeeperAsset,
+  type KeeperSkinHandle,
+} from './npcAsset';
+import { loadEnvironmentAssets,
   REED_CLUSTER_MODEL_URL,
   STONE_LANTERN_MODEL_URL,
   type EnvironmentAssetState,
@@ -528,6 +532,20 @@ interface AssetStateView {
     error: string | null;
   };
   environment: EnvironmentAssetState;
+  npcs: {
+    keeper: {
+      status: 'idle' | 'loading' | 'loaded' | 'fallback';
+      mode: 'procedural' | 'glb';
+      preference: 'auto' | 'procedural';
+      clips: string[];
+      missingClips: string[];
+      triangles: number;
+      meshes: number;
+      loadMs: number;
+      activeClip: string;
+      error: string | null;
+    };
+  };
 }
 
 interface EverworldDebugApi {
@@ -567,6 +585,7 @@ interface EverworldDebugApi {
   getAssetState(): AssetStateView;
   getAssetPipelineStats(): ReturnType<typeof getAssetPipelineStats>;
   setCharacterAssetMode(mode: 'auto' | 'procedural'): AssetStateView;
+  setNpcAssetMode(mode: 'auto' | 'procedural'): AssetStateView;
   skipIntro(): DebugSnapshot;
   saveNow(): Promise<DebugSnapshot>;
   clearSave(): Promise<DebugSnapshot>;
@@ -683,6 +702,11 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
   };
   let phase05AssetLoadStarted = false;
   let phase06PrefetchStarted = false;
+  let npcAssetMode: 'auto' | 'procedural' = 'auto';
+  let npcAssetStatus: 'idle' | 'loading' | 'loaded' | 'fallback' = 'idle';
+  let npcAssetError: string | null = null;
+  let npcAssetLoadMs = 0;
+  let npcAssetHandle: KeeperSkinHandle | null = null;
 
   /**
    * Phase 06-A: start network prefetch + GLTFLoader chunk download while the
@@ -696,6 +720,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     void preloadGltfLoader();
     const base = import.meta.env.BASE_URL;
     prefetchGltf(TRAVELER_ASSET_URL);
+    prefetchGltf(KEEPER_ASSET_URL);
     prefetchGltf(`${base}${STONE_LANTERN_MODEL_URL}`);
     prefetchGltf(`${base}${REED_CLUSTER_MODEL_URL}`);
   }
@@ -718,10 +743,36 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     }
   }
 
+  /**
+   * Phase 06-B: load the keeper GRB after the traveler asset (key asset
+   * first). Failure keeps all procedural NPCs and never blocks gameplay.
+   */
+  async function loadKeeperNpcAsset(): Promise<void> {
+    if (npcAssetHandle || npcAssetStatus === 'loading') return;
+    npcAssetStatus = 'loading';
+    const startedAt = performance.now();
+    try {
+      const handle = await loadKeeperAsset();
+      npcAssetHandle = handle;
+      npcAssetLoadMs = Math.round((performance.now() - startedAt) * 10) / 10;
+      npcAssetStatus = 'loaded';
+      npcAssetError = null;
+      if (npcAssetMode === 'auto') npcSystem.attachSkin('keeper', handle);
+    } catch (error) {
+      npcAssetStatus = 'fallback';
+      npcAssetError = error instanceof Error ? error.message : String(error);
+      console.warn('[Everworld] Keeper NPC GLB unavailable — keeping procedural NPC:', npcAssetError);
+    }
+  }
+
   function startPhase05AssetLoad(): void {
     if (phase05AssetLoadStarted) return;
     phase05AssetLoadStarted = true;
-    void loadCharacterAsset();
+    void loadCharacterAsset()
+      .catch(() => {
+        // loadCharacterAsset records fallback state internally.
+      })
+      .then(() => loadKeeperNpcAsset());
     void loadEnvironmentAssets({
       scene: world.scene,
       nature: world.nature,
@@ -764,6 +815,20 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         ...environmentAssetState,
         reedSource: world.nature.getDebugState().reedSource,
         reedTrianglesPerClump: world.nature.getDebugState().reedTrianglesPerClump,
+      },
+      npcs: {
+        keeper: {
+          status: npcAssetStatus,
+          mode: npcSystem.getSkinStates().find((state) => state.id === 'keeper')?.mode ?? 'procedural',
+          preference: npcAssetMode,
+          clips: npcAssetHandle?.clipNames ?? [],
+          missingClips: npcAssetHandle?.missingClips ?? [],
+          triangles: npcAssetHandle?.triangles ?? 0,
+          meshes: npcAssetHandle?.meshes ?? 0,
+          loadMs: npcAssetLoadMs,
+          activeClip: npcAssetHandle?.activeClip ?? 'none',
+          error: npcAssetError,
+        },
       },
     };
   }
@@ -4634,6 +4699,17 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         character.attachSkin(characterAssetHandle);
       } else {
         void loadCharacterAsset();
+      }
+      return collectAssetState();
+    },
+    setNpcAssetMode(mode: 'auto' | 'procedural') {
+      npcAssetMode = mode;
+      if (mode === 'procedural') {
+        npcSystem.attachSkin('keeper', null, { dispose: false });
+      } else if (npcAssetHandle) {
+        npcSystem.attachSkin('keeper', npcAssetHandle);
+      } else {
+        void loadKeeperNpcAsset();
       }
       return collectAssetState();
     },

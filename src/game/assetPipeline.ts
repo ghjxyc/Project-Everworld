@@ -79,7 +79,15 @@ export const ASSET_MANIFEST: AssetManifest = {
       license: 'Original work — Project Everworld (author-owned); generated in-repo, no third-party content.',
       notes: 'Phase 05-B reed clump geometry for the existing 680-instance wetland-reeds InstancedMesh.',
     },
-    ],
+    {
+      id: 'npc.keeper.rigged',
+      slot: 'character',
+      kind: 'gltf',
+      url: 'assets/models/npc-keeper.glb',
+      license: 'Original work — Project Everworld (author-owned); generated in-repo, no third-party content.',
+      notes: 'Phase 06-B rigged Watchkeeper 岑岚 NPC with Idle/Walk/Talk/Turn/Rest clips; procedural keeper stays as fallback.',
+    },
+  ],
 };
 
 /**

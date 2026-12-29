@@ -15,6 +15,7 @@ import type { TimePhase } from './worldTime';
 import { bakeStaticGroup } from './renderBatch';
 import { createLodEnvelope, nextHysteresisVisibility, type LodEnvelope, type VisibilityHysteresis } from './lod';
 import { createShadowLodController, type ShadowLodController } from './lodScene';
+import type { NpcSkin } from './npcAsset';
 
 /** NPCs stay visible up to 60 m once shown and reappear within 50 m (KI-32 hysteresis). */
 export const NPC_LOD_HYSTERESIS: VisibilityHysteresis = { showDistance: 50, hideDistance: 60 };
@@ -58,6 +59,16 @@ export interface NpcSystem {
   getNearest(playerX: number, playerZ: number): NpcSnapshot | null;
   getColliders(): Collider[];
   getEcsEntityIds(): number[];
+  /**
+   * Phase 06-B: mount/detach a rigged GLB skin for one NPC. Pass
+   * `{ dispose: false }` when the caller owns the handle (mode switches).
+   */
+  attachSkin(id: NpcId, skin: NpcSkin | null, options?: { dispose?: boolean }): void;
+  getSkinStates(): Array<{
+    id: NpcId;
+    mode: 'glb' | 'procedural';
+    activeClip: string;
+  }>;
   /** Phase 05-A: QA/debug view of LOD state for automated hysteresis checks. */
   getLodStates(): Array<{
     id: NpcId;
@@ -92,6 +103,9 @@ interface NpcRuntime {
   moving: boolean;
   walkPhase: number;
   idlePhase: number;
+  /** Phase 06-B external GLB skin (null → procedural model). */
+  skin: NpcSkin | null;
+  turnTimer: number;
   lod: NpcLodState;
 }
 
@@ -332,6 +346,8 @@ export function createNpcSystem(
       moving: false,
       walkPhase: 0,
       idlePhase: runtimes.length * 1.7 + 0.4,
+      skin: null,
+      turnTimer: 0,
       lod: {
         envelope: createLodEnvelope(),
         wantedVisible: true,
@@ -353,6 +369,7 @@ export function createNpcSystem(
     const dz = runtime.targetZ - runtime.z;
     const dist = Math.hypot(dx, dz);
     const talking = talkingNpcId === runtime.def.id;
+    const previousYaw = runtime.yaw;
 
     if (snap) {
       runtime.x = runtime.targetX;
@@ -375,6 +392,17 @@ export function createNpcSystem(
       // through the closure below.
       const toPlayerYaw = Math.atan2(playerX - runtime.x, playerZ - runtime.z);
       runtime.yaw = damp(runtime.yaw, toPlayerYaw, 9, dt);
+    }
+
+    // Phase 06-B: drive the optional GLB skin's Turn clip from actual facing change.
+    let yawDelta = runtime.yaw - previousYaw;
+    if (yawDelta > Math.PI) yawDelta -= Math.PI * 2;
+    if (yawDelta < -Math.PI) yawDelta += Math.PI * 2;
+    const yawRate = !snap && dt > 0 ? Math.abs(yawDelta) / dt : 0;
+    if (!talking && !runtime.moving && yawRate > 0.6) {
+      runtime.turnTimer = Math.min(0.85, runtime.turnTimer + dt);
+    } else {
+      runtime.turnTimer = Math.max(0, runtime.turnTimer - dt * 2.4);
     }
 
     const groundY = terrainHeightAt(runtime.x, runtime.z);
@@ -440,7 +468,18 @@ export function createNpcSystem(
           runtime.lanternMaterial.emissiveIntensity = 0.7 + clamp(nightFactor, 0, 1) * 2.8;
         }
         runtime.accentMaterial.emissiveIntensity = 0.75 + Math.sin(idlePhaseClock * 1.8 + runtime.idlePhase) * 0.25;
-      }
+        if (runtime.skin && showNpc) {
+          runtime.skin.update({
+            dt,
+            time: idlePhaseClock,
+            moving: runtime.moving,
+            talking: talkingNpcId === runtime.def.id,
+            activity: runtime.activity,
+            turnTimer: runtime.turnTimer,
+            speedNorm: runtime.def.moveSpeed / 1.45,
+            nightFactor: clamp(nightFactor, 0, 1),
+          });
+        }}
     },
     snapToSchedule(minuteOfDay) {
       for (const runtime of runtimes) {
@@ -454,6 +493,7 @@ export function createNpcSystem(
         applyPose(runtime, minuteOfDay, true, 0);
         runtime.yaw = Math.atan2(dx, dz);
         runtime.root.rotation.y = runtime.yaw;
+        runtime.turnTimer = 0;
       }
     },
     setTalkingNpc(id) {
@@ -512,6 +552,37 @@ export function createNpcSystem(
     },
     getEcsEntityIds() {
       return runtimes.map((runtime) => runtime.entityId);
+    },
+    attachSkin(id, skin, options) {
+      const runtime = runtimes.find((entry) => entry.def.id === id);
+      if (!runtime || runtime.skin === skin) return;
+      if (runtime.skin) {
+        runtime.root.remove(runtime.skin.root);
+        if (options?.dispose !== false) runtime.skin.dispose();
+        runtime.skin = null;
+      }
+      runtime.turnTimer = 0;
+      if (skin) {
+        runtime.skin = skin;
+        runtime.root.add(skin.root);
+        runtime.rig.visible = false;
+      } else {
+        runtime.rig.visible = true;
+      }
+      // Rebuild shadow tiering over the active visual only; dispose() restores
+      // castShadow on old procedural meshes before they are dropped.
+      runtime.lod.shadowLod.dispose();
+      runtime.lod.shadowLod = createShadowLodController(runtime.root, NPC_SHADOW_LOD);
+    },
+    getSkinStates() {
+      return runtimes.map((runtime) => ({
+        id: runtime.def.id,
+        mode: runtime.skin ? 'glb' as const : 'procedural' as const,
+        activeClip:
+          runtime.skin && 'activeClip' in runtime.skin
+            ? String((runtime.skin as NpcSkin & { activeClip?: string }).activeClip ?? 'none')
+            : 'procedural',
+      }));
     },
     getLodStates() {
       return runtimes.map((runtime) => ({
