@@ -13,6 +13,7 @@ export interface AudioSystem {
   isEnabled(): boolean;
   getContextState(): string;
   setGateAwake(level: number): void;
+  setNightAmbience(factor: number): void;
   update(time: number, dt: number, motion: AudioMotionState): void;
   playUiClick(): void;
   playInteract(): void;
@@ -54,12 +55,14 @@ export function createAudio(): AudioSystem {
   let windFilter: BiquadFilterNode | null = null;
   let windGain: GainNode | null = null;
   let rustleGain: GainNode | null = null;
+  let nightGain: GainNode | null = null;
   let padFilter: BiquadFilterNode | null = null;
   let padGain: GainNode | null = null;
   let shimmerGain: GainNode | null = null;
   let started = false;
   let enabled = true;
   let gateAwake = 0;
+  let nightAmbience = 0;
   let stepTimer = 0.25;
   let wadeTimer = 0;
 
@@ -192,6 +195,25 @@ export function createAudio(): AudioSystem {
     shimmerFilter.connect(shimmerGain);
     shimmerGain.connect(ambientBus);
     shimmerOsc.start();
+
+    // Night air layer: soft high-band noise + slow breathing, faded in after dusk.
+    const nightSource = ctx.createBufferSource();
+    nightSource.buffer = noiseBuffer;
+    nightSource.loop = true;
+    nightSource.playbackRate.value = 0.72;
+    const nightFilter = ctx.createBiquadFilter();
+    nightFilter.type = 'highpass';
+    nightFilter.frequency.value = 2800;
+    const nightShape = ctx.createBiquadFilter();
+    nightShape.type = 'lowpass';
+    nightShape.frequency.value = 6200;
+    nightGain = ctx.createGain();
+    nightGain.gain.value = 0;
+    nightSource.connect(nightFilter);
+    nightFilter.connect(nightShape);
+    nightShape.connect(nightGain);
+    nightGain.connect(ambientBus);
+    nightSource.start();
   }
 
   function playTone(
@@ -289,19 +311,26 @@ export function createAudio(): AudioSystem {
     setGateAwake(level) {
       gateAwake = clamp(level, 0, 1);
     },
+    setNightAmbience(factor) {
+      nightAmbience = clamp(factor, 0, 1);
+    },
     update(time, dt, motion) {
       if (!context || context.state !== 'running') return;
+      const night = nightAmbience;
       if (windFilter && windGain) {
-        windFilter.frequency.setTargetAtTime(400 + Math.sin(time * 0.13) * 150 + gateAwake * 180, context.currentTime, 0.25);
-        windGain.gain.setTargetAtTime(0.048 + Math.sin(time * 0.21) * 0.012 + gateAwake * 0.01, context.currentTime, 0.3);
+        windFilter.frequency.setTargetAtTime(400 + Math.sin(time * 0.13) * 150 + gateAwake * 180 - night * 90, context.currentTime, 0.25);
+        windGain.gain.setTargetAtTime(0.048 + Math.sin(time * 0.21) * 0.012 + gateAwake * 0.01 - night * 0.012, context.currentTime, 0.3);
       }
       if (rustleGain) {
-        rustleGain.gain.setTargetAtTime(0.011 + Math.sin(time * 0.37 + 1.2) * 0.004, context.currentTime, 0.2);
+        rustleGain.gain.setTargetAtTime(0.011 + Math.sin(time * 0.37 + 1.2) * 0.004 - night * 0.005, context.currentTime, 0.2);
       }
       if (padFilter && padGain && shimmerGain) {
-        padFilter.frequency.setTargetAtTime(520 + Math.sin(time * 0.07) * 170 + gateAwake * 520, context.currentTime, 0.5);
-        padGain.gain.setTargetAtTime(0.052 + gateAwake * 0.022, context.currentTime, 0.5);
-        shimmerGain.gain.setTargetAtTime(0.0035 + gateAwake * 0.02 + Math.sin(time * 0.6) * 0.0015, context.currentTime, 0.4);
+        padFilter.frequency.setTargetAtTime(520 + Math.sin(time * 0.07) * 170 + gateAwake * 520 - night * 140, context.currentTime, 0.5);
+        padGain.gain.setTargetAtTime(0.052 + gateAwake * 0.022 + night * 0.016, context.currentTime, 0.5);
+        shimmerGain.gain.setTargetAtTime(0.0035 + gateAwake * 0.02 + night * 0.006 + Math.sin(time * 0.6) * 0.0015, context.currentTime, 0.4);
+      }
+      if (nightGain) {
+        nightGain.gain.setTargetAtTime(night * (0.011 + Math.sin(time * 0.33) * 0.003), context.currentTime, 0.45);
       }
 
       wadeTimer = Math.max(0, wadeTimer - dt);
