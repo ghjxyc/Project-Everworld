@@ -6,7 +6,7 @@
 
 - 公开仓库：<https://github.com/ghjxyc/Project-Everworld>
 
-> **Phase 07 进行中（v1.0.0 候选）**：07-A 星岚生活圈扩展已落地——第二位原创 GLB 常驻 NPC **闻砚 `npc-artisan.glb`**（3,044 tris / 23 骨骼 / 6 clip：Idle,Walk,Talk,Turn,Rest,Work）、四时段独立日程、支线「旧模的余温」、6 种日常物品赠礼（每日 1 次、原子）、3 日轮换每日委托；`SAVE_VERSION = 6` 保持兼容。详见 `PHASE_07_AUDIT.md`、`PHASE_07_A_REPORT.md`；07-B 湿地生态丰富化（mire elite/alpha 视觉变体、队长轮廓强化、按日湿地事件轮换）已实现，详见 `PHASE_07_B_REPORT.md`；07-C/D 与最终状态以各阶段报告及 `PHASE_07_FINAL_REPORT.md` 为准。
+> **Phase 07 进行中（v1.0.0 候选）**：07-A 星岚生活圈扩展已落地——第二位原创 GLB 常驻 NPC **闻砚 `npc-artisan.glb`**（3,044 tris / 23 骨骼 / 6 clip：Idle,Walk,Talk,Turn,Rest,Work）、四时段独立日程、支线「旧模的余温」、6 种日常物品赠礼（每日 1 次、原子）、3 日轮换每日委托；`SAVE_VERSION = 6` 保持兼容。详见 `PHASE_07_AUDIT.md`、`PHASE_07_A_REPORT.md`；07-B 湿地生态丰富化（mire elite/alpha 视觉变体、队长轮廓强化、按日湿地事件轮换）已实现，详见 `PHASE_07_B_REPORT.md`；07-C 已完成第三片区域三候选概念对比（推荐 A 霜垣盐原，**候选未批准**）与隔离灰盒（`graybox.html` dev-only，180×150 m，实测 6 calls / 20,508 tris / p50 4.2 ms，不连接正式游戏/存档），详见 `PHASE_07_C_REGION_CONCEPT.md`、`PHASE_07_C_GRAYBOX_REPORT.md`；07-D 与最终状态以 `PHASE_07_D_REPORT.md` / `PHASE_07_FINAL_REPORT.md` 为准。
 - 远程 CI：<https://github.com/ghjxyc/Project-Everworld/actions>
 - 在线游玩（GitHub Pages）：<https://ghjxyc.github.io/Project-Everworld/>（随 `main` 更新自动部署；线上存档与本地存档互不影响）
 
