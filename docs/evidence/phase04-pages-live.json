@@ -1,0 +1,28 @@
+{
+  "phase": "04-0",
+  "url": "https://ghjxyc.github.io/Project-Everworld/",
+  "startedAt": "2026-12-29T10:33:18.411Z",
+  "httpStatus": 200,
+  "title": "Project Everworld · 星岚驿",
+  "snapshot": {
+    "mode": "playing",
+    "version": "phase03d-growth-equipment",
+    "scene": null,
+    "worldDay": 1,
+    "player": {
+      "x": 0,
+      "z": 35
+    },
+    "canvas": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  "consoleErrors": [],
+  "failedRequests": [],
+  "screenshots": [
+    "phase04-pages-live-title.png",
+    "phase04-pages-live-playing.png"
+  ],
+  "passed": true
+}

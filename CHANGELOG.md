@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased · 0.6.0-phase04-0] — 2026-12-29
+
+### Added
+
+- **GitHub Pages 在线试玩（Phase 04-0）**：`.github/workflows/pages.yml`——推送 `main` 或手动触发时运行 `npm run ci`（lint + tsc + 186 单测 + 生产构建）后上传 `dist` 并部署到 GitHub Pages（`build_type = workflow`，仓库 Pages 已启用）；`vite.config.ts` 沿用 `base: './'` 相对路径，无需改动任务资源即可在 `/Project-Everworld/` 子路径运行。
+- **线上实测脚本**：`scripts/pages-live-probe.mjs` 用无头 Edge 打开线上地址、等待标题画面、点击开始进入 `playing`，采集控制台错误与截图；证据 `docs/evidence/phase04-pages-live.json`、`phase04-pages-live-title.png`、`phase04-pages-live-playing.png`（`consoleErrors: []`、`failedRequests: []`）。
+- **Phase 04 大纲**：`PHASE_04_OUTLINE.md`（沉星渡湿地布局、2 种敌人变体、确定性掉落、新护符渡灯坠、工坊强化 0–3、9 条熟练度里程碑、NPC 分支与状态问候、2 条每日委托、存档 v6 设计、验收标准；待用户确认后进入 04-A 代码开发）。
+
 ## [0.6.0-phase03d] — 2026-12-29
 
 ### Added

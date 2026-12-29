@@ -6,7 +6,9 @@
 
 - 公开仓库：<https://github.com/ghjxyc/Project-Everworld>
 - 远程 CI：<https://github.com/ghjxyc/Project-Everworld/actions>
-- 在线游玩（GitHub Pages）：尚未部署，见 `PHASE_04_PLAN.md`（Phase 04 候选小步）
+- 在线游玩（GitHub Pages）：<https://ghjxyc.github.io/Project-Everworld/>（Phase 04-0 已启用，随 `main` 更新自动部署；线上存档与本地存档互不影响）
+
+> **Phase 04 进展**：方案 A「内容纵深」已确认并启动——04-0 在线试玩入口已上线；04-A/B/C 待 `PHASE_04_OUTLINE.md`（沉星渡湿地、敌人掉落、强化、叙事分支与存档 v6 大纲）用户确认后开工。
 
 ## 当前阶段
 
