@@ -1,0 +1,879 @@
+import * as THREE from 'three';
+import { damp, lerp } from '../core/math';
+import type { Collider } from '../core/collision';
+import {
+  ASTRAL_GATE,
+  BEACONS,
+  BRIDGE,
+  OBSERVATORY,
+  PAVILION,
+  START_POSITION,
+  type BeaconDefinition,
+} from './config';
+import { terrainHeightAt } from './terrain';
+import {
+  createGlowTexture,
+  createPlazaTexture,
+  createRuneTexture,
+} from './textures';
+
+const stoneMaterial = new THREE.MeshStandardMaterial({ color: '#77746a', roughness: 0.9 });
+const darkStoneMaterial = new THREE.MeshStandardMaterial({ color: '#4c5150', roughness: 0.86 });
+const paleStoneMaterial = new THREE.MeshStandardMaterial({ color: '#a29b89', roughness: 0.88 });
+const woodMaterial = new THREE.MeshStandardMaterial({ color: '#4d3025', roughness: 0.76 });
+const darkWoodMaterial = new THREE.MeshStandardMaterial({ color: '#2c211d', roughness: 0.82 });
+const roofMaterial = new THREE.MeshStandardMaterial({
+  color: '#233b3d',
+  roughness: 0.52,
+  metalness: 0.22,
+});
+const goldMaterial = new THREE.MeshStandardMaterial({
+  color: '#caa45f',
+  roughness: 0.32,
+  metalness: 0.72,
+});
+const lanternMaterial = new THREE.MeshStandardMaterial({
+  color: '#ffcb7d',
+  emissive: '#ffb358',
+  emissiveIntensity: 2.4,
+  roughness: 0.4,
+});
+
+function addMesh(
+  parent: THREE.Object3D,
+  geometry: THREE.BufferGeometry,
+  material: THREE.Material,
+  x: number,
+  y: number,
+  z: number,
+): THREE.Mesh {
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.position.set(x, y, z);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
+
+function createPagodaRoof(width: number, depth: number, height: number): THREE.Group {
+  const group = new THREE.Group();
+  const roofGeometry = new THREE.ConeGeometry(Math.SQRT2, height, 4, 1);
+  roofGeometry.rotateY(Math.PI / 4);
+  const roof = addMesh(group, roofGeometry, roofMaterial, 0, 0, 0);
+  roof.scale.set(width / 2, 1, depth / 2);
+
+  const cornerPositions: [number, number][] = [
+    [width * 0.49, depth * 0.49],
+    [-width * 0.49, depth * 0.49],
+    [width * 0.49, -depth * 0.49],
+    [-width * 0.49, -depth * 0.49],
+  ];
+
+  for (const [x, z] of cornerPositions) {
+    const horn = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.52, 5), roofMaterial);
+    horn.position.set(x, -height * 0.42, z);
+    horn.rotation.z = x > 0 ? -0.95 : 0.95;
+    horn.rotation.x = z > 0 ? 0.95 : -0.95;
+    horn.castShadow = true;
+    group.add(horn);
+  }
+
+  return group;
+}
+
+function createStoneLantern(): THREE.Group {
+  const group = new THREE.Group();
+  addMesh(group, new THREE.CylinderGeometry(0.1, 0.16, 2.05, 6), darkWoodMaterial, 0, 1.025, 0);
+  addMesh(group, new THREE.CylinderGeometry(0.28, 0.3, 0.12, 8), darkStoneMaterial, 0, 0.06, 0);
+  addMesh(group, new THREE.CylinderGeometry(0.28, 0.28, 0.08, 8), darkWoodMaterial, 0, 2.04, 0);
+
+  const lantern = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.2, 0.23, 0.34, 6),
+    lanternMaterial,
+  );
+  lantern.position.set(0, 2.25, 0);
+  lantern.castShadow = false;
+  group.add(lantern);
+
+  addMesh(group, new THREE.ConeGeometry(0.34, 0.22, 6), roofMaterial, 0, 2.53, 0);
+  addMesh(group, new THREE.SphereGeometry(0.055, 8, 6), goldMaterial, 0, 2.68, 0);
+  return group;
+}
+
+interface BeaconVisual {
+  definition: BeaconDefinition;
+  root: THREE.Group;
+  crystal: THREE.Mesh;
+  crystalMaterial: THREE.MeshStandardMaterial;
+  halo: THREE.Sprite;
+  haloMaterial: THREE.SpriteMaterial;
+  beam: THREE.Mesh;
+  beamMaterial: THREE.ShaderMaterial;
+  runeMaterial: THREE.MeshBasicMaterial;
+  light: THREE.PointLight;
+  orbitRing: THREE.Mesh;
+  orbitRingTwo: THREE.Mesh;
+  target: number;
+  level: number;
+  phase: number;
+}
+
+function createBeaconVisual(
+  definition: BeaconDefinition,
+  scene: THREE.Scene,
+  colliders: Collider[],
+  glowTexture: THREE.Texture,
+  runeTexture: THREE.Texture,
+): BeaconVisual {
+  const root = new THREE.Group();
+  const ground = terrainHeightAt(definition.x, definition.z);
+  root.position.set(definition.x, ground, definition.z);
+  scene.add(root);
+
+  addMesh(root, new THREE.CylinderGeometry(2.8, 3.08, 0.28, 28), paleStoneMaterial, 0, 0.14, 0);
+  addMesh(root, new THREE.CylinderGeometry(2.12, 2.32, 0.18, 24), darkStoneMaterial, 0, 0.35, 0);
+  addMesh(root, new THREE.CylinderGeometry(0.58, 0.84, 0.95, 8), stoneMaterial, 0, 0.9, 0);
+  addMesh(root, new THREE.CylinderGeometry(0.8, 0.8, 0.1, 8), goldMaterial, 0, 1.39, 0);
+  addMesh(root, new THREE.CylinderGeometry(0.44, 0.54, 0.24, 8), darkStoneMaterial, 0, 1.54, 0);
+  colliders.push({ kind: 'circle', x: definition.x, z: definition.z, radius: 1.0 });
+
+  const crystalMaterial = new THREE.MeshStandardMaterial({
+    color: '#7f6748',
+    emissive: '#c48a4c',
+    emissiveIntensity: 0.5,
+    roughness: 0.2,
+    metalness: 0.18,
+  });
+  const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.6, 0), crystalMaterial);
+  crystal.scale.set(0.82, 1.55, 0.82);
+  crystal.position.set(0, 2.75, 0);
+  crystal.castShadow = true;
+  root.add(crystal);
+
+  const orbitRing = new THREE.Mesh(
+    new THREE.TorusGeometry(0.98, 0.045, 8, 48),
+    new THREE.MeshStandardMaterial({
+      color: '#c19e62',
+      emissive: '#a6804b',
+      emissiveIntensity: 0.32,
+      metalness: 0.72,
+      roughness: 0.34,
+    }),
+  );
+  orbitRing.position.set(0, 2.75, 0);
+  root.add(orbitRing);
+
+  const orbitRingTwo = new THREE.Mesh(
+    new THREE.TorusGeometry(1.22, 0.025, 6, 48),
+    goldMaterial,
+  );
+  orbitRingTwo.position.set(0, 2.75, 0);
+  orbitRingTwo.rotation.x = 1.05;
+  root.add(orbitRingTwo);
+
+  const haloMaterial = new THREE.SpriteMaterial({
+    map: glowTexture,
+    color: definition.color,
+    transparent: true,
+    opacity: 0.18,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const halo = new THREE.Sprite(haloMaterial);
+  halo.position.set(0, 2.75, 0);
+  halo.scale.setScalar(3.4);
+  root.add(halo);
+
+  const runeMaterial = new THREE.MeshBasicMaterial({
+    map: runeTexture,
+    color: definition.color,
+    transparent: true,
+    opacity: 0.18,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+  });
+  const runePlane = new THREE.Mesh(new THREE.PlaneGeometry(5.3, 5.3), runeMaterial);
+  runePlane.rotation.x = -Math.PI / 2;
+  runePlane.position.y = 0.301;
+  runePlane.renderOrder = 2;
+  root.add(runePlane);
+
+  const beamMaterial = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending,
+    uniforms: {
+      time: { value: 0 },
+      intensity: { value: 0 },
+      color: { value: new THREE.Color(definition.color) },
+    },
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float time;
+      uniform float intensity;
+      uniform vec3 color;
+      varying vec2 vUv;
+      void main() {
+        float baseFade = pow(1.0 - vUv.y, 2.1);
+        float streaks = 0.72 + 0.28 * sin(vUv.y * 38.0 - time * 3.2 + vUv.x * 18.0);
+        float rim = pow(abs(sin(vUv.x * 3.14159)), 2.0);
+        float alpha = baseFade * streaks * (0.35 + rim * 0.65) * intensity;
+        gl_FragColor = vec4(color * (0.8 + baseFade), alpha);
+      }
+    `,
+  });
+  const beam = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.55, 0.36, 28, 18, 1, true),
+    beamMaterial,
+  );
+  beam.position.set(0, 2.6 + 14, 0);
+  beam.renderOrder = 4;
+  beam.frustumCulled = false;
+  root.add(beam);
+
+  const light = new THREE.PointLight(definition.color, 0, 24, 2);
+  light.position.set(0, 2.8, 0);
+  root.add(light);
+
+  const angles = [0.4, 2.45, 4.55, 5.35];
+  angles.forEach((angle, index) => {
+    const radius = 2.75;
+    const x = Math.cos(angle) * radius;
+    const z = Math.sin(angle) * radius;
+    const width = 0.34 + (index % 2) * 0.12;
+    const height = 1.55 + (index % 3) * 0.34;
+    const stone = addMesh(
+      root,
+      new THREE.CylinderGeometry(width * 0.72, width, height, 5),
+      index % 2 === 0 ? darkStoneMaterial : stoneMaterial,
+      x,
+      height / 2 + 0.26,
+      z,
+    );
+    stone.rotation.z = (index % 2 === 0 ? 1 : -1) * 0.08;
+    stone.rotation.y = angle * 0.6;
+    colliders.push({
+      kind: 'circle',
+      x: definition.x + x,
+      z: definition.z + z,
+      radius: width + 0.2,
+    });
+  });
+
+  return {
+    definition,
+    root,
+    crystal,
+    crystalMaterial,
+    halo,
+    haloMaterial,
+    beam,
+    beamMaterial,
+    runeMaterial,
+    light,
+    orbitRing,
+    orbitRingTwo,
+    target: 0,
+    level: 0,
+    phase: definition.order * 1.7,
+  };
+}
+
+interface GateNodeVisual {
+  mesh: THREE.Mesh;
+  material: THREE.MeshStandardMaterial;
+  target: number;
+  level: number;
+}
+
+interface GateVisual {
+  root: THREE.Group;
+  ringMaterial: THREE.MeshStandardMaterial;
+  innerRingMaterial: THREE.MeshStandardMaterial;
+  portalMaterial: THREE.ShaderMaterial;
+  runeMaterial: THREE.MeshBasicMaterial;
+  light: THREE.PointLight;
+  halo: THREE.Sprite;
+  haloMaterial: THREE.SpriteMaterial;
+  nodes: GateNodeVisual[];
+  unlockTarget: number;
+  unlockLevel: number;
+  completeTarget: number;
+  completeLevel: number;
+  reject: number;
+}
+
+function createGateVisual(
+  scene: THREE.Scene,
+  colliders: Collider[],
+  glowTexture: THREE.Texture,
+  runeTexture: THREE.Texture,
+): GateVisual {
+  const root = new THREE.Group();
+  const ground = terrainHeightAt(ASTRAL_GATE.x, ASTRAL_GATE.z);
+  root.position.set(ASTRAL_GATE.x, ground, ASTRAL_GATE.z);
+  scene.add(root);
+
+  addMesh(root, new THREE.CylinderGeometry(7.9, 8.5, 0.24, 40), darkStoneMaterial, 0, 0.12, 0);
+  addMesh(root, new THREE.CylinderGeometry(6.8, 7.2, 0.22, 36), paleStoneMaterial, 0, 0.35, 0);
+  addMesh(root, new THREE.CylinderGeometry(5.9, 6.1, 0.06, 36), darkStoneMaterial, 0, 0.49, 0);
+
+  const stepSpecs: [number, number][] = [
+    [0.32, 8.15],
+    [0.21, 8.75],
+    [0.1, 9.35],
+  ];
+  for (const [top, z] of stepSpecs) {
+    const step = addMesh(root, new THREE.BoxGeometry(5.8, top, 0.7), paleStoneMaterial, 0, top / 2, z);
+    step.receiveShadow = true;
+  }
+
+  const pylonPositions = [-4.95, 4.95];
+  for (const x of pylonPositions) {
+    addMesh(root, new THREE.BoxGeometry(1.65, 0.8, 2.05), darkStoneMaterial, x, 0.82, 0);
+    addMesh(root, new THREE.CylinderGeometry(0.55, 0.78, 5.8, 4), stoneMaterial, x, 4.12, 0).rotation.y = Math.PI / 4;
+    addMesh(root, new THREE.CylinderGeometry(0.72, 0.72, 0.24, 4), goldMaterial, x, 7.12, 0).rotation.y = Math.PI / 4;
+    const roof = createPagodaRoof(2.5, 2.5, 1.35);
+    roof.position.set(x, 7.95, 0);
+    root.add(roof);
+    addMesh(root, new THREE.SphereGeometry(0.18, 10, 8), goldMaterial, x, 8.78, 0);
+    colliders.push({ kind: 'box', x: ASTRAL_GATE.x + x, z: ASTRAL_GATE.z, halfX: 0.92, halfZ: 1.1 });
+  }
+
+  addMesh(root, new THREE.BoxGeometry(6.4, 0.44, 1.1), darkStoneMaterial, 0, 0.64, -0.1);
+
+  const ringMaterial = new THREE.MeshStandardMaterial({
+    color: '#777468',
+    roughness: 0.4,
+    metalness: 0.68,
+    emissive: '#79dcc8',
+    emissiveIntensity: 0.045,
+  });
+  const outerRing = addMesh(root, new THREE.TorusGeometry(3.55, 0.34, 14, 72), ringMaterial, 0, 5.3, 0);
+  outerRing.castShadow = true;
+
+  const innerRingMaterial = new THREE.MeshStandardMaterial({
+    color: '#725a38',
+    roughness: 0.3,
+    metalness: 0.8,
+    emissive: '#ffcf8c',
+    emissiveIntensity: 0.04,
+  });
+  addMesh(root, new THREE.TorusGeometry(2.92, 0.12, 10, 72), innerRingMaterial, 0, 5.3, 0.08);
+
+  for (let i = 0; i < 12; i += 1) {
+    const angle = (i / 12) * Math.PI * 2;
+    const tooth = addMesh(root, new THREE.BoxGeometry(0.22, 0.54, 0.48), goldMaterial, 0, 5.3, 0);
+    tooth.position.set(Math.cos(angle) * 3.93, 5.3 + Math.sin(angle) * 3.93, 0);
+    tooth.rotation.z = angle + Math.PI / 2;
+    tooth.castShadow = false;
+  }
+
+  const runeMaterial = new THREE.MeshBasicMaterial({
+    map: runeTexture,
+    color: '#94ead9',
+    transparent: true,
+    opacity: 0.26,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+  });
+  const runeDisc = new THREE.Mesh(new THREE.PlaneGeometry(7.25, 7.25), runeMaterial);
+  runeDisc.position.set(0, 5.3, 0.42);
+  runeDisc.renderOrder = 3;
+  root.add(runeDisc);
+
+  const portalMaterial = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending,
+    uniforms: {
+      time: { value: 0 },
+      gatePower: { value: 0 },
+      innerColor: { value: new THREE.Color('#8fe8d8') },
+      outerColor: { value: new THREE.Color('#ffce8e') },
+    },
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float time;
+      uniform float gatePower;
+      uniform vec3 innerColor;
+      uniform vec3 outerColor;
+      varying vec2 vUv;
+      void main() {
+        vec2 p = vUv - 0.5;
+        float r = length(p) * 2.0;
+        float a = atan(p.y, p.x);
+        float swirl = sin(a * 5.0 + r * 9.0 - time * 1.3) * 0.5 + 0.5;
+        float rim = smoothstep(1.0, 0.82, r) * smoothstep(0.0, 0.16, 1.0 - r);
+        float core = smoothstep(0.86, 0.05, r);
+        vec3 color = mix(innerColor, outerColor, smoothstep(0.25, 0.95, r));
+        color *= 0.46 + core * 0.42 + swirl * 0.2;
+        float alpha = (core * 0.16 + rim * (0.22 + swirl * 0.22)) * gatePower;
+        gl_FragColor = vec4(color, alpha);
+      }
+    `,
+  });
+  const portal = new THREE.Mesh(new THREE.CircleGeometry(2.84, 64), portalMaterial);
+  portal.position.set(0, 5.3, 0.35);
+  portal.renderOrder = 2;
+  root.add(portal);
+
+  const haloMaterial = new THREE.SpriteMaterial({
+    map: glowTexture,
+    color: '#9de7da',
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const halo = new THREE.Sprite(haloMaterial);
+  halo.position.set(0, 4.8, 0.65);
+  halo.scale.setScalar(11);
+  root.add(halo);
+
+  const nodes: GateNodeVisual[] = BEACONS.map((beacon, index) => {
+    const angle = [-2.4, -0.55, 1.1][index]!;
+    const material = new THREE.MeshStandardMaterial({
+      color: '#5e5848',
+      emissive: beacon.color,
+      emissiveIntensity: 0.05,
+      roughness: 0.28,
+      metalness: 0.2,
+    });
+    const node = addMesh(
+      root,
+      new THREE.OctahedronGeometry(0.27, 0),
+      material,
+      Math.cos(angle) * 3.55,
+      5.3 + Math.sin(angle) * 3.55,
+      0.62,
+    );
+    node.castShadow = false;
+    return { mesh: node, material, target: 0, level: 0 };
+  });
+
+  const light = new THREE.PointLight(0x9be8dc, 0, 34, 2);
+  light.position.set(0, 4.6, 2.2);
+  root.add(light);
+
+  return {
+    root,
+    ringMaterial,
+    innerRingMaterial,
+    portalMaterial,
+    runeMaterial,
+    light,
+    halo,
+    haloMaterial,
+    nodes,
+    unlockTarget: 0,
+    unlockLevel: 0,
+    completeTarget: 0,
+    completeLevel: 0,
+    reject: 0,
+  };
+}
+
+function createPavilion(scene: THREE.Scene, colliders: Collider[]): void {
+  const root = new THREE.Group();
+  root.position.set(PAVILION.x, terrainHeightAt(PAVILION.x, PAVILION.z), PAVILION.z);
+  scene.add(root);
+
+  addMesh(root, new THREE.BoxGeometry(6.5, 0.34, 5.1), paleStoneMaterial, 0, 0.17, 0);
+  addMesh(root, new THREE.BoxGeometry(5.8, 0.08, 4.4), darkStoneMaterial, 0, 0.38, 0);
+
+  const columnPositions: [number, number][] = [
+    [-2.55, -1.85],
+    [2.55, -1.85],
+    [-2.55, 1.85],
+    [2.55, 1.85],
+  ];
+  for (const [x, z] of columnPositions) {
+    addMesh(root, new THREE.CylinderGeometry(0.15, 0.18, 3.45, 10), woodMaterial, x, 2.1, z);
+    addMesh(root, new THREE.CylinderGeometry(0.26, 0.26, 0.12, 10), goldMaterial, x, 3.82, z);
+    colliders.push({
+      kind: 'circle',
+      x: PAVILION.x + x,
+      z: PAVILION.z + z,
+      radius: 0.3,
+    });
+  }
+
+  const lowerRoof = createPagodaRoof(7.8, 6.3, 1.55);
+  lowerRoof.position.y = 4.22;
+  root.add(lowerRoof);
+
+  const upperRoof = createPagodaRoof(4.9, 3.9, 1.15);
+  upperRoof.position.y = 5.15;
+  root.add(upperRoof);
+  addMesh(root, new THREE.SphereGeometry(0.16, 10, 8), goldMaterial, 0, 5.86, 0);
+  addMesh(root, new THREE.CylinderGeometry(0.04, 0.06, 0.55, 6), goldMaterial, 0, 6.08, 0);
+
+  // Lattice back wall and benches.
+  addMesh(root, new THREE.BoxGeometry(4.6, 1.85, 0.1), darkWoodMaterial, 0, 1.42, -1.95);
+  for (let i = -3; i <= 3; i += 1) {
+    addMesh(root, new THREE.BoxGeometry(0.07, 1.72, 0.12), woodMaterial, i * 0.58, 1.42, -1.86);
+  }
+  addMesh(root, new THREE.BoxGeometry(4.4, 0.12, 0.55), woodMaterial, 0, 0.8, -1.55);
+  addMesh(root, new THREE.BoxGeometry(4.4, 0.12, 0.55), woodMaterial, 0, 0.8, 1.52);
+  colliders.push({
+    kind: 'box',
+    x: PAVILION.x,
+    z: PAVILION.z - 1.95,
+    halfX: 2.35,
+    halfZ: 0.24,
+  });
+
+  for (const x of [-2.05, 2.05]) {
+    const lantern = addMesh(root, new THREE.CylinderGeometry(0.16, 0.2, 0.42, 8), lanternMaterial, x, 3.35, 1.55);
+    lantern.castShadow = false;
+    addMesh(root, new THREE.CylinderGeometry(0.24, 0.2, 0.08, 8), darkWoodMaterial, x, 3.62, 1.55);
+    addMesh(root, new THREE.CylinderGeometry(0.24, 0.2, 0.08, 8), darkWoodMaterial, x, 3.09, 1.55);
+  }
+
+  const warmLight = new THREE.PointLight(0xffb96e, 12, 11, 2);
+  warmLight.position.set(0, 2.8, 0.3);
+  root.add(warmLight);
+}
+
+function createBridge(scene: THREE.Scene): void {
+  const dx = BRIDGE.bx - BRIDGE.ax;
+  const dz = BRIDGE.bz - BRIDGE.az;
+  const length = Math.hypot(dx, dz);
+  const midX = (BRIDGE.ax + BRIDGE.bx) / 2;
+  const midZ = (BRIDGE.az + BRIDGE.bz) / 2;
+  const root = new THREE.Group();
+  root.position.set(midX, BRIDGE.deckY, midZ);
+  root.rotation.y = Math.atan2(dx, dz);
+  scene.add(root);
+
+  addMesh(root, new THREE.BoxGeometry(BRIDGE.width, 0.18, length + 0.55), stoneMaterial, 0, -0.09, 0);
+  addMesh(root, new THREE.BoxGeometry(BRIDGE.width - 0.34, 0.05, length + 0.32), paleStoneMaterial, 0, 0.005, 0);
+
+  const crossBeamCount = 6;
+  for (let i = 0; i < crossBeamCount; i += 1) {
+    const z = -length / 2 + 0.7 + (i / (crossBeamCount - 1)) * (length - 1.4);
+    addMesh(root, new THREE.BoxGeometry(BRIDGE.width + 0.24, 0.18, 0.26), darkWoodMaterial, 0, -0.2, z);
+  }
+
+  const postStep = 2.25;
+  const postCount = Math.floor(length / postStep);
+  for (const side of [-1, 1]) {
+    const x = side * (BRIDGE.width / 2 - 0.12);
+    for (let i = 0; i <= postCount; i += 1) {
+      const z = -length / 2 + 0.35 + (i / postCount) * (length - 0.7);
+      addMesh(root, new THREE.BoxGeometry(0.16, 0.95, 0.16), woodMaterial, x, 0.46, z);
+      addMesh(root, new THREE.SphereGeometry(0.11, 8, 6), goldMaterial, x, 0.98, z);
+    }
+    addMesh(root, new THREE.BoxGeometry(0.12, 0.12, length - 0.6), woodMaterial, x, 0.88, 0);
+    addMesh(root, new THREE.BoxGeometry(0.09, 0.09, length - 0.8), darkWoodMaterial, x, 0.47, 0);
+  }
+
+  for (const z of [-length * 0.24, length * 0.24]) {
+    addMesh(root, new THREE.BoxGeometry(BRIDGE.width - 0.5, 1.75, 0.62), darkStoneMaterial, 0, -0.92, z);
+  }
+
+  for (const z of [-length / 2 + 0.25, length / 2 - 0.25]) {
+    const x = BRIDGE.width / 2 - 0.12;
+    addMesh(root, new THREE.CylinderGeometry(0.07, 0.1, 1.7, 6), darkWoodMaterial, x, 1.0, z);
+    const lantern = addMesh(root, new THREE.CylinderGeometry(0.18, 0.22, 0.4, 8), lanternMaterial, x, 1.95, z);
+    lantern.castShadow = false;
+    addMesh(root, new THREE.ConeGeometry(0.28, 0.18, 6), roofMaterial, x, 2.24, z);
+  }
+}
+
+function createObservatory(scene: THREE.Scene, colliders: Collider[]): { update(time: number): void } {
+  const root = new THREE.Group();
+  root.position.set(OBSERVATORY.x, terrainHeightAt(OBSERVATORY.x, OBSERVATORY.z), OBSERVATORY.z);
+  root.rotation.y = -0.39;
+  scene.add(root);
+
+  addMesh(root, new THREE.CylinderGeometry(3.95, 4.2, 0.42, 28), darkStoneMaterial, 0, 0.21, 0);
+  addMesh(root, new THREE.CylinderGeometry(2.95, 3.55, 8.7, 20, 5), stoneMaterial, 0, 4.72, 0);
+
+  for (const y of [2.4, 5.1, 7.75]) {
+    const band = addMesh(root, new THREE.TorusGeometry(3.24 - (y - 2.4) * 0.035, 0.15, 8, 28), darkStoneMaterial, 0, y, 0);
+    band.rotation.x = Math.PI / 2;
+  }
+
+  for (let i = 0; i < 10; i += 1) {
+    if (i === 2 || i === 7) continue;
+    const angle = (i / 10) * Math.PI * 2;
+    const block = addMesh(root, new THREE.BoxGeometry(0.9, 0.62, 0.55), paleStoneMaterial, 0, 9.36, 0);
+    block.position.set(Math.cos(angle) * 2.95, 9.36, Math.sin(angle) * 2.95);
+    block.rotation.y = -angle + Math.PI / 2;
+  }
+
+  // Doorway facing the path.
+  addMesh(root, new THREE.BoxGeometry(1.55, 2.4, 0.3), darkStoneMaterial, 0, 1.55, 3.23);
+  addMesh(root, new THREE.BoxGeometry(1.1, 2.08, 0.18), new THREE.MeshStandardMaterial({ color: '#141719', roughness: 1 }), 0, 1.37, 3.4);
+
+  const armillary = new THREE.Group();
+  armillary.position.set(0, 11.25, 0);
+  root.add(armillary);
+
+  const ringA = addMesh(armillary, new THREE.TorusGeometry(2.15, 0.085, 8, 48), goldMaterial, 0, 0, 0);
+  const ringB = addMesh(armillary, new THREE.TorusGeometry(1.78, 0.065, 8, 48), goldMaterial, 0, 0, 0);
+  ringB.rotation.x = Math.PI / 2.4;
+  const ringC = addMesh(armillary, new THREE.TorusGeometry(1.38, 0.055, 8, 48), goldMaterial, 0, 0, 0);
+  ringC.rotation.y = Math.PI / 3;
+  ringC.rotation.x = Math.PI / 2.8;
+
+  const starMaterial = new THREE.MeshStandardMaterial({
+    color: '#8cd8d0',
+    emissive: '#74d2c5',
+    emissiveIntensity: 1.9,
+    roughness: 0.2,
+  });
+  const star = addMesh(armillary, new THREE.OctahedronGeometry(0.42, 0), starMaterial, 0, 0, 0);
+  star.castShadow = false;
+
+  const light = new THREE.PointLight(0x8de1d7, 8, 12, 2);
+  light.position.set(0, 0, 0);
+  armillary.add(light);
+
+  colliders.push({ kind: 'circle', x: OBSERVATORY.x, z: OBSERVATORY.z, radius: 3.8 });
+
+  return {
+    update(time) {
+      ringA.rotation.z = time * 0.12;
+      ringA.rotation.x = 0.45 + Math.sin(time * 0.21) * 0.18;
+      ringB.rotation.z = -time * 0.16;
+      ringC.rotation.y = Math.PI / 3 + time * 0.1;
+      star.rotation.y = time * 0.5;
+      star.position.y = Math.sin(time * 1.2) * 0.15;
+    },
+  };
+}
+
+function createPlazaPaving(scene: THREE.Scene): void {
+  const ground = terrainHeightAt(START_POSITION.x, START_POSITION.z);
+  const pavingMaterial = new THREE.MeshStandardMaterial({
+    map: createPlazaTexture(),
+    roughness: 0.88,
+    metalness: 0.05,
+    color: new THREE.Color(1.08, 1.06, 1.02),
+  });
+  const disk = new THREE.Mesh(new THREE.CircleGeometry(4.95, 72), pavingMaterial);
+  disk.rotation.x = -Math.PI / 2;
+  disk.position.set(START_POSITION.x, ground + 0.022, START_POSITION.z);
+  disk.receiveShadow = true;
+  disk.castShadow = false;
+  disk.name = 'waystation-plaza';
+  scene.add(disk);
+
+  const border = new THREE.Mesh(new THREE.RingGeometry(4.95, 5.24, 80), paleStoneMaterial);
+  border.rotation.x = -Math.PI / 2;
+  border.position.set(START_POSITION.x, ground + 0.019, START_POSITION.z);
+  border.receiveShadow = true;
+  scene.add(border);
+
+  const outerTrim = new THREE.Mesh(
+    new THREE.RingGeometry(5.24, 5.34, 80),
+    new THREE.MeshStandardMaterial({
+      color: '#b89a62',
+      roughness: 0.5,
+      metalness: 0.55,
+    }),
+  );
+  outerTrim.rotation.x = -Math.PI / 2;
+  outerTrim.position.set(START_POSITION.x, ground + 0.021, START_POSITION.z);
+  outerTrim.receiveShadow = true;
+  scene.add(outerTrim);
+}
+
+export interface StructureDebugState {
+  beacons: Record<string, number>;
+  gateAwake: number;
+  gateUnlock: number;
+  gateComplete: number;
+  gateReject: number;
+}
+
+export interface StructuresSystem {
+  beaconVisuals: Map<string, BeaconVisual>;
+  setBeaconActivated(id: string, activated: boolean, immediate?: boolean): void;
+  setGateCompleted(completed: boolean, immediate?: boolean): void;
+  triggerGateReject(): void;
+  getGateAwakeLevel(): number;
+  getDebugState(): StructureDebugState;
+  getBeaconPosition(id: string): THREE.Vector3;
+  getGatePosition(): THREE.Vector3;
+  update(time: number, dt: number): void;
+}
+
+export function createStructures(scene: THREE.Scene, colliders: Collider[]): StructuresSystem {
+  const glowTexture = createGlowTexture();
+  const runeTexture = createRuneTexture();
+  const gateRuneBase = new THREE.Color('#94ead9');
+  const gateRejectColor = new THREE.Color('#ff8f70');
+
+  createPlazaPaving(scene);
+  createPavilion(scene, colliders);
+  createBridge(scene);
+  const observatory = createObservatory(scene, colliders);
+
+  const lanternPositions: [number, number][] = [
+    [2.9, 28.5],
+    [-2.9, 19.5],
+    [3.1, 9.5],
+    [-3.1, -5.5],
+    [3.0, -18.0],
+  ];
+  for (const [x, z] of lanternPositions) {
+    const post = createStoneLantern();
+    post.position.set(x, terrainHeightAt(x, z), z);
+    post.scale.setScalar(0.88);
+    scene.add(post);
+    colliders.push({ kind: 'circle', x, z, radius: 0.25 });
+  }
+
+  const beaconVisuals = new Map<string, BeaconVisual>();
+  for (const definition of BEACONS) {
+    beaconVisuals.set(
+      definition.id,
+      createBeaconVisual(definition, scene, colliders, glowTexture, runeTexture),
+    );
+  }
+  const gate = createGateVisual(scene, colliders, glowTexture, runeTexture);
+
+  const getBeaconPosition = (id: string): THREE.Vector3 => {
+    const beacon = BEACONS.find((entry) => entry.id === id);
+    if (!beacon) throw new Error(`Unknown beacon: ${id}`);
+    return new THREE.Vector3(beacon.x, terrainHeightAt(beacon.x, beacon.z) + 0.3, beacon.z);
+  };
+
+  return {
+    beaconVisuals,
+    setBeaconActivated(id, activated, immediate = false) {
+      const visual = beaconVisuals.get(id);
+      if (!visual) return;
+      visual.target = activated ? 1 : 0;
+      if (immediate) visual.level = visual.target;
+
+      const beaconIndex = BEACONS.findIndex((beacon) => beacon.id === id);
+      const node = gate.nodes[beaconIndex];
+      if (node) {
+        node.target = activated ? 1 : 0;
+        if (immediate) node.level = node.target;
+      }
+      const activatedCount = [...beaconVisuals.values()].filter((entry) => entry.target > 0.5).length;
+      gate.unlockTarget = activatedCount === BEACONS.length ? 1 : activatedCount / BEACONS.length * 0.35;
+    },
+    setGateCompleted(completed, immediate = false) {
+      gate.completeTarget = completed ? 1 : 0;
+      if (immediate) gate.completeLevel = gate.completeTarget;
+      gate.unlockTarget = Math.max(gate.unlockTarget, completed ? 1 : 0);
+      if (immediate) gate.unlockLevel = gate.unlockTarget;
+    },
+    triggerGateReject() {
+      gate.reject = 1;
+    },
+    getGateAwakeLevel() {
+      return Math.min(1, gate.unlockLevel * 0.5 + gate.completeLevel);
+    },
+    getDebugState() {
+      const beacons: Record<string, number> = {};
+      for (const [id, visual] of beaconVisuals) beacons[id] = visual.level;
+      return {
+        beacons,
+        gateAwake: Math.min(1, gate.unlockLevel * 0.5 + gate.completeLevel),
+        gateUnlock: gate.unlockLevel,
+        gateComplete: gate.completeLevel,
+        gateReject: gate.reject,
+      };
+    },
+    getBeaconPosition,
+    getGatePosition() {
+      return new THREE.Vector3(ASTRAL_GATE.x, terrainHeightAt(ASTRAL_GATE.x, ASTRAL_GATE.z) + 0.5, ASTRAL_GATE.z);
+    },
+    update(time, dt) {
+      observatory.update(time);
+
+      for (const visual of beaconVisuals.values()) {
+        visual.level = damp(visual.level, visual.target, 2.8, dt);
+        const active = visual.level;
+        const color = new THREE.Color(visual.definition.color);
+        const idleColor = new THREE.Color('#c58a4b');
+
+        visual.crystal.position.y = 2.75 + Math.sin(time * 1.4 + visual.phase) * 0.16;
+        visual.crystal.rotation.y = time * (0.35 + active * 0.5);
+        visual.crystal.rotation.z = Math.sin(time * 0.8 + visual.phase) * 0.1;
+        visual.crystalMaterial.color.copy(idleColor).lerp(color, active * 0.65);
+        visual.crystalMaterial.emissive.copy(idleColor).lerp(color, active);
+        visual.crystalMaterial.emissiveIntensity = lerp(0.45, 3.4, active) + Math.sin(time * 3 + visual.phase) * 0.15 * active;
+
+        visual.halo.position.y = visual.crystal.position.y;
+        visual.haloMaterial.opacity = lerp(0.1, 0.4, active);
+        visual.halo.scale.setScalar(lerp(3.2, 4.8, active));
+        visual.haloMaterial.color.copy(color);
+
+        visual.beamMaterial.uniforms.time!.value = time;
+        visual.beamMaterial.uniforms.intensity!.value = active * 0.52;
+        visual.beam.scale.set(lerp(0.55, 1, active), 1, lerp(0.55, 1, active));
+        visual.beam.visible = active > 0.015;
+
+        visual.runeMaterial.opacity = lerp(0.14, 0.5, active);
+        visual.runeMaterial.color.copy(color);
+        visual.light.intensity = active * 15;
+        visual.light.color.copy(color);
+
+        visual.orbitRing.rotation.x = time * 0.42 + visual.phase;
+        visual.orbitRing.rotation.y = time * 0.28;
+        visual.orbitRingTwo.rotation.z = -time * 0.3 + visual.phase;
+        visual.orbitRingTwo.rotation.y = time * 0.18;
+      }
+
+      gate.unlockLevel = damp(gate.unlockLevel, gate.unlockTarget, 1.6, dt);
+      gate.completeLevel = damp(gate.completeLevel, gate.completeTarget, 1.2, dt);
+
+      for (const node of gate.nodes) {
+        node.level = damp(node.level, node.target, 2.4, dt);
+        node.mesh.rotation.y = time * (0.4 + node.level * 0.7);
+        node.mesh.position.y += 0;
+        node.material.emissiveIntensity = lerp(0.05, 3.4, node.level);
+        node.material.color.setRGB(
+          lerp(0.36, 0.8, node.level),
+          lerp(0.34, 0.9, node.level),
+          lerp(0.28, 0.8, node.level),
+          THREE.SRGBColorSpace,
+        );
+      }
+
+      const portalActive = gate.unlockLevel * 0.18 + gate.completeLevel * 0.46;
+      gate.reject = damp(gate.reject, 0, 4.2, dt);
+      gate.portalMaterial.uniforms.time!.value = time;
+      gate.portalMaterial.uniforms.gatePower!.value = portalActive;
+      gate.runeMaterial.opacity = 0.16 + gate.unlockLevel * 0.16 + gate.completeLevel * 0.2;
+      gate.runeMaterial.color.copy(gateRuneBase).lerp(gateRejectColor, gate.reject);
+      gate.ringMaterial.emissiveIntensity = 0.045 + gate.unlockLevel * 0.5 + gate.completeLevel * 0.7;
+      gate.ringMaterial.emissive.set('#79dcc8').lerp(gateRejectColor, gate.reject * 0.8);
+      gate.innerRingMaterial.emissiveIntensity = 0.04 + gate.unlockLevel * 0.34 + gate.completeLevel * 0.5;
+      gate.innerRingMaterial.emissive.set('#ffcf8c').lerp(gateRejectColor, gate.reject * 0.5);
+      gate.light.intensity = gate.unlockLevel * 8 + gate.completeLevel * 15;
+      gate.light.color.set('#9be8dc').lerp(gateRejectColor, gate.reject * 0.75);
+      gate.haloMaterial.opacity = gate.completeLevel * 0.24 + gate.unlockLevel * 0.09;
+      gate.halo.scale.setScalar(8 + gate.completeLevel * 2);
+
+      gate.root.position.x = ASTRAL_GATE.x + Math.sin(time * 48) * 0.055 * gate.reject;
+      gate.root.position.z = ASTRAL_GATE.z + Math.cos(time * 43) * 0.03 * gate.reject;
+      gate.root.rotation.y = Math.sin(time * 0.18) * 0.008;
+    },
+  };
+}

@@ -3,16 +3,165 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#081411" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta
-      name="description"
-      content="Project Everworld browser-first 3D open-world game - Phase 01 bootstrap baseline."
-    />
-    <title>Project Everworld · 启动基线</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Project Everworld · 星岚驿</title>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <canvas id="game-canvas" aria-label="Project Everworld 3D 游戏画面"></canvas>
+      <div id="vignette" aria-hidden="true"></div>
+      <div id="cinema-bars" aria-hidden="true">
+        <div class="cinema-bar top"></div>
+        <div class="cinema-bar bottom"></div>
+      </div>
+
+      <div id="hud" class="hidden">
+        <div class="hud-left">
+          <div class="locale-card">
+            <div class="locale-sigil">✦</div>
+            <div>
+              <div class="locale-name">星岚驿</div>
+              <div class="locale-sub">XINGLAN CROSSING · 暮色时分</div>
+            </div>
+          </div>
+
+          <div class="objective-card">
+            <div class="panel-kicker">当前指引</div>
+            <div id="objective-title" class="objective-title">唤醒星辉信标（0 / 3）</div>
+            <div id="objective-detail" class="objective-detail">沿东侧林径前行，穿过金色树影。</div>
+            <div id="objective-pips" class="objective-pips">
+              <span class="pip" data-beacon="grove"></span>
+              <span class="pip" data-beacon="pool"></span>
+              <span class="pip" data-beacon="ridge"></span>
+              <span class="pip gate-pip" data-beacon="gate"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="minimap-shell">
+            <canvas id="minimap" aria-label="小地图"></canvas>
+            <div class="minimap-caption">星岚驿舆图</div>
+          </div>
+          <button id="btn-hud-sound" class="icon-button" type="button" aria-label="切换声音">♪ 声音开</button>
+        </div>
+
+        <div class="hud-bottom">
+          <div class="vital-card">
+            <div class="vital-head">
+              <span class="traveler-badge">旅者</span>
+              <span id="stamina-label">体力 100%</span>
+            </div>
+            <div class="stamina-track"><div id="stamina-fill" class="stamina-fill"></div></div>
+            <div id="travel-distance" class="vital-meta">已行走 0 m</div>
+          </div>
+          <div class="controls-hint">
+            <span><kbd>WASD</kbd> 移动</span>
+            <span><kbd>Shift</kbd> 疾行</span>
+            <span><kbd>Space</kbd> 跳跃</span>
+            <span><kbd>E</kbd> 互动</span>
+            <span><kbd>鼠标</kbd> 观察</span>
+            <span><kbd>Esc</kbd> 暂停</span>
+          </div>
+        </div>
+
+        <div id="interaction-prompt" class="interaction-prompt hidden">
+          <span class="keycap">E</span>
+          <span id="interaction-text">互动</span>
+        </div>
+
+        <div id="toast-layer" class="toast-layer" aria-live="polite"></div>
+        <div id="save-indicator" class="save-indicator">已存档</div>
+      </div>
+
+      <section id="loading-screen" class="screen loading-screen">
+        <div class="loading-ring"></div>
+        <div class="loading-title">正在构筑星岚驿</div>
+        <div id="loading-detail" class="loading-detail">点亮暮色、地形与星辉信标…</div>
+      </section>
+
+      <section id="title-screen" class="screen title-screen hidden">
+        <div class="title-ornament top-line"></div>
+        <div class="title-kicker">PROJECT EVERWORLD · 原创东西方融合幻想世界</div>
+        <h1 class="game-title">星岚驿</h1>
+        <div class="title-en">XINGLAN CROSSING</div>
+        <div class="title-rule"><span></span><i>✦</i><span></span></div>
+        <p class="title-copy">
+          暮色落在东西交汇的驿道尽头。三座沉睡的信标，一扇失衡百年的星门，以及一位循旧信而来的旅者。
+          唤醒信标，让星辉重新找到归途。
+        </p>
+        <div class="title-actions">
+          <button id="btn-continue" class="btn btn-primary hidden" type="button">
+            <span class="btn-main">继续旅程</span>
+            <span id="save-summary" class="btn-sub"></span>
+          </button>
+          <button id="btn-start" class="btn btn-primary" type="button">
+            <span class="btn-main">开始新的旅程</span>
+            <span class="btn-sub">第三视角越肩 · 实时探索 · 自动存档</span>
+          </button>
+        </div>
+        <div class="title-footer">
+          <span>第三章序 · Core Vertical Slice</span>
+          <span>键鼠操作 · PC 浏览器 · 单人</span>
+        </div>
+        <div class="title-ornament bottom-line"></div>
+      </section>
+
+      <section id="intro-screen" class="screen intro-screen hidden">
+        <div class="intro-stage">
+          <div class="intro-chapter" id="intro-chapter">序章 · 旧信</div>
+          <p id="intro-text" class="intro-text"></p>
+          <div id="intro-dots" class="intro-dots"></div>
+        </div>
+        <div class="intro-controls">
+          <button id="btn-intro-skip" class="btn btn-ghost" type="button">跳过序章</button>
+          <span class="intro-tip">点击或按 <kbd>Space</kbd> 继续</span>
+        </div>
+      </section>
+
+      <section id="pause-screen" class="screen overlay pause-screen hidden">
+        <div class="modal-card">
+          <div class="panel-kicker">旅程暂歇</div>
+          <h2 class="modal-title">暂停</h2>
+          <div class="modal-divider"></div>
+          <div class="pause-stats">
+            <div><span>当前指引</span><strong id="pause-objective">—</strong></div>
+            <div><span>已行走</span><strong id="pause-distance">0 m</strong></div>
+            <div><span>用时</span><strong id="pause-time">00:00</strong></div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-resume" class="btn btn-primary" type="button">继续探索</button>
+            <button id="btn-pause-sound" class="btn btn-secondary" type="button">声音：开启</button>
+            <button id="btn-save" class="btn btn-secondary" type="button">立即存档</button>
+            <button id="btn-return-title" class="btn btn-ghost" type="button">返回标题</button>
+          </div>
+          <div id="pause-save-status" class="modal-note">上次存档：—</div>
+        </div>
+      </section>
+
+      <section id="complete-screen" class="screen overlay complete-screen hidden">
+        <div class="modal-card complete-card">
+          <div class="complete-sigil">✧</div>
+          <div class="panel-kicker">星门已苏醒</div>
+          <h2 class="modal-title">星辉重归</h2>
+          <p class="complete-copy">
+            三座信标的光汇入环心，沉睡的星门重新呼吸。风从远山吹回驿道，而你的旅程，才刚刚开始。
+          </p>
+          <div class="complete-stats">
+            <div><span>信标</span><strong>3 / 3</strong></div>
+            <div><span>用时</span><strong id="complete-time">00:00</strong></div>
+            <div><span>行程</span><strong id="complete-distance">0 m</strong></div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-continue-explore" class="btn btn-primary" type="button">继续漫步</button>
+            <button id="btn-complete-title" class="btn btn-ghost" type="button">返回标题</button>
+          </div>
+        </div>
+      </section>
+
+      <div id="fade-layer" class="fade-layer"></div>
+      <div id="fatal-error" class="fatal-error hidden"></div>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

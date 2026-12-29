@@ -1,0 +1,362 @@
+import { clamp } from '../core/math';
+
+export interface AudioMotionState {
+  speed: number;
+  grounded: boolean;
+  sprinting: boolean;
+  wading: boolean;
+}
+
+export interface AudioSystem {
+  unlock(): Promise<void>;
+  setEnabled(enabled: boolean): void;
+  isEnabled(): boolean;
+  getContextState(): string;
+  setGateAwake(level: number): void;
+  update(time: number, dt: number, motion: AudioMotionState): void;
+  playUiClick(): void;
+  playInteract(): void;
+  playBeaconChime(order: number): void;
+  playGateReject(remaining: number): void;
+  playGateComplete(): void;
+  playJump(): void;
+  playLand(speed: number): void;
+  dispose(): void;
+}
+
+const PENTATONIC = [
+  293.66, 329.63, 369.99, 440.0, 493.88, 587.33, 659.25, 739.99, 880.0, 987.77, 1174.66,
+];
+
+export function createAudio(): AudioSystem {
+  let context: AudioContext | null = null;
+  let master: GainNode | null = null;
+  let ambientBus: GainNode | null = null;
+  let sfxBus: GainNode | null = null;
+  let musicSend: GainNode | null = null;
+  let delayNode: DelayNode | null = null;
+  let noiseBuffer: AudioBuffer | null = null;
+  let windFilter: BiquadFilterNode | null = null;
+  let windGain: GainNode | null = null;
+  let rustleGain: GainNode | null = null;
+  let padFilter: BiquadFilterNode | null = null;
+  let padGain: GainNode | null = null;
+  let shimmerGain: GainNode | null = null;
+  let started = false;
+  let enabled = true;
+  let gateAwake = 0;
+  let stepTimer = 0.25;
+  let wadeTimer = 0;
+
+  function init(): void {
+    if (context) return;
+    const Ctor = window.AudioContext;
+    if (!Ctor) return;
+    try {
+      context = new Ctor();
+    } catch {
+      context = null;
+      return;
+    }
+
+    master = context.createGain();
+    master.gain.value = enabled ? 0.55 : 0;
+    master.connect(context.destination);
+
+    ambientBus = context.createGain();
+    ambientBus.gain.value = 0.9;
+    ambientBus.connect(master);
+
+    sfxBus = context.createGain();
+    sfxBus.gain.value = 1;
+    sfxBus.connect(master);
+
+    musicSend = context.createGain();
+    musicSend.gain.value = 1;
+
+    delayNode = context.createDelay(1.2);
+    delayNode.delayTime.value = 0.34;
+    const feedback = context.createGain();
+    feedback.gain.value = 0.36;
+    const delayFilter = context.createBiquadFilter();
+    delayFilter.type = 'lowpass';
+    delayFilter.frequency.value = 2600;
+    musicSend.connect(delayNode);
+    delayNode.connect(delayFilter);
+    delayFilter.connect(feedback);
+    feedback.connect(delayNode);
+    delayFilter.connect(master);
+
+    const sampleRate = context.sampleRate;
+    noiseBuffer = context.createBuffer(1, sampleRate * 2, sampleRate);
+    const noiseData = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < noiseData.length; i += 1) {
+      noiseData[i] = Math.random() * 2 - 1;
+    }
+  }
+
+  function startAmbient(): void {
+    if (started || !context || !noiseBuffer || !ambientBus) return;
+    started = true;
+    const ctx = context;
+
+    // Wind body: looping filtered noise with low frequency movement.
+    const windSource = ctx.createBufferSource();
+    windSource.buffer = noiseBuffer;
+    windSource.loop = true;
+    windFilter = ctx.createBiquadFilter();
+    windFilter.type = 'bandpass';
+    windFilter.frequency.value = 420;
+    windFilter.Q.value = 0.65;
+    windGain = ctx.createGain();
+    windGain.gain.value = 0.055;
+    windSource.connect(windFilter);
+    windFilter.connect(windGain);
+    windGain.connect(ambientBus);
+    windSource.start();
+
+    // Leaf / canopy rustle: brighter, quieter noise layer.
+    const rustleSource = ctx.createBufferSource();
+    rustleSource.buffer = noiseBuffer;
+    rustleSource.loop = true;
+    rustleSource.playbackRate.value = 1.27;
+    const rustleFilter = ctx.createBiquadFilter();
+    rustleFilter.type = 'highpass';
+    rustleFilter.frequency.value = 1450;
+    const rustleShape = ctx.createBiquadFilter();
+    rustleShape.type = 'lowpass';
+    rustleShape.frequency.value = 4800;
+    rustleGain = ctx.createGain();
+    rustleGain.gain.value = 0.013;
+    rustleSource.connect(rustleFilter);
+    rustleFilter.connect(rustleShape);
+    rustleShape.connect(rustleGain);
+    rustleGain.connect(ambientBus);
+    rustleSource.start();
+
+    // West-meets-East drone bed built from an open fifths stack.
+    padFilter = ctx.createBiquadFilter();
+    padFilter.type = 'lowpass';
+    padFilter.frequency.value = 560;
+    padFilter.Q.value = 0.8;
+    padGain = ctx.createGain();
+    padGain.gain.value = 0.055;
+    padFilter.connect(padGain);
+    padGain.connect(ambientBus);
+
+    const droneNotes: [number, OscillatorType, number][] = [
+      [73.42, 'sine', 0.55],
+      [110.0, 'sine', 0.34],
+      [146.83, 'triangle', 0.22],
+      [220.0, 'sine', 0.18],
+      [329.63, 'sine', 0.06],
+    ];
+    droneNotes.forEach(([frequency, type, level], index) => {
+      const oscillator = ctx.createOscillator();
+      oscillator.type = type;
+      oscillator.frequency.value = frequency;
+      oscillator.detune.value = index % 2 === 0 ? -4 : 4;
+      const gain = ctx.createGain();
+      gain.gain.value = level;
+      oscillator.connect(gain);
+      gain.connect(padFilter!);
+      oscillator.start();
+    });
+
+    // High airy shimmer that blooms as the astral gate wakes.
+    const shimmerOsc = ctx.createOscillator();
+    shimmerOsc.type = 'triangle';
+    shimmerOsc.frequency.value = 587.33;
+    shimmerGain = ctx.createGain();
+    shimmerGain.gain.value = 0.004;
+    const shimmerFilter = ctx.createBiquadFilter();
+    shimmerFilter.type = 'bandpass';
+    shimmerFilter.frequency.value = 1200;
+    shimmerFilter.Q.value = 1.4;
+    shimmerOsc.connect(shimmerFilter);
+    shimmerFilter.connect(shimmerGain);
+    shimmerGain.connect(ambientBus);
+    shimmerOsc.start();
+  }
+
+  function playTone(
+    frequency: number,
+    startOffset: number,
+    duration: number,
+    type: OscillatorType,
+    peak: number,
+    destination: AudioNode | null,
+    detune = 0,
+    sendToDelay = false,
+  ): void {
+    if (!context || !sfxBus || !master) return;
+    const ctx = context;
+    const start = ctx.currentTime + startOffset;
+    const oscillator = ctx.createOscillator();
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(frequency, start);
+    oscillator.detune.value = detune;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(Math.max(peak, 0.0002), start + Math.min(0.025, duration * 0.2));
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    oscillator.connect(gain);
+    gain.connect(destination ?? sfxBus);
+    if (sendToDelay && musicSend) gain.connect(musicSend);
+    oscillator.start(start);
+    oscillator.stop(start + duration + 0.05);
+  }
+
+  function playNoiseBurst(
+    startOffset: number,
+    duration: number,
+    filterType: BiquadFilterType,
+    frequency: number,
+    q: number,
+    peak: number,
+  ): void {
+    if (!context || !sfxBus || !noiseBuffer) return;
+    const ctx = context;
+    const start = ctx.currentTime + startOffset;
+    const source = ctx.createBufferSource();
+    source.buffer = noiseBuffer;
+    source.playbackRate.value = 0.8 + Math.random() * 0.5;
+    const filter = ctx.createBiquadFilter();
+    filter.type = filterType;
+    filter.frequency.setValueAtTime(frequency, start);
+    filter.Q.value = q;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(Math.max(peak, 0.0002), start + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(sfxBus);
+    source.start(start, Math.random() * 1.2, duration + 0.05);
+  }
+
+  function playFootstep(): void {
+    if (!context) return;
+    const wading = wadeTimer > 0;
+    const baseFreq = 150 + Math.random() * 90;
+    playNoiseBurst(0, wading ? 0.18 : 0.1, 'bandpass', wading ? 900 + Math.random() * 500 : baseFreq, wading ? 0.7 : 1.0, wading ? 0.055 : 0.085);
+    if (wading) {
+      playNoiseBurst(0.01, 0.2, 'highpass', 1600, 0.5, 0.04);
+    } else {
+      playTone(62 + Math.random() * 16, 0, 0.09, 'sine', 0.05, sfxBus);
+    }
+  }
+
+  const system: AudioSystem = {
+    async unlock() {
+      init();
+      startAmbient();
+      if (context && context.state === 'suspended') {
+        try {
+          await context.resume();
+        } catch {
+          // Browser may deny resume outside a user gesture; next interaction retries.
+        }
+      }
+    },
+    setEnabled(value) {
+      enabled = value;
+      if (context && master) {
+        master.gain.setTargetAtTime(enabled ? 0.55 : 0, context.currentTime, 0.08);
+      }
+    },
+    isEnabled() {
+      return enabled;
+    },
+    getContextState() {
+      return context ? context.state : 'uninitialized';
+    },
+    setGateAwake(level) {
+      gateAwake = clamp(level, 0, 1);
+    },
+    update(time, dt, motion) {
+      if (!context || context.state !== 'running') return;
+      if (windFilter && windGain) {
+        windFilter.frequency.setTargetAtTime(400 + Math.sin(time * 0.13) * 150 + gateAwake * 180, context.currentTime, 0.25);
+        windGain.gain.setTargetAtTime(0.048 + Math.sin(time * 0.21) * 0.012 + gateAwake * 0.01, context.currentTime, 0.3);
+      }
+      if (rustleGain) {
+        rustleGain.gain.setTargetAtTime(0.011 + Math.sin(time * 0.37 + 1.2) * 0.004, context.currentTime, 0.2);
+      }
+      if (padFilter && padGain && shimmerGain) {
+        padFilter.frequency.setTargetAtTime(520 + Math.sin(time * 0.07) * 170 + gateAwake * 520, context.currentTime, 0.5);
+        padGain.gain.setTargetAtTime(0.052 + gateAwake * 0.022, context.currentTime, 0.5);
+        shimmerGain.gain.setTargetAtTime(0.0035 + gateAwake * 0.02 + Math.sin(time * 0.6) * 0.0015, context.currentTime, 0.4);
+      }
+
+      wadeTimer = Math.max(0, wadeTimer - dt);
+      if (motion.wading) wadeTimer = 0.2;
+
+      if (motion.speed > 0.4 && motion.grounded) {
+        stepTimer -= dt * (motion.sprinting ? 1.48 : 1);
+        if (stepTimer <= 0) {
+          playFootstep();
+          stepTimer = motion.sprinting ? 0.29 : 0.43;
+        }
+      } else {
+        stepTimer = Math.min(stepTimer, 0.2);
+      }
+    },
+    playUiClick() {
+      playTone(660, 0, 0.08, 'sine', 0.07, sfxBus);
+      playTone(880, 0.045, 0.1, 'sine', 0.045, sfxBus);
+    },
+    playInteract() {
+      playTone(440, 0, 0.2, 'triangle', 0.07, sfxBus, 0, true);
+      playTone(659.25, 0.06, 0.26, 'sine', 0.055, sfxBus, 0, true);
+    },
+    playBeaconChime(order) {
+      const patterns: number[][] = [
+        [0, 2, 5, 7, 8],
+        [1, 3, 6, 8, 10],
+        [2, 4, 7, 9, 11],
+      ];
+      const pattern = patterns[clamp(order - 1, 0, patterns.length - 1)]!;
+      pattern.forEach((noteIndex, i) => {
+        const freq = PENTATONIC[Math.min(noteIndex, PENTATONIC.length - 1)]!;
+        playTone(freq, i * 0.105, 1.35, 'sine', 0.11, master, 0, true);
+        playTone(freq * 2, i * 0.105 + 0.015, 0.7, 'triangle', 0.035, master, 6, true);
+      });
+      playNoiseBurst(0.02, 0.75, 'bandpass', 1500, 0.8, 0.035);
+      playTone(146.83, 0, 1.4, 'sine', 0.09, master, 0, true);
+    },
+    playGateReject(remaining) {
+      playTone(174.61, 0, 0.18, 'triangle', 0.075, sfxBus);
+      playTone(remaining <= 1 ? 164.81 : 155.56, 0.15, 0.26, 'triangle', 0.065, sfxBus);
+      playNoiseBurst(0, 0.12, 'lowpass', 380, 0.6, 0.04);
+    },
+    playGateComplete() {
+      const chord = [146.83, 220.0, 293.66, 369.99, 440.0, 587.33, 739.99];
+      chord.forEach((freq, i) => {
+        playTone(freq, 0, 3.9, 'sine', 0.085, master, i % 2 === 0 ? -5 : 5, true);
+        playTone(freq * 2, 0.06, 2.4, 'triangle', 0.026, master, 4, true);
+      });
+      const arp = [2, 4, 5, 7, 8, 10];
+      arp.forEach((noteIndex, i) => {
+        playTone(PENTATONIC[noteIndex]!, 0.18 + i * 0.13, 1.8, 'sine', 0.085, master, 0, true);
+      });
+      playNoiseBurst(0, 1.4, 'bandpass', 1900, 0.6, 0.045);
+    },
+    playJump() {
+      playNoiseBurst(0, 0.16, 'bandpass', 520, 0.7, 0.045);
+    },
+    playLand(speed) {
+      const weight = clamp(speed / 7.4, 0.3, 1);
+      playTone(72, 0, 0.14, 'sine', 0.085 * weight, sfxBus);
+      playNoiseBurst(0, 0.12, 'lowpass', 420, 0.7, 0.055 * weight);
+    },
+    dispose() {
+      if (context) {
+        void context.close();
+        context = null;
+      }
+    },
+  };
+
+  return system;
+}
