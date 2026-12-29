@@ -5,6 +5,7 @@
  *   public/assets/models/traveler-rigged.glb       rigged, animated traveler
  *   public/assets/models/wetland-stone-lantern.glb wetland stone lantern prop
  *   public/assets/models/wetland-reed-cluster.glb  wetland reed clump (instanced)
+ *   public/assets/models/npc-keeper.glb            rigged Watchkeeper NPC 岑岚 (Phase 06-B)
  *   public/assets/models/asset-manifest.generated.json  stats & hashes
  *
  * Usage: node tools/assetgen/build-assets.mjs
@@ -18,6 +19,8 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { GlbBuilder, finalizeExtensions, srgbToLinear } from './glb.mjs';
 import { buildTravelerGlb } from './build-traveler.mjs';
+import { buildKeeperGlb } from './build-keeper.mjs';
+import { buildMireMarauderGlb } from './build-mire-marauder.mjs';
 import {
   latheY, ellipsoid, boxSoup, toSoup,
 } from './geometry.mjs';
@@ -242,10 +245,14 @@ async function main() {
   const traveler = buildTravelerGlb();
   const lantern = buildLanternGlb();
   const reed = buildReedGlb();
+  const keeper = buildKeeperGlb();
+  const marauder = buildMireMarauderGlb();
   const outputs = [
     ['traveler-rigged.glb', traveler],
     ['wetland-stone-lantern.glb', lantern],
     ['wetland-reed-cluster.glb', reed],
+    ['npc-keeper.glb', keeper],
+    ['mire-marauder.glb', marauder],
   ];
   const manifest = { generatedBy: 'tools/assetgen/build-assets.mjs', license: 'Original work — Project Everworld (author-owned)', assets: {} };
   for (const [name, result] of outputs) {

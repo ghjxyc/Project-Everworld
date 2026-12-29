@@ -76,7 +76,11 @@ function buildTreeGeometry(kind: 'ginkgo' | 'pine' | 'blossom'): THREE.BufferGeo
   const height = kind === 'ginkgo' ? 8.2 : kind === 'pine' ? 9.4 : 6.8;
   const trunkRadius = kind === 'pine' ? 0.3 : 0.36;
 
-  const trunk = new THREE.CylinderGeometry(trunkRadius * 0.62, trunkRadius * 1.15, height, 8, 4);
+  // Phase 06-A: reduced radial/height segments on trees (ginkgo 1704→864 tris,
+  // blossom 1536→784, pine 432→200) keep the silhouette while restoring
+  // triangle-budget headroom in wetland combat where trees are drawn in both
+  // the main and sun-shadow passes.
+  const trunk = new THREE.CylinderGeometry(trunkRadius * 0.62, trunkRadius * 1.15, height, 6, 3);
   const trunkPosition = trunk.getAttribute('position');
   for (let i = 0; i < trunkPosition.count; i += 1) {
     const y = trunkPosition.getY(i) + height / 2;
@@ -87,7 +91,7 @@ function buildTreeGeometry(kind: 'ginkgo' | 'pine' | 'blossom'): THREE.BufferGeo
   trunk.computeVertexNormals();
   parts.push(colorize(trunk, makeColor('#5a4435'), 0.48, 0.95));
 
-  const rootFlare = new THREE.ConeGeometry(trunkRadius * 1.75, 1.0, 8, 1);
+  const rootFlare = new THREE.ConeGeometry(trunkRadius * 1.75, 1.0, 6, 1);
   rootFlare.translate(0, 0.5, 0);
   parts.push(colorize(rootFlare, makeColor('#49372d'), 0.45, 0.85));
 
@@ -95,7 +99,7 @@ function buildTreeGeometry(kind: 'ginkgo' | 'pine' | 'blossom'): THREE.BufferGeo
   for (let i = 0; i < branchCount; i += 1) {
     const angle = (i / branchCount) * Math.PI * 2 + rng() * 0.8;
     const length = 1.8 + rng() * 1.4;
-    const branch = new THREE.CylinderGeometry(0.07, 0.15, length, 6, 1);
+    const branch = new THREE.CylinderGeometry(0.07, 0.15, length, 5, 1);
     branch.translate(0, length / 2, 0);
     branch.rotateZ((0.55 + rng() * 0.3) * (i % 2 === 0 ? 1 : -1));
     branch.rotateY(angle);
@@ -108,7 +112,7 @@ function buildTreeGeometry(kind: 'ginkgo' | 'pine' | 'blossom'): THREE.BufferGeo
     for (let i = 0; i < tiers; i += 1) {
       const t = i / (tiers - 1);
       const radius = 2.9 * (1 - t * 0.78);
-      const cone = new THREE.ConeGeometry(radius, 2.4 - t * 0.7, 12, 2);
+      const cone = new THREE.ConeGeometry(radius, 2.4 - t * 0.7, 8, 1);
       cone.translate((rng() - 0.5) * 0.35, 3.2 + t * 5.2, (rng() - 0.5) * 0.35);
       const green = makeColor(i % 2 === 0 ? '#28554f' : '#346a5e', 0.86 + t * 0.18);
       parts.push(colorize(cone, green, 0.62, 1.18));
@@ -122,7 +126,7 @@ function buildTreeGeometry(kind: 'ginkgo' | 'pine' | 'blossom'): THREE.BufferGeo
       const layer = i % 3;
       const spread = layer === 0 ? 2.2 : layer === 1 ? 1.55 : 0.85;
       const radius = (layer === 0 ? 1.85 : layer === 1 ? 1.65 : 1.32) * (0.85 + rng() * 0.28);
-      const blob = new THREE.SphereGeometry(radius, 12, 8);
+      const blob = new THREE.SphereGeometry(radius, 8, 6);
       distortGeometry(blob, 500 + i * 17 + (kind === 'ginkgo' ? 1 : 2), 0.12);
       blob.translate(
         Math.cos(angle) * spread,
@@ -172,13 +176,13 @@ function createFlowerGeometry(petalColor: string, centerColor: string): THREE.Bu
 
   for (let i = 0; i < 5; i += 1) {
     const angle = (i / 5) * Math.PI * 2;
-    const petal = new THREE.SphereGeometry(0.075, 4, 2);
+    const petal = new THREE.SphereGeometry(0.075, 3, 2);
     petal.scale(1.15, 0.28, 0.62);
     petal.translate(Math.cos(angle) * 0.085, 0.36, Math.sin(angle) * 0.085);
     parts.push(colorize(petal, makeColor(petalColor), 0.86, 1.1));
   }
 
-  const center = new THREE.SphereGeometry(0.05, 4, 2);
+  const center = new THREE.SphereGeometry(0.05, 3, 2);
   center.translate(0, 0.37, 0);
   parts.push(colorize(center, makeColor(centerColor), 0.85, 1.1));
   return mergeParts(parts);
@@ -206,6 +210,8 @@ export interface NatureSystem {
     wetlandSedgeInstances: number;
     reedSource: 'procedural' | 'glb';
     reedTrianglesPerClump: number;
+    reedShadowProxy: boolean;
+    reedShadowTrianglesPerClump: number;
   };
 }
 
@@ -557,11 +563,41 @@ export function createNature(scene: THREE.Scene, colliders: Collider[]): NatureS
     wetlandReeds.setMatrixAt(index, dummy.matrix);
   });
   wetlandReeds.instanceMatrix.needsUpdate = true;
-  // Reeds are thin vertical blades; skipping their shadow pass saves ~30k shadow triangles while keeping density.
+  // Reeds are thin vertical blades; the detailed 98-tri clump never casts
+  // shadows itself. Phase 06-A: near the bed, a 6-triangle crossed-card proxy
+  // (sharing the 680 instance matrices) casts the same contact shadow for
+  // ~1/16 of the shadow triangles (4,080 vs 66,640), preserving the Phase 05-A
+  // 26/34 m hysteresis and near-range shadow look without eating the budget.
   wetlandReeds.castShadow = false;
   wetlandReeds.receiveShadow = false;
   wetlandReeds.name = 'wetland-reeds';
   scene.add(wetlandReeds);
+
+  const reedShadowGeometry = createReedShadowProxyGeometry();
+  const reedShadowMaterial = new THREE.MeshBasicMaterial({
+    color: 0x000000,
+    colorWrite: false,
+    depthWrite: false,
+    depthTest: false,
+    side: THREE.DoubleSide,
+  });
+  const wetlandReedShadow = new THREE.InstancedMesh(reedShadowGeometry, reedShadowMaterial, wetlandReedEntries.length);
+  for (let index = 0; index < wetlandReedEntries.length; index += 1) {
+    wetlandReeds.getMatrixAt(index, dummy.matrix);
+    wetlandReedShadow.setMatrixAt(index, dummy.matrix);
+  }
+  // Instances were transformed above with the shared dummy; reset its local
+  // matrix so later generators do not inherit stale transforms.
+  dummy.position.set(0, 0, 0);
+  dummy.rotation.set(0, 0, 0);
+  dummy.scale.setScalar(1);
+  wetlandReedShadow.instanceMatrix.needsUpdate = true;
+  wetlandReedShadow.castShadow = true;
+  wetlandReedShadow.receiveShadow = false;
+  wetlandReedShadow.frustumCulled = false;
+  wetlandReedShadow.visible = false;
+  wetlandReedShadow.name = 'wetland-reeds-shadow';
+  scene.add(wetlandReedShadow);
 
   const wetlandGrassEntries: { x: number; z: number; scale: number; rotation: number; tint: THREE.Color }[] = [];
   let wetlandGrassAttempts = 0;
@@ -664,20 +700,45 @@ export function createNature(scene: THREE.Scene, colliders: Collider[]): NatureS
             ? bedDistance <= REED_SHADOW_HIDE_DISTANCE
             : bedDistance <= REED_SHADOW_SHOW_DISTANCE;
         if (reedsShadowWanted !== previous) {
-          wetlandReeds.castShadow = reedsShadowWanted;
+          wetlandReedShadow.visible = reedsShadowWanted;
         }
       }
     },
     getDebugState() {
       return {
-        wetlandReedsCastShadow: wetlandReeds.castShadow,
+        // Reported as true while the near-range reed shadow proxy is casting,
+        // preserving the Phase 05-A QA contract.
+        wetlandReedsCastShadow: wetlandReedShadow.visible,
         wetlandReedInstances: wetlandReedEntries.length,
         wetlandSedgeInstances: wetlandGrassEntries.length,
         reedSource,
         reedTrianglesPerClump,
+        reedShadowProxy: true,
+        reedShadowTrianglesPerClump: reedTriangleCount(wetlandReedShadow.geometry),
       };
     },
   };
+}
+
+/** Phase 06-A: 3 crossed vertical cards (6 triangles) used only for the near reed bed shadow pass. */
+function createReedShadowProxyGeometry(): THREE.BufferGeometry {
+  const positions: number[] = [];
+  const indices: number[] = [];
+  const width = 0.5;
+  const height = 1.55;
+  const angles = [0, Math.PI / 3, (Math.PI * 2) / 3];
+  for (const angle of angles) {
+    const cx = Math.cos(angle) * (width / 2);
+    const cz = Math.sin(angle) * (width / 2);
+    const base = positions.length / 3;
+    positions.push(-cx, 0, -cz, cx, 0, cz, cx, height, cz, -cx, height, -cz);
+    indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  geometry.computeBoundingSphere();
+  return geometry;
 }
 
 function createWetlandReedGeometry(): THREE.BufferGeometry {

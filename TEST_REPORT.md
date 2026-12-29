@@ -1,5 +1,39 @@
 # Test Report
 
+## Phase 06-D — 系统整合、验收与 v0.9.0 发布（2026-12-30）
+
+- 分支 `phase/06-d-integration`（基于 develop `9faeea3`）。本机实际执行：
+  - `npm run ci`（ESLint + `tsc --noEmit` + Vitest + Vite build）：**PASS**；26 个测试文件 / 276 项；ESLint 0 错误 0 警告；构建 v0.9.0（three-vendor 632.92 kB / gz 154.84；index 365.22 / gz 123.41；gltf-loader 44.90 / gz 13.03；CSS 35.82 / gz 8.55）。日志 `docs/evidence/phase06-ci.log`。
+  - `node scripts/browser-phase06-regression.mjs`（`npm run regression`）：**173/173 PASS**，`consoleErrors=[]`，覆盖启动/两片地图/移动相机/战斗/背包/装备/强化/采集/制作/休憩/成长熟练度/NPC 日常/对话/任务/昼夜/信标/星门/环境叙事/日常委托/宝箱/存档/读档/v1–v6 迁移/损坏存档/刷新恢复/新资产缺失读档。证据 `docs/evidence/phase06-regression.json`、`docs/evidence/phase06-reg-*.png`（53 张）、日志 `docs/evidence/phase06-regression-run.log`。
+  - `node scripts/perf-phase06.mjs after`（有头 Edge 1920×1080 DPR1，13 阶段 + 185 s 长跑）：**`passed=true / budgetPassed=true`**，`consoleErrors=[]`；`wetlandCombat` **654 calls / 699,028 tris**（预算 933 / 878,000，余量 178,972；10% 目标 ≤790,200 通过，富余 91,172），p50 4.2 / p95 8.4 / p99 12.5 ms，2/1162 帧 >16.67 ms；`idleOverview` 735 / 542,764；`npcGathering` 364 / 295,304；`longRun` 662 / 700,768（p50 4.2 / p95 8.3 / p99 8.4 ms，0/42,767 帧 >16.67 ms）；长跑 Heap 51.90→39.98 MB（上半均值 44.92 → 下半均值 49.21，+4.30 MB，41 次疑似 GC 回落，不宣称零泄漏）；首屏 `titleShownMs 1367.4 / firstFrameMs 2925.9`；`assetPipelineStats` 5 预取 / 5 命中 / 1,616,888 B；`assetState` 5 GLB 全加载；GPU 帧时间/显存 `null`（无扩展）。证据 `docs/evidence/phase06-perf-after.json`、`phase06-perf-final-run.log`、13 张 `phase06-perf-after-*.png`。
+  - `node scripts/browser-phase06d-visual.mjs`：`passed=true`，`consoleErrors=[]`；侧移+拖拽补拍 `phase06-visual-keeper.png`（岑岚与旅者/环境同框）与 `phase06-visual-mire.png`（湿地游荡者追击清晰可见，activeClip chase），证据 `phase06-visual.json`。
+  - `node scripts/pages-phase06-live-probe.mjs`（`npm run pages:probe`）：Pages 部署后执行，结果见 `PHASE_06_FINAL_REPORT.md` §9 与 `docs/evidence/phase06-pages-live.json`（未执行前不宣称线上通过）。
+- 未覆盖/边界：无头 Playwright 非真人试玩；性能仅代表本机有头 RTX 5060 Laptop / Edge 159 / 1080p，不外推；GPU 帧时间与显存 `null`；300 s CDP Heap Snapshot 本阶段未重跑（历史 Phase 05 证据）；视觉结论基于抽查截图；线上探针结果需以实际部署后记录为准。
+
+## Phase 06-C — 敌人真实 3D 资产试点（湿地游荡者，2026-12-30）
+
+- 分支 `phase/06-c-enemy-assets`。本机实际执行：
+  - `npm run ci`（lint + tsc + Vitest + Vite build）：**PASS**；26 个测试文件 / 276 项（新增 `tests/phase06c.test.ts` 4 项；`phase05b.test.ts` 适配 5 GLB 清单与 mire 2,320 tris）。日志 `docs/evidence/phase06-ci.log`。
+  - `node scripts/browser-phase06c-e2e.mjs`：**PASS 15/15**，`consoleErrors=0`，`fatal=null`。验证：`mire-marauder.glb` loaded / mode glb / 8 clips `Idle,Walk,Chase,Alert,Attack,Hit,Stagger,Death` / missingClips [] / 2,320 tris；4 个实例（mire-1..4）全部 glb；真实战斗按键 J 使 mire-1 HP 54→6、玩家被敌方近战击中 120→110，采集到状态动画映射 `alert/chase/attack/hit/stagger`；`setEnemyAssetMode('procedural')` → procedural、`auto` → glb；拦截 `**/mire-marauder.glb` 时 fallback/procedural，仍可被 J 击中（HP 54→22）且无页面错误。证据 `docs/evidence/phase06c-e2e.json`、4 张截图（`phase06c-mire-{portrait,approach,combat,fallback}.png`）。
+- 未覆盖/边界：无头 Playwright 非真人试玩；Attack 动画命中帧与逻辑命中时刻由同一 `windupTime/recoverTime` 进度驱动（单元测试路由 + E2E 实测掉血/玩家受伤），未做逐帧动作捕捉级对齐；多敌人性能与 06-D 性能验收一起复测。
+
+## Phase 06-B — NPC 真实 3D 资产试点（岑岚，2026-12-30）
+
+- 分支 `phase/06-b-npc-assets`。本机实际执行：
+  - `npm run ci`（lint + tsc + Vitest + Vite build）：**PASS**；25 个测试文件 / 272 项（新增 `tests/phase06b.test.ts` 3 项，`phase05b.test.ts` 适配 4 GLB 清单与 keeper 2,788 tris）。日志 `docs/evidence/phase06-ci.log`。
+  - `node scripts/browser-phase06b-e2e.mjs`：**PASS 12/12**，`consoleErrors=0`，`fatal=null`。验证：`npc-keeper.glb` loaded / mode glb / 5 clips（Idle,Walk,Talk,Turn,Rest）/ missingClips [] / 2,788 tris；传送到岑岚附近可交互、按 E 打开 `#dialogue-screen` 且 activeClip 切到 `talk`；`setNpcAssetMode('procedural')` → procedural、`auto` → glb；拦截 `**/npc-keeper.glb`（route.abort）→ status fallback / mode procedural，仍可对话且无页面错误。证据 `docs/evidence/phase06b-e2e.json`、4 张截图（`phase06b-keeper-{idle,talk,procedural,fallback}.png`）。
+- 未覆盖/边界：无头 Playwright 非真人试玩；Turn/Walk/Rest clip 的逐帧动作精度仅由单元测试路由与截图抽查覆盖，未做逐帧视频验收。
+
+## Phase 06-A — 性能余量与加载优化（2026-12-30，开发中）
+
+- 分支 `phase/06-a-performance`。本机实际执行（Windows 11 / Edge 159 有头 / RTX 5060 Laptop GPU / 1920×1080 dpr 1）：
+  - `npx vitest run tests/phase06a.test.ts tests/phase05b.test.ts`：**PASS 2 文件 / 11 项**（`phase06a` 5 项：帧时间分布、GLB 单飞预取缓存/容量/清理、性能脚本预算不变与 10% 余量、自然减面与阴影代理源码断言、app/character dispose 选项；`phase05b` 6 项适配新增 `npc-keeper.glb` 清单与 2788 tris）。
+  - `npx tsc --noEmit`：0 错误。
+  - 有头性能 `node scripts/perf-phase06.mjs after`：**`passed=true / budgetPassed=true`、`consoleErrors=[]`、`margin10Target` 全通过**；证据 `docs/evidence/phase06-perf-after.json`、`phase06-perf-run.log`、13 张截图（13 阶段：idleOverview/exploration/wetlandTraversal/combat/wetlandCombat/workbenchEnhance/lifeSimulation/dayNightCycle/npcGathering/assetSwitch/npcDialogue/lorePanel/longRun 185 s）。
+  - 关键值：`wetlandCombat` 627 calls / 680,848 tris（Phase 05 629 / 853,696）；`longRun` 687 / 688,924；`idleOverview` 742 / 532,636；`firstFrameMs 2881.4`；`assetPipelineStats` prefetches 3 / hits 3 / cachedBytes 688,832 / evictions 0；长跑 Heap 48.30 → 31.69 MB，前后半均值 −3.18 MB。
+  - 失败尝试如实记录：首次性能采样暴露 `renderer.compileAsync` 首帧回归（firstFrame 6358.9 ms）与 `attachSkin(null)` 误释放共享 handle 导致 23 条 `_cacheIndex` 页面错误；均已修复（回退同步首帧 + `dispose:false`）并复跑通过。
+- 完整 23+ 文件 Vitest、lint、build、CI、Phase 05 回归 E2E 待本阶段整合提交后执行，结果见后续 `PHASE_06_A_REPORT.md` 与 CI 记录。
+
 ## Phase 05 — 世界品质与视觉进化（v0.8.0，`SAVE_VERSION = 6`）
 
 - 测试对象：Project Everworld Phase 05 — 05-A 战斗交互规则（KI-33）/ LOD 滞回与阴影分级（KI-32）/ 首屏分段（KI-30）/ 300 s 内存长跑 + Heap Snapshot（KI-27）；05-B 原创 GLB 旅者（14 clip）与湿地芦苇/石灯（5 实例）接入、程序化回退与切换；05-C 整合回归（星岚驿、沉星渡湿地、移动/跳跃/战斗/死亡复活、敌人 AI、背包/采集/制作/装备强化、熟练度、NPC 对话/主线与日常、昼夜、地图、宝箱、信标与星门、自动/手动存档、旧档迁移、损坏存档）；05-D v0.8.0 发布。

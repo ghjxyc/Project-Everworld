@@ -1,20 +1,20 @@
 # Project Status
 
-- 更新时间：2026-12-29（Asia/Shanghai）
-- 当前阶段：**Phase 05 — 世界品质与视觉进化（v0.8.0）**
-- 阶段状态：**VERIFIED / RELEASED（本地完整验证 + 远程 CI/Pages + 线上探针通过）**：264 单测 / 05-A E2E 44/44 / 05-B 视觉 E2E 31/31 / 全量回归 173/173 / 有头 1080p 11 阶段性能达标（742 / 649,516；629 / 853,696；预算 933 / 878,000）/ 300 s 内存长跑 + Heap Snapshot / 185 s 长跑；发布提交 `c6e6945` 已合并 develop/main 并推送，CI #45/#46/#47 success、Deploy Pages #11 success，线上探针 14/14 `passed=true`（见 `PHASE_05_FINAL_REPORT.md`）
-- 当前版本：`0.8.0` ｜ 存档：`SAVE_VERSION = 6`（未改） ｜ 快照版本：`phase05-visual`
-- 可玩状态：**是**。`npm run dev` / `npm run preview` / GitHub Pages 可游玩星岚驿 + 沉星渡湿地全部 04-A/B/C 内容，并新增：战斗态交互规则（KI-33）、LOD 滞回与阴影分级（KI-32）、首屏分段（KI-30）、原创 GLB 旅者（14 clip）与湿地芦苇/石灯（含程序化回退与手动切换）。
+- 更新时间：2026-12-30（Asia/Shanghai）
+- 当前阶段：**Phase 06 — 资产管线扩展与性能稳定化（v0.9.0）**
+- 阶段状态：**本地完整验证完成（VERIFIED）；发布/部署记录见 `PHASE_06_FINAL_REPORT.md` §9**：26 测试文件 / 276 单测 / 06-B E2E 12/12 / 06-C E2E 15/15 / 全量回归 173/173 / 有头 1080p 13 阶段 + 185 s 长跑 `passed=true / budgetPassed=true`（wetlandCombat 654 calls / 699,028 tris，预算 933 / 878,000，10% 余量目标 ≤790,200 通过；idleOverview 735 / 542,764；npcGathering 364 / 295,304；longRun 662 / 700,768）/ 视觉补拍 2 张 / 5 个原创 GLB 全加载（预取 5/5 命中）
+- 当前版本：`0.9.0` ｜ 存档：`SAVE_VERSION = 6`（**未升版**） ｜ 快照版本：`phase06-visual`
+- 可玩状态：**是**。`npm run dev` / `npm run preview` / GitHub Pages 可游玩星岚驿 + 沉星渡湿地全部既有内容，并新增：原创岑岚 NPC GLB（5 clip）与四时段日常/对话/任务、原创湿地游荡者敌人 GLB（4 实例 / 8 clip）与真实战斗 AI/动画同步、GLB 预取缓存与性能余量优化、全资产程序化回退（均保留）。
 
-## Phase 05 已完成并验证（本地）
+## Phase 06 已完成并验证（本地）
 
-- 审计：`PHASE_05_AUDIT_REPORT.md`
-- 05-A：`PHASE_05A_REPORT.md`（提交 `b0285a7`）
-- 05-B：`PHASE_05B_REPORT.md`（提交 `338579b`；`ART_PIPELINE.md`、`public/assets/models/ASSET_SOURCES.md`）
-- 05-C：`PHASE_05C_REPORT.md`（有头性能 `phase05-perf-after.json`、回归 `phase05-regression.json`）
-- 05-D：`PHASE_05_FINAL_REPORT.md`（发布、CI/Pages、线上探针）
+- 审计：`PHASE_06_AUDIT.md`
+- 06-A：`PHASE_06_A_REPORT.md`（提交 `cd9bcd1`，合入 develop `0bc2498`）
+- 06-B：`PHASE_06_B_REPORT.md`（提交 `9be0389`，合入 develop `ff881b8`）
+- 06-C：`PHASE_06_C_REPORT.md`（提交 `18819a2`，合入 develop `9faeea3`）
+- 06-D：`PHASE_06_FINAL_REPORT.md`（回归 `phase06-regression.json`、有头性能 `phase06-perf-after.json`、视觉 `phase06-visual.json`、线上探针 `phase06-pages-live.json` 与发布记录见 §9）
 
-## Phase 04-C 历史记录（v0.7.0，已发布）
+## Phase 05 历史记录（v0.8.0，已发布）
 
 | 项目 | 状态 | 证据 |
 | --- | --- | --- |

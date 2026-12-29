@@ -1,9 +1,70 @@
-# 性能基准与优化记录（Performance）— Phase 05（v0.8.0）最新基准
+# 性能基准与优化记录（Performance）— Phase 06（v0.9.0）最新基准
 
 > 本文记录 **真实有头浏览器采样** 的基准、逐项优化、优化前后对比、未优化原因与后续建议。
-> **当前最新证据**：Phase 05 `docs/evidence/phase05-perf-after.json` 与 11 张 `phase05-perf-after-*.png`（2026-12-29，脚本 `scripts/perf-phase05.mjs after`，11 阶段 + 185 s 湿地战斗长跑；含 `assetState` 与 `bootProfile`）。以下 §0 为 05 最终实测；04-C（v0.7.0）、04-B、04-A、03-D 基准归档在 §0-History-04C 及后续章节。
-> 历史证据：`phase04c-perf-after.json`、`phase04b-perf-after.json`、`phase03d-perf-*.json`、`phase04a-perf-after.json` 及对应截图。
-> 结论适用边界：单台开发机（Windows 11，RTX 5060 Laptop GPU，ANGLE/D3D11，Edge 159.0.4402.78，1920×1080，dpr 1，非 headless 有头窗口，Playwright 驱动）。**不外推到低端 GPU、核显、Firefox/Safari 或移动端。**
+> **当前最新证据（Phase 06-D 终测，5 GLB 全资产）**：`docs/evidence/phase06-perf-after.json`、`docs/evidence/phase06-perf-final-run.log` 与 13 张 `phase06-perf-after-*.png`（2026-12-30，`npm run perf` → `scripts/perf-phase06.mjs after`，13 阶段 + 185 s 湿地战斗长跑；覆盖 06-A 同名证据的旧版本，以下 §0 为终测；06-A/B/C 中间数值见 `PHASE_06_A_REPORT.md` / `PHASE_06_B_REPORT.md` / `PHASE_06_C_REPORT.md`）。
+> 历史证据：`phase05-perf-after.json`、`phase04c-perf-after.json`、`phase04b-perf-after.json`、`phase03d-perf-*.json`、`phase04a-perf-after.json` 及对应截图。
+> 结论适用边界：单台开发机（Windows 11，NVIDIA GeForce RTX 5060 Laptop GPU，ANGLE/D3D11，Edge 159.0.4402.78，1920×1080，dpr 1，非 headless 有头窗口，Playwright 驱动）。**不外推到低端 GPU、核显、Firefox/Safari 或移动端。** GPU 帧时间与显存为 `null`（无 `EXT_disjoint_timer_query_webgl2` / 无可靠显存查询），表中帧时间为 rAF 间隔与 CPU/渲染提交耗时。
+
+---
+
+## 0. 最新基准：Phase 06-D 全资产终测（v0.9.0 / 存档 v6）
+
+- 证据：`docs/evidence/phase06-perf-after.json`、`phase06-perf-final-run.log`、13 张 `phase06-perf-after-*.png`；`passed=true`、`budgetPassed=true`、`consoleErrors=[]`；`assetState` 5 GLB 全部加载（旅者 external 14 clip、环境 glb、岑岚 glb 5 clip、游荡者 4 实例 glb 8 clip）。
+- 预算门禁 **未修改数字**：`drawCalls ≤ 933`、`triangles ≤ 878,000`；10% 三角面余量目标 `≤ 790,200`（878,000 × 0.9）。
+
+| 阶段 | FPS | 平均 ms | p50 | p95 | p99 | 最大 ms | >16.67 ms 占比 | Calls | Tris | Heap MB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| idleOverview | 230.6 | 4.19 | 4.2 | 4.3 | 4.5 | 8.4 | 0% | 735 | 542,764 | 44.79 |
+| exploration | 239.3 | 4.17 | 4.2 | 4.3 | 4.3 | 4.7 | 0% | 347 | 295,344 | 36.32 |
+| wetlandTraversal | 150.2 | 4.17 | 4.2 | 4.3 | 4.3 | 8.4 | 0% | 220 | 301,492 | 37.71 |
+| combat | 176.2 | 6.58 | 4.2 | 4.3 | 4.3 | 1000 | 0.33% (2/1235) | 251 | 282,378 | 50.53 |
+| **wetlandCombat** | **165.8** | **6.19** | **4.2** | **8.4** | **12.5** | 358.4 | **0.33% (2/1162)** | **654** | **699,028** | 57.19 |
+| workbenchEnhance | 193.5 | 4.77 | 4.2 | 4.3 | 8.4 | 237.3 | 0.67% | 685 | 535,292 | 54.99 |
+| lifeSimulation | 220.9 | 4.17 | 4.2 | 4.3 | 4.3 | 4.4 | 0% | 380 | 291,944 | 57.08 |
+| dayNightCycle | 230.8 | 4.75 | 4.2 | 4.3 | 4.3 | 354.2 | 0.17% | 369 | 299,094 | 39.88 |
+| **npcGathering** | **221.2** | **4.17** | **4.2** | **4.3** | **4.3** | 4.3 | **0%** | **364** | **295,304** | 41.63 |
+| assetSwitch（QA） | 115 | 8.71 | 4.2 | 4.3 | 8.4 | 908.5 | 0.69% (2/288) | 383 | 295,306 | 32.48 |
+| npcDialogue | 229.6 | 4.17 | 4.2 | 4.3 | 4.3 | 4.3 | 0% | 166 | 266,636 | 45.20 |
+| lorePanel | 222.2 | 4.17 | 4.2 | 4.3 | 4.3 | 4.3 | 0% | 599 | 689,694 | 34.91 |
+| **longRun 185 s** | **231.2** | **4.58** | **4.2** | **8.3** | **8.4** | 8.5 | **0% (0/42767)** | **662** | **700,768** | 39.76 |
+
+- **预算与目标**：`wetlandCombat` 699,028 tris（预算 878,000，余量 178,972 / 20.4%；10% 目标 790,200，富余 91,172）；`longRun` 700,768 tris（余量 177,232；10% 目标富余 89,432）；`idleOverview` 735 / 542,764；`npcGathering` 364 / 295,304。与 Phase 05 比湿地战斗 −154,668 tris（−18.1%）；与 06-A 全资产前比 +18,180 tris（+2.7%，岑岚 + 4 实例游荡者及材质）。Draw Calls：654 / 662 / 735 / 364 均远低于 933。
+- **瞬态尖峰**：1000 ms（combat QA 阶段）、908.5 ms（assetSwitch QA 切换皮肤，见 KI-38）、358.4 ms / 354.2 ms / 237.3 ms（阶段切换/传送）为脚本驱动瞬态；`wetlandCombat` p95 8.4 ms、p99 12.5 ms 在 16.67 ms 内，2 帧超 16.67 ms 为瞬态长帧。
+- **首屏**：`titleShownMs 1367.4`、`firstFrameMs 2925.9`、`sceneLoadMs 2472.9`、`wallTimeToPlayingMs 4124`；firstRender 1558.5（仍是最大项）；GLB loadMs 角色 230.3 / 环境 231.9 / keeper 4.1 / mire 2.7；预取 `prefetches 5 / hits 5 / cachedBytes 1,616,888 / evictions 0`。
+- **长跑内存（185 s / 90 采样）**：初值 51.90 → 末值 39.98 MB；上半均值 44.92 → 下半均值 49.21 MB（+4.30 MB）；分窗 47.07 / 43.41 / 48.92 / 50.02 MB；末 30 s 均值 −2.11 vs 初值；41 次疑似 GC 回落合计 361.8 MB（最大 −21.49 MB）。周期回落明显但后段均值略高，**不宣称零泄漏**；本次未重跑 300 s CDP Heap Snapshot（历史 `phase05-memory.json`）。
+- **GPU**：`gpuTimerSupported=false`、`gpuFrameMs=null`、`gpuMemoryMb=null`（如实标注，不估算）。
+
+### 0-History-06A：Phase 06-A 中间基准（v0.9.0 开发线 / 存档 v6，性能余量与加载优化，已被 06-D 终测覆盖同名证据）
+
+- 证据：`docs/evidence/phase06-perf-after.json`、`phase06-perf-run.log` 与 `phase06-perf-after-*.png`（脚本 `npm run perf:phase06`，13 阶段 + 185 s 湿地战斗长跑）。测试环境与 Phase 05 相同（Edge 159 有头 / 1920×1080 dpr 1 / ANGLE D3D11 RTX 5060 Laptop GPU）。
+- 预算门禁 **未修改数字**：`drawCalls ≤ 933`、`triangles ≤ 878,000`。Phase 06-A 额外记录 10% 三角面余量目标 `≤ 790,200`（878,000 × 0.9），`wetlandCombat`、`longRun`、`idleOverview`、`npcGathering` 全部通过。`passed=true / budgetPassed=true`、`consoleErrors=[]`。
+- 优化措施：
+  1. 乔木/花树/松树/野花几何减面（树合计约 35.1k tris，较 05 约 −50%）；野花单朵 54→42 tris。
+  2. 湿地芦苇近景阴影改用 **6 tris/clump 交叉卡片阴影代理**（`wetland-reeds-shadow` InstancedMesh，`colorWrite:false`，随滞回阈值显隐），芦苇本体 680 实例保持 98 tris/clump GLB 且不再投射原几何阴影；近景阴影 pass 由 66,640 → 4,080 tris。
+  3. GLB buffer 单飞预取缓存（上限 16 项 / 24 MiB，LRU 淘汰，失败不缓存），首帧与标题显示阶段并发预取旅者/石灯/芦苇；`parseGlbBuffer` 统一释放几何/材质/纹理；预加载 GLTFLoader 分包。
+  4. `PerfSummary` 新增 p50/p99/max 帧时间及 >16.67ms、>33.33ms 帧数/占比；QA 切换皮肤使用 `dispose:false`，修复重复挂载 `_cacheIndex` 页面错误。
+- 首屏：`firstFrameMs = 2881.4`、`sceneLoadMs = 2881.4`、`titleShownMs = 1376.8`（Phase 05 为 2807.7），在本地波动范围内；`renderer-init 431.7`、`terrain 178.1`、`nature 130.3`、`structures 33.4`、`PMREM 195.3`、`enemies 147.5`、`npcs 13.3`、`save 31.0`、`firstRender 1504.6`。曾尝试 `renderer.compileAsync` 预热，实测首帧劣化至 6.36 s（compile 1.64 s + first render 3.53 s），已回退并记录。GLB 加载：角色 `loadMs 224.8`、环境 `226.7`（预取缓存命中：`prefetches 3 / hits 3 / cachedBytes 688,832`），异步不阻塞标题与可操作。
+- **10% 余量目标**：`wetlandCombat` 680,848 tris（余量 197,152 / 22.5%）、`longRun` 688,924（余量 189,076 / 21.5%）、`idleOverview` 532,636（−116,880 vs 05）、`npcGathering` 290,284。Phase 05 `wetlandCombat` 853,696 / `longRun` 858,730 的历史余量不足问题已关闭（KI-36）。
+
+| 阶段 | fps | frameMsAvg | frameMsP50 | frameMsP95 | frameMsP99 | >16.67ms 占比 | Draw Calls | Triangles |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `idleOverview` | 233.2 | 4.17 | 4.2 | 4.3 | 4.5 | 0.0% | 742 | 532,636 |
+| `exploration` | 239.8 | 4.17 | 4.2 | 4.3 | 4.4 | 0.0% | 340 | 290,396 |
+| `wetlandTraversal` | 156.7 | 4.17 | 4.2 | 4.3 | 4.3 | 0.0% | 206 | 292,632 |
+| `combat` | 176.8 | 6.63 | 4.2 | 4.3 | 4.3 | 0.3% | 240 | 276,958 |
+| `wetlandCombat` | 209.3 | 4.77 | 4.2 | 4.3 | 8.3 | 0.2% | 627 | **680,848** |
+| `workbenchEnhance` | 197.6 | 4.76 | 4.2 | 4.3 | 8.4 | 0.5% | 666 | 527,484 |
+| `lifeSimulation` | 223.1 | 4.17 | 4.2 | 4.3 | 4.4 | 0.0% | 395 | 288,228 |
+| `dayNightCycle` | 231.3 | 4.72 | 4.2 | 4.3 | 4.3 | 0.2% | 358 | 293,950 |
+| `npcGathering`（新增） | 222.6 | 4.17 | 4.2 | 4.3 | 4.3 | 0.0% | 355 | 290,284 |
+| `assetSwitch`（新增） | 112.8 | 8.88 | 4.2 | 4.3 | 8.3 | 0.7% | 374 | 290,286 |
+| `npcDialogue` | 228.9 | 4.17 | 4.2 | 4.3 | 4.4 | 0.0% | 166 | 266,636 |
+| `lorePanel` | 221.4 | 4.17 | 4.2 | 4.3 | 4.3 | 0.0% | 530 | 672,562 |
+| `longRun`（185 s） | 239.0 | 4.23 | 4.2 | 4.3 | 8.3 | 0.0% | 687 | **688,924** |
+
+- 长跑（185 s）：Heap 48.30 → 31.69 MB；前后半均值 44.88 → 41.70 MB（**−3.18 MB**）；四段均值 44.53 / 45.39 / 41.65 / 41.58 MB；46 次 GC-like 回落共 377.64 MB。未观察到单调增长，但 GC 锯齿明显，不能据此宣称零泄漏。
+- `assetSwitch` 有一次 937.7 ms 的 QA 专用切换卡顿（仅切换皮肤模式时出现，正常游玩不触发；见 KI-38）。
+- 不可得项：`gpuFrameMs = null`（无 `EXT_disjoint_timer_query_webgl2`）、`gpuMemoryMb = null`；`deviceScaleFactor=1` 1920×1080；未测低端 GPU、核显、Firefox/Safari、移动端。帧率受 240 Hz vsync 量化影响，不宣称性能提升，只报告三角面余量与帧时间分布。
 
 ---
 

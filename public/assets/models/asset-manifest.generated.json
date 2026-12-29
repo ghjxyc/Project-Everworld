@@ -45,6 +45,41 @@
       "bytes": 12972,
       "note": "Designed for InstancedMesh (680 instances in wetland-reeds). Contains vertex colors; PBR material uses vertexColors.",
       "sha256": "91040660dd26875e64619af154d3d5daec503193f0e93c7cf3bf35e9d28ba000"
+    },
+    "npc-keeper.glb": {
+      "triangles": 2788,
+      "vertices": 8364,
+      "primitives": 10,
+      "materials": 10,
+      "bones": 23,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Talk",
+        "Turn",
+        "Rest"
+      ],
+      "bytes": 479976,
+      "sha256": "3ed1a088160fe94ecfffe3d01af93393c1c7c1f084a92ef8bb181c1de2c03a43"
+    },
+    "mire-marauder.glb": {
+      "triangles": 2320,
+      "vertices": 6960,
+      "primitives": 10,
+      "materials": 10,
+      "bones": 23,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Chase",
+        "Alert",
+        "Attack",
+        "Hit",
+        "Stagger",
+        "Death"
+      ],
+      "bytes": 448080,
+      "sha256": "cbcbbe182a2f65b36a5775ac763a30869fc598225afc5c5bb9acbb670799c601"
     }
   }
 }

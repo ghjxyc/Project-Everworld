@@ -1,8 +1,8 @@
-# 原创 3D 美术资产技术规范（ART PIPELINE）— Phase 05 / v0.8.0
+# 原创 3D 美术资产技术规范（ART PIPELINE）— Phase 06 / v0.9.0
 
-> 适用版本：v0.8.0（Phase 05-B 建立，05-C 整合验收）
+> 适用版本：v0.9.0（Phase 05-B 建立，05-C 整合验收；Phase 06 扩展 NPC/敌人骨骼蒙皮资产与预取缓存）
 > 适用技术栈：TypeScript 6 + Three.js `0.188.0` + Vite 8（`base: './'`）+ 零依赖 Node 资产生成器
-> 配套文档：`docs/GRAPHICS_PIPELINE_RESEARCH.md`（调研草案）、`public/assets/models/ASSET_SOURCES.md`（来源与授权清单）、`PHASE_05B_REPORT.md`（试点验收）
+> 配套文档：`docs/GRAPHICS_PIPELINE_RESEARCH.md`（调研草案）、`public/assets/models/ASSET_SOURCES.md`（来源与授权清单）、`PHASE_05B_REPORT.md`、`PHASE_06_B_REPORT.md`（NPC 试点）、`PHASE_06_C_REPORT.md`（敌人试点）、`PHASE_06_FINAL_REPORT.md`
 
 ---
 
@@ -149,6 +149,29 @@ public/assets/models/
 - [ ] `node scripts/browser-phase05b-visual-e2e.mjs` 通过（资源 200、状态 loaded/external/glb、截图、procedural↔external 切换、GLB abort fallback）。
 - [ ] `PHASE_05B_REPORT.md` / 本文件 / `ASSET_SOURCES.md` 同步更新。
 - [ ] 有头性能基准未突破 933 / 878,000 预算（或已在 `docs/PERFORMANCE.md` 记录原因与优化）。
+
+---
+
+## 11. Phase 06-C：湿地游荡者（`mire-marauder`）GLB 规范
+
+- 资产：`public/assets/models/mire-marauder.glb`（`tools/assetgen/build-mire-marauder.mjs` 生成，`npm run assets:build` 复现）。
+- 设计：原创苔藓披风湿地劫掠者——驼背苔绿披风（`#36503f`/`#22362c`）、暗绿皮甲、铁灰绿护胸（`#56755c`）与暗色镶边、苍白骨面具与分叉鹿角、琥珀发光双眼（`#ffbd66`/`#ff9a3c`）、双肩芦苇穗（`#8a7a4a`）、破损后披风、右手锈蚀长砍刀（`#9aa1a0`，余烬微光）。朝向 `-Z` 与敌人系统 `atan2(-dx,-dz)` yaw 约定一致，与程序化游荡者轮廓、配色和动作语言一致。
+- 技术：2,320 tris / 10 primitives / 10 材质 / 23 骨骼 / 8 clips / 448,080 B；零外部贴图与第三方资产。
+- 动画：Idle 2.4s、Walk 1.0s、Chase 0.66s、Alert 0.42s、Attack 1.67s（0.72s 蓄力抬刀 + 0.95s 落刀/收势，与 `def.windupTime/recoverTime` 精确同进度）、Hit 0.35s、Stagger 0.7s、Death 1.0s。
+- 接入：`src/game/enemyAsset.ts` 将同一解析模板用 SkeletonUtils 克隆出 4 个实例，每实例独立 AnimationMixer 与材质克隆（受击闪光/眼焰不串色），几何共享；`enemySystem` 通过 `attachMireMarauderSource` 挂载，AI 状态映射：Alert→Alert、Windup/Recover→Attack（同步进度，命中时刻=逻辑 `hitPlayer` 触发时刻）、Stagger 前 0.28s→Hit 后段→Stagger、Dead→Death、Chase 移动→Chase、Patrol/Return 移动→Walk、其余→Idle。距离 >22m 循环动画 1/2 频率、>36m 1/3 频率（同步姿态每帧求值）。战斗判定、属性、冷却、受击硬直、失衡、脱战、死亡/复活、掉落、营地清场与奖励全部保持原逻辑。
+- 回退：GLB 缺失/请求失败/解析失败 → `status='fallback'`，4 个游荡者继续使用程序化模型；缺 clip 逐项回退到可用循环 clip；`setEnemyAssetMode('procedural'|'auto')` 切换。
+- 验收证据：`tests/phase06c.test.ts`（4 项）、`scripts/browser-phase06c-e2e.mjs` 15/15、`docs/evidence/phase06c-e2e.json` 与 3 张截图。
+
+---
+
+## 10. Phase 06-B：岑岚（星岚守望者）NPC GLB 规范
+
+- 资产：`public/assets/models/npc-keeper.glb`（`tools/assetgen/build-keeper.mjs` 生成，`npm run assets:build` 复现）。
+- 设计说明：原创东方幻想守望者——宽檐斗笠、深青长袍（`#214247`）与暗青内襟、金边（`#d6b170`）、亚麻披肩、皮革腰包、发髻与额前金环、右手长杖（金箍 + 暖金星核）；`+Z` 朝前，23 骨骼（Root/Hips/Spine/Chest/Neck/Head/四肢/Cape 3 段），每个顶点按骨段距离反比双权重蒙皮；10 材质全部无贴图。面数 2,788 tris（预算 ≤4,000），高约 2.15 m（含帽），与旅者（2,960 tris）风格一致。
+- 动画 Clip：`Idle`(2.8s) / `Walk`(1.15s) / `Talk`(2.0s，左手叙述手势+点头) / `Turn`(0.85s，原地重心转) / `Rest`(3.4s)。
+- 运行时：`src/game/npcAsset.ts`（`createKeeperAssetSkin` / `loadKeeperAsset`）将 clip 映射到 NPC 实时状态：对话→Talk、移动→Walk（速度缩放 0.72–1.35）、休息→Rest、原地转身→Turn（按 turnTimer 同步进度）、默认 Idle；`Glow` 材质 emissive 夜间增强（0.72–1.67×）。`npcSystem.attachSkin/detachSkin` 只替换子模型，保留 LOD、阴影分级、碰撞、日程、对话、任务、存档逻辑。
+- 回退：GLB 缺失/请求失败/解析失败 → 保留程序化 keeper，`getAssetState().npcs.keeper.status='fallback'`；动画 clip 缺失 → 逐项跳过并播放可用 clip；`setNpcAssetMode('procedural'|'auto')` 可切换，`dispose:false` 避免共享 handle 误释放。
+- 验收证据：`tests/phase06b.test.ts`（3 项）、`scripts/browser-phase06b-e2e.mjs` 12/12、`docs/evidence/phase06b-e2e.json` 与 4 张截图。
 
 ---
 
