@@ -670,6 +670,8 @@ describe('save data codec', () => {
       captainDefeated: false,
       openedChests: ['wetland-camp', 'captain-cache'],
       dailyDrops: { day: 0, mireKills: 0, captainDay: 0 },
+      eventDay: 0,
+      eventClaims: 0,
     });
 
     const sameDay = parseSaveGame({

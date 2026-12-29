@@ -165,6 +165,12 @@ import {
 import { createWetlandChests } from './wetlandChests';
 import { createWetlandLampGlow } from './wetlandLamp';
 import {
+  claimWetlandEvent,
+  isWetlandEventClaimed,
+  wetlandEventForDay,
+} from './wetlandEvents';
+import { createWetlandEventMarker } from './wetlandEventMarker';
+import {
   createInteractionCandidate,
   resolveInteractionTarget,
   type InteractionCandidate,
@@ -444,6 +450,16 @@ interface DebugSnapshot {
   npcChoices: Record<string, string>;
   dailyStatus: { ferryLamp: string; shallowSample: string };
   artisan: SaveArtisan;
+  wetlandEvent: {
+    kind: string;
+    name: string;
+    day: number;
+    claimed: boolean;
+    siteX: number;
+    siteZ: number;
+    rewardItem: string;
+    rewardQty: number;
+  };
   lore: { open: boolean; id: string | null; title: string; category: string };
   ferryLamp: { lit: boolean; glowVisible: boolean; x: number; z: number };
   minimapObjective: MinimapObjective;
@@ -580,6 +596,7 @@ interface AssetStateView {
       meshes: number;
       loadMs: number;
       activeClips: Record<string, string>;
+      variants: Record<string, 'default' | 'elite' | 'alpha'>;
       error: string | null;
     };
   };
@@ -942,7 +959,11 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         mireMarauder: (() => {
           const states = enemySystem.getAssetStates().filter((state) => state.kind === 'mire-marauder');
           const activeClips: Record<string, string> = {};
-          for (const state of states) activeClips[state.id] = state.activeClip;
+          const variants: Record<string, 'default' | 'elite' | 'alpha'> = {};
+          for (const state of states) {
+            activeClips[state.id] = state.activeClip;
+            variants[state.id] = state.variant;
+          }
           return {
             status: enemyAssetStatus,
             mode: states.some((state) => state.mode === 'glb') ? 'glb' as const : 'procedural' as const,
@@ -953,6 +974,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
             meshes: enemyAssetSource?.meshes ?? 0,
             loadMs: enemyAssetLoadMs,
             activeClips,
+            variants,
             error: enemyAssetError,
           };
         })(),
@@ -1108,6 +1130,17 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     gameStore.getState().wetland.openedChests,
   );
   const wetlandLamp = createWetlandLampGlow(world.scene);
+  const wetlandEventMarker = createWetlandEventMarker(world.scene, terrainHeightAt);
+  let wetlandEventDayShown = -1;
+  const syncWetlandEventMarker = (): void => {
+    const st = gameStore.getState();
+    const day = st.worldTime.day;
+    if (day !== wetlandEventDayShown) {
+      wetlandEventDayShown = day;
+      wetlandEventMarker.setEvent(wetlandEventForDay(day));
+    }
+    wetlandEventMarker.update(worldTime, st.wetland.visited);
+  };
   const enemySystem: EnemySystem = createEnemySystem(
     world.colliders,
     {
@@ -3341,6 +3374,20 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       );
     }
 
+    const tideEvent = wetlandEventForDay(state.worldTime.day);
+    if (state.wetland.visited) {
+      const claimed = isWetlandEventClaimed(state.wetland, state.worldTime.day);
+      push(
+        'tide',
+        'wetland-tide',
+        tideEvent.site.x,
+        tideEvent.site.z,
+        2.0,
+        `拾取 · ${tideEvent.name}`,
+        !claimed,
+      );
+    }
+
     const resolved = resolveInteractionTarget(candidates);
     if (!resolved) return null;
     // Phase 05-A (KI-33): combat rules are evaluated on the resolved target so
@@ -3508,6 +3555,8 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         captainDefeated: save.wetland.captainDefeated,
         openedChests: [...save.wetland.openedChests],
         dailyDrops: { ...save.wetland.dailyDrops },
+        eventDay: save.wetland.eventDay ?? 0,
+        eventClaims: save.wetland.eventClaims ?? 0,
       },
       equipmentUpgrades: { ...save.equipmentUpgrades },
       daily: sanitizeDaily(save.daily, save.worldTime.day),
@@ -3795,7 +3844,45 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       case 'ferry-lamp':
         handleFerryLampInteract();
         break;
+      case 'tide':
+        handleWetlandTide();
+        break;
     }
+  }
+
+  function handleWetlandTide(): void {
+    const state = gameStore.getState();
+    const day = state.worldTime.day;
+    const event = wetlandEventForDay(day);
+    const claim = claimWetlandEvent(state.wetland, day);
+    if (!claim.ok || !claim.reward) {
+      audio.playDenied();
+      if (claim.reason === 'already-claimed') {
+        ui.toast(`${event.name} · 今日已拾遗`, '潮汐的痕迹要等下一个世界日才会换新。', 'warn');
+      }
+      updateInteractionPrompt();
+      return;
+    }
+    const added = addItem(state.inventory, claim.reward.itemId, claim.reward.qty);
+    if (!added.ok) {
+      // Atomic: nothing committed, claim stays available once there is room.
+      audio.playDenied();
+      ui.toast('行囊已满', `${event.name}的拾遗无法全部放下，奖励未领取。`, 'warn');
+      updateInteractionPrompt();
+      return;
+    }
+    commitState('wetland-event-claim', (current) => ({
+      ...current,
+      inventory: added.inventory,
+      wetland: claim.wetland,
+    }));
+    audio.playEquip();
+    const itemName = getItemDefinition(claim.reward.itemId)?.name ?? claim.reward.itemId;
+    ui.toast(`湿地事件 · ${event.name}`, `拾得 ${itemName} ×${claim.reward.qty}。今日该事件不再重复发放。`, 'good');
+    hudTimer = 1;
+    updateHUDNow();
+    updateInteractionPrompt();
+    void persistGame('湿地事件拾遗', true);
   }
 
   function chestAccessMessage(reason: 'already-opened' | 'camp-not-cleared' | 'captain-not-defeated' | undefined): string {
@@ -4075,6 +4162,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
 
     wetlandChests.update(worldTime, gameStore.getState().wetland.openedChests);
     wetlandLamp.update(worldTime);
+    syncWetlandEventMarker();
     enemySystem.update(dt, worldTime, {
       playerX: player.position.x,
       playerY: player.position.y,
@@ -4596,6 +4684,19 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         shallowSample: getShallowSampleStatus(state.daily, state.worldTime.day, state.wetland.visited),
       },
       artisan: { ...state.artisan },
+      wetlandEvent: (() => {
+        const ev = wetlandEventForDay(state.worldTime.day);
+        return {
+          kind: ev.kind,
+          name: ev.name,
+          day: state.worldTime.day,
+          claimed: isWetlandEventClaimed(state.wetland, state.worldTime.day),
+          siteX: ev.site.x,
+          siteZ: ev.site.z,
+          rewardItem: ev.reward.itemId,
+          rewardQty: ev.reward.qty,
+        };
+      })(),
       lore: (() => {
         const top = overlays.top();
         const entry = top?.kind === 'lore' && top.id ? getLoreEntry(top.id) : null;
@@ -4657,6 +4758,8 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
           captainDefeated: state.wetland.captainDefeated,
           openedChests: [...state.wetland.openedChests],
           dailyDrops: { ...state.wetland.dailyDrops },
+          eventDay: state.wetland.eventDay ?? 0,
+          eventClaims: state.wetland.eventClaims ?? 0,
         },
         equipmentUpgrades: { ...state.equipmentUpgrades },
         daily: {
@@ -5184,6 +5287,8 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
           captainDefeated: loaded.wetland.captainDefeated,
           openedChests: [...loaded.wetland.openedChests],
           dailyDrops: { ...loaded.wetland.dailyDrops },
+          eventDay: loaded.wetland.eventDay ?? 0,
+          eventClaims: loaded.wetland.eventClaims ?? 0,
         },
         equipmentUpgrades: { ...loaded.equipmentUpgrades },
         daily: sanitizeDaily(loaded.daily, loaded.worldTime.day),

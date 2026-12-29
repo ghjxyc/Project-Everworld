@@ -107,11 +107,15 @@ function createMireMarauderSource(asset: RiggedAsset): MireMarauderSource {
   };
 }
 
-export function createMireMarauderSkin(source: MireMarauderSource): MireMarauderSkin {
+export type MireMarauderVariant = 'default' | 'elite' | 'alpha';
+
+export function createMireMarauderSkin(source: MireMarauderSource, variant: MireMarauderVariant = 'default'): MireMarauderSkin {
   const root = cloneSkeleton(source.scene) as THREE.Group;
-  root.name = 'mire-marauder-glb';
+  root.name = variant === 'default' ? 'mire-marauder-glb' : `mire-marauder-glb-${variant}`;
   // Source is authored -Z forward; enemy root yaw already matches that.
   root.rotation.y = 0;
+  if (variant === 'elite') root.scale.setScalar(1.14);
+  else if (variant === 'alpha') root.scale.setScalar(1.24);
   const mixer = new THREE.AnimationMixer(root);
   const clips = new Map<string, THREE.AnimationClip>();
   for (const clip of source.animations) clips.set(clip.name.toLowerCase(), clip);
@@ -137,6 +141,47 @@ export function createMireMarauderSkin(source: MireMarauderSource): MireMarauder
   const bladeMat = byName.get('Blade');
   const eyeMat = byName.get('Eye');
   if (armorMat) armorMat.emissive.set('#ffd9a0');
+  // Phase 07-B visual variants reuse the exact same skeleton/clips/AI hitboxes:
+  // elite camp guards get slate-violet crests, tower alpha gets rust-red horns.
+  if (variant !== 'default') {
+    const alpha = variant === 'alpha';
+    const crestColor = alpha ? '#ff7a55' : '#c08cff';
+    if (armorMat) {
+      armorMat.color.set(alpha ? '#4a2f36' : '#2f3b4a');
+      armorMat.emissive.set(alpha ? '#ff8a5c' : '#b78cff');
+      armorMat.emissiveIntensity = 0.32;
+    }
+    if (bladeMat) {
+      bladeMat.color.set(alpha ? '#e06a48' : '#9b7ad6');
+      bladeMat.emissive.set(alpha ? '#ff6a3a' : '#a678ff');
+    }
+    if (eyeMat) {
+      eyeMat.color.set('#ffe08a');
+      eyeMat.emissive.set('#ffb347');
+      eyeMat.emissiveIntensity = alpha ? 2.7 : 2.3;
+    }
+    const crestMat = new THREE.MeshStandardMaterial({
+      color: crestColor,
+      emissive: crestColor,
+      emissiveIntensity: 0.85,
+      roughness: 0.42,
+      metalness: 0.25,
+    });
+    allMaterials.add(crestMat);
+    const head = root.getObjectByName('Head');
+    if (head) {
+      const spikes: Array<[number, number, number, number, number]> = alpha
+        ? [[-0.07, 0.1, 0, 0.045, 0.27], [0.07, 0.1, 0, 0.045, 0.27], [0, 0.12, 0.03, 0.05, 0.34]]
+        : [[-0.055, 0.09, -0.01, 0.035, 0.19], [0.055, 0.09, -0.01, 0.035, 0.19], [0, 0.1, -0.035, 0.04, 0.24]];
+      for (const [x, y, z, radius, height] of spikes) {
+        const spike = new THREE.Mesh(new THREE.ConeGeometry(radius, height, 5), crestMat);
+        spike.position.set(x, y, z);
+        spike.rotation.x = -0.28;
+        spike.castShadow = true;
+        head.add(spike);
+      }
+    }
+  }
   const bladeBase = bladeMat?.emissiveIntensity ?? 0.35;
   const eyeBase = eyeMat?.emissiveIntensity ?? 2.2;
 
