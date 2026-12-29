@@ -1,0 +1,1868 @@
+{
+  "timestamp": "2026-12-29T04:48:02.437Z",
+  "startedAt": "2026-12-29T04:47:29.971Z",
+  "url": "http://127.0.0.1:4173/",
+  "browser": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 1
+  },
+  "passed": true,
+  "fatal": null,
+  "checks": [
+    {
+      "name": "boot enters title mode",
+      "passed": true,
+      "detail": "title"
+    },
+    {
+      "name": "title screen visible",
+      "passed": true
+    },
+    {
+      "name": "continue hidden without save",
+      "passed": true
+    },
+    {
+      "name": "title page title",
+      "passed": true,
+      "detail": "Project Everworld · 星岚驿"
+    },
+    {
+      "name": "intro screen visible",
+      "passed": true,
+      "detail": "星历初年，天穹与大地之间裂开一道无人能解释的缝隙。"
+    },
+    {
+      "name": "intro advances on click",
+      "passed": true,
+      "detail": "东方飞檐与西境星盘，在同一个暮色里听见了同一阵回响。"
+    },
+    {
+      "name": "intro skip enters playing",
+      "passed": true
+    },
+    {
+      "name": "HUD visible in play",
+      "passed": true
+    },
+    {
+      "name": "player starts on waystation plaza",
+      "passed": true,
+      "detail": {
+        "x": 0,
+        "y": 2.17,
+        "z": 35,
+        "yaw": 0,
+        "speed": 0,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      }
+    },
+    {
+      "name": "third-person camera is behind and above player",
+      "passed": true,
+      "detail": {
+        "x": 0.56,
+        "y": 4.684006424958035,
+        "z": 39.225320190606325,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      }
+    },
+    {
+      "name": "initial save written to IndexedDB",
+      "passed": true,
+      "detail": {
+        "lastSavedAt": "2026-12-29T04:47:34.787Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true
+      }
+    },
+    {
+      "name": "audio context running after gesture",
+      "passed": true,
+      "detail": {
+        "enabled": true,
+        "contextState": "running"
+      }
+    },
+    {
+      "name": "world geometry loaded with colliders",
+      "passed": true,
+      "detail": {
+        "colliders": 127,
+        "render": {
+          "calls": 466,
+          "triangles": 394886,
+          "points": 260,
+          "geometries": 293,
+          "textures": 22,
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+        }
+      }
+    },
+    {
+      "name": "W moves player north along path",
+      "passed": true,
+      "detail": {
+        "fromZ": 35,
+        "toZ": 28.56871064848805
+      }
+    },
+    {
+      "name": "walking accumulates distance and play time",
+      "passed": true,
+      "detail": {
+        "playTime": 2.3915000000000046,
+        "distanceTraveled": 6.43128935151195
+      }
+    },
+    {
+      "name": "camera follows player",
+      "passed": true,
+      "detail": {
+        "cameraZ": 32.83050251359906
+      }
+    },
+    {
+      "name": "player stays grounded on terrain",
+      "passed": true,
+      "detail": {
+        "x": 0,
+        "y": 2.15,
+        "z": 28.56871064848805,
+        "yaw": 0,
+        "speed": 0.4985321318392112,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      }
+    },
+    {
+      "name": "sprint reaches speed above walking pace",
+      "passed": true,
+      "detail": {
+        "speed": 7.398883185357595
+      }
+    },
+    {
+      "name": "sprint drains stamina",
+      "passed": true,
+      "detail": 78.69829999999976
+    },
+    {
+      "name": "sprint covers more ground quickly",
+      "passed": true,
+      "detail": {
+        "moved": 10.76248090428054
+      }
+    },
+    {
+      "name": "stamina regenerates after sprint",
+      "passed": true,
+      "detail": {
+        "before": 78.69829999999976,
+        "after": 90.15579999999996
+      }
+    },
+    {
+      "name": "Space launches a jump",
+      "passed": true,
+      "detail": {
+        "beforeY": 0.6879239260687289,
+        "airY": 1.5011182210687306,
+        "vy": 3.2160499999999854
+      }
+    },
+    {
+      "name": "player lands back on terrain",
+      "passed": true,
+      "detail": {
+        "landedY": 0.687923926068667,
+        "beforeY": 0.6879239260687289
+      }
+    },
+    {
+      "name": "mouse drag/lock rotates third-person camera",
+      "passed": true,
+      "detail": {
+        "yawDelta": -0.6063000000000001,
+        "pitchDelta": -0.27599999999999997,
+        "pointerLocked": true
+      }
+    },
+    {
+      "name": "camera stays above terrain after look",
+      "passed": true,
+      "detail": {
+        "camY": 2.0111154177734063,
+        "playerY": 0.687923926068667
+      }
+    },
+    {
+      "name": "teleport to grove beacon shows prompt",
+      "passed": true,
+      "detail": {
+        "kind": "beacon",
+        "id": "grove",
+        "text": "唤醒 · 东林信标",
+        "distance": 2.95
+      }
+    },
+    {
+      "name": "circle collider stops player at beacon pedestal",
+      "passed": true,
+      "detail": {
+        "distToGrove": 1.42,
+        "x": 40,
+        "z": 5.42
+      }
+    },
+    {
+      "name": "player remains within interaction radius after collision",
+      "passed": true,
+      "detail": {
+        "kind": "beacon",
+        "id": "grove",
+        "text": "唤醒 · 东林信标",
+        "distance": 1.42
+      }
+    },
+    {
+      "name": "E activates grove beacon",
+      "passed": true,
+      "detail": {
+        "activatedBeacons": [
+          "grove"
+        ],
+        "gateCompleted": false
+      }
+    },
+    {
+      "name": "grove beacon visually wakes up",
+      "passed": true,
+      "detail": {
+        "beacons": {
+          "grove": 0.9399008752034248,
+          "pool": 0,
+          "ridge": 0
+        },
+        "gateAwake": 0.04663491455808959,
+        "gateUnlock": 0.09326982911617918,
+        "gateComplete": 0,
+        "gateReject": 0
+      }
+    },
+    {
+      "name": "beacon activation auto-saves",
+      "passed": true,
+      "detail": {
+        "lastSavedAt": "2026-12-29T04:47:44.251Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true
+      }
+    },
+    {
+      "name": "HUD objective updates to 1 / 3",
+      "passed": true,
+      "detail": "唤醒星辉信标（1 / 3）"
+    },
+    {
+      "name": "gate prompt shows remaining beacons",
+      "passed": true,
+      "detail": {
+        "kind": "gate",
+        "id": "astral-gate",
+        "text": "触碰 · 星门（还需 2 座星标）",
+        "distance": 4.5
+      }
+    },
+    {
+      "name": "locked gate rejects interaction with visible feedback",
+      "passed": true,
+      "detail": {
+        "reject": 0.5232792597315751,
+        "toast": "星门尚未回应 还需要唤醒 2 座星辉信标，环心才会重新亮起。"
+      }
+    },
+    {
+      "name": "locked gate does not change progress",
+      "passed": true,
+      "detail": {
+        "activatedBeacons": [
+          "grove"
+        ],
+        "gateCompleted": false
+      }
+    },
+    {
+      "name": "pool beacon stands above water on island",
+      "passed": true,
+      "detail": {
+        "x": -42,
+        "y": 0.9999999999999998,
+        "z": -15.05,
+        "yaw": 0,
+        "speed": 0,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      }
+    },
+    {
+      "name": "pool prompt ready",
+      "passed": true,
+      "detail": {
+        "kind": "beacon",
+        "id": "pool",
+        "text": "唤醒 · 镜池信标",
+        "distance": 2.9499999999999993
+      }
+    },
+    {
+      "name": "pool beacon activated",
+      "passed": true,
+      "detail": {
+        "progress": {
+          "activatedBeacons": [
+            "grove",
+            "pool"
+          ],
+          "gateCompleted": false
+        },
+        "structures": {
+          "beacons": {
+            "grove": 0.9999609239183243,
+            "pool": 0.9556214928525115,
+            "ridge": 0
+          },
+          "gateAwake": 0.10665283404918494,
+          "gateUnlock": 0.21330566809836987,
+          "gateComplete": 0,
+          "gateReject": 0.0003303757218833173
+        }
+      }
+    },
+    {
+      "name": "ridge beacon is elevated on high terrace",
+      "passed": true,
+      "detail": {
+        "x": -26,
+        "y": 4.48,
+        "z": 42.95,
+        "yaw": 0,
+        "speed": 0,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      }
+    },
+    {
+      "name": "all three beacons activated",
+      "passed": true,
+      "detail": {
+        "progress": {
+          "activatedBeacons": [
+            "grove",
+            "pool",
+            "ridge"
+          ],
+          "gateCompleted": false
+        },
+        "structures": {
+          "beacons": {
+            "grove": 0.9999997695518622,
+            "pool": 0.9997382812227628,
+            "ridge": 0.9556214928525111
+          },
+          "gateAwake": 0.4348224188504794,
+          "gateUnlock": 0.8696448377009588,
+          "gateComplete": 0,
+          "gateReject": 1.4962405333583665e-7
+        }
+      }
+    },
+    {
+      "name": "HUD directs player back to gate",
+      "passed": true,
+      "detail": "回到北侧星门"
+    },
+    {
+      "name": "gate prompt ready once 3/3 active",
+      "passed": true,
+      "detail": {
+        "kind": "gate",
+        "id": "astral-gate",
+        "text": "触碰 · 星门",
+        "distance": 4.5
+      }
+    },
+    {
+      "name": "gate interaction completes objective",
+      "passed": true,
+      "detail": {
+        "mode": "complete",
+        "progress": {
+          "activatedBeacons": [
+            "grove",
+            "pool",
+            "ridge"
+          ],
+          "gateCompleted": true
+        }
+      }
+    },
+    {
+      "name": "gate visually awakens",
+      "passed": true,
+      "detail": {
+        "beacons": {
+          "grove": 0.9999999986876943,
+          "pool": 0.9999985096208391,
+          "ridge": 0.9997472829311637
+        },
+        "gateAwake": 1,
+        "gateUnlock": 0.9931995910983924,
+        "gateComplete": 0.736810243668103,
+        "gateReject": 6.429752351293709e-11
+      }
+    },
+    {
+      "name": "completion overlay visible with 3 / 3 stats",
+      "passed": true
+    },
+    {
+      "name": "continue exploring restores control",
+      "passed": true,
+      "detail": "playing"
+    },
+    {
+      "name": "player can walk again after completion",
+      "passed": true,
+      "detail": {
+        "x": 0,
+        "y": 5.51,
+        "z": -32.24219821899054,
+        "yaw": 0,
+        "speed": 0.2825427408972842,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      }
+    },
+    {
+      "name": "post-game HUD shows gate awake objective",
+      "passed": true,
+      "detail": "星门已苏醒"
+    },
+    {
+      "name": "Escape pauses the game and releases pointer lock",
+      "passed": true,
+      "detail": {
+        "mode": "paused",
+        "pointerLocked": false
+      }
+    },
+    {
+      "name": "pause overlay visible with live stats",
+      "passed": true
+    },
+    {
+      "name": "manual save writes newer timestamp",
+      "passed": true,
+      "detail": {
+        "before": "2026-12-29T04:47:53.854Z",
+        "after": "2026-12-29T04:47:54.836Z"
+      }
+    },
+    {
+      "name": "manual save toast displayed",
+      "passed": true
+    },
+    {
+      "name": "sound toggle mutes audio",
+      "passed": true,
+      "detail": {
+        "enabled": false,
+        "contextState": "running"
+      }
+    },
+    {
+      "name": "sound toggle restores audio",
+      "passed": true,
+      "detail": {
+        "enabled": true,
+        "contextState": "running"
+      }
+    },
+    {
+      "name": "resume restores play mode",
+      "passed": true
+    },
+    {
+      "name": "save survives full page reload",
+      "passed": true,
+      "detail": {
+        "lastSavedAt": "2026-12-29T04:47:54.836Z",
+        "backend": null,
+        "hasCachedSave": true
+      }
+    },
+    {
+      "name": "continue button visible with 3/3 summary",
+      "passed": true,
+      "detail": "3 / 3 座信标 · 星门已苏醒 · 行程 21 m · 00:17 · 存档 12-29 12:47"
+    },
+    {
+      "name": "continue restores player position and facing",
+      "passed": true,
+      "detail": {
+        "before": {
+          "x": 0,
+          "z": -32.24439126451018
+        },
+        "after": {
+          "x": 0,
+          "z": -32.24235077918265
+        }
+      }
+    },
+    {
+      "name": "continue restores camera view",
+      "passed": true,
+      "detail": {
+        "before": {
+          "x": 0.56,
+          "y": 8.024006424958035,
+          "z": -28.019071062225542,
+          "yaw": 0,
+          "pitch": 0.24,
+          "distance": 4.35,
+          "fov": 56
+        },
+        "after": {
+          "x": 0.56,
+          "y": 8.024006424958035,
+          "z": -28.017030588576322,
+          "yaw": 0,
+          "pitch": 0.24,
+          "distance": 4.35,
+          "fov": 56
+        }
+      }
+    },
+    {
+      "name": "continue restores progress and world visuals",
+      "passed": true,
+      "detail": {
+        "progress": {
+          "activatedBeacons": [
+            "grove",
+            "pool",
+            "ridge"
+          ],
+          "gateCompleted": true
+        },
+        "structures": {
+          "beacons": {
+            "grove": 1,
+            "pool": 1,
+            "ridge": 1
+          },
+          "gateAwake": 1,
+          "gateUnlock": 1,
+          "gateComplete": 1,
+          "gateReject": 0
+        }
+      }
+    },
+    {
+      "name": "HUD restored objective and 3/3 pips",
+      "passed": true,
+      "detail": {
+        "title": "星门已苏醒",
+        "activePips": 4
+      }
+    },
+    {
+      "name": "no browser console errors or page errors",
+      "passed": true,
+      "detail": []
+    }
+  ],
+  "failures": [],
+  "screenshots": [
+    "docs/evidence/phase02-title.png",
+    "docs/evidence/phase02-intro.png",
+    "docs/evidence/phase02-explore.png",
+    "docs/evidence/phase02-beacon-grove-approach.png",
+    "docs/evidence/phase02-beacon-grove.png",
+    "docs/evidence/phase02-gate-locked.png",
+    "docs/evidence/phase02-beacon-pool.png",
+    "docs/evidence/phase02-beacon-ridge.png",
+    "docs/evidence/phase02-complete.png",
+    "docs/evidence/phase02-gate-awake.png",
+    "docs/evidence/phase02-title-continue.png",
+    "docs/evidence/phase02-restored.png"
+  ],
+  "keySnapshots": {
+    "title": {
+      "mode": "title",
+      "player": {
+        "x": 0,
+        "y": 2.17,
+        "z": 35,
+        "yaw": 0,
+        "speed": 0,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": -15.357319534392637,
+        "y": 13.455249957125105,
+        "z": -12.39259812632741,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [],
+        "gateCompleted": false
+      },
+      "stats": {
+        "playTime": 0,
+        "distanceTraveled": 0
+      },
+      "structures": {
+        "beacons": {
+          "grove": 0,
+          "pool": 0,
+          "ridge": 0
+        },
+        "gateAwake": 0,
+        "gateUnlock": 0,
+        "gateComplete": 0,
+        "gateReject": 0
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": null,
+        "backend": null,
+        "hasCachedSave": false
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "uninitialized"
+      },
+      "render": {
+        "calls": 314,
+        "triangles": 385878,
+        "points": 260,
+        "geometries": 256,
+        "textures": 19,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": false,
+      "colliders": 127,
+      "fps": 53.85600000000001
+    },
+    "start": {
+      "mode": "playing",
+      "player": {
+        "x": 0,
+        "y": 2.17,
+        "z": 35,
+        "yaw": 0,
+        "speed": 0,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": 0.56,
+        "y": 4.684006424958035,
+        "z": 39.225320190606325,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [],
+        "gateCompleted": false
+      },
+      "stats": {
+        "playTime": 0.6580999999999999,
+        "distanceTraveled": 0
+      },
+      "structures": {
+        "beacons": {
+          "grove": 0,
+          "pool": 0,
+          "ridge": 0
+        },
+        "gateAwake": 0,
+        "gateUnlock": 0,
+        "gateComplete": 0,
+        "gateReject": 0
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T04:47:34.787Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 466,
+        "triangles": 394886,
+        "points": 260,
+        "geometries": 293,
+        "textures": 22,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 127,
+      "fps": 119.99969081913817
+    },
+    "afterWalk": {
+      "mode": "playing",
+      "player": {
+        "x": 0,
+        "y": 2.15,
+        "z": 28.56871064848805,
+        "yaw": 0,
+        "speed": 0.4985321318392112,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": 0.56,
+        "y": 4.664007830746173,
+        "z": 32.83050251359906,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [],
+        "gateCompleted": false
+      },
+      "stats": {
+        "playTime": 2.3915000000000046,
+        "distanceTraveled": 6.43128935151195
+      },
+      "structures": {
+        "beacons": {
+          "grove": 0,
+          "pool": 0,
+          "ridge": 0
+        },
+        "gateAwake": 0,
+        "gateUnlock": 0,
+        "gateComplete": 0,
+        "gateReject": 0
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T04:47:34.787Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 461,
+        "triangles": 394904,
+        "points": 260,
+        "geometries": 293,
+        "textures": 22,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 127,
+      "fps": 119.9999999999999
+    },
+    "sprint": {
+      "mode": "playing",
+      "player": {
+        "x": 0,
+        "y": 0.6885488036565591,
+        "z": 17.80622974420751,
+        "yaw": 0,
+        "speed": 1.06804538108988,
+        "stamina": 78.69829999999976,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": 0.56,
+        "y": 3.2067579460221394,
+        "z": 22.111459508241488,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [],
+        "gateCompleted": false
+      },
+      "stats": {
+        "playTime": 4.062400000000009,
+        "distanceTraveled": 17.19377025579249
+      },
+      "structures": {
+        "beacons": {
+          "grove": 0,
+          "pool": 0,
+          "ridge": 0
+        },
+        "gateAwake": 0,
+        "gateUnlock": 0,
+        "gateComplete": 0,
+        "gateReject": 0
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T04:47:34.787Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 404,
+        "triangles": 386834,
+        "points": 260,
+        "geometries": 293,
+        "textures": 22,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 127,
+      "fps": 119.9999999934604
+    },
+    "jump": {
+      "mode": "playing",
+      "player": {
+        "x": 0,
+        "y": 1.5011182210687306,
+        "z": 17.795412813494913,
+        "yaw": 0,
+        "speed": 2.282149664906843e-10,
+        "stamina": 96.7708,
+        "exhausted": false,
+        "grounded": false,
+        "verticalVelocity": 3.2160499999999854,
+        "wading": false
+      },
+      "camera": {
+        "x": 0.56,
+        "y": 3.6989684239530884,
+        "z": 22.020733004102084,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [],
+        "gateCompleted": false
+      },
+      "stats": {
+        "playTime": 5.5081999999999915,
+        "distanceTraveled": 17.204587186505087
+      },
+      "structures": {
+        "beacons": {
+          "grove": 0,
+          "pool": 0,
+          "ridge": 0
+        },
+        "gateAwake": 0,
+        "gateUnlock": 0,
+        "gateComplete": 0,
+        "gateReject": 0
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T04:47:34.787Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 405,
+        "triangles": 386846,
+        "points": 260,
+        "geometries": 293,
+        "textures": 22,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 127,
+      "fps": 119.9999999999999
+    },
+    "cameraLook": {
+      "mode": "playing",
+      "player": {
+        "x": 0,
+        "y": 0.687923926068667,
+        "z": 17.795412813494874,
+        "yaw": 0,
+        "speed": 1.0582373925772488e-20,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": -2.014379460086784,
+        "y": 2.0111154177734063,
+        "z": 21.686491564453267,
+        "yaw": -0.6063000000000001,
+        "pitch": -0.035999999999999976,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [],
+        "gateCompleted": false
+      },
+      "stats": {
+        "playTime": 6.995599999999987,
+        "distanceTraveled": 17.204587186505126
+      },
+      "structures": {
+        "beacons": {
+          "grove": 0,
+          "pool": 0,
+          "ridge": 0
+        },
+        "gateAwake": 0,
+        "gateUnlock": 0,
+        "gateComplete": 0,
+        "gateReject": 0
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T04:47:34.787Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 405,
+        "triangles": 391514,
+        "points": 260,
+        "geometries": 296,
+        "textures": 22,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 127,
+      "fps": 119.9999999999999
+    },
+    "groveBlocked": {
+      "mode": "playing",
+      "player": {
+        "x": 40,
+        "y": 2.89,
+        "z": 5.42,
+        "yaw": 0,
+        "speed": 2.6176754323179504e-7,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": 40.56,
+        "y": 5.404006424954947,
+        "z": 9.6453201907452,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [],
+        "gateCompleted": false
+      },
+      "stats": {
+        "playTime": 9.129100000000049,
+        "distanceTraveled": 18.734587186505127
+      },
+      "structures": {
+        "beacons": {
+          "grove": 0,
+          "pool": 0,
+          "ridge": 0
+        },
+        "gateAwake": 0,
+        "gateUnlock": 0,
+        "gateComplete": 0,
+        "gateReject": 0
+      },
+      "interaction": {
+        "kind": "beacon",
+        "id": "grove",
+        "text": "唤醒 · 东林信标",
+        "distance": 1.42
+      },
+      "promptVisible": true,
+      "save": {
+        "lastSavedAt": "2026-12-29T04:47:34.787Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 299,
+        "triangles": 389244,
+        "points": 260,
+        "geometries": 296,
+        "textures": 22,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 127,
+      "fps": 119.9999999999999
+    },
+    "groveActivated": {
+      "mode": "playing",
+      "player": {
+        "x": 40,
+        "y": 2.89,
+        "z": 5.42,
+        "yaw": 0,
+        "speed": 2.7543523555881883e-14,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": 40.56,
+        "y": 5.40400642495803,
+        "z": 9.645320190606341,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [
+          "grove"
+        ],
+        "gateCompleted": false
+      },
+      "stats": {
+        "playTime": 10.133300000000098,
+        "distanceTraveled": 18.734587186505127
+      },
+      "structures": {
+        "beacons": {
+          "grove": 0.9399008752034248,
+          "pool": 0,
+          "ridge": 0
+        },
+        "gateAwake": 0.04663491455808959,
+        "gateUnlock": 0.09326982911617918,
+        "gateComplete": 0,
+        "gateReject": 0
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T04:47:44.251Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 300,
+        "triangles": 389280,
+        "points": 260,
+        "geometries": 297,
+        "textures": 22,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 127,
+      "fps": 119.99999993240186
+    },
+    "gateApproach": {
+      "mode": "playing",
+      "player": {
+        "x": 0,
+        "y": 5.51,
+        "z": -29.5,
+        "yaw": 0,
+        "speed": 0,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": 0.56,
+        "y": 8.024006424958035,
+        "z": -25.27467980939367,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [
+          "grove"
+        ],
+        "gateCompleted": false
+      },
+      "stats": {
+        "playTime": 10.845700000000152,
+        "distanceTraveled": 18.734587186505127
+      },
+      "structures": {
+        "beacons": {
+          "grove": 0.9918234092992845,
+          "pool": 0,
+          "ridge": 0
+        },
+        "gateAwake": 0.05459135781564928,
+        "gateUnlock": 0.10918271563129855,
+        "gateComplete": 0,
+        "gateReject": 0
+      },
+      "interaction": {
+        "kind": "gate",
+        "id": "astral-gate",
+        "text": "触碰 · 星门（还需 2 座星标）",
+        "distance": 4.5
+      },
+      "promptVisible": true,
+      "save": {
+        "lastSavedAt": "2026-12-29T04:47:44.251Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 342,
+        "triangles": 388292,
+        "points": 260,
+        "geometries": 297,
+        "textures": 22,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 127,
+      "fps": 119.9999999999999
+    },
+    "gateRejected": {
+      "mode": "playing",
+      "player": {
+        "x": 0,
+        "y": 5.51,
+        "z": -29.5,
+        "yaw": 0,
+        "speed": 0,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": 0.56,
+        "y": 8.024006424958035,
+        "z": -25.27467980939367,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [
+          "grove"
+        ],
+        "gateCompleted": false
+      },
+      "stats": {
+        "playTime": 10.99990000000016,
+        "distanceTraveled": 18.734587186505127
+      },
+      "structures": {
+        "beacons": {
+          "grove": 0.9946904064982426,
+          "pool": 0,
+          "ridge": 0
+        },
+        "gateAwake": 0.05540950542506122,
+        "gateUnlock": 0.11081901085012244,
+        "gateComplete": 0,
+        "gateReject": 0.5232792597315751
+      },
+      "interaction": {
+        "kind": "gate",
+        "id": "astral-gate",
+        "text": "触碰 · 星门（还需 2 座星标）",
+        "distance": 4.5
+      },
+      "promptVisible": true,
+      "save": {
+        "lastSavedAt": "2026-12-29T04:47:44.251Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 342,
+        "triangles": 388292,
+        "points": 260,
+        "geometries": 297,
+        "textures": 22,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 127,
+      "fps": 119.9999999999999
+    },
+    "poolActivated": {
+      "mode": "playing",
+      "player": {
+        "x": -42,
+        "y": 0.9999999999999998,
+        "z": -15.05,
+        "yaw": 0,
+        "speed": 0,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": -41.44,
+        "y": 3.514006424958035,
+        "z": -10.824679809393672,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [
+          "grove",
+          "pool"
+        ],
+        "gateCompleted": false
+      },
+      "stats": {
+        "playTime": 12.754100000000275,
+        "distanceTraveled": 18.734587186505127
+      },
+      "structures": {
+        "beacons": {
+          "grove": 0.9999609239183243,
+          "pool": 0.9556214928525115,
+          "ridge": 0
+        },
+        "gateAwake": 0.10665283404918494,
+        "gateUnlock": 0.21330566809836987,
+        "gateComplete": 0,
+        "gateReject": 0.0003303757218833173
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T04:47:46.763Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 326,
+        "triangles": 383242,
+        "points": 260,
+        "geometries": 298,
+        "textures": 22,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 127,
+      "fps": 119.9999999999999
+    },
+    "ridgeActivated": {
+      "mode": "playing",
+      "player": {
+        "x": -26,
+        "y": 4.48,
+        "z": 42.95,
+        "yaw": 0,
+        "speed": 0,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": -25.44,
+        "y": 6.9940064249580365,
+        "z": 47.17532019060633,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [
+          "grove",
+          "pool",
+          "ridge"
+        ],
+        "gateCompleted": false
+      },
+      "stats": {
+        "playTime": 14.58740000000039,
+        "distanceTraveled": 18.734587186505127
+      },
+      "structures": {
+        "beacons": {
+          "grove": 0.9999997695518622,
+          "pool": 0.9997382812227628,
+          "ridge": 0.9556214928525111
+        },
+        "gateAwake": 0.4348224188504794,
+        "gateUnlock": 0.8696448377009588,
+        "gateComplete": 0,
+        "gateReject": 1.4962405333583665e-7
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T04:47:48.597Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 421,
+        "triangles": 387358,
+        "points": 260,
+        "geometries": 302,
+        "textures": 22,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 127,
+      "fps": 119.9999999999999
+    },
+    "complete": {
+      "mode": "complete",
+      "player": {
+        "x": 0,
+        "y": 5.51,
+        "z": -29.5,
+        "yaw": 0,
+        "speed": 0,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": 0.56,
+        "y": 8.024006424958035,
+        "z": -25.27467980939367,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [
+          "grove",
+          "pool",
+          "ridge"
+        ],
+        "gateCompleted": true
+      },
+      "stats": {
+        "playTime": 15.324900000000424,
+        "distanceTraveled": 18.734587186505127
+      },
+      "structures": {
+        "beacons": {
+          "grove": 0.9999999986876943,
+          "pool": 0.9999985096208391,
+          "ridge": 0.9997472829311637
+        },
+        "gateAwake": 1,
+        "gateUnlock": 0.9931995910983924,
+        "gateComplete": 0.736810243668103,
+        "gateReject": 6.429752351293709e-11
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T04:47:50.443Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 344,
+        "triangles": 388364,
+        "points": 260,
+        "geometries": 302,
+        "textures": 22,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": false,
+      "colliders": 127,
+      "fps": 119.9999999999999
+    },
+    "paused": {
+      "mode": "paused",
+      "player": {
+        "x": 0,
+        "y": 5.51,
+        "z": -32.24235077918265,
+        "yaw": 0,
+        "speed": 0.26739099583817855,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": 0.56,
+        "y": 8.024006424958035,
+        "z": -27.998789711378357,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [
+          "grove",
+          "pool",
+          "ridge"
+        ],
+        "gateCompleted": true
+      },
+      "stats": {
+        "playTime": 17.412200000000464,
+        "distanceTraveled": 21.476937965687778
+      },
+      "structures": {
+        "beacons": {
+          "grove": 0.9999999999979052,
+          "pool": 0.9999999976207489,
+          "ridge": 0.9999995965607826
+        },
+        "gateAwake": 1,
+        "gateUnlock": 0.9998284734574051,
+        "gateComplete": 0.9833422549076114,
+        "gateReject": 4.101186798655961e-15
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T04:47:53.854Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 339,
+        "triangles": 388312,
+        "points": 260,
+        "geometries": 302,
+        "textures": 22,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": false,
+      "colliders": 127,
+      "fps": 119.9999999999999
+    },
+    "resumed": {
+      "mode": "playing",
+      "player": {
+        "x": 0,
+        "y": 5.51,
+        "z": -32.2443908067328,
+        "yaw": 0,
+        "speed": 0.0002547577531583032,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": 0.56,
+        "y": 8.024006424958035,
+        "z": -28.019064624813854,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [
+          "grove",
+          "pool",
+          "ridge"
+        ],
+        "gateCompleted": true
+      },
+      "stats": {
+        "playTime": 17.878900000000474,
+        "distanceTraveled": 21.47897799323793
+      },
+      "structures": {
+        "beacons": {
+          "grove": 0.9999999999994332,
+          "pool": 0.9999999993559465,
+          "ridge": 0.9999998907907421
+        },
+        "gateAwake": 1,
+        "gateUnlock": 0.9999187104052957,
+        "gateComplete": 0.9904853256145314,
+        "gateReject": 5.776058258844891e-16
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T04:47:54.836Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 339,
+        "triangles": 388312,
+        "points": 260,
+        "geometries": 302,
+        "textures": 22,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 127,
+      "fps": 119.9999999999999
+    },
+    "beforeReload": {
+      "mode": "playing",
+      "player": {
+        "x": 0,
+        "y": 5.51,
+        "z": -32.24439126451018,
+        "yaw": 0,
+        "speed": 9.983342330371354e-7,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": 0.56,
+        "y": 8.024006424958035,
+        "z": -28.019071062225542,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [
+          "grove",
+          "pool",
+          "ridge"
+        ],
+        "gateCompleted": true
+      },
+      "stats": {
+        "playTime": 18.233000000000473,
+        "distanceTraveled": 21.478978451015305
+      },
+      "structures": {
+        "beacons": {
+          "grove": 0.9999999999997898,
+          "pool": 0.9999999997610387,
+          "ridge": 0.9999999594803987
+        },
+        "gateAwake": 1,
+        "gateUnlock": 0.9999538702525894,
+        "gateComplete": 0.9937790957189954,
+        "gateReject": 1.3053895316292162e-16
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T04:47:54.836Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 339,
+        "triangles": 388312,
+        "points": 260,
+        "geometries": 302,
+        "textures": 22,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 127,
+      "fps": 119.9999999999999
+    },
+    "reloadTitle": {
+      "mode": "title",
+      "player": {
+        "x": 0,
+        "y": 2.17,
+        "z": 35,
+        "yaw": 0,
+        "speed": 0,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": -14.878769324739919,
+        "y": 13.516864356877726,
+        "z": -11.932729240118011,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [
+          "grove",
+          "pool",
+          "ridge"
+        ],
+        "gateCompleted": true
+      },
+      "stats": {
+        "playTime": 0,
+        "distanceTraveled": 0
+      },
+      "structures": {
+        "beacons": {
+          "grove": 1,
+          "pool": 1,
+          "ridge": 1
+        },
+        "gateAwake": 1,
+        "gateUnlock": 1,
+        "gateComplete": 1,
+        "gateReject": 0
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T04:47:54.836Z",
+        "backend": null,
+        "hasCachedSave": true
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "uninitialized"
+      },
+      "render": {
+        "calls": 316,
+        "triangles": 385538,
+        "points": 260,
+        "geometries": 259,
+        "textures": 19,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": false,
+      "colliders": 127,
+      "fps": 119.99999999834087
+    },
+    "restored": {
+      "mode": "playing",
+      "player": {
+        "x": 0,
+        "y": 5.51,
+        "z": -32.24235077918265,
+        "yaw": 0,
+        "speed": 0,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": 0.56,
+        "y": 8.024006424958035,
+        "z": -28.017030588576322,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [
+          "grove",
+          "pool",
+          "ridge"
+        ],
+        "gateCompleted": true
+      },
+      "stats": {
+        "playTime": 18.35400000000067,
+        "distanceTraveled": 21.476937965687778
+      },
+      "structures": {
+        "beacons": {
+          "grove": 1,
+          "pool": 1,
+          "ridge": 1
+        },
+        "gateAwake": 1,
+        "gateUnlock": 1,
+        "gateComplete": 1,
+        "gateReject": 0
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T04:47:54.836Z",
+        "backend": null,
+        "hasCachedSave": true
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 339,
+        "triangles": 388312,
+        "points": 260,
+        "geometries": 272,
+        "textures": 21,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 127,
+      "fps": 119.99999992503798
+    }
+  },
+  "consoleErrors": [],
+  "consoleWarnings": []
+}
