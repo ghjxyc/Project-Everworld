@@ -1,0 +1,2074 @@
+{
+  "timestamp": "2026-12-29T09:31:59.682Z",
+  "startedAt": "2026-12-29T09:30:39.348Z",
+  "passed": true,
+  "fatal": null,
+  "total": 88,
+  "passedCount": 88,
+  "failed": [],
+  "checks": [
+    {
+      "name": "snapshot version is phase03d-growth-equipment",
+      "passed": true,
+      "detail": "phase03d-growth-equipment"
+    },
+    {
+      "name": "HUD proficiency panel is visible with three level rows",
+      "passed": true,
+      "detail": {
+        "exploration": {
+          "level": "Lv.1",
+          "text": "探索 Lv.1"
+        },
+        "combat": {
+          "level": "Lv.1",
+          "text": "战斗 Lv.1"
+        },
+        "life": {
+          "level": "Lv.1",
+          "text": "生活 Lv.1"
+        }
+      }
+    },
+    {
+      "name": "base derived attributes match PLAYER_BASE_ATTRIBUTES",
+      "passed": true,
+      "detail": {
+        "maxHp": 120,
+        "maxStamina": 100,
+        "attack": 18,
+        "defense": 6,
+        "moveSpeed": 4.3
+      }
+    },
+    {
+      "name": "starting plaza landmark grants one-time exploration XP (25)",
+      "passed": true,
+      "detail": {
+        "exploration": {
+          "xp": 25,
+          "level": 1
+        },
+        "combat": {
+          "xp": 0,
+          "level": 1
+        },
+        "life": {
+          "xp": 0,
+          "level": 1
+        },
+        "claimedEvents": [
+          "landmark:square"
+        ],
+        "daily": {
+          "day": 1,
+          "exploration": 0,
+          "combat": 0,
+          "life": 0
+        }
+      }
+    },
+    {
+      "name": "fresh game starts with no equipment equipped",
+      "passed": true,
+      "detail": {
+        "weapon": null,
+        "charm": null
+      }
+    },
+    {
+      "name": "grove beacon + grove landmark grant 75 XP and reach exploration Lv.2",
+      "passed": true,
+      "detail": {
+        "exploration": {
+          "xp": 100,
+          "level": 2
+        },
+        "combat": {
+          "xp": 0,
+          "level": 1
+        },
+        "life": {
+          "xp": 0,
+          "level": 1
+        },
+        "claimedEvents": [
+          "landmark:square",
+          "landmark:grove",
+          "beacon:grove"
+        ],
+        "daily": {
+          "day": 1,
+          "exploration": 0,
+          "combat": 0,
+          "life": 0
+        }
+      }
+    },
+    {
+      "name": "exploration Lv.2 raises maxStamina (+2) and moveSpeed (+0.02)",
+      "passed": true,
+      "detail": {
+        "maxHp": 120,
+        "maxStamina": 102,
+        "attack": 18,
+        "defense": 6,
+        "moveSpeed": 4.32
+      }
+    },
+    {
+      "name": "player stamina pool actually follows the derived ceiling (100 → 102)",
+      "passed": true,
+      "detail": {
+        "stamina": 102,
+        "maxStamina": 102
+      }
+    },
+    {
+      "name": "HUD exploration row updates to Lv.2 without reload",
+      "passed": true,
+      "detail": {
+        "level": "Lv.2",
+        "text": "探索 Lv.2"
+      }
+    },
+    {
+      "name": "level-up toast announces exploration Lv.2 and bonus",
+      "passed": true,
+      "detail": [
+        "成长 · 探索熟练度 发现地标「星道广场」 · 探索熟练度 +25",
+        "探索熟练度提升 · Lv.2 体力上限 +2 · 移动速度 +0.02",
+        "信标已唤醒 · 东林信标 经西侧石桥进入镜池中央的小岛。"
+      ]
+    },
+    {
+      "name": "replaying beacon:grove is idempotent (no extra XP)",
+      "passed": true,
+      "detail": {
+        "xp": 100,
+        "level": 2
+      }
+    },
+    {
+      "name": "re-entering an already discovered landmark does not award XP again",
+      "passed": true,
+      "detail": {
+        "xp": 100,
+        "level": 2
+      }
+    },
+    {
+      "name": "pool beacon + pool landmark reach exploration Lv.3 (175 XP)",
+      "passed": true,
+      "detail": {
+        "prof": {
+          "xp": 175,
+          "level": 3
+        },
+        "attrs": {
+          "maxHp": 120,
+          "maxStamina": 104,
+          "attack": 18,
+          "defense": 6,
+          "moveSpeed": 4.34
+        }
+      }
+    },
+    {
+      "name": "ridge beacon + ridge landmark reach exploration Lv.4 (250 XP)",
+      "passed": true,
+      "detail": {
+        "prof": {
+          "xp": 250,
+          "level": 4
+        },
+        "attrs": {
+          "maxHp": 120,
+          "maxStamina": 106,
+          "attack": 18,
+          "defense": 6,
+          "moveSpeed": 4.36
+        }
+      }
+    },
+    {
+      "name": "gate first-visit landmark (+25) and gate:completed (+100) reach exploration Lv.5 (375 XP)",
+      "passed": true,
+      "detail": {
+        "prof": {
+          "xp": 375,
+          "level": 5
+        },
+        "attrs": {
+          "maxHp": 120,
+          "maxStamina": 108,
+          "attack": 18,
+          "defense": 6,
+          "moveSpeed": 4.38
+        }
+      }
+    },
+    {
+      "name": "HUD exploration row shows Lv.5",
+      "passed": true,
+      "detail": {
+        "level": "Lv.5",
+        "text": "探索 Lv.5"
+      }
+    },
+    {
+      "name": "ember quest accepted through dialogue",
+      "passed": true,
+      "detail": {
+        "status": "active",
+        "step": "collect"
+      }
+    },
+    {
+      "name": "gathering herb grants +4 life XP once and counts toward daily cap",
+      "passed": true,
+      "detail": {
+        "life": {
+          "xp": 4,
+          "level": 1
+        },
+        "daily": {
+          "day": 1,
+          "exploration": 0,
+          "combat": 0,
+          "life": 4
+        },
+        "grass": 2
+      }
+    },
+    {
+      "name": "gathering wood grants another +4 life XP and advances ember to craft",
+      "passed": true,
+      "detail": {
+        "life": {
+          "xp": 8,
+          "level": 1
+        },
+        "ember": {
+          "status": "active",
+          "step": "craft"
+        }
+      }
+    },
+    {
+      "name": "crafting lamp oil grants +12 life XP once (double click guarded)",
+      "passed": true,
+      "detail": {
+        "life": {
+          "xp": 20,
+          "level": 1
+        },
+        "daily": {
+          "day": 1,
+          "exploration": 0,
+          "combat": 0,
+          "life": 20
+        },
+        "crafts": 1
+      }
+    },
+    {
+      "name": "ember turn-in completes quest and grants one-time +50 life XP → Lv.2 (70 XP)",
+      "passed": true,
+      "detail": {
+        "life": {
+          "xp": 70,
+          "level": 2
+        },
+        "ember": {
+          "status": "completed",
+          "step": "done"
+        }
+      }
+    },
+    {
+      "name": "life Lv.2 raises maxHp by +2 in derived combat attributes",
+      "passed": true,
+      "detail": {
+        "attrs": {
+          "maxHp": 122,
+          "maxStamina": 108,
+          "attack": 18,
+          "defense": 6,
+          "moveSpeed": 4.38
+        },
+        "playerMaxHp": 122
+      }
+    },
+    {
+      "name": "HUD life row updates to Lv.2",
+      "passed": true,
+      "detail": {
+        "level": "Lv.2",
+        "text": "生活 Lv.2"
+      }
+    },
+    {
+      "name": "replaying quest:ember cannot pay twice",
+      "passed": true,
+      "detail": {
+        "xp": 70,
+        "level": 2
+      }
+    },
+    {
+      "name": "unknown proficiency event is ignored safely",
+      "passed": true,
+      "detail": {
+        "xp": 375,
+        "level": 5
+      }
+    },
+    {
+      "name": "highland quest accepted after ember completion",
+      "passed": true,
+      "detail": {
+        "status": "active",
+        "step": "clear"
+      }
+    },
+    {
+      "name": "bare-hand light hits deal real damage to marauder-1 with at least 3 non-crit samples",
+      "passed": true,
+      "detail": [
+        14,
+        16,
+        16,
+        16,
+        16,
+        15
+      ]
+    },
+    {
+      "name": "weapon detail shows stats, affixes and comparison with empty slot",
+      "passed": true,
+      "detail": "装备 · EQUIPMENT 逐风长剑 剑身更轻薄，刃脊留有灯油回火后的细纹，挥动时几乎没有滞涩感。攻击 +7，移动速度 +0.08。 装备：攻击 +7 · 移动速度 +0.08 词缀：锋锐（攻击 +2） · 轻灵（移动速度 +0.08） 装备后：攻击 +7 · 移动速度 +0.08 持有 1 / 堆叠上限 1"
+    },
+    {
+      "name": "equipping gale-blade fills the weapon slot and removes it from the bag",
+      "passed": true,
+      "detail": {
+        "weapon": "gale-blade",
+        "charm": null
+      }
+    },
+    {
+      "name": "weapon attack +7 flows into derived attributes (18 → 25)",
+      "passed": true,
+      "detail": {
+        "before": 18,
+        "after": 25
+      }
+    },
+    {
+      "name": "inventory stat line reflects the equipped weapon immediately",
+      "passed": true,
+      "detail": {
+        "before": "生命 122 / 122 攻击 18 防御 6 暴击 14% 体力上限 108",
+        "after": "生命 122 / 122 攻击 25 防御 6 暴击 14% 体力上限 108"
+      }
+    },
+    {
+      "name": "weapon slot button shows equipped weapon name and stats",
+      "passed": true,
+      "detail": "逐风长剑 装备：攻击 +7 · 移动速度 +0.08 · 点击卸下"
+    },
+    {
+      "name": "equipped weapon slot offers unequip affordance",
+      "passed": true,
+      "detail": "逐风长剑 装备：攻击 +7 · 移动速度 +0.08 · 点击卸下"
+    },
+    {
+      "name": "gale-blade raises real combat damage over bare hands (boosted non-crit floor beats bare non-crit ceiling)",
+      "passed": true,
+      "detail": {
+        "bare": [
+          14,
+          16,
+          16,
+          16,
+          16,
+          15
+        ],
+        "nonCritBase": [
+          14,
+          16,
+          16,
+          16,
+          16,
+          15
+        ],
+        "gale": [
+          25,
+          20,
+          19,
+          21,
+          20,
+          21
+        ],
+        "galeMin": 19
+      }
+    },
+    {
+      "name": "second weapon detail compares against the currently equipped weapon",
+      "passed": true,
+      "detail": "装备 · EQUIPMENT 星辉短剑 工坊里打出的第一把趁手短剑，星铁刃口在暮色中泛着淡青微光。攻击 +5。 装备：攻击 +5 词缀：锋锐（攻击 +2） 替换当前装备：攻击 -2 · 移动速度 -0.08 持有 1 / 堆叠上限 1"
+    },
+    {
+      "name": "weapon slot is exclusive: starlight-blade replaces gale-blade and gale-blade returns to bag",
+      "passed": true,
+      "detail": {
+        "equipment": {
+          "weapon": "starlight-blade",
+          "charm": null
+        },
+        "gale": 1,
+        "star": 0,
+        "attack": 23
+      }
+    },
+    {
+      "name": "re-equipping gale-blade restores attack 25 and returns starlight-blade to bag",
+      "passed": true,
+      "detail": {
+        "equipment": {
+          "weapon": "gale-blade",
+          "charm": null
+        },
+        "attack": 25
+      }
+    },
+    {
+      "name": "charm detail lists defense, max HP, stamina and affixes",
+      "passed": true,
+      "detail": "装备 · EQUIPMENT 霜纹护符 以沉霜木芯与星铁双层箍成，纹路像初霜沿叶脉铺开。防御 +3，生命上限 +14，体力上限 +6。 装备：防御 +3 · 生命上限 +14 · 体力上限 +6 词缀：守御（防御 +1） · 生息（生命上限 +6） · 沉稳（体力上限 +6） 装备后：防御 +3 · 生命上限 +14 · 体力上限 +6 持有 1 / 堆叠上限 1"
+    },
+    {
+      "name": "equipping frost-charm fills charm slot and stacks on top of growth bonuses (def 6→9, maxHp 122→136, maxStamina 108→114)",
+      "passed": true,
+      "detail": {
+        "maxHp": 136,
+        "maxStamina": 114,
+        "attack": 25,
+        "defense": 9,
+        "moveSpeed": 4.46
+      }
+    },
+    {
+      "name": "charm slot button shows name and stats",
+      "passed": true,
+      "detail": "霜纹护符 装备：防御 +3 · 生命上限 +14 · 体力上限 +6 · 点击卸下"
+    },
+    {
+      "name": "inventory stats line reflects charm defense 9",
+      "passed": true,
+      "detail": "生命 136 / 136 攻击 25 防御 9 暴击 14% 体力上限 114"
+    },
+    {
+      "name": "clicking the charm slot unequips frost-charm and reverts derived attributes",
+      "passed": true,
+      "detail": {
+        "equipment": {
+          "weapon": "gale-blade",
+          "charm": null
+        },
+        "attrs": {
+          "maxHp": 122,
+          "maxStamina": 108,
+          "attack": 25,
+          "defense": 6,
+          "moveSpeed": 4.46
+        }
+      }
+    },
+    {
+      "name": "empty charm slot button reverts to 未佩戴护符",
+      "passed": true,
+      "detail": "未佩戴护符 从行囊中选择基础护符并装备"
+    },
+    {
+      "name": "frost-charm re-equipped before full-bag test",
+      "passed": true
+    },
+    {
+      "name": "bag filled to 12/12 with charms",
+      "passed": true,
+      "detail": {
+        "used": 12,
+        "slots": [
+          {
+            "itemId": "healing-potion",
+            "count": 2
+          },
+          {
+            "itemId": "frostwood",
+            "count": 1
+          },
+          {
+            "itemId": "starlight-blade",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "unequip with a full bag is refused without losing the charm or changing attributes",
+      "passed": true,
+      "detail": {
+        "equipment": {
+          "weapon": "gale-blade",
+          "charm": "frost-charm"
+        },
+        "feedback": "行囊已满，无法完成这次调整。",
+        "used": 12,
+        "defense": 9
+      }
+    },
+    {
+      "name": "swapping charms with a full bag succeeds: ward-charm equipped, frost-charm returned to the freed slot",
+      "passed": true,
+      "detail": {
+        "equipment": {
+          "weapon": "gale-blade",
+          "charm": "ward-charm"
+        },
+        "frost": 1,
+        "used": 12,
+        "attrs": {
+          "maxHp": 132,
+          "maxStamina": 108,
+          "attack": 25,
+          "defense": 9,
+          "moveSpeed": 4.46
+        }
+      }
+    },
+    {
+      "name": "dropping a charm frees one slot (12 → 11)",
+      "passed": true,
+      "detail": 11
+    },
+    {
+      "name": "unequip succeeds after freeing a slot",
+      "passed": true,
+      "detail": {
+        "equipment": {
+          "weapon": "gale-blade",
+          "charm": null
+        },
+        "used": 12,
+        "wardCharms": 8
+      }
+    },
+    {
+      "name": "frost-charm equipped again before combat (full bag + equipment swap)",
+      "passed": true,
+      "detail": {
+        "maxHp": 136,
+        "maxStamina": 114,
+        "attack": 25,
+        "defense": 9,
+        "moveSpeed": 4.46
+      }
+    },
+    {
+      "name": "first defeat of marauder-1 grants one-time combat XP (+25)",
+      "passed": true,
+      "detail": {
+        "xp": 25,
+        "level": 1
+      }
+    },
+    {
+      "name": "camp cleared by real combat",
+      "passed": true,
+      "detail": {
+        "alive": 0,
+        "highland": {
+          "status": "active",
+          "step": "return"
+        }
+      }
+    },
+    {
+      "name": "camp clear grants +25 per first defeat and +60 one-time → combat Lv.3 (135 XP)",
+      "passed": true,
+      "detail": {
+        "exploration": {
+          "xp": 400,
+          "level": 5
+        },
+        "combat": {
+          "xp": 135,
+          "level": 3
+        },
+        "life": {
+          "xp": 70,
+          "level": 2
+        },
+        "claimedEvents": [
+          "landmark:square",
+          "landmark:grove",
+          "beacon:grove",
+          "landmark:pool",
+          "beacon:pool",
+          "landmark:ridge",
+          "beacon:ridge",
+          "landmark:gate",
+          "gate:completed",
+          "quest:ember",
+          "landmark:camp",
+          "enemy:marauder-1",
+          "enemy:marauder-2",
+          "enemy:sentinel-1",
+          "camp:cleared"
+        ],
+        "daily": {
+          "day": 1,
+          "exploration": 0,
+          "combat": 0,
+          "life": 20
+        }
+      }
+    },
+    {
+      "name": "combat Lv.3 stacks with life Lv.2 and gear (attack 25+2=27, maxHp 120+4+2+14=140)",
+      "passed": true,
+      "detail": {
+        "maxHp": 140,
+        "maxStamina": 114,
+        "attack": 27,
+        "defense": 9,
+        "moveSpeed": 4.46
+      }
+    },
+    {
+      "name": "HUD combat row updates to Lv.3",
+      "passed": true,
+      "detail": {
+        "level": "Lv.3",
+        "text": "战斗 Lv.3"
+      }
+    },
+    {
+      "name": "highland turn-in grants one-time +80 combat XP → Lv.4 (215 XP) and stacks attack 28 / maxHp 142",
+      "passed": true,
+      "detail": {
+        "combat": {
+          "xp": 215,
+          "level": 4
+        },
+        "attack": 28,
+        "maxHp": 142
+      }
+    },
+    {
+      "name": "replaying camp:cleared is idempotent",
+      "passed": true,
+      "detail": {
+        "xp": 215,
+        "level": 4
+      }
+    },
+    {
+      "name": "replaying enemy:marauder-1 is idempotent",
+      "passed": true,
+      "detail": {
+        "xp": 215,
+        "level": 4
+      }
+    },
+    {
+      "name": "repeat-kill XP is capped at 48 per day (215 → 263) and further awards are ignored",
+      "passed": true,
+      "detail": {
+        "combat": {
+          "xp": 263,
+          "level": 4
+        },
+        "daily": {
+          "day": 1,
+          "exploration": 0,
+          "combat": 48,
+          "life": 20
+        }
+      }
+    },
+    {
+      "name": "combat repeat XP stays capped after additional calls",
+      "passed": true,
+      "detail": {
+        "day": 1,
+        "exploration": 0,
+        "combat": 48,
+        "life": 20
+      }
+    },
+    {
+      "name": "gather XP respects the 60/day life cap (70 → 110, daily.life = 60)",
+      "passed": true,
+      "detail": {
+        "life": {
+          "xp": 110,
+          "level": 2
+        },
+        "daily": {
+          "day": 1,
+          "exploration": 0,
+          "combat": 48,
+          "life": 60
+        }
+      }
+    },
+    {
+      "name": "life repeat XP stays capped after additional calls",
+      "passed": true,
+      "detail": {
+        "day": 1,
+        "exploration": 0,
+        "combat": 48,
+        "life": 60
+      }
+    },
+    {
+      "name": "exploration daily cap is tracked separately and untouched by life/combat repeats",
+      "passed": true,
+      "detail": {
+        "day": 1,
+        "exploration": 0,
+        "combat": 48,
+        "life": 60
+      }
+    },
+    {
+      "name": "manual save writes schemaVersion 5",
+      "passed": true,
+      "detail": {
+        "lastSavedAt": "2026-12-29T09:31:29.142Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true,
+        "schemaVersion": 5
+      }
+    },
+    {
+      "name": "title recognizes v5 save and offers continue",
+      "passed": true,
+      "detail": {
+        "lastSavedAt": "2026-12-29T09:31:29.142Z",
+        "backend": null,
+        "hasCachedSave": true,
+        "schemaVersion": 5
+      }
+    },
+    {
+      "name": "reload restores proficiency XP, levels, claimed events and daily counters exactly",
+      "passed": true,
+      "detail": {
+        "before": {
+          "exploration": {
+            "xp": 400,
+            "level": 5
+          },
+          "combat": {
+            "xp": 263,
+            "level": 4
+          },
+          "life": {
+            "xp": 110,
+            "level": 2
+          },
+          "claimedEvents": [
+            "landmark:square",
+            "landmark:grove",
+            "beacon:grove",
+            "landmark:pool",
+            "beacon:pool",
+            "landmark:ridge",
+            "beacon:ridge",
+            "landmark:gate",
+            "gate:completed",
+            "quest:ember",
+            "landmark:camp",
+            "enemy:marauder-1",
+            "enemy:marauder-2",
+            "enemy:sentinel-1",
+            "camp:cleared",
+            "quest:highland"
+          ],
+          "daily": {
+            "day": 1,
+            "exploration": 0,
+            "combat": 48,
+            "life": 60
+          }
+        },
+        "after": {
+          "exploration": {
+            "xp": 400,
+            "level": 5
+          },
+          "combat": {
+            "xp": 263,
+            "level": 4
+          },
+          "life": {
+            "xp": 110,
+            "level": 2
+          },
+          "claimedEvents": [
+            "landmark:square",
+            "landmark:grove",
+            "beacon:grove",
+            "landmark:pool",
+            "beacon:pool",
+            "landmark:ridge",
+            "beacon:ridge",
+            "landmark:gate",
+            "gate:completed",
+            "quest:ember",
+            "landmark:camp",
+            "enemy:marauder-1",
+            "enemy:marauder-2",
+            "enemy:sentinel-1",
+            "camp:cleared",
+            "quest:highland"
+          ],
+          "daily": {
+            "day": 1,
+            "exploration": 0,
+            "combat": 48,
+            "life": 60
+          }
+        }
+      }
+    },
+    {
+      "name": "reload restores both equipment slots and inventory stacks",
+      "passed": true,
+      "detail": {
+        "equipment": {
+          "weapon": "gale-blade",
+          "charm": "frost-charm"
+        },
+        "slots": 12
+      }
+    },
+    {
+      "name": "reload re-derives identical attributes from growth + equipment",
+      "passed": true,
+      "detail": {
+        "maxHp": 142,
+        "maxStamina": 114,
+        "attack": 28,
+        "defense": 9,
+        "moveSpeed": 4.46
+      }
+    },
+    {
+      "name": "player max HP follows derived maxHp after reload",
+      "passed": true,
+      "detail": 142
+    },
+    {
+      "name": "reload keeps world clock day/phase and completed quests",
+      "passed": true,
+      "detail": {
+        "before": {
+          "day": 1,
+          "minuteOfDay": 1070.2963199998333,
+          "timeScale": 0.8,
+          "phase": "dusk",
+          "phaseLabel": "黄昏",
+          "clockLabel": "第 1 日 · 17:50 · 黄昏"
+        },
+        "after": {
+          "day": 1,
+          "minuteOfDay": 1070.4896799998323,
+          "timeScale": 0.8,
+          "phase": "dusk",
+          "phaseLabel": "黄昏",
+          "clockLabel": "第 1 日 · 17:50 · 黄昏"
+        },
+        "ember": "completed"
+      }
+    },
+    {
+      "name": "HUD after reload shows restored levels (探索 Lv.5 / 战斗 Lv.4 / 生活 Lv.2)",
+      "passed": true,
+      "detail": {
+        "exploration": {
+          "level": "Lv.5",
+          "text": "探索 Lv.5"
+        },
+        "combat": {
+          "level": "Lv.4",
+          "text": "战斗 Lv.4"
+        },
+        "life": {
+          "level": "Lv.2",
+          "text": "生活 Lv.2"
+        }
+      }
+    },
+    {
+      "name": "v1 save recognized and migrated to schema v5 at title",
+      "passed": true,
+      "detail": {
+        "lastSavedAt": "2026-12-29T09:31:37.933Z",
+        "backend": null,
+        "hasCachedSave": true,
+        "schemaVersion": 5
+      }
+    },
+    {
+      "name": "v1 → v5 seeds default growth, empty inventory, no equipment and base attributes",
+      "passed": true,
+      "detail": {
+        "save": {
+          "lastSavedAt": "2026-12-29T09:31:37.933Z",
+          "backend": null,
+          "hasCachedSave": true,
+          "schemaVersion": 5
+        },
+        "proficiency": {
+          "exploration": {
+            "xp": 25,
+            "level": 1
+          },
+          "combat": {
+            "xp": 0,
+            "level": 1
+          },
+          "life": {
+            "xp": 0,
+            "level": 1
+          },
+          "claimedEvents": [
+            "landmark:square"
+          ],
+          "daily": {
+            "day": 1,
+            "exploration": 0,
+            "combat": 0,
+            "life": 0
+          }
+        },
+        "attributes": {
+          "maxHp": 120,
+          "maxStamina": 100,
+          "attack": 18,
+          "defense": 6,
+          "moveSpeed": 4.3
+        },
+        "equipment": {
+          "weapon": null,
+          "charm": null
+        },
+        "used": 0,
+        "worldTime": {
+          "day": 1,
+          "minuteOfDay": 1051.0733600000015,
+          "timeScale": 0.8,
+          "phase": "dusk",
+          "phaseLabel": "黄昏",
+          "clockLabel": "第 1 日 · 17:31 · 黄昏"
+        }
+      }
+    },
+    {
+      "name": "v3 save recognized and migrated to schema v5",
+      "passed": true,
+      "detail": {
+        "lastSavedAt": "2026-12-29T09:31:37.933Z",
+        "backend": null,
+        "hasCachedSave": true,
+        "schemaVersion": 5
+      }
+    },
+    {
+      "name": "v3 → v5 keeps ward-charm equipped (defense 6+3=9, maxHp 130) with weapon slot null and default growth",
+      "passed": true,
+      "detail": {
+        "save": {
+          "lastSavedAt": "2026-12-29T09:31:37.933Z",
+          "backend": null,
+          "hasCachedSave": true,
+          "schemaVersion": 5
+        },
+        "equipment": {
+          "weapon": null,
+          "charm": "ward-charm"
+        },
+        "attributes": {
+          "maxHp": 130,
+          "maxStamina": 100,
+          "attack": 18,
+          "defense": 9,
+          "moveSpeed": 4.3
+        },
+        "proficiency": {
+          "exploration": {
+            "xp": 0,
+            "level": 1
+          },
+          "combat": {
+            "xp": 0,
+            "level": 1
+          },
+          "life": {
+            "xp": 0,
+            "level": 1
+          },
+          "claimedEvents": [],
+          "daily": {
+            "day": 1,
+            "exploration": 0,
+            "combat": 0,
+            "life": 0
+          }
+        },
+        "combatHp": 96,
+        "life": {
+          "restCount": 3,
+          "crafts": 2,
+          "totalGathered": 10
+        }
+      }
+    },
+    {
+      "name": "v4 save recognized and migrated to schema v5",
+      "passed": true,
+      "detail": {
+        "lastSavedAt": "2026-12-29T09:31:37.933Z",
+        "backend": null,
+        "hasCachedSave": true,
+        "schemaVersion": 5
+      }
+    },
+    {
+      "name": "v4 → v5 keeps world clock (day 3, day phase 10:15), quests, NPC talk and equipment while seeding day-3 growth defaults",
+      "passed": true,
+      "detail": {
+        "save": {
+          "lastSavedAt": "2026-12-29T09:31:37.933Z",
+          "backend": null,
+          "hasCachedSave": true,
+          "schemaVersion": 5
+        },
+        "worldTime": {
+          "day": 3,
+          "minuteOfDay": 615.7066400000036,
+          "timeScale": 0.8,
+          "phase": "day",
+          "phaseLabel": "白昼",
+          "clockLabel": "第 3 日 · 10:15 · 白昼"
+        },
+        "proficiency": {
+          "exploration": {
+            "xp": 0,
+            "level": 1
+          },
+          "combat": {
+            "xp": 0,
+            "level": 1
+          },
+          "life": {
+            "xp": 0,
+            "level": 1
+          },
+          "claimedEvents": [],
+          "daily": {
+            "day": 3,
+            "exploration": 0,
+            "combat": 0,
+            "life": 0
+          }
+        },
+        "equipment": {
+          "weapon": null,
+          "charm": "ward-charm"
+        },
+        "quests": {
+          "ember": {
+            "status": "completed",
+            "step": "done"
+          },
+          "highland": {
+            "status": "active",
+            "step": "clear"
+          }
+        },
+        "npcs": {
+          "talked": {
+            "keeper": 2
+          }
+        }
+      }
+    },
+    {
+      "name": "tampered v5 proficiency is clamped: exploration 50000→1170 Lv.10, combat garbage→0 Lv.1, life 300→Lv.4",
+      "passed": true,
+      "detail": {
+        "exploration": {
+          "xp": 1170,
+          "level": 10
+        },
+        "combat": {
+          "xp": 0,
+          "level": 1
+        },
+        "life": {
+          "xp": 300,
+          "level": 4
+        },
+        "claimedEvents": [
+          "quest:ember"
+        ],
+        "daily": {
+          "day": 2,
+          "exploration": 30,
+          "combat": 0,
+          "life": 60
+        }
+      }
+    },
+    {
+      "name": "tampered claimedEvents deduped and filtered to real one-time IDs",
+      "passed": true,
+      "detail": [
+        "quest:ember"
+      ]
+    },
+    {
+      "name": "tampered daily repeat counters are clamped to per-track caps",
+      "passed": true,
+      "detail": {
+        "day": 2,
+        "exploration": 30,
+        "combat": 0,
+        "life": 60
+      }
+    },
+    {
+      "name": "tampered equipment (wrong slot / unknown id) and unknown inventory items are dropped",
+      "passed": true,
+      "detail": {
+        "equipment": {
+          "weapon": null,
+          "charm": null
+        },
+        "slots": [
+          {
+            "itemId": "gale-blade",
+            "count": 1
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "name": "level cap attributes are derived correctly: Lv.10 exploration (maxStamina 118, moveSpeed 4.48) + Lv.4 life (maxHp 126, defense 7)",
+      "passed": true,
+      "detail": {
+        "maxHp": 126,
+        "maxStamina": 118,
+        "attack": 18,
+        "defense": 7,
+        "moveSpeed": 4.48
+      }
+    },
+    {
+      "name": "level-capped HUD renders Lv.10 / Lv.1 / Lv.4 after loading tampered save",
+      "passed": true,
+      "detail": {
+        "exploration": {
+          "level": "Lv.10",
+          "text": "探索 Lv.10"
+        },
+        "combat": {
+          "level": "Lv.1",
+          "text": "战斗 Lv.1"
+        },
+        "life": {
+          "level": "Lv.4",
+          "text": "生活 Lv.4"
+        }
+      }
+    },
+    {
+      "name": "max-level exploration cannot exceed 1170 XP or Lv.10",
+      "passed": true,
+      "detail": {
+        "xp": 1170,
+        "level": 10
+      }
+    },
+    {
+      "name": "structurally corrupt v5 save is rejected safely at title (no cached save, start available)",
+      "passed": true,
+      "detail": {
+        "lastSavedAt": null,
+        "backend": null,
+        "hasCachedSave": false,
+        "schemaVersion": null
+      }
+    },
+    {
+      "name": "non-object save payload is rejected safely at title",
+      "passed": true,
+      "detail": {
+        "lastSavedAt": null,
+        "backend": null,
+        "hasCachedSave": false,
+        "schemaVersion": null
+      }
+    },
+    {
+      "name": "a new game can still start after a corrupt save was rejected",
+      "passed": true,
+      "detail": {
+        "mode": "playing",
+        "prof": {
+          "xp": 25,
+          "level": 1
+        }
+      }
+    },
+    {
+      "name": "no browser console or page errors during Phase 03-D E2E",
+      "passed": true,
+      "detail": []
+    }
+  ],
+  "keySnapshots": {
+    "initial": {
+      "version": "phase03d-growth-equipment",
+      "attributes": {
+        "maxHp": 120,
+        "maxStamina": 100,
+        "attack": 18,
+        "defense": 6,
+        "moveSpeed": 4.3
+      },
+      "proficiency": {
+        "exploration": {
+          "xp": 25,
+          "level": 1
+        },
+        "combat": {
+          "xp": 0,
+          "level": 1
+        },
+        "life": {
+          "xp": 0,
+          "level": 1
+        },
+        "claimedEvents": [
+          "landmark:square"
+        ],
+        "daily": {
+          "day": 1,
+          "exploration": 0,
+          "combat": 0,
+          "life": 0
+        }
+      },
+      "equipment": {
+        "weapon": null,
+        "charm": null
+      }
+    },
+    "grove": {
+      "proficiency": {
+        "exploration": {
+          "xp": 100,
+          "level": 2
+        },
+        "combat": {
+          "xp": 0,
+          "level": 1
+        },
+        "life": {
+          "xp": 0,
+          "level": 1
+        },
+        "claimedEvents": [
+          "landmark:square",
+          "landmark:grove",
+          "beacon:grove"
+        ],
+        "daily": {
+          "day": 1,
+          "exploration": 0,
+          "combat": 0,
+          "life": 0
+        }
+      },
+      "attributes": {
+        "maxHp": 120,
+        "maxStamina": 102,
+        "attack": 18,
+        "defense": 6,
+        "moveSpeed": 4.32
+      }
+    },
+    "groveToasts": [
+      "成长 · 探索熟练度 发现地标「星道广场」 · 探索熟练度 +25",
+      "探索熟练度提升 · Lv.2 体力上限 +2 · 移动速度 +0.02",
+      "信标已唤醒 · 东林信标 经西侧石桥进入镜池中央的小岛。"
+    ],
+    "gate": {
+      "proficiency": {
+        "exploration": {
+          "xp": 375,
+          "level": 5
+        },
+        "combat": {
+          "xp": 0,
+          "level": 1
+        },
+        "life": {
+          "xp": 0,
+          "level": 1
+        },
+        "claimedEvents": [
+          "landmark:square",
+          "landmark:grove",
+          "beacon:grove",
+          "landmark:pool",
+          "beacon:pool",
+          "landmark:ridge",
+          "beacon:ridge",
+          "landmark:gate",
+          "gate:completed"
+        ],
+        "daily": {
+          "day": 1,
+          "exploration": 0,
+          "combat": 0,
+          "life": 0
+        }
+      },
+      "attributes": {
+        "maxHp": 120,
+        "maxStamina": 108,
+        "attack": 18,
+        "defense": 6,
+        "moveSpeed": 4.38
+      }
+    },
+    "emberTurnIn": {
+      "proficiency": {
+        "exploration": {
+          "xp": 375,
+          "level": 5
+        },
+        "combat": {
+          "xp": 0,
+          "level": 1
+        },
+        "life": {
+          "xp": 70,
+          "level": 2
+        },
+        "claimedEvents": [
+          "landmark:square",
+          "landmark:grove",
+          "beacon:grove",
+          "landmark:pool",
+          "beacon:pool",
+          "landmark:ridge",
+          "beacon:ridge",
+          "landmark:gate",
+          "gate:completed",
+          "quest:ember"
+        ],
+        "daily": {
+          "day": 1,
+          "exploration": 0,
+          "combat": 0,
+          "life": 20
+        }
+      },
+      "attributes": {
+        "maxHp": 122,
+        "maxStamina": 108,
+        "attack": 18,
+        "defense": 6,
+        "moveSpeed": 4.38
+      },
+      "ember": {
+        "status": "completed",
+        "step": "done"
+      },
+      "maxHp": 122
+    },
+    "baseDamages": [
+      14,
+      16,
+      16,
+      16,
+      16,
+      15
+    ],
+    "bladeDetail": "装备 · EQUIPMENT 逐风长剑 剑身更轻薄，刃脊留有灯油回火后的细纹，挥动时几乎没有滞涩感。攻击 +7，移动速度 +0.08。 装备：攻击 +7 · 移动速度 +0.08 词缀：锋锐（攻击 +2） · 轻灵（移动速度 +0.08） 装备后：攻击 +7 · 移动速度 +0.08 持有 1 / 堆叠上限 1",
+    "galeEquipped": {
+      "equipment": {
+        "weapon": "gale-blade",
+        "charm": null
+      },
+      "attributes": {
+        "maxHp": 122,
+        "maxStamina": 108,
+        "attack": 25,
+        "defense": 6,
+        "moveSpeed": 4.46
+      }
+    },
+    "galeDamages": [
+      25,
+      20,
+      19,
+      21,
+      20,
+      21
+    ],
+    "frostCharmDetail": "装备 · EQUIPMENT 霜纹护符 以沉霜木芯与星铁双层箍成，纹路像初霜沿叶脉铺开。防御 +3，生命上限 +14，体力上限 +6。 装备：防御 +3 · 生命上限 +14 · 体力上限 +6 词缀：守御（防御 +1） · 生息（生命上限 +6） · 沉稳（体力上限 +6） 装备后：防御 +3 · 生命上限 +14 · 体力上限 +6 持有 1 / 堆叠上限 1",
+    "frostEquipped": {
+      "equipment": {
+        "weapon": "gale-blade",
+        "charm": "frost-charm"
+      },
+      "attributes": {
+        "maxHp": 136,
+        "maxStamina": 114,
+        "attack": 25,
+        "defense": 9,
+        "moveSpeed": 4.46
+      }
+    },
+    "fullBagUnequip": {
+      "equipment": {
+        "weapon": "gale-blade",
+        "charm": "frost-charm"
+      },
+      "feedback": "行囊已满，无法完成这次调整。",
+      "used": 12,
+      "defense": 9
+    },
+    "beforeCombat": {
+      "equipment": {
+        "weapon": "gale-blade",
+        "charm": "frost-charm"
+      },
+      "attributes": {
+        "maxHp": 136,
+        "maxStamina": 114,
+        "attack": 25,
+        "defense": 9,
+        "moveSpeed": 4.46
+      },
+      "proficiency": {
+        "exploration": {
+          "xp": 400,
+          "level": 5
+        },
+        "combat": {
+          "xp": 0,
+          "level": 1
+        },
+        "life": {
+          "xp": 70,
+          "level": 2
+        },
+        "claimedEvents": [
+          "landmark:square",
+          "landmark:grove",
+          "beacon:grove",
+          "landmark:pool",
+          "beacon:pool",
+          "landmark:ridge",
+          "beacon:ridge",
+          "landmark:gate",
+          "gate:completed",
+          "quest:ember",
+          "landmark:camp"
+        ],
+        "daily": {
+          "day": 1,
+          "exploration": 0,
+          "combat": 0,
+          "life": 20
+        }
+      }
+    },
+    "campCleared": {
+      "combat": {
+        "xp": 135,
+        "level": 3
+      },
+      "attributes": {
+        "maxHp": 140,
+        "maxStamina": 114,
+        "attack": 27,
+        "defense": 9,
+        "moveSpeed": 4.46
+      },
+      "campCleared": true,
+      "highland": {
+        "status": "active",
+        "step": "return"
+      }
+    },
+    "combatHud": {
+      "level": "Lv.3",
+      "text": "战斗 Lv.3"
+    },
+    "repeatCombatCap": {
+      "combat": {
+        "xp": 263,
+        "level": 4
+      },
+      "daily": {
+        "day": 1,
+        "exploration": 0,
+        "combat": 48,
+        "life": 20
+      }
+    },
+    "beforeReload": {
+      "save": {
+        "lastSavedAt": "2026-12-29T09:31:29.142Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true,
+        "schemaVersion": 5
+      },
+      "proficiency": {
+        "exploration": {
+          "xp": 400,
+          "level": 5
+        },
+        "combat": {
+          "xp": 263,
+          "level": 4
+        },
+        "life": {
+          "xp": 110,
+          "level": 2
+        },
+        "claimedEvents": [
+          "landmark:square",
+          "landmark:grove",
+          "beacon:grove",
+          "landmark:pool",
+          "beacon:pool",
+          "landmark:ridge",
+          "beacon:ridge",
+          "landmark:gate",
+          "gate:completed",
+          "quest:ember",
+          "landmark:camp",
+          "enemy:marauder-1",
+          "enemy:marauder-2",
+          "enemy:sentinel-1",
+          "camp:cleared",
+          "quest:highland"
+        ],
+        "daily": {
+          "day": 1,
+          "exploration": 0,
+          "combat": 48,
+          "life": 60
+        }
+      },
+      "equipment": {
+        "weapon": "gale-blade",
+        "charm": "frost-charm"
+      },
+      "attributes": {
+        "maxHp": 142,
+        "maxStamina": 114,
+        "attack": 28,
+        "defense": 9,
+        "moveSpeed": 4.46
+      },
+      "slots": [
+        {
+          "itemId": "healing-potion",
+          "count": 3
+        },
+        {
+          "itemId": "frostwood",
+          "count": 1
+        },
+        {
+          "itemId": "starlight-blade",
+          "count": 1
+        },
+        {
+          "itemId": "lamp-oil",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        }
+      ],
+      "worldTime": {
+        "day": 1,
+        "minuteOfDay": 1070.2963199998333,
+        "timeScale": 0.8,
+        "phase": "dusk",
+        "phaseLabel": "黄昏",
+        "clockLabel": "第 1 日 · 17:50 · 黄昏"
+      }
+    },
+    "afterReload": {
+      "save": {
+        "lastSavedAt": "2026-12-29T09:31:29.142Z",
+        "backend": null,
+        "hasCachedSave": true,
+        "schemaVersion": 5
+      },
+      "proficiency": {
+        "exploration": {
+          "xp": 400,
+          "level": 5
+        },
+        "combat": {
+          "xp": 263,
+          "level": 4
+        },
+        "life": {
+          "xp": 110,
+          "level": 2
+        },
+        "claimedEvents": [
+          "landmark:square",
+          "landmark:grove",
+          "beacon:grove",
+          "landmark:pool",
+          "beacon:pool",
+          "landmark:ridge",
+          "beacon:ridge",
+          "landmark:gate",
+          "gate:completed",
+          "quest:ember",
+          "landmark:camp",
+          "enemy:marauder-1",
+          "enemy:marauder-2",
+          "enemy:sentinel-1",
+          "camp:cleared",
+          "quest:highland"
+        ],
+        "daily": {
+          "day": 1,
+          "exploration": 0,
+          "combat": 48,
+          "life": 60
+        }
+      },
+      "equipment": {
+        "weapon": "gale-blade",
+        "charm": "frost-charm"
+      },
+      "attributes": {
+        "maxHp": 142,
+        "maxStamina": 114,
+        "attack": 28,
+        "defense": 9,
+        "moveSpeed": 4.46
+      },
+      "slots": [
+        {
+          "itemId": "healing-potion",
+          "count": 3
+        },
+        {
+          "itemId": "frostwood",
+          "count": 1
+        },
+        {
+          "itemId": "starlight-blade",
+          "count": 1
+        },
+        {
+          "itemId": "lamp-oil",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        }
+      ],
+      "worldTime": {
+        "day": 1,
+        "minuteOfDay": 1070.4896799998323,
+        "timeScale": 0.8,
+        "phase": "dusk",
+        "phaseLabel": "黄昏",
+        "clockLabel": "第 1 日 · 17:50 · 黄昏"
+      },
+      "playerMaxHp": 142
+    },
+    "v1Migrated": {
+      "save": {
+        "lastSavedAt": "2026-12-29T09:31:37.933Z",
+        "backend": null,
+        "hasCachedSave": true,
+        "schemaVersion": 5
+      },
+      "proficiency": {
+        "exploration": {
+          "xp": 25,
+          "level": 1
+        },
+        "combat": {
+          "xp": 0,
+          "level": 1
+        },
+        "life": {
+          "xp": 0,
+          "level": 1
+        },
+        "claimedEvents": [
+          "landmark:square"
+        ],
+        "daily": {
+          "day": 1,
+          "exploration": 0,
+          "combat": 0,
+          "life": 0
+        }
+      },
+      "attributes": {
+        "maxHp": 120,
+        "maxStamina": 100,
+        "attack": 18,
+        "defense": 6,
+        "moveSpeed": 4.3
+      },
+      "equipment": {
+        "weapon": null,
+        "charm": null
+      },
+      "used": 0,
+      "worldTime": {
+        "day": 1,
+        "minuteOfDay": 1051.0733600000015,
+        "timeScale": 0.8,
+        "phase": "dusk",
+        "phaseLabel": "黄昏",
+        "clockLabel": "第 1 日 · 17:31 · 黄昏"
+      }
+    },
+    "v3Migrated": {
+      "save": {
+        "lastSavedAt": "2026-12-29T09:31:37.933Z",
+        "backend": null,
+        "hasCachedSave": true,
+        "schemaVersion": 5
+      },
+      "equipment": {
+        "weapon": null,
+        "charm": "ward-charm"
+      },
+      "attributes": {
+        "maxHp": 130,
+        "maxStamina": 100,
+        "attack": 18,
+        "defense": 9,
+        "moveSpeed": 4.3
+      },
+      "proficiency": {
+        "exploration": {
+          "xp": 0,
+          "level": 1
+        },
+        "combat": {
+          "xp": 0,
+          "level": 1
+        },
+        "life": {
+          "xp": 0,
+          "level": 1
+        },
+        "claimedEvents": [],
+        "daily": {
+          "day": 1,
+          "exploration": 0,
+          "combat": 0,
+          "life": 0
+        }
+      },
+      "combatHp": 96,
+      "life": {
+        "restCount": 3,
+        "crafts": 2,
+        "totalGathered": 10
+      }
+    },
+    "v4Migrated": {
+      "save": {
+        "lastSavedAt": "2026-12-29T09:31:37.933Z",
+        "backend": null,
+        "hasCachedSave": true,
+        "schemaVersion": 5
+      },
+      "worldTime": {
+        "day": 3,
+        "minuteOfDay": 615.7066400000036,
+        "timeScale": 0.8,
+        "phase": "day",
+        "phaseLabel": "白昼",
+        "clockLabel": "第 3 日 · 10:15 · 白昼"
+      },
+      "proficiency": {
+        "exploration": {
+          "xp": 0,
+          "level": 1
+        },
+        "combat": {
+          "xp": 0,
+          "level": 1
+        },
+        "life": {
+          "xp": 0,
+          "level": 1
+        },
+        "claimedEvents": [],
+        "daily": {
+          "day": 3,
+          "exploration": 0,
+          "combat": 0,
+          "life": 0
+        }
+      },
+      "equipment": {
+        "weapon": null,
+        "charm": "ward-charm"
+      },
+      "quests": {
+        "ember": {
+          "status": "completed",
+          "step": "done"
+        },
+        "highland": {
+          "status": "active",
+          "step": "clear"
+        }
+      },
+      "npcs": {
+        "talked": {
+          "keeper": 2
+        }
+      }
+    },
+    "tamperedV5": {
+      "proficiency": {
+        "exploration": {
+          "xp": 1170,
+          "level": 10
+        },
+        "combat": {
+          "xp": 0,
+          "level": 1
+        },
+        "life": {
+          "xp": 300,
+          "level": 4
+        },
+        "claimedEvents": [
+          "quest:ember"
+        ],
+        "daily": {
+          "day": 2,
+          "exploration": 30,
+          "combat": 0,
+          "life": 60
+        }
+      },
+      "equipment": {
+        "weapon": null,
+        "charm": null
+      },
+      "attributes": {
+        "maxHp": 126,
+        "maxStamina": 118,
+        "attack": 18,
+        "defense": 7,
+        "moveSpeed": 4.48
+      },
+      "slots": [
+        {
+          "itemId": "gale-blade",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "hud": {
+        "exploration": {
+          "level": "Lv.10",
+          "text": "探索 Lv.10"
+        },
+        "combat": {
+          "level": "Lv.1",
+          "text": "战斗 Lv.1"
+        },
+        "life": {
+          "level": "Lv.4",
+          "text": "生活 Lv.4"
+        }
+      }
+    }
+  },
+  "consoleErrors": [],
+  "shots": [
+    "phase03d-e2e-initial-hud.png",
+    "phase03d-e2e-exploration-level2.png",
+    "phase03d-e2e-weapon-equipped.png",
+    "phase03d-e2e-equipment-both-slots.png",
+    "phase03d-e2e-combat-level3.png",
+    "phase03d-e2e-title-v5-continue.png",
+    "phase03d-e2e-reloaded.png",
+    "phase03d-e2e-v1-migrated.png",
+    "phase03d-e2e-v3-migrated.png",
+    "phase03d-e2e-v4-migrated.png",
+    "phase03d-e2e-v5-sanitized.png",
+    "phase03d-e2e-corrupt-rejected-newgame.png"
+  ],
+  "evidence": {
+    "json": "docs/evidence/phase03d-e2e.json",
+    "screenshots": [
+      "docs/evidence/phase03d-e2e-initial-hud.png",
+      "docs/evidence/phase03d-e2e-exploration-level2.png",
+      "docs/evidence/phase03d-e2e-weapon-equipped.png",
+      "docs/evidence/phase03d-e2e-equipment-both-slots.png",
+      "docs/evidence/phase03d-e2e-combat-level3.png",
+      "docs/evidence/phase03d-e2e-title-v5-continue.png",
+      "docs/evidence/phase03d-e2e-reloaded.png",
+      "docs/evidence/phase03d-e2e-v1-migrated.png",
+      "docs/evidence/phase03d-e2e-v3-migrated.png",
+      "docs/evidence/phase03d-e2e-v4-migrated.png",
+      "docs/evidence/phase03d-e2e-v5-sanitized.png",
+      "docs/evidence/phase03d-e2e-corrupt-rejected-newgame.png"
+    ]
+  }
+}
