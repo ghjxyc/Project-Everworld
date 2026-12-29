@@ -2,15 +2,21 @@ import { createStore, type Store } from '../core/store';
 import { PLAYER_BASE_ATTRIBUTES } from '../core/combat';
 import type { AppMode } from './ui';
 import { createInitialProgress, type GameProgress } from './progression';
-import { cloneInventory, createInventory, type InventoryState } from './inventory';
+import {
+  cloneInventory,
+  createInventory,
+  type InventoryState,
+} from './inventory';
 import {
   createSaveGame,
   createInitialLife,
   createInitialNpcs,
+  createInitialWetland,
   type SaveCombat,
   type SaveGame,
   type SaveLife,
   type SaveNpcs,
+  type SaveWetland,
   type SaveWorld,
 } from './save';
 import {
@@ -44,6 +50,7 @@ export interface GameState {
   npcs: SaveNpcs;
   quests: SaveQuests;
   proficiency: ProficiencyState;
+  wetland: SaveWetland;
 }
 
 export function createInitialGameState(): GameState {
@@ -65,6 +72,7 @@ export function createInitialGameState(): GameState {
     npcs: createInitialNpcs(),
     quests: createInitialQuests(),
     proficiency: createInitialProficiency(),
+    wetland: createInitialWetland(),
   };
 }
 
@@ -92,6 +100,14 @@ export function createGameStateStore(initial?: SaveGame | null): Store<GameState
     npcs: { talked: { ...initial.npcs.talked } },
     quests: cloneQuests(initial.quests),
     proficiency: cloneProficiency(initial.proficiency),
+    wetland: {
+      visited: initial.wetland.visited,
+      loreRead: [...initial.wetland.loreRead],
+      campCleared: initial.wetland.campCleared,
+      captainDefeated: initial.wetland.captainDefeated,
+      openedChests: [...initial.wetland.openedChests],
+      dailyDrops: { ...initial.wetland.dailyDrops },
+    },
   });
 }
 
@@ -114,6 +130,7 @@ export function saveFromState(state: GameState, input: {
     npcs: state.npcs,
     quests: state.quests,
     proficiency: state.proficiency,
+    wetland: state.wetland,
     savedAt: input.savedAt,
   });
 }

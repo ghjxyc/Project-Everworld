@@ -9,6 +9,7 @@ export interface SkySystem {
   hemisphere: THREE.HemisphereLight;
   rim: THREE.DirectionalLight;
   water: THREE.Mesh;
+  wetlandWater: THREE.Mesh;
   motes: THREE.Points;
   update(
     time: number,
@@ -170,27 +171,15 @@ export function createSkyAndAtmosphere(scene: THREE.Scene): SkySystem {
     shallowColor: { value: new THREE.Color('#3f8b86') },
     skyColor: { value: new THREE.Color('#f2b07b') },
     sunDirection: { value: SUN_DIRECTION.clone() },
+    wetlandMode: { value: 0 },
   };
-  const waterMaterial = new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-    fog: false,
-    uniforms: waterUniforms,
-    vertexShader: /* glsl */ `
-      varying vec3 vWorldPosition;
-      void main() {
-        vec4 world = modelMatrix * vec4(position, 1.0);
-        vWorldPosition = world.xyz;
-        gl_Position = projectionMatrix * viewMatrix * world;
-      }
-    `,
-    fragmentShader: /* glsl */ `
+  const waterFragmentShader = /* glsl */ `
       uniform float time;
       uniform vec3 deepColor;
       uniform vec3 shallowColor;
       uniform vec3 skyColor;
       uniform vec3 sunDirection;
+      uniform float wetlandMode;
       varying vec3 vWorldPosition;
 
       void main() {
@@ -207,7 +196,13 @@ export function createSkyAndAtmosphere(scene: THREE.Scene): SkySystem {
 
         float radial = distance(p, vec2(-38.0, -16.0));
         float edgeNoise = sin(atan(p.y + 16.0, p.x + 38.0) * 7.0 + time * 0.1) * 0.9;
-        float alpha = smoothstep(18.2 + edgeNoise, 12.5 + edgeNoise, radial);
+        float poolAlpha = smoothstep(18.2 + edgeNoise, 12.5 + edgeNoise, radial);
+        // Wetland plane: feather the outer edge; terrain depth-testing shapes
+        // the actual shorelines where terrain rises above WATER_LEVEL.
+        float wetlandEdge =
+          smoothstep(54.0, 46.0, abs(p.x)) *
+          smoothstep(36.0, 28.0, abs(p.y - 92.0));
+        float alpha = mix(poolAlpha, wetlandEdge * 0.92, wetlandMode);
 
         vec3 color = mix(deepColor, shallowColor, 0.28 + fresnel * 0.5);
         color = mix(color, skyColor, fresnel * 0.58);
@@ -216,12 +211,61 @@ export function createSkyAndAtmosphere(scene: THREE.Scene): SkySystem {
 
         gl_FragColor = vec4(color, alpha * (0.78 + fresnel * 0.18));
       }
+    `;
+  const waterMaterial = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    fog: false,
+    uniforms: waterUniforms,
+    vertexShader: /* glsl */ `
+      varying vec3 vWorldPosition;
+      void main() {
+        vec4 world = modelMatrix * vec4(position, 1.0);
+        vWorldPosition = world.xyz;
+        gl_Position = projectionMatrix * viewMatrix * world;
+      }
     `,
+    fragmentShader: waterFragmentShader,
   });
   const water = new THREE.Mesh(waterGeometry, waterMaterial);
   water.position.set(-38, WATER_LEVEL, -16);
   water.renderOrder = 3;
+  water.name = 'mirror-pool-water';
   scene.add(water);
+
+  // Southern wetland water shares the exact same wave/color uniforms; terrain
+  // depth-testing exposes only the shallow/deep basins carved below WATER_LEVEL.
+  const wetlandWaterGeometry = new THREE.PlaneGeometry(108, 72, 1, 1);
+  wetlandWaterGeometry.rotateX(-Math.PI / 2);
+  const wetlandWaterMaterial = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    fog: false,
+    uniforms: {
+      time: waterUniforms.time,
+      deepColor: waterUniforms.deepColor,
+      shallowColor: waterUniforms.shallowColor,
+      skyColor: waterUniforms.skyColor,
+      sunDirection: waterUniforms.sunDirection,
+      wetlandMode: { value: 1 },
+    },
+    vertexShader: /* glsl */ `
+      varying vec3 vWorldPosition;
+      void main() {
+        vec4 world = modelMatrix * vec4(position, 1.0);
+        vWorldPosition = world.xyz;
+        gl_Position = projectionMatrix * viewMatrix * world;
+      }
+    `,
+    fragmentShader: waterFragmentShader,
+  });
+  const wetlandWater = new THREE.Mesh(wetlandWaterGeometry, wetlandWaterMaterial);
+  wetlandWater.position.set(0, WATER_LEVEL, 92);
+  wetlandWater.renderOrder = 3;
+  wetlandWater.name = 'sunken-wetland-water';
+  scene.add(wetlandWater);
 
   const moteCount = 260;
   const rng = createRng(99184);
@@ -294,6 +338,7 @@ export function createSkyAndAtmosphere(scene: THREE.Scene): SkySystem {
     hemisphere,
     rim,
     water,
+    wetlandWater,
     motes,
     update(time, camera, focus, gateAwake, sample) {
       skyUniforms.time.value = time;

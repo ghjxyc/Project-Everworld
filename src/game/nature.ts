@@ -11,6 +11,9 @@ import {
   PLAYABLE_RADIUS,
   START_POSITION,
   WATER_LEVEL,
+  WETLAND_BOUNDS,
+  WETLAND_DECKS,
+  WETLAND_SPOTS,
   WORLD_RADIUS,
 } from './config';
 import { distanceToPath, terrainHeightAt, terrainSlopeAt } from './terrain';
@@ -467,11 +470,181 @@ export function createNature(scene: THREE.Scene, colliders: Collider[]): NatureS
   reeds.name = 'mirror-pool-reeds';
   scene.add(reeds);
 
+  // ---------- 沉星渡湿地: dedicated reed beds and marsh sedge ----------
+  const wetlandRng = createRng(88421);
+  const wetlandReedGeometry = createWetlandReedGeometry();
+  const wetlandReedMaterial = new THREE.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.94,
+    side: THREE.DoubleSide,
+  });
+  const wetlandCleared = (x: number, z: number): boolean => {
+    const spots = [
+      [WETLAND_SPOTS.entry.x, WETLAND_SPOTS.entry.z, 5.0],
+      [WETLAND_SPOTS.ferry.x, WETLAND_SPOTS.ferry.z, 6.5],
+      [WETLAND_SPOTS.camp.x, WETLAND_SPOTS.camp.z, 7.2],
+      [WETLAND_SPOTS.tower.x, WETLAND_SPOTS.tower.z, 7.2],
+      [WETLAND_SPOTS.towerBeacon.x, WETLAND_SPOTS.towerBeacon.z, 4.4],
+      [18, 91, 2.6],
+      [26, 99, 2.8],
+      [WETLAND_SPOTS.westPool.x, WETLAND_SPOTS.westPool.z, 2.8],
+      [-13.2, 92.0, 3.0],
+    ] as const;
+    for (const [sx, sz, radius] of spots) {
+      if (Math.hypot(x - sx, z - sz) < radius) return false;
+    }
+    for (const deck of WETLAND_DECKS) {
+      if (distanceToSegment2D(x, z, deck.ax, deck.az, deck.bx, deck.bz) < deck.width / 2 + 0.9) return false;
+    }
+    if (distanceToPath(x, z) < 1.8) return false;
+    return true;
+  };
+  const wetlandReedEntries: { x: number; z: number; scale: number; rotation: number }[] = [];
+  let wetlandReedAttempts = 0;
+  while (wetlandReedEntries.length < 680 && wetlandReedAttempts < 16000) {
+    wetlandReedAttempts += 1;
+    const roll = wetlandRng();
+    let x: number;
+    let z: number;
+    if (roll < 0.62) {
+      // 芦苇荡 core around (16, 92)
+      const angle = wetlandRng() * Math.PI * 2;
+      const radius = Math.sqrt(wetlandRng());
+      x = WETLAND_SPOTS.reeds.x + Math.cos(angle) * radius * 11.5;
+      z = WETLAND_SPOTS.reeds.z + Math.sin(angle) * radius * 9.5;
+    } else if (roll < 0.82) {
+      // 西侧苇塘 fringe around (-38, 98)
+      const angle = wetlandRng() * Math.PI * 2;
+      const radius = Math.sqrt(wetlandRng());
+      x = WETLAND_SPOTS.westPool.x + Math.cos(angle) * radius * 10;
+      z = WETLAND_SPOTS.westPool.z + Math.sin(angle) * radius * 8;
+    } else {
+      x = WETLAND_BOUNDS.minX + 2 + wetlandRng() * (WETLAND_BOUNDS.maxX - WETLAND_BOUNDS.minX - 4);
+      z = WETLAND_BOUNDS.minZ + 2 + wetlandRng() * (WETLAND_BOUNDS.maxZ - WETLAND_BOUNDS.minZ - 4);
+    }
+    if (x < WETLAND_BOUNDS.minX + 1 || x > WETLAND_BOUNDS.maxX - 1) continue;
+    if (z < WETLAND_BOUNDS.minZ + 1 || z > WETLAND_BOUNDS.maxZ - 1) continue;
+    const h = terrainHeightAt(x, z);
+    if (h < WATER_LEVEL - 0.52 || h > WATER_LEVEL + 0.16) continue;
+    if (!wetlandCleared(x, z)) continue;
+    wetlandReedEntries.push({
+      x,
+      z,
+      scale: 0.72 + wetlandRng() * 0.62,
+      rotation: wetlandRng() * Math.PI * 2,
+    });
+  }
+  const wetlandReeds = new THREE.InstancedMesh(wetlandReedGeometry, wetlandReedMaterial, wetlandReedEntries.length);
+  wetlandReedEntries.forEach((entry, index) => {
+    dummy.position.set(entry.x, Math.max(terrainHeightAt(entry.x, entry.z), WATER_LEVEL - 0.4), entry.z);
+    dummy.rotation.set(0, entry.rotation, 0);
+    dummy.scale.setScalar(entry.scale);
+    dummy.updateMatrix();
+    wetlandReeds.setMatrixAt(index, dummy.matrix);
+  });
+  wetlandReeds.instanceMatrix.needsUpdate = true;
+  wetlandReeds.castShadow = true;
+  wetlandReeds.receiveShadow = false;
+  wetlandReeds.name = 'wetland-reeds';
+  scene.add(wetlandReeds);
+
+  const wetlandGrassEntries: { x: number; z: number; scale: number; rotation: number; tint: THREE.Color }[] = [];
+  let wetlandGrassAttempts = 0;
+  while (wetlandGrassEntries.length < 3600 && wetlandGrassAttempts < 14000) {
+    wetlandGrassAttempts += 1;
+    const x = WETLAND_BOUNDS.minX + 1 + wetlandRng() * (WETLAND_BOUNDS.maxX - WETLAND_BOUNDS.minX - 2);
+    const z = WETLAND_BOUNDS.minZ + 1 + wetlandRng() * (WETLAND_BOUNDS.maxZ - WETLAND_BOUNDS.minZ - 2);
+    const h = terrainHeightAt(x, z);
+    if (h < WATER_LEVEL - 0.04 || h > WATER_LEVEL + 0.92) continue;
+    if (terrainSlopeAt(x, z) > 0.55) continue;
+    if (!wetlandCleared(x, z)) continue;
+    if (distanceToPath(x, z) < 1.5) continue;
+    const meadow = fbm2D(x * 0.09 - 4.3, z * 0.09 + 2.7, 2) * 0.5 + 0.5;
+    if (meadow < 0.3 && wetlandRng() < 0.6) continue;
+    const tint = new THREE.Color().setRGB(
+      0.62 + wetlandRng() * 0.22,
+      0.74 + meadow * 0.2,
+      0.5 + wetlandRng() * 0.18,
+      THREE.SRGBColorSpace,
+    );
+    wetlandGrassEntries.push({
+      x,
+      z,
+      scale: 0.7 + wetlandRng() * 0.8,
+      rotation: wetlandRng() * Math.PI * 2,
+      tint,
+    });
+  }
+  const wetlandGrass = new THREE.InstancedMesh(grassGeometry, grassMaterial, wetlandGrassEntries.length);
+  wetlandGrassEntries.forEach((entry, index) => {
+    dummy.position.set(entry.x, terrainHeightAt(entry.x, entry.z), entry.z);
+    dummy.rotation.set(0, entry.rotation, 0);
+    dummy.scale.set(entry.scale, entry.scale * (1.05 + wetlandRng() * 0.6), entry.scale);
+    dummy.updateMatrix();
+    wetlandGrass.setMatrixAt(index, dummy.matrix);
+    wetlandGrass.setColorAt(index, entry.tint);
+  });
+  wetlandGrass.instanceMatrix.needsUpdate = true;
+  if (wetlandGrass.instanceColor) wetlandGrass.instanceColor.needsUpdate = true;
+  wetlandGrass.receiveShadow = true;
+  wetlandGrass.frustumCulled = false;
+  wetlandGrass.name = 'wetland-sedge';
+  scene.add(wetlandGrass);
+
   return {
     update(time) {
       windUniform.value = time;
     },
   };
+}
+
+function createWetlandReedGeometry(): THREE.BufferGeometry {
+  const rng = createRng(55109);
+  const parts: THREE.BufferGeometry[] = [];
+  const stemColors = ['#6f7d47', '#7f8b50', '#8e9659'];
+  const headColors = ['#b8a374', '#a68e61'];
+  // Keep the clump silhouette rich but low-poly: open-ended 4-sided stems
+  // and heads (no caps) plus two crossed leaf blades (~44 tris per clump).
+  for (let i = 0; i < 3; i += 1) {
+    const height = 1.15 + rng() * 0.85;
+    const angle = (i / 3) * Math.PI * 2 + rng() * 0.9;
+    const offset = 0.12 + rng() * 0.18;
+    const stem = new THREE.CylinderGeometry(0.022, 0.034, height, 4, 1, true);
+    stem.translate(Math.cos(angle) * offset, height / 2, Math.sin(angle) * offset);
+    stem.rotateZ((rng() - 0.5) * 0.24);
+    stem.rotateX((rng() - 0.5) * 0.2);
+    parts.push(colorize(stem, makeColor(stemColors[i % stemColors.length]!), 0.7, 1.12));
+    if (i < 2) {
+      const head = new THREE.CylinderGeometry(0.045, 0.028, 0.34 + rng() * 0.12, 4, 1, true);
+      head.translate(Math.cos(angle) * offset, height + 0.06, Math.sin(angle) * offset);
+      head.rotateZ((rng() - 0.5) * 0.24);
+      parts.push(colorize(head, makeColor(headColors[i % headColors.length]!), 0.8, 1.08));
+    }
+  }
+  // Crossed flat leaves carry the waving silhouette at a fraction of the triangles.
+  for (let i = 0; i < 2; i += 1) {
+    const leaf = new THREE.PlaneGeometry(0.16, 0.95, 1, 1);
+    leaf.translate((i === 0 ? -1 : 1) * (0.16 + rng() * 0.08), 0.46, (rng() - 0.5) * 0.18);
+    leaf.rotateY(i === 0 ? 0.55 : -0.7);
+    leaf.rotateZ((i === 0 ? -1 : 1) * (0.24 + rng() * 0.18));
+    parts.push(colorize(leaf, makeColor('#77854c'), 0.65, 1.05));
+  }
+  return mergeParts(parts);
+}
+
+function distanceToSegment2D(
+  x: number,
+  z: number,
+  ax: number,
+  az: number,
+  bx: number,
+  bz: number,
+): number {
+  const abx = bx - ax;
+  const abz = bz - az;
+  const lengthSq = abx * abx + abz * abz;
+  const t = lengthSq === 0 ? 0 : Math.max(0, Math.min(1, ((x - ax) * abx + (z - az) * abz) / lengthSq));
+  return Math.hypot(x - (ax + abx * t), z - (az + abz * t));
 }
 
 function distanceToBridge(x: number, z: number): number {

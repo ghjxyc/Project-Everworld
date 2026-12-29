@@ -1,5 +1,37 @@
 # Changelog
 
+## [Unreleased · 0.6.0-phase04a] — 2026-12-29
+
+### Added
+
+- **沉星渡湿地（Phase 04-A）**：`config.ts` 新增 `WETLAND_BOUNDS` / `WETLAND_SPOTS` / `WETLAND_DECKS`、6 条湿地路径、第 4 座信标 `wetland`（落星台信标，order 4，独立于星门）以及 `GATE_BEACON_IDS = ['grove','pool','ridge']` / `GATE_BEACON_COUNT = 3` / `isGateBeaconId()`。
+- **地形与统一水深**：`terrain.ts` 新增湿地高度场（中心浅水潭、浅滩、7 个深水坑、POI 台地）、`wetlandMaskAt/wetlandHeightAt`、`walkableHeightAt/waterDepthAt/isDeepWater`、`waterSpeedMultiplier`、`deckHeightAt`（增量合并两处湿地甲板）、`structureOffsetAt`（入口石阶与残塔地面）、联合可行走区域 `isInPlayableRegion`/`clampToPlayableRegion`（旧圆 ∪ 入口走廊 ∪ 湿地矩形）；`core/collision.ts` 新增 `resolveCircleMovementInBounds(..., projectBounds)` 并保留旧 `resolveCircleMovement`；`player.ts` 接入联合区域、统一水深与连续减速/禁冲刺/深水阻挡。
+- **世界与水面**：`world.ts` 地形网格扩为 176×216（184×226 段）并南移远山环留出湿地；`sky.ts` 抽出水面片元 shader 并新增独立湿地水面 `sunken-wetland-water`（复用波光与共享时间/颜色/太阳 uniform）。
+- **湿地建筑与植被**：`structures.ts` 新增 `createWetlandStructures`（入口石阶/矮墙/半塌牌坊、古渡口石铺/栈桥/断板/搁浅沉船/石碑/旧灯柱/半截航簿、芦苇荡栈道、沉星营地棚屋/火塘/箱桶/晾架/残旗杆、落星台空心残塔及外部落石、西侧苇塘木桩与碰撞体）并一次 `bakeStaticGroup` 合批为 9 个网格；`nature.ts` 新增 `wetland-reeds` 680 簇与 `wetland-sedge` 3600 簇 InstancedMesh（芦苇合并几何优化至约 44 三角形/簇）。
+- **采集与素材**：`lifeData.ts` 新增 `herb-4` 芦苇星辉草（18,91，星辉草 ×1，16 s）、`ore-3` 浅滩沉星砂（26,99）、`ore-4` 西塘沉星砂（-38,98，沉星砂 ×1，24 s）；`items.ts` 新增材料 `sunken-sand` 沉星砂（堆叠 20）。
+- **舆图扩展**：`minimap.ts` 范围改为世界中心 (0,26)/半径 122；水域着色复用 `waterDepthAt` 与 `MAX_WADE_DEPTH`（浅滩/深水连续渐变，甲板/干地不染水色）；新增古渡口/残塔/营地/入口地标；N 指北保持，外圈新增目标方向小箭头（只指向星门目标）；导出 `isMinimapRevealed/classifyMinimapWater/sampleMinimapColor` 供测试。
+- **星门语义拆分与存档 v6**：`progression.ts` 目标/计数/最近未激活信标只按三座星门信标，第四信标仅激活自身；`save.ts` `SAVE_VERSION = 6`，新增 `wetland` 基础切片与 `sanitizeWetland`（`visited/loreRead/campCleared/captainDefeated/openedChests/dailyDrops`），`parseSaveGame` 接受 v1–v6；旧档 `gateCompleted` 不降级（v1–v5 原 true 保留，v6 当前档要求三座星门信标全激活）；player 坐标夹取扩展为 x∈[-74,74]、z∈[-70,122] 后投影到联合可行走区域；`state.ts`/`app.ts` 接入 wetland 切片、首次进入湿地写 `visited`、快照版本 `phase04a-wetland`（schemaVersion 6）。
+- **测试与证据**：新增 `tests/wetland.test.ts`（13 项）、`tests/collision.test.ts` 自定义边界投影 1 项、`tests/progression.test.ts` 扩为 6 项、`tests/save.test.ts` 扩为 24 项（v5→v6 兼容/partial 旧档/篡改清洗/wetland 清洗）；新增 `scripts/browser-phase04a-e2e.mjs`（26 项）、`scripts/browser-phase04a-regression.mjs`（173 项，唯一适配节点数 7→10）、`scripts/perf-phase04a.mjs`（8 阶段含湿地 9 s 与 62 s 长跑）；证据 `docs/evidence/phase04a-e2e.json` + 13 张、`phase04a-regression.json` + 43 张、`phase04a-perf-after.json` + 9 张截图。
+
+### Changed
+
+- `package.json` scripts：`smoke` / `regression` / `perf` 指向 Phase 04-A 脚本，新增 `smoke:phase04a` / `regression:phase04a` / `perf:phase04a`，保留 `smoke:phase03d` / `regression:phase03d` / `perf:phase03d` 等历史入口；版本保持 `0.6.0`（按大纲在 Phase 04 全部完成时升 `0.7.0`）。
+- `GAME_DESIGN_DOCUMENT.md` 头部适用版本与 §12 Phase 04-A 已实现内容、`README.md`、`docs/SAVE_SYSTEM.md`（v6）、`docs/PERFORMANCE.md`（§8）、`TEST_REPORT.md`、`KNOWN_ISSUES.md`、`PHASE_04A_REPORT.md`、`PHASE_04_REPORT.md` 同步；`.github/workflows/pages.yml` 注释更新为 205 项单测；CI 继续执行 `npm run ci`。
+
+### Verified
+
+- 本机：`npm run lint` 0 错误 0 警告；`npm run typecheck` 0；Vitest **19 文件 / 205 测试**通过；Vite 构建成功（three-vendor 594.90 kB / gzip 144.84 Node zlib；应用 284.94 kB / gzip 98.08；CSS 34.69 kB / 8.31；Vite 报告 gzip 146.43/98.94/8.44）。
+- Phase 04-A E2E（无头 Edge 1600×900）：**26/26** 通过，控制台错误 0；覆盖真实 W 键从旧区南坡走入湿地入口、芦苇栈道干地行走、浅滩涉水减速、深水 0.88 m 阻挡、第四信标独立激活、湿地采集与存档恢复、v5 完成星门旧档迁移、v6 篡改清洗。
+- Phase 04-A 全量回归（无头 Edge 1440×900）：**173/173** 通过，控制台错误 0。
+- 有头性能（GUI Edge 159.0.4402.78、1920×1080、RTX 5060 Laptop ANGLE D3D11）：idleOverview Draw Calls 833（上限 933）、Triangles 870,598（上限 878,000，首轮 938,598 经芦苇几何优化后回到预算内）；wetlandTraversal 216 calls / 338,266 tris；longRun 62 s Heap 前后半均值差 +5.64 MB（范围 22.85–46.06 MB 锯齿，列为遗留观察项）；`gpuFrameMs`/`gpuMemoryMb = null`。
+- 远程 CI / GitHub Pages 核验记录见 `PHASE_04A_REPORT.md` §8。
+
+### Not Included
+
+- 04-B：湿地敌人变体（污泥潜行者、守塔哨兵队长）、确定性掉落、沉星砂强化 0–3、护符「渡灯坠」唯一制作/装备、熟练度里程碑与奖励（大纲 §4 的 Lv1–Lv10 累计表仅为设计基线）。
+- 04-C：NPC 分支对话与状态问候、2 条日常委托、5 处环境叙事阅读交互与 `lore:<id>` 经验。
+- 低端 GPU/核显/Firefox/Safari/移动端实机验证；≥3 分钟内存长跑；真人完整试玩。
+
 ## [Unreleased · 0.6.0-phase04-0] — 2026-12-29
 
 ### Added

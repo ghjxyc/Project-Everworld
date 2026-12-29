@@ -1,5 +1,89 @@
 # Test Report
 
+## Phase 04-A — 沉星渡湿地（v0.6.0，`SAVE_VERSION = 6`）
+
+- 测试对象：Project Everworld Phase 04-A — 沉星渡湿地（地形/浅滩/水面、环境建筑、芦苇、古渡口、残塔、第四信标、3 个采集节点与沉星砂、舆图扩展、碰撞/统一水深/区域连通、存档 v6 基础切片）
+- 测试时间：2026-12-29（Asia/Shanghai）；证据 JSON 时间（UTC）：E2E `phase04a-e2e.json` 11:14:54Z、有头性能 11:17:14Z、全量回归 11:22:37Z；最终 `npm run ci` 见下方"最终门禁"
+- 测试环境：Windows 11；PowerShell 7.6.4；Node v22.23.2；npm 10.9.8；Microsoft Edge 159.0.4402.78；NVIDIA GeForce RTX 5060 Laptop GPU（ANGLE D3D11）/ 13th Gen Intel Core i9-13900HX / 15.7 GB RAM；工作目录 `E:\开放世界`
+- 开发分支：`feature/phase04a-wetland`（基于 `develop`；大纲修订提交 `c799ae4` 已先行合并 `develop` `4751768` / `main` `3b9b49f`）
+- 原则：以下结果均为本机实际执行输出；未执行、不可得或不可靠的数据明确标注。历史 Phase 01/02/03-A/B/C/D 证据文件未覆盖、未删除；04-A 新证据统一 `phase04a-*` 前缀。
+
+### 1. 最终验证结果（本地）
+
+| 步骤 | 命令 | 结果 | 实测证据 |
+| --- | --- | --- | --- |
+| ESLint | `npm run lint` | **PASS** | 0 错误、0 警告 |
+| TypeScript | `npm run typecheck` | **PASS** | `tsc --noEmit` 退出码 0 |
+| Vitest | `npm run test` | **PASS** | **19 个测试文件、205 / 205 通过**（03-D 为 18 / 186；新增 `wetland.test.ts` 13、collision +1、progression +2、save +3） |
+| Vite build | `npm run build` | **PASS** | 构建成功；`three-vendor` 594.90 kB / gzip 144.84 kB（Node zlib）+ 应用 284.94 kB / gzip 98.08 kB + CSS 34.69 kB / gzip 8.31 kB + index.html 16.59 kB；Vite 终端报告 gzip 146.43 / 98.94 / 8.44（压缩参数差异，不混用） |
+| Phase 04-A E2E | `npm run smoke`（`scripts/browser-phase04a-e2e.mjs`） | **PASS** | 无头 Edge 1600×900 **26 / 26** 通过，`consoleErrors=[]`；`docs/evidence/phase04a-e2e.json`；13 张 `phase04a-e2e-*.png` |
+| 全量回归 | `npm run regression`（`scripts/browser-phase04a-regression.mjs`） | **PASS** | 无头 Edge 1440×900 **173 / 173** 通过，`consoleErrors=[]`；`docs/evidence/phase04a-regression.json`；43 张 `phase04a-reg-*.png`；旧 `phase03b/03c/03d-*` 脚本与证据未修改 |
+| 有头 1080p 性能采样 | `npm run perf`（`scripts/perf-phase04a.mjs after`） | **PASS** | GUI Edge 1920×1080、dpr 1、RTX 5060 Laptop；8 阶段（含 `wetlandTraversal` 9 s、`longRun` 62 s）；`docs/evidence/phase04a-perf-after.json` + 9 张截图；`consoleErrors=[]`；`gpuFrameMs=null`、`gpuMemoryMb=null` |
+| 远程 CI / Pages | GitHub Actions | 见 §8 与 `PHASE_04A_REPORT.md` §8 | 推送/合并后按实际核验记录 |
+
+### 2. 单元测试（19 文件 / 205 项）
+
+| 文件 | 数量 | Phase 04-A 新增/变更覆盖 |
+| --- | ---: | --- |
+| `tests/wetland.test.ts`（新增） | 13 | 第四信标与三座星门 ID 隔离；湿地 POI 干地/可玩区域/坡度；入口走廊连续（深度≤0.88、最大台阶≤0.46）；湿地水域占比（浅滩+深水 22–45%、深水 <16%）；6 条湿地路径无深水且台阶≤0.46；0.75 m 网格 BFS 全 POI/节点连通且可达率≥98%、深水点被阻挡；统一水深阈值顺序与连续减速公式单调/下限；两处甲板深度 0 与旁侧真实水深>0.05；舆图 revealed/water class 与 `waterDepthAt` 阈值全网格一致；旧圆/走廊/湿地矩形判定与最近点投影；塔内偏移 0.18 与入口石阶偏移；3 新节点与沉星砂物品定义；静态合批/InstancedMesh 源码不变量 |
+| `tests/save.test.ts` | 24（+3） | v5→v6 迁移保留 `gateCompleted:true` 与三座旧信标、v5 旧档坐标位于湿地保持不变、v6 默认 `wetland`；v5 partial `gateCompleted:true` 兼容保留 vs v6 篡改清洗为 false；wetland 切片清洗（未知 lore/chest、非法布尔、跨日 dailyDrops 重置、同日计数夹取）；原 v1–v4 迁移/清洗/损坏拒绝全部保持 |
+| `tests/progression.test.ts` | 6（原 4 改 2 增） | 第四信标激活不改变星门 0/3 计数、不满足 `completeGate`、不移动星门目标；三座星门全亮后目标「回到北侧星门」→完成→「星门已苏醒」；`getNearestUnactivatedBeacon` 在湿地信标旁仍只指向最近星门信标；未知信标忽略 |
+| `tests/collision.test.ts` | 3（+1） | `resolveCircleMovementInBounds(..., projectBounds)` 自定义边界投影、障碍推出后再投影、旧 `resolveCircleMovement` 行为保持 |
+| `tests/inventory.test.ts` | 24（断言更新） | 可采资源产出集合加入 `sunken-sand`，节点总数 7→10 |
+| 其余 14 文件 | 135 | 旧区地形/玩家/战斗/装备/任务/熟练度/NPC/渲染合批等全部通过，无行为回退 |
+
+### 3. 浏览器 E2E（26 / 26，无头 Edge 1600×900，`docs/evidence/phase04a-e2e.json`）
+
+真实键盘鼠标与原生存档链路覆盖：
+1. 快照版本 `phase04a-wetland`、新开局三信标 0/3、`wetland.visited=false`、HUD 目标「唤醒星辉信标（0 / 3）」。
+2. 真实按住 `W` 从旧区南坡 `(0,54)` 走入湿地入口通道（实测到 `(0,69.22)`，`y=1.37`）；首次进入使 `wetland.visited=true`；截图 `phase04a-e2e-wetland-entry.png`。
+3. 真实 `W` 走芦苇荡栈道：`(12.2,91,y0.42)` → `(17.88,94.07,y0.42)`，全程 `wading=false`；截图 `boardwalk.png`。
+4. 走进浅滩：`wading=true`、实测速度 `3.8 m/s`（低于陆地行走），位置 `(2,91.99,y-0.34)`；截图 `shallow-wade.png`。
+5. 走向深水坑（中心 10,80.5）：在 `(10,75.52,y-1.03)` 被阻挡停住（`y=-1.03` 即 `WATER_LEVEL - 0.88` 阈值边界，speed→0，未进入深水）；截图 `deep-blocked.png`。
+6. `teleportToBeacon('wetland')` 出现「唤醒 · 落星台信标」；按 `E` 激活后 `activatedBeacons=['wetland']`、`gateCompleted=false`、湿地信标视觉 0.93、星门 `gateUnlock/gateComplete=0`、HUD 仍为「唤醒星辉信标（0 / 3）」；toast 同时出现既有探索熟练度升 Lv.2（沿用既有 `beacon:<id>` 机制，非 04-B 里程碑）。
+7. 采集 `herb-4` → 星辉草×1、生活 XP +4；`ore-3` → 沉星砂×1、总采集 2；截图 `wetland-gather.png`。
+8. `saveNow()` → `schemaVersion=6`；刷新→标题识别 v6→继续→`wetland.visited=true`、湿地信标仍激活、星辉草×1、沉星砂×1、`totalGathered=2`、玩家仍在湿地区域 `(26,100.9)`。
+9. 注入 v5 已完成星门存档（三座旧信标 + `gateCompleted:true`）→ 标题→继续：`schemaVersion=6`、`gateCompleted` 保持 true、旧三信标保持、第四信标 `0`、星门视觉 `gateComplete=1`、HUD「星门已苏醒」、`wetland.visited=false`、背包/装备/熟练度/派生属性（`attack=28`）与出生点保持；旧 NPC 岑岚对话可正常打开；再点亮第四信标后 `activatedBeacons.length=4` 但 `gateCompleted` 仍 true、HUD 仍「星门已苏醒」。
+10. 注入篡改 v6 存档：未知信标 `unknown` 丢弃、`wetland` 保留；`gateCompleted:true` 因星门仅激活 grove 被清洗为 false；非法 `visited/campCleared/captainDefeated/loreRead/chest` 被清洗（重复与未知 chest 丢弃）；`dailyDrops.day=2` 同日保留/夹取；正常进入 playing。
+11. 全程控制台错误/页面错误 `[]`。
+
+### 4. 全量回归（173 / 173，无头 Edge 1440×900，`docs/evidence/phase04a-regression.json`）
+
+- 由 `scripts/browser-phase03d-regression.mjs` 复制适配而来（新文件 `browser-phase04a-regression.mjs`，历史脚本未改）：更新快照版本、`schemaVersion 6`、证据前缀 `phase04a-reg-*`、资源节点断言 7→10（唯一断言适配）。
+- 覆盖 Phase 02 / 03-A / 03-B / 03-C / 03-D 全部原有主线：移动/跳跃/视角/碰撞、三座星门与星门完成/继续、战斗/营地/死亡重生、采集/制作/使用/装备/休息/满包边界、三位 NPC 对话、三条委托、昼夜循环、性能面板、v1/v2/v3/v4/v5 存档迁移与损坏拒绝、刷新恢复。
+- 结果 173/173 通过，`failures=[]`，`consoleErrors=[]`；43 张 `phase04a-reg-*.png`。
+
+### 5. 有头性能采样（`docs/evidence/phase04a-perf-after.json`）
+
+- 环境：Windows 11、可见 GUI Edge 159.0.4402.78、1920×1080、dpr 1、RTX 5060 Laptop（ANGLE D3D11），Playwright 驱动；`sceneLoadMs=2296.8`、`wallTimeToPlayingMs=5076`。
+- 默认视角 `idleOverview`：Draw Calls **833**（03-D after 811，上限 933，通过）、Triangles **870,598**（03-D after 763,728，上限 878,000，通过；首轮 938,598 超限后优化芦苇几何/数量回落到预算内）、可见拆解 `wetland-structures` 9 网格 4,240 tris、`wetland-reeds` 680 实例、`wetland-sedge` 3600 实例、`sunken-wetland-water` 2 tris。
+- `wetlandTraversal`（9 s，真实键鼠穿过栈道/古渡口/浅滩/营地/残塔）：fps 229.6、frameMsAvg 4.17、cpuFrameMsAvg 1.07、renderMsAvg 0.87、Draw Calls 216、Triangles 338,266、Heap 29.61 MB。
+- 其余阶段 fps 221–240（受 240 Hz vsync 量化与外部负载影响，不宣称提升）；62 s `longRun` Heap 前半均值 26.82 MB → 后半 32.46 MB，差 **+5.64 MB**（范围 22.85–46.06 MB，明显锯齿并多次回落，非单调增长，但高于 03-D 的 +0.23~+1.46 MB，列为遗留观察项）。
+- `gpuFrameMs=null`（`EXT_disjoint_timer_query_webgl2` 不支持）、`gpuMemoryMb=null`（WebGL 无可靠显存接口）；无控制台错误。
+- 9 张截图：`phase04a-perf-after-{idle,explore,wetland,wetland-tower,combat,life,daynight,dialogue,panel}.png`。
+
+### 6. 未能测量的指标（如实记录）
+
+| 项目 | 状态 | 原因 |
+| --- | --- | --- |
+| GPU 帧时间 / GPU 显存 | `null` | 浏览器接口不可得，未估算 |
+| 低端 GPU/核显/Firefox/Safari/移动端 | 未测 | 仅本机 Windows 11 + Edge 159 + RTX 5060 Laptop |
+| ≥3 分钟内存/泄漏曲线 | 未测 | 本阶段 62 s 采样出现 +5.64 MB 前后半均值差（锯齿），需后续加长复核 |
+| 首屏加载分段耗时 | 未细分 | 仅记录总 `sceneLoadMs` 2296.8 ms / 到可玩 5076 ms；舆图背景逐像素烘焙为主要新增开销，未做分段/延迟优化 |
+| 真人完整试玩 | 未进行 | 全为自动化单测/E2E/回归/有头采样；湿地美术与节奏需用户实际体验确认 |
+| 04-B/04-C 内容 | 未实现 | 严守阶段边界，未提前开发敌人掉落/强化/成长奖励/NPC 分支/日常/环境叙事交互 |
+
+### 7. 遗留问题与注意
+
+- 62 s Heap 前后半均值差 +5.64 MB 大于 03-D 基线，虽为锯齿无持续单调增长，后续 04-B 需同脚本更长时长复核。
+- 湿地环境叙事物件（石碑、旧灯柱、半截航簿、塔内铭牌与日志讲台）在 04-A 仅为静态场景，不响应 `E`，留 04-C 接线。
+- 点亮点亮第四信标沿用既有 `beacon:<id>` +50 探索 XP 事件并会弹出升级提示；若 04-B 里程碑需要重新分配事件表，需在 04-B 明确是否保留该一次性 +50 并做迁移兼容。
+- 舆图背景逐像素烘焙导致启动时间增加（约 +1.6 s 于 03-D 的 `wallTimeToPlayingMs` 5.2 s 内波动，未做独立 A/B 归因），后续可考虑缓存或降低分辨率。
+- 版本保持 `0.6.0`（大纲约定 Phase 04 全部完成后升 `0.7.0`）。
+
+---
+
+# Phase 03-D 历史测试报告（v0.6.0）
 - 测试对象：Project Everworld Phase 03-D — 成长系统、装备扩展、存档整合与性能优化（v0.6.0，`SAVE_VERSION = 5`）
 - 测试时间：2026-12-29（Asia/Shanghai）；证据时间：perf baseline 16:43:23–16:45:27、perf after-run2 17:00:12–17:02:16、perf after 17:35:11–17:37:17、E2E 17:30:39–17:31:59、历史回归 17:32:07–17:34:39、最终 `npm run ci` 17:45:53 起（均为 `docs/evidence/*.json` 内 UTC 时间换算）
 - 测试环境：Windows；PowerShell 7.6.4；Node v22.23.2；npm 10.9.8；Microsoft Edge 159.0.4402.78；NVIDIA GeForce RTX 5060 Laptop GPU（ANGLE D3D11）/ 13th Gen Intel Core i9-13900HX / 15.7 GB RAM；工作目录 `E:\开放世界`

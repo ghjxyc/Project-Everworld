@@ -1,6 +1,6 @@
 # Technical Architecture
 
-- 状态：Phase 03-B Baseline（`VERIFIED`，v0.4.0）
+- 状态：Phase 04-A（`VERIFIED` 本地，v0.6.0 / 存档 v6 / 快照 `phase04a-wetland`；04-B/04-C 未实施）
 - 更新时间：2026-12-29
 - 产品约束：PC 浏览器优先、键鼠优先、TypeScript + Three.js + WebGL、单人优先预留联机扩展；静态托管优先兼容 GitHub Pages（`base: './'`）。
 
@@ -11,20 +11,20 @@
 | 语言 | TypeScript 6，`strict` | `VERIFIED` | `tsc --noEmit` 通过 |
 | 构建 | Vite 8.4.6 | `VERIFIED` | 生产构建通过（约 1.1 s）；单 JS chunk 789.23 kB（gzip 214.36 kB），分包列入 03-D 优化 |
 | 3D 渲染 | Three.js 0.188.0 + WebGL2 | `VERIFIED` | 无头与有头 Edge ANGLE D3D11 实测；`EffectComposer` + `RenderPass` + `UnrealBloomPass(0.34, 0.55, 0.68)` + `OutputPass`；ACES Filmic，曝光 1.06，sRGB 输出，`PCFShadowMap` 2048 阴影；PMREM 程序化暮色 `scene.environment`（强度 0.42） |
-| 物理 | 自写 2D 圆/AABB 碰撞 + 地形高度场 | `VERIFIED` | 静态碰撞体 146 个（03-A 136 + 7 资源节点圆 + 工坊工作台箱/侧桶 + 休息点火塘圆）；敌人动态圆形碰撞每帧与玩家碰撞合并；2 次迭代推出与滑移；世界边界夹紧；台阶/涉水/深水阻挡内置在玩家控制器 |
-| 状态 | `core/store.ts` 单一状态源 + 共享轻量 ECS | `VERIFIED` | `GameState{mode,progress,stats,settings,combat,world,inventory,life}`；`app.ts` 经 `commitState` 提交并镜像 legacy 变量；**单一共享 `EcsWorld`**：3 敌人 + 7 资源节点 + 2 生活站点 = 12 实体（`enemySystem` 接受 `sharedEcs`，节点/站点通过 `transform`、`resource`、`station` 组件接入） |
+| 物理 | 自写 2D 圆/AABB 碰撞 + 地形高度场 + 联合可行走区域投影 | `VERIFIED` | `resolveCircleMovementInBounds(..., projectBounds)` 先解障再投影到「旧圆 ∪ 入口走廊 ∪ 湿地矩形」；统一水深 `waterDepthAt`（`WADE_START_DEPTH=0.06`、`SPRINT_MAX_DEPTH=0.35`、`MAX_WADE_DEPTH=0.88`）；连续减速 `WADE_SPEED_PENALTY=0.58`（参考深度 0.95）；两处湿地甲板与入口/残塔结构偏移；旧区碰撞/涉水阈值保持 |
+| 状态 | `core/store.ts` 单一状态源 + 共享轻量 ECS | `VERIFIED` | `GameState{mode,progress,stats,settings,combat,world,inventory,life,proficiency,worldClock,wetland…}`；`wetland` 切片为 04-A 基础结构（`visited/loreRead/campCleared/captainDefeated/openedChests/dailyDrops`）；`app.ts` 经 `commitState` 提交并镜像 legacy 变量；共享 ECS：3 敌人 + 10 资源节点 + 2 生活站点 + NPC 等 |
 | 战斗 | 纯逻辑公式 + 阶段机控制器 + 属性派生 | `VERIFIED` | `core/combat.ts`、`game/playerCombat.ts`；护符修正经 `deriveAttributes` 派生并同步 `setMaxHp`；`applyPlayerDamage` 用 `mitigateDamage(raw, attrs.defense)` 减伤后进入 `takeDamage` |
-| 物品/生活 | 物品定义 + 事务式背包/制作 + 生活数据 | `VERIFIED` | `items.ts`（6 物品 / 3 配方）、`inventory.ts`（12 格背包、堆叠/转移/装备/原子制作/清洗）、`lifeData.ts`（7 节点、2 站点、重生/灯油常量）、`resourceNodes.ts`、`lifeStations.ts` |
+| 物品/生活 | 物品定义 + 事务式背包/制作 + 生活数据 | `VERIFIED` | `items.ts`（7 物品 / 6 配方，04-A 新增材料 `sunken-sand` 沉星砂）、`inventory.ts`（12 格背包、堆叠/转移/装备/原子制作/清洗）、`lifeData.ts`（10 节点 = 旧 7 + 湿地 `herb-4/ore-3/ore-4`、2 站点、重生/灯油常量） |
 | 性能监控 | `core/perf.ts` + `scripts/perf-sample.mjs` | `VERIFIED` | 滚动窗口（≤600 帧）均值/P95、渲染统计、JS Heap 趋势、场景加载耗时；有头 1080p 采样见 `phase03b-perf-headed.json`（5 阶段，含 lifeSimulation）；GPU timer/显存不可得时为 `null` |
-| 存档 | IndexedDB（主）+ localStorage（回退） | `VERIFIED` | `everworld-save` / store `saves` / key `slot-1`；**存档 v3**：新增 `inventory` 与 `life{depletedNodes,lanternOilUntil,restCount,crafts,totalGathered}`；v1/v2→v3 迁移、字段清洗与损坏回退 |
+| 存档 | IndexedDB（主）+ localStorage（回退） | `VERIFIED` | `everworld-save` / store `saves` / key `slot-1`；**存档 v6**：新增 `wetland` 基础切片与 `sanitizeWetland`；`parseSaveGame` 接受 v1–v6；旧档 `gateCompleted` v1–v5 原 true 保留不降级，v6 当前档要求三座星门信标全激活；旧档坐标位于湿地保留并投影到联合可行走区域 |
 | 音频 | Web Audio API 程序化合成 | `VERIFIED` | 新增采集开始/完成、制作、物品使用（药剂/灯油）、装备、休憩、操作拒绝音效 |
 | UI | 原生 DOM/CSS + Canvas2D 小地图 | `VERIFIED` | 新增背包/装备面板（12 格、图标 SVG、详情、操作按钮、统计条、反馈）、工作台配方面板（材料/不足/进度/禁用态）、HUD 行囊计数与提灯倒计时、休憩闪光；全部沿用墨绿/石青/旧金令牌 |
-| 单元测试 | Vitest 5.1.2 | `VERIFIED` | 8 files / 71 tests（较 03-A 新增 30 项：`inventory.test.ts` 24、`save.test.ts` +4、`playerCombat.test.ts` +2） |
-| 浏览器端到端 | Playwright Core 1.66.1 + 本机 Edge | `VERIFIED` | 173/173 项断言（Phase 02/03-A 回归 + Phase 03-B：背包/采集/制作/使用/休息/存档 v3 迁移/满包/快速连点/战斗冲突/损坏存档）；1440×900 无头；真实键盘鼠标与 IndexedDB |
-| 有头性能采样 | Playwright Core + 有头 Edge | `VERIFIED` | `npm run perf`：1920×1080、dpr 1、可见窗口、5 阶段（idleOverview/exploration/combat/lifeSimulation/longRun），约 60 s |
+| 单元测试 | Vitest 5.1.2 | `VERIFIED` | **19 files / 205 tests**（04-A 新增 `wetland.test.ts` 13、collision +1、progression 扩为 6、save 扩为 24、inventory 资源集合更新） |
+| 浏览器端到端 | Playwright Core 1.66.1 + 本机 Edge | `VERIFIED` | `browser-phase04a-e2e.mjs` 26/26（1600×900）；`browser-phase04a-regression.mjs` 173/173（1440×900）；证据前缀 `phase04a-*` |
+| 有头性能采样 | Playwright Core + 有头 Edge | `VERIFIED` | `npm run perf`：1920×1080、dpr 1、8 阶段（含湿地 9 s + 62 s 长跑）；idle 833 calls / 870,598 tris；GPU timer/显存 `null` |
 | 静态检查 | ESLint 10 + typescript-eslint | `VERIFIED` | 0 错误 0 警告 |
-| 自动化 | GitHub Actions | `IMPLEMENTED` | `.github/workflows/ci.yml`：lint → typecheck → test → build；不依赖本机 Edge |
-| 托管 | GitHub Pages | `PLANNED` | 静态路径已兼容；待部署与在线实测 |
+| 自动化 | GitHub Actions | `VERIFIED` | `.github/workflows/ci.yml`：lint → typecheck → test → build；不依赖本机 Edge；04-A 合并推送后核验 |
+| 托管 | GitHub Pages | `VERIFIED`（04-0） | `https://ghjxyc.github.io/Project-Everworld/` 已部署；04-A 新构建待 main 合并后自动更新并线上实测 |
 
 ## 2. Unreal Engine 边界
 
@@ -223,14 +223,14 @@ src/
 | --- | --- | --- |
 | 静态检查 | ESLint | 已接入且通过（0 错误） |
 | 类型检查 | `tsc --noEmit` | 已接入且通过（0 错误） |
-| 单元测试 | Vitest | **18 文件 / 186 测试**通过（03-C 为 14 / 142；新增 `proficiency` 15、`equipment` 16、`renderBatch` 4、`player` 4，`save` 16→21） |
-| 生产构建 | Vite build | 通过（2 JS chunk：`three-vendor` 594.90 kB + 应用 263.25 kB；CSS 34.68 kB；仅 >500 kB 提示） |
-| 无头浏览器端到端 | Playwright Core + Edge | `scripts/browser-phase03d-e2e.mjs` **88/88** 通过（1600×900）；历史回归 `scripts/browser-phase03d-regression.mjs` **173/173** 通过（1440×900）；证据 `docs/evidence/phase03d-e2e.json`、`phase03d-regression.json` 与 12 + 43 张截图（保留 03-C 及更早证据） |
-| 有头性能采样 | Playwright Core + 可见 Edge 1920×1080 | `scripts/perf-phase03d.mjs` 通过；`phase03d-perf-baseline/after/after-run2.json`（7 阶段 + 62 s 长跑）；GPU timer/显存为 `null` |
-| 远程 CI | GitHub Actions | 结论见 `TEST_REPORT.md` §7 与 `PHASE_03D_REPORT.md` §8 |
-| 部署验证 | GitHub Pages + 在线打开 | 未开始（`PHASE_04_PLAN.md` 04-0 候选） |
+| 单元测试 | Vitest | **19 文件 / 205 测试**通过（04-A：新增 `wetland.test.ts` 13；collision +1；progression 扩为 6；save 扩为 24；inventory 资源集合含 `sunken-sand`） |
+| 生产构建 | Vite build | 通过（2 JS chunk：`three-vendor` 594.90 kB + 应用 284.94 kB；CSS 34.69 kB） |
+| 无头浏览器端到端 | Playwright Core + Edge | `scripts/browser-phase04a-e2e.mjs` **26/26** 通过（1600×900）；`scripts/browser-phase04a-regression.mjs` **173/173** 通过（1440×900）；证据 `docs/evidence/phase04a-e2e.json`、`phase04a-regression.json` 与 13 + 43 张截图（保留 03-D 及更早证据） |
+| 有头性能采样 | Playwright Core + 可见 Edge 1920×1080 | `scripts/perf-phase04a.mjs` 通过；`phase04a-perf-after.json`（8 阶段含湿地 9 s + 62 s 长跑）；idle 833 calls / 870,598 tris、wetland 216 / 338,266、Heap +5.64 MB 观察；GPU timer/显存为 `null` |
+| 远程 CI | GitHub Actions | 04-A 合并推送后核验，见 `PHASE_04A_REPORT.md` §8 |
+| 部署验证 | GitHub Pages + 在线打开 | 04-0 已部署；04-A 新构建待 main 合并后自动更新，用 `pages-phase04a-live-probe.mjs` 实测标题/进入/快照 `phase04a-wetland`/schema 6 |
 
-`npm run verify` / `npm run ci` 是本地质量门；`npm run smoke` 为 Phase 03-D 无头功能浏览器门；`npm run regression` 为历史回归门；`npm run perf` 为有头性能采样门。任一失败不得声称 `VERIFIED`。
+`npm run verify` / `npm run ci` 是本地质量门；`npm run smoke` 为 Phase 04-A 无头功能浏览器门；`npm run regression` 为历史回归门；`npm run perf` 为有头性能采样门。任一失败不得声称 `VERIFIED`。历史 `smoke:phase03d`/`regression:phase03d`/`perf:phase03d` 保留但不再作为当前门禁。
 
 ## 12. 技术风险与应对
 
@@ -251,3 +251,31 @@ src/
 | CI 环境无本机 Edge | 远程 CI 只能跑逻辑与构建 | CI 只跑 lint/typecheck/test/build；浏览器端到端与 perf 保留本地脚本 |
 | 指针锁/Esc/鼠标右键浏览器差异 | 暂停/攻击体验不一致 | 已提供 J/K/F 键盘等价键位与拖拽回退；Phase 04/06 做跨浏览器矩阵 |
 | GitHub 不可用/权限不足 | 无法保存或发布 | 本地 Git 始终完整；远程失败明确报告不伪装成功 |
+
+## 13. Phase 04-A 架构变更（沉星渡湿地）
+
+### 13.1 地形、统一水深与联合可行走区域
+
+- `config.ts`：`WETLAND_BOUNDS`（x∈[-48,48]、z∈[64,120]）、入口走廊（x∈[-13,13]、z∈[52,80]）、`WETLAND_SPOTS`（entry/pool/ferry/stele/lamp/log/reeds/camp/tower/towerBeacon/westPool）、`WETLAND_DECKS`（古渡口栈桥 deckY 1.32、芦苇栈道 deckY 0.42）与 6 条湿地路径。
+- `terrain.ts` 为纯函数：`wetlandMaskAt/wetlandHeightAt` 生成浅水潭、7 个深水坑与 POI/采集台地；`walkableHeightAt` 合并地形、甲板与结构偏移；`waterDepthAt(x,z)` 统一为 `WATER_LEVEL - walkableHeightAt`（甲板/干地为 0）；`isDeepWater`、`waterSpeedMultiplier`、`isInPlayableRegion`/`clampToPlayableRegion` 供玩家、碰撞、测试、舆图共用；阈值 `WADE_START_DEPTH=0.06`、`SPRINT_MAX_DEPTH=0.35`、`MAX_WADE_DEPTH=0.88`、`WADE_SPEED_DEPTH_REF=0.95`、`WADE_SPEED_PENALTY=0.58`。
+- `core/collision.ts`：`resolveCircleMovementInBounds(x,z,dx,dz,radius,colliders,projectBounds)` 在原圆-AABB 滑移后执行边界投影，旧 `resolveCircleMovement` 行为保持；`player.ts` 以 `clampToPlayableRegion` 作为 projector，涉水减速/禁冲刺/深水阻挡全部读取统一 `waterDepthAt`。
+- 地形网格由旧尺寸扩为 176×216（184×226 段），远山环南移；旧区高度函数与旧路径/碰撞不回归。
+
+### 13.2 世界表现、建筑与植被
+
+- `sky.ts`：抽出水面片元 shader；湿地新增 `sunken-wetland-water` 独立半透明网格，与镜池共享时间/颜色/太阳方向 uniform 与波光，边缘按湿地遮罩渐隐。
+- `structures.ts`：`createWetlandStructures(scene, colliders)` 构建入口石阶/矮墙/半塌牌坊、古渡口石铺/栈桥/断板/搁浅沉船/石碑/旧灯柱/半截航簿、芦苇荡栈道、沉星营地棚屋/火塘/箱桶/晾架/残旗杆、落星台空心残塔（16 列石块留西门、可进入、塔内铭牌与日志讲台、外部落石）与西侧苇塘木桩，统一挂 root 后一次 `bakeStaticGroup` 成 `wetland-structures` 9 个合并网格；碰撞体加入共享列表。星门视觉只对 `GATE_BEACON_IDS` 三座生效。
+- `nature.ts`：`wetland-reeds` 680 簇 InstancedMesh（合并几何约 44 三角形/簇：3 开口 4 边茎 + 2 开口穗 + 2 交叉平面叶）与 `wetland-sedge` 3600 簇；原镜池芦苇与旧区植被保持。
+
+### 13.3 星门/第四信标与存档 v6
+
+- `progression.ts`：`GATE_BEACONS` 固定 `grove/pool/ridge`；`getActivatedBeaconCount`、`areAllBeaconsActivated`、`getObjective`、`getNearestUnactivatedBeacon` 全部仅按三座星门计算；`beacon:wetland` 可激活、独立 toast，不改变星门目标/完成。
+- `save.ts`：`SAVE_VERSION=6`；`SaveWetland{visited,loreRead,campCleared,captainDefeated,openedChests,dailyDrops}` + `createInitialWetland` + `sanitizeWetland`（未知 lore/chest 丢弃、布尔回落、跨日 dailyDrops 重置）；`parseSaveGame` 接受 v1–v6；v1–v5 原 `gateCompleted:true` 保留不降级，v6 当前档要求三座星门全激活；player 坐标先夹取 x∈[-74,74]、z∈[-70,122] 再 `clampToPlayableRegion`（保留旧档位于湿地的坐标）。
+- `state.ts` / `app.ts`：`wetland` 切片进入状态与持久化；首次进入湿地边界写 `visited=true`；快照版本 `phase04a-wetland`、`schemaVersion=6`；HUD 目标/星门完成/最近信标使用三座星门口径。
+- 舆图 `minimap.ts`：世界中心 (0,26)、`MAP_RADIUS_WORLD=122`；水深着色调用 `waterDepthAt/MAX_WADE_DEPTH`（浅滩青蓝→深水暗蓝灰）；导出 `isMinimapRevealed/classifyMinimapWater/sampleMinimapColor` 纯函数供单测；新增 ferry/tower/camp/entry 地标与两处甲板，外圈新增目标方向小箭头。
+
+### 13.4 阶段边界与未实施
+
+- 04-B（未实施）：湿地敌人变体与掉落、沉星砂强化 0–3、渡灯坠唯一制作/装备、熟练度里程碑奖励。
+- 04-C（未实施）：NPC 分支对话、2 条日常委托、5 处环境叙事交互。
+- 测试/性能结论与遗留项见 `TEST_REPORT.md`、`docs/PERFORMANCE.md` §8、`KNOWN_ISSUES.md` KI-27~31。

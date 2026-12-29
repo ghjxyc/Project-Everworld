@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   resolveCircleMovement,
+  resolveCircleMovementInBounds,
   type BoxCollider,
   type CircleCollider,
 } from '../src/core/collision';
@@ -37,5 +38,28 @@ describe('resolveCircleMovement', () => {
     expect(result.collided).toBe(false);
     expect(result.x).toBeCloseTo(1, 6);
     expect(result.z).toBeCloseTo(1, 6);
+  });
+
+  it('supports a custom bounds projector for the union playable region', () => {
+    // Min x = 0, max x = 20, z unconstrained: keep the body inside x∈[0,20].
+    const projector = (x: number, z: number, radius: number) => {
+      const clampedX = Math.max(radius, Math.min(20 - radius, x));
+      return { x: clampedX, z, collided: clampedX !== x };
+    };
+    const blocked = resolveCircleMovementInBounds(5, 0, 25, 0, 0.5, [], projector);
+    expect(blocked.collided).toBe(true);
+    expect(blocked.x).toBeCloseTo(19.5, 6);
+    expect(blocked.z).toBe(0);
+
+    const inside = resolveCircleMovementInBounds(5, 0, 1, 0, 0.5, [], projector);
+    expect(inside.collided).toBe(false);
+    expect(inside.x).toBeCloseTo(6, 6);
+
+    // Obstacle push-out near the boundary is re-projected so the boundary stays authoritative.
+    const obstacle: CircleCollider = { kind: 'circle', x: 19.2, z: 0, radius: 0.6 };
+    const pushed = resolveCircleMovementInBounds(19, 0, 0, 0, 0.5, [obstacle], projector);
+    expect(pushed.collided).toBe(true);
+    expect(pushed.x).toBeLessThanOrEqual(19.5 + 1e-6);
+    expect(pushed.x).toBeGreaterThanOrEqual(0.5 - 1e-6);
   });
 });

@@ -98,25 +98,30 @@ const resolveOnce = (
   return { x: resolvedX, z: resolvedZ, collided };
 };
 
-export function resolveCircleMovement(
+export type BoundsProjector = (x: number, z: number, radius: number) => CollisionResult;
+
+/**
+ * Circle-vs-collider movement resolver with an injectable walkable-boundary
+ * projector. The projector keeps the actor inside any custom region (circle,
+ * union of shapes, etc.) after each collision pass.
+ */
+export function resolveCircleMovementInBounds(
   startX: number,
   startZ: number,
   deltaX: number,
   deltaZ: number,
   radius: number,
   colliders: readonly Collider[],
-  boundsRadius: number,
+  projectBounds: BoundsProjector,
 ): CollisionResult {
   let x = startX + deltaX;
   let z = startZ + deltaZ;
   let collided = false;
 
-  const radialDistance = Math.hypot(x, z);
-  const maximum = boundsRadius - radius;
-  if (radialDistance > maximum) {
-    const scale = maximum / radialDistance;
-    x *= scale;
-    z *= scale;
+  const initialProjection = projectBounds(x, z, radius);
+  if (initialProjection.collided) {
+    x = initialProjection.x;
+    z = initialProjection.z;
     collided = true;
   }
 
@@ -128,13 +133,40 @@ export function resolveCircleMovement(
   }
 
   // Keep the boundary constraint authoritative after obstacle push-out.
-  const finalDistance = Math.hypot(x, z);
-  if (finalDistance > maximum) {
-    const scale = maximum / finalDistance;
-    x *= scale;
-    z *= scale;
+  const finalProjection = projectBounds(x, z, radius);
+  if (finalProjection.collided) {
+    x = finalProjection.x;
+    z = finalProjection.z;
     collided = true;
   }
 
   return { x, z, collided };
+}
+
+export function resolveCircleMovement(
+  startX: number,
+  startZ: number,
+  deltaX: number,
+  deltaZ: number,
+  radius: number,
+  colliders: readonly Collider[],
+  boundsRadius: number,
+): CollisionResult {
+  return resolveCircleMovementInBounds(
+    startX,
+    startZ,
+    deltaX,
+    deltaZ,
+    radius,
+    colliders,
+    (x, z, bodyRadius) => {
+      const radialDistance = Math.hypot(x, z);
+      const maximum = boundsRadius - bodyRadius;
+      if (radialDistance > maximum && radialDistance > 1e-6) {
+        const scale = maximum / radialDistance;
+        return { x: x * scale, z: z * scale, collided: true };
+      }
+      return { x, z, collided: false };
+    },
+  );
 }

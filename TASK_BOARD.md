@@ -1,7 +1,7 @@
 # Task Board
 
 - 更新时间：2026-12-29（Asia/Shanghai）
-- 当前阶段：Phase 03-D — 成长系统、装备扩展、存档整合与性能优化（本地 `VERIFIED`，v0.6.0，远程核验结果见 `PHASE_03D_REPORT.md` §8）→ Phase 04 规划（`PHASE_04_PLAN.md`）
+- 当前阶段：**Phase 04-A — 沉星渡湿地**（本地 `VERIFIED`，v0.6.0 / 存档 v6 / 快照 `phase04a-wetland`；远程核验见 `PHASE_04A_REPORT.md` §8）→ 等待用户确认 Phase 04-B 方案
 
 ## Phase 01
 
@@ -82,10 +82,33 @@
 | P03D-04D | D4 优化后真实采样与噪声分析（after / after-run2）、长跑 Heap 观察、未优化项说明 | `VERIFIED`（结构指标）/ 如实标注（帧时间无可信结论；GPU null） | `phase03d-perf-after.json`、`phase03d-perf-after-run2.json`；`docs/PERFORMANCE.md` |
 | P03D-05 | D5 全量验收：ESLint / tsc / Vitest 186 / Build / Phase 03-D E2E 88/88 / 历史回归 173/173 / 有头性能 / 存档迁移；新建 E2E 与回归适配脚本 | `VERIFIED`（本地） | `docs/evidence/phase03d-e2e.json`、`phase03d-regression.json`、`phase03d-reg-*.png`；`scripts/browser-phase03d-e2e.mjs`、`browser-phase03d-regression.mjs` |
 | P03D-06 | D5 文档：`PHASE_03D_REPORT`、`PHASE_04_PLAN`、`docs/SAVE_SYSTEM.md`、`docs/PERFORMANCE.md`、README、CHANGELOG、GDD §10、TECHNICAL_ARCHITECTURE §9、KNOWN_ISSUES、TEST_REPORT、PROJECT_STATUS、PROJECT_ROADMAP、TASK_BOARD | `VERIFIED`（本地） | 见各文件 |
-| P03D-07 | D5 Git / GitHub 发布：feature 分支提交推送 → PR → 合并 develop → 合并 main → 远程 SHA 与 GitHub Actions 真实核验 | 进行中（见 `PHASE_03D_REPORT.md` §8） | 结果按真实 run 填写；CI 失败先修复重跑 |
+| P03D-07 | D5 Git / GitHub 发布：feature 分支提交推送 → 合并 develop → 合并 main → 远程 SHA 与 GitHub Actions 真实核验 | `VERIFIED`（归档） | develop `6118a63`（CI #19 success）、main `2850eb1`（CI #20 success），详见 `PHASE_03D_REPORT.md` §8 |
 | P03D-08 | Phase 04 规划建议（至少两方案 + 推荐 + 阶段拆分 + 下一轮 AI 指令） | `VERIFIED`（文档） | `PHASE_04_PLAN.md`；等待用户确认方向后执行 |
+
+## Phase 04 — 沉星渡湿地与内容纵深（v0.7.0 目标，存档 v6）
+
+| ID | 任务 | 状态 | 证据 / 备注 |
+| --- | --- | --- | --- |
+| P04-00 | 04-0 GitHub Pages 在线试玩入口与线上探针 | `VERIFIED` | Pages 部署 `https://ghjxyc.github.io/Project-Everworld/`；旧构建证据 `docs/evidence/phase04-pages-live.json` + 2 张截图；04-A 新构建部署后另用 `phase04a-*` 前缀实测 |
+| P04-01 | Phase 04 预备大纲与五项修订：`PHASE_04_OUTLINE.md` v0.7.0-r1（旧档信标兼容、熟练度保留+里程碑基线及 Lv1–Lv10 累计表、渡灯坠唯一、统一水深、GDD 版本同步）；先行修订文档 | `VERIFIED` | `PHASE_04_OUTLINE.md`、`GAME_DESIGN_DOCUMENT.md`；`feature/phase04-outline-revision` `c799ae4` → develop `4751768` → main `3b9b49f` |
+| P04A-01 | 配置与关卡数据：`WETLAND_BOUNDS/SPOTS/DECKS`、6 条湿地路径、第 4 座信标 `wetland`、`GATE_BEACON_IDS/COUNT=3` | `VERIFIED` | `src/game/config.ts`；`tests/wetland.test.ts` |
+| P04A-02 | 地形/统一水深/联合边界：湿地高度场、浅潭/浅滩/7 深水坑/POI 台地、`wetlandMaskAt/HeightAt`、`waterDepthAt/waterSpeedMultiplier/isDeepWater`、`deckHeightAt`、`structureOffsetAt`、`isInPlayableRegion/clampToPlayableRegion`；`resolveCircleMovementInBounds`；玩家连续减速/禁冲刺/深水 0.88 m 阻挡 | `VERIFIED` | `src/game/terrain.ts`、`src/core/collision.ts`、`src/game/player.ts`；13 项湿地单测 + collision +1；E2E 真实 `W` 键/浅滩/深水 |
+| P04A-03 | 世界与水面：地形 176×216（184×226 段）南移远山；`sunken-wetland-water` 独立水面 | `VERIFIED` | `src/game/world.ts`、`src/game/sky.ts`；E2E 截图 |
+| P04A-04 | 湿地建筑：`createWetlandStructures` 合批 9 网格（入口石阶/矮墙/半塌牌坊、古渡口石铺/栈桥/断板/沉船/石碑/旧灯柱/半截航簿、芦苇栈道、沉星营地棚屋/火塘/箱桶/晾架/残旗杆、落星台残塔/铭牌/讲台/落石、西侧木桩）与碰撞 | `VERIFIED` | `src/game/structures.ts`；`structureOffsetAt`/合批单测；`phase04a-e2e-*.png` |
+| P04A-05 | 植被：`wetland-reeds` 680 簇 + `wetland-sedge` 3600 簇 InstancedMesh（芦苇约 44 三角形/簇） | `VERIFIED`（本地） | `src/game/nature.ts`；`phase04a-perf-after.json` 可见拆解；首轮超三角面后已优化 |
+| P04A-06 | 采集节点与物品：`herb-4` 芦苇星辉草、`ore-3` 浅滩沉星砂、`ore-4` 西塘沉星砂；材料 `sunken-sand` 沉星砂（堆叠 20） | `VERIFIED` | `src/game/lifeData.ts`、`src/game/items.ts`；`tests/wetland.test.ts`、`tests/inventory.test.ts`；E2E 采集/刷新 |
+| P04A-07 | 舆图扩展：中心 (0,26)/半径 122、水深着色复用 `waterDepthAt/MAX_WADE_DEPTH`、甲板、4 新地标、目标方向小箭头、纯函数导出 | `VERIFIED` | `src/game/minimap.ts`；`tests/wetland.test.ts` 阈值一致性；E2E 截图 |
+| P04A-08 | 星门语义拆分为三座 + 第四信标独立激活/toast；HUD 目标/最近信标/星门完成只按三座星门 | `VERIFIED` | `src/game/progression.ts`；`tests/progression.test.ts` 6 项；E2E 激活湿地信标后 HUD 仍 0/3 |
+| P04A-09 | 存档 v6 基础结构：`SAVE_VERSION=6`、`wetland` 切片与清洗、v1–v6 迁移、旧档 `gateCompleted` 不降级（v1–v5 原 true 保留；v6 当前档要求三座星门全激活）、扩展坐标与联合区域夹取 | `VERIFIED` | `src/game/save.ts`、`src/game/state.ts`；`tests/save.test.ts` 24 项；E2E v5→v6、刷新、篡改清洗 |
+| P04A-10 | 无头 E2E 脚本与证据：`scripts/browser-phase04a-e2e.mjs` 26/26，13 张截图 | `VERIFIED` | `docs/evidence/phase04a-e2e.json`、`phase04a-e2e-*.png`；`consoleErrors=[]` |
+| P04A-11 | 全量回归适配：`scripts/browser-phase04a-regression.mjs` 173/173（资源节点 7→10 唯一断言适配），历史脚本与证据不改 | `VERIFIED` | `docs/evidence/phase04a-regression.json`、43 张 `phase04a-reg-*.png` |
+| P04A-12 | 有头 1080p 性能采样：`scripts/perf-phase04a.mjs` 8 阶段 + 62 s 长跑；首轮三角面超限后优化芦苇并复测；idle 833 calls / 870,598 tris、wetland 216 / 338,266、Heap +5.64 MB 观察、GPU null | `VERIFIED`（结构指标） | `docs/evidence/phase04a-perf-after.json` + 9 张截图；`docs/PERFORMANCE.md` §8 |
+| P04A-13 | 文档同步：GDD §12、README、CHANGELOG、SAVE_SYSTEM、PERFORMANCE、TEST_REPORT、KNOWN_ISSUES、PROJECT_STATUS、TASK_BOARD、TECHNICAL_ARCHITECTURE、PROJECT_ROADMAP、PHASE_04A_REPORT、PHASE_04_REPORT | `VERIFIED`（本地） | 本仓库文档 |
+| P04A-14 | 代码审查、提交、feature 推送、合并 develop/main、远程 CI 与 GitHub Pages 线上核验 | 进行中 | 真实 run ID / SHA / Pages 线上结果记录于 `PHASE_04A_REPORT.md` §8 |
+| P04B | 04-B 具体实施方案与风险/建议（等待用户确认后再实施） | `PLANNED` | 见最终阶段报告与 `PHASE_04_REPORT.md` |
 
 ## 阻塞与待用户输入
 
-- Phase 03-D 无阻塞项；待用户在 Phase 04 启动前确认：① 走方案 A（内容纵深，推荐）/ B（在线可分发与触控）/ C（沙盒深化）；② 是否允许配置 GitHub Pages 在线试玩入口（或由用户手动开启 Pages）；③ 是否先看湿地新区域/敌人/叙事大纲再动工（见 `PHASE_04_PLAN.md` §3）。
+- Phase 04-A 本地验证已完成；待执行 Git 合并推送与远程 CI/Pages 核验，随后向用户提交完整阶段报告与 04-B 实施方案。
+- **Phase 04-B 不得在用户确认前启动**：待用户确认 04-B 方案（敌人变体/确定性掉落/沉星砂强化 0–3/渡灯坠唯一/熟练度里程碑与奖励/存档增量/性能与验证边界）。
 - 其余仅在涉及重大方向变更、不可逆操作、权限授权、重大成本或必须由用户选择时再发起确认。
