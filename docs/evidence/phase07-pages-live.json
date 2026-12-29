@@ -1,0 +1,223 @@
+{
+  "phase": "07",
+  "url": "https://ghjxyc.github.io/Project-Everworld/",
+  "startedAt": "2026-12-29T18:39:31.857Z",
+  "httpStatus": 200,
+  "title": "Project Everworld · 星岚驿",
+  "grayboxStatus": 404,
+  "titleSnapshot": {
+    "mode": "title",
+    "version": "phase07-visual",
+    "schemaVersion": null
+  },
+  "beforeWalk": {
+    "x": 0,
+    "z": 35
+  },
+  "snapshot": {
+    "mode": "playing",
+    "version": "phase07-visual",
+    "schemaVersion": 6,
+    "position": {
+      "x": -12.89,
+      "z": 106.16
+    },
+    "assetState": {
+      "character": {
+        "status": "loaded",
+        "mode": "external",
+        "preference": "auto",
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Jump",
+          "Dodge",
+          "Attack1",
+          "Attack2",
+          "Attack3",
+          "Heavy",
+          "Hurt",
+          "Dead",
+          "Gather",
+          "Craft",
+          "Rest"
+        ],
+        "missingClips": [],
+        "triangles": 2960,
+        "meshes": 11,
+        "loadMs": 263.7,
+        "activeClip": "idle",
+        "error": null
+      },
+      "environment": {
+        "status": "glb",
+        "reedStatus": "glb",
+        "lanternStatus": "glb",
+        "lanternCount": 5,
+        "lanternInstancedMeshes": 3,
+        "reedSource": "glb",
+        "reedTrianglesPerClump": 98,
+        "loadMs": 258,
+        "error": null
+      },
+      "npcs": {
+        "keeper": {
+          "status": "loaded",
+          "mode": "glb",
+          "preference": "auto",
+          "clips": [
+            "Idle",
+            "Walk",
+            "Talk",
+            "Turn",
+            "Rest"
+          ],
+          "missingClips": [],
+          "triangles": 2788,
+          "meshes": 10,
+          "loadMs": 4.2,
+          "activeClip": "idle",
+          "error": null
+        },
+        "artisan": {
+          "status": "loaded",
+          "mode": "glb",
+          "preference": "auto",
+          "clips": [
+            "Idle",
+            "Walk",
+            "Talk",
+            "Turn",
+            "Rest",
+            "Work"
+          ],
+          "missingClips": [],
+          "triangles": 3044,
+          "meshes": 10,
+          "loadMs": 2.6,
+          "activeClip": "work",
+          "error": null
+        }
+      },
+      "enemies": {
+        "mireMarauder": {
+          "status": "loaded",
+          "mode": "glb",
+          "preference": "auto",
+          "clips": [
+            "Idle",
+            "Walk",
+            "Chase",
+            "Alert",
+            "Attack",
+            "Hit",
+            "Stagger",
+            "Death"
+          ],
+          "missingClips": [],
+          "triangles": 2320,
+          "meshes": 10,
+          "loadMs": 2.5,
+          "activeClips": {
+            "mire-1": "idle",
+            "mire-2": "chase",
+            "mire-3": "chase",
+            "mire-4": "idle"
+          },
+          "variants": {
+            "mire-1": "default",
+            "mire-2": "elite",
+            "mire-3": "elite",
+            "mire-4": "alpha"
+          },
+          "error": null
+        }
+      }
+    },
+    "wetlandVisited": true,
+    "wetlandEvent": {
+      "kind": "still-mist",
+      "name": "静雾低潮",
+      "day": 1,
+      "claimed": false,
+      "siteX": 4,
+      "siteZ": 88,
+      "rewardItem": "starlight-grass",
+      "rewardQty": 2
+    },
+    "cameraOcclusion": {
+      "shoulderOffset": 0.8978746306105264,
+      "focusActive": true
+    },
+    "objectiveTitle": "唤醒星辉信标（0 / 3）",
+    "canvas": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  "glbResponses": [
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/mire-marauder.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/wetland-reed-cluster.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/npc-keeper.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/wetland-stone-lantern.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/npc-artisan.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/traveler-rigged.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    }
+  ],
+  "checks": {
+    "httpOk": true,
+    "noConsoleErrors": true,
+    "noFailedRequests": true,
+    "titleMode": true,
+    "deployedVersion": true,
+    "deployedSchema": true,
+    "playing": true,
+    "movedWithKeyboard": true,
+    "objectiveHud": true,
+    "glbHttp200AllSix": true,
+    "travelerExternalLoaded": true,
+    "environmentGlbLoaded": true,
+    "keeperGlbLoaded": true,
+    "artisanGlbLoaded": true,
+    "mireGlbLoaded": true,
+    "qualityLowApplied": true,
+    "cameraOcclusionExposed": true,
+    "grayboxNotPublished": true,
+    "noAssetErrors": true,
+    "wetlandVisited": true
+  },
+  "consoleErrors": [],
+  "failedRequests": [],
+  "screenshots": [
+    "phase07-pages-live-title.png",
+    "phase07-pages-live-playing.png",
+    "phase07-pages-live-artisan.png",
+    "phase07-pages-live-wetland.png",
+    "phase07-pages-live-mire-elite.png"
+  ],
+  "passed": true
+}

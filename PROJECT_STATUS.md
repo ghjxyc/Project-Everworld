@@ -2,7 +2,7 @@
 
 - 更新时间：2026-12-30（Asia/Shanghai）
 - 当前阶段：**Phase 07 — 星岚生活圈扩展与第三片探索区预研（v1.0.0）**
-- 阶段状态：**本地验收完成；发布流程见 `PHASE_07_FINAL_REPORT.md` §发布记录**。07-A 闻砚 GLB/日程/支线/赠礼/委托轮换、07-B mire elite/alpha + 队长轮廓 + 按日湿地事件、07-C 三候选概念 + 隔离灰盒（默认生产构建排除）、07-D KI-40 肩位、质量档、300 s 内存长跑、完整回归与文档同步均已完成。
+- 阶段状态：**VERIFIED / RELEASED（v1.0.0）**。07-A 闻砚 GLB/日程/支线/赠礼/委托轮换、07-B mire elite/alpha + 队长轮廓 + 按日湿地事件、07-C 三候选概念 + 隔离灰盒（默认生产构建排除）、07-D KI-40 肩位、质量档、300 s 内存长跑、完整回归与文档同步均已完成；发布：`15acf00` → develop `891c99b` → main `90cc374` + tag `v1.0.0`；CI #58/#59 success、Deploy Pages #15 success、线上探针 **20/20** `passed=true`、graybox 404（`docs/evidence/phase07-pages-live.json`，详见 `PHASE_07_FINAL_REPORT.md` §6）。
 - 当前版本：`1.0.0` ｜ 存档：`SAVE_VERSION = 6`（**未升版**，artisan / wetland.eventDay/eventClaims 为 additive）｜ 快照版本：`phase07-visual`
 - 可玩状态：**是**。正式可玩区域仍为星岚驿 + 沉星渡湿地（两片）；第三片「霜垣盐原」仅为候选概念 + 隔离灰盒，未获批准、不进入正式发布包。
 - 本地验证：ESLint 0 / tsc 0 / Vitest **30 文件 296 项** / Vite build v1.0.0；07-A E2E 21/21、07-B 14/14、07-D 9/9、灰盒 10/10、基线回归 173/173；有头 1080p 湿地战斗 high **616 calls / 689,602 tris**（预算内、10% 余量通过）；300.99 s 长跑 CDP 强制 GC 后 Heap Snapshot +1.427 MB、Renderer geo +104 / tex +121（可疑资源保留、对象级归因未验证、不宣称零泄漏）；GPU 帧时间/显存 `null`。

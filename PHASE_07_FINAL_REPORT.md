@@ -20,7 +20,7 @@ Phase 07 没有扩大正式地图面积或敌人种类，核心是把星岚驿�
 | 07-B 湿地生态 | mire elite/alpha 视觉变体 + 队长轮廓 + 按日湿地事件轮换（still-mist / lantern-tide / reed-bloom）+ v6 additive 存档 | 完成（本地 14/14 E2E） | `PHASE_07_B_REPORT.md`、`docs/evidence/phase07b-e2e.json`；提交 `5cc1ff6` → develop `4014140` |
 | 07-C 第三片区域 | 三候选概念对比（推荐 A 霜垣盐原，**候选未批准**）+ 隔离灰盒预研（不进入默认生产构建） | 完成（仅设计/预研；10/10 灰盒） | `PHASE_07_C_REGION_CONCEPT.md`、`PHASE_07_C_GRAYBOX_REPORT.md`、`docs/evidence/phase07c-graybox.{json,png}`；提交 `5850126` → develop `79dfffa` |
 | 07-D 技术债与验收 | KI-40 肩位自适应、KI-38 复核、300.99 s 长跑 + CDP 快照、high/standard/low 软件画质档、发布卫生、完整回归、文档 | 完成（含明确已知限制） | `PHASE_07_D_REPORT.md`、`docs/evidence/phase07d-*` |
-| 发布 | v1.0.0、tag、develop→main、CI、Deploy Pages、线上探针 | 见 §6 | `docs/evidence/phase07-pages-live.json` |
+| 发布 | v1.0.0、tag、develop→main、CI、Deploy Pages、线上探针 | VERIFIED（CI #58/#59 success、Deploy Pages #15 success、线上探针 20/20） | `docs/evidence/phase07-pages-live.json` + 5 张截图；§6 |
 
 ---
 
@@ -100,13 +100,16 @@ Phase 07 没有扩大正式地图面积或敌人种类，核心是把星岚驿�
 ## 6. 发布记录（v1.0.0）
 
 - 发布前本地验证：本报告 §4 全部通过（2026-12-30）。
-- 07-D 分支：`phase/07-d-quality-release`（提交待填 → 合并 develop → 合并 main）。
-- 线上部署 / CI / 探针：待实际执行后填写（**未确认前不宣称线上通过**）。
-  - CI（develop）：
-  - CI（main）：
-  - Deploy Pages：
-  - 线上探针 `scripts/pages-phase07-live-probe.mjs`：预期 19 项（http 200、无 console/page 错误、无失败请求、title/playing、版本 `phase07-visual`、schema 6、移动、目标 HUD、6 GLB HTTP 200、旅者 2,960/14 clip、环境、岑岚 2,788/5 clip、闻砚 3,044/6 clip、mire 2,320/8 clip + 3 variants、low 档属性、cameraOcclusion、`graybox.html` 404、无资产错误、湿地已访问）；实际结果：待填。
-  - tag：`v1.0.0`（打在实际发布提交上）。
+- 07-D 功能分支提交：`15acf00`（`phase/07-d-quality-release`，已推送 origin）。
+- 合并 develop：`891c99b`（`Merge Phase 07-D: tech debt cleanup, regression and v1.0.0 candidate`），已推送 origin/develop。
+- 合并 main：`90cc374`（`Release v1.0.0: Phase 07 Starfall settlement expansion & third region pre-production`），已推送 origin/main。
+- GitHub Actions（2026-12-30 本地实际查询 GitHub API，Asia/Shanghai 夜间）：
+  - CI #58（develop `891c99b`，run `52587015218`）：**success**（本地 18:34:31 → 18:35:25 UTC 记录）。
+  - CI #59（main `90cc374`，run `52587263071`）：**success**。
+  - Deploy to GitHub Pages #15（main `90cc374`，run `52587263180`）：**success**（2026-12-30 02:37:29 Asia/Shanghai 完成）。
+  - 历史说明：CI #56（`4014140`，07-B 合并）与 CI #57（`79dfffa`，07-C 合并）曾为 `failure`，原因是当时 07-A/B/C 脚本与 graybox 的 ESLint 未清（本地 07-D 已修复 15 处并重跑 lint 0 错误）；修复后 CI #58/#59 均通过。
+- 线上探针 `scripts/pages-phase07-live-probe.mjs`（`npm run pages:probe`，Deploy Pages #15 成功后执行，本地实际访问 `https://ghjxyc.github.io/Project-Everworld/`）：**20/20 PASS**，`passed=true`、`consoleErrors=[]`、`failedRequests=[]`、`grayboxStatus=404`；线上版本 `phase07-visual`、schema 6、6 GLB 全 HTTP 200、旅者 external 2,960/14 clip、环境 glb、岑岚 glb 2,788/5 clip（missing []）、闻砚 glb 3,044/6 clip（missing []）、mire glb 2,320/8 clip + 3 variants（default/elite/alpha 映射 mire-1..4）、键盘移动有效、目标 HUD、low 档 shadows=false/cameraFar=320、cameraOcclusion 暴露、无资产错误、湿地已访问。证据：`docs/evidence/phase07-pages-live.json`、`docs/evidence/phase07-pages-live-run.log`、5 张截图 `phase07-pages-live-{title,playing,artisan,wetland,mire-elite}.png`（无头 Edge 1440×900 功能探针，非人工视觉验收）。
+- tag：`v1.0.0` 打在发布收尾提交（含发布记录与探针断言修正；应用构建产物与 `90cc374` 相同）。
 
 ---
 
