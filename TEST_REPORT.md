@@ -165,9 +165,16 @@
 
 - 仓库：`ghjxyc/Project-Everworld`（Public，id `1516072932`）。
 - 历史：Phase 02/03-A 的 Actions #1–#8 均成功（见历史记录）。
-- Phase 03-B：开发分支 `feature/phase03b-inventory-life`（基于 `develop` `686dddb`）→ 代码/证据提交 → 文档提交 → `--no-ff` 合并入 `develop` → 合并入 `main` → 推送并核验远程分支追踪与 Actions（结果见下方“最终核验”及阶段汇报）。
-- 敏感信息：提交前执行 `git diff --cached --check` 与密钥模式扫描（`sk-*`、`ghp_*`、`github_pat_*`、`AKIA*`、`PRIVATE KEY`、password/token 赋值），未提交 `.env`、令牌、密码或本机凭证。
+- Phase 03-B：开发分支 `feature/phase03b-inventory-life`（基于 `develop` `686dddb`）：
+  - 提交：`087407b`（物品/背包/存档 v3 规则与单测）→ `992e9e3`（功能实现/测试/证据）→ `7731d07`（文档）。
+  - 合并推送：`--no-ff` 合并入 `develop` `0f9d38c`（Actions **CI #11**，run `52466796258`，**Success**，总耗时约 25 s / verify job 17 s）；合并入 `main` `bc938be`（Actions **CI #12**，run `52466950777`，**Success**，总耗时约 24 s / verify job 18 s）。
+  - 远程追踪：GitHub API 核验 `main bc938be…`、`develop 0f9d38c…`、feature `7731d07…` 与本地一致；各分支 upstream 已设置。
+  - 说明：远程 CI 只运行 lint / typecheck / test / build（不依赖本机 Edge）；无头 smoke 与有头 perf 仍为本地质量门。文档中记录上述核验结果的收尾提交为纯文档变更，其后的 CI 在最终汇报中按实际状态核验。
+- 敏感信息：提交前执行 `git diff --cached --check` 与密钥模式扫描（`sk-*`、`ghp_*`、`github_pat_*`、`AKIA*`、`PRIVATE KEY`），未发现匹配；未提交 `.env`、令牌、密码或本机凭证。
 
 ### 最终核验
 
-_PENDING_GITHUB_FINAL_VERIFICATION_
+- 本地质量门：`npm run ci` 退出码 0（ESLint 0 / tsc 0 / Vitest 8 文件 71 通过 / Vite 构建成功）；`npm run smoke` 173/173 通过（consoleErrors 0）；`npm run perf` 5 阶段通过（consoleErrors 0）。
+- Git 状态：`feature/phase03b-inventory-life`、`develop`、`main` 均与 `origin/*` 同步；历史 Phase 01/02/03-A 证据文件在 `git status` 中无修改/删除，仅新增 `phase03b-*`。
+- GitHub Actions：develop CI #11 success、main CI #12 success；工作流未改动。
+- 已知待办：sceneLoad 增至 2645.7 ms、单 chunk 789.23 kB、GPU 帧时间/显存 `null`、`handlePlayerAttackHit` 仍用基础属性、overlay 状态待统一、03-C 计划待启动——详见 `KNOWN_ISSUES.md` 与阶段汇报。

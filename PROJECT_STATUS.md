@@ -2,7 +2,7 @@
 
 - 更新时间：2026-12-29 14:50（Asia/Shanghai）
 - 当前阶段：**Phase 03-B — 背包、采集、制作与生活模拟**
-- 阶段状态：**VERIFIED（本地完整验证 + 文档完成；远程合并/Actions 最终核验见下方）**
+- 阶段状态：**VERIFIED（本地完整验证 + 已合并推送 + 远程 Actions #11/#12 成功；远程分支追踪已核验）**
 - 当前版本：`0.4.0`
 - 可玩状态：**是**。`npm run dev` / `npm run preview` 可在浏览器游玩星岚驿探索、第三人称战斗与敌人营地、采集/背包/制作/使用/休息/存档完整生活循环。
 
@@ -24,7 +24,7 @@
 | 静态检查 / 类型 / 构建 | `VERIFIED` | ESLint 0 错误；`tsc --noEmit` 0；Vite 构建成功（JS 789.23 kB / gzip 214.36 kB；仅 >500 kB 提示） |
 | 真实浏览器端到端冒烟 | `VERIFIED` | `scripts/browser-smoke.mjs` 无头 Edge 1440×900 **173/173** 通过，控制台错误 0；`docs/evidence/phase03b-smoke.json`；48 张 `phase03b-*.png` |
 | 有头真实性能采样 | `VERIFIED` | `npm run perf` 有头 Edge 1920×1080 5 阶段；`docs/evidence/phase03b-perf-headed.json`；GPU timer/显存 `null` 如实标注 |
-| 远程 CI / 分支合并 | 见下方「GitHub 状态」 | 推送、合并与 Actions 核验完成后记录 |
+| 远程 CI / 分支合并 | `VERIFIED` | feature `7731d07` 已推送；`develop` `0f9d38c`（CI #11 success，25 s）、`main` `bc938be`（CI #12 success，24 s）；远程分支追踪已核验 |
 
 ## 关键实测数据
 
@@ -55,7 +55,18 @@
 
 - 账户：`ghjxyc`；仓库：`ghjxyc/Project-Everworld`（Public，repo id `1516072932`）
 - 历史基线：Phase 03-A 合并 `develop 4154048`（CI #7 success）、`main 237b5a4`（CI #8 success）
-- Phase 03-B 分支：`feature/phase03b-inventory-life`（基于 `develop` `686dddb`）；代码/测试/证据提交 `992e9e3`（65 files, +12504/−97），文档提交见 `git log`；合并/远程追踪/Actions 记录待最终核验后写入（完整测试证据见 `TEST_REPORT.md`）。
+- Phase 03-B 分支：`feature/phase03b-inventory-life`（基于 `develop` `686dddb`）
+- Phase 03-B 提交（2026-12-29）：
+  - `087407b` `feat: add item catalog, inventory/crafting rules and save v3 schema`（模块 1：物品/背包/生活数据/存档 v3 规则与单测）
+  - `992e9e3` `feat: implement Phase 03-B inventory, gathering, crafting and life loop`（模块 2/3 + 场景/UI/音效/测试/证据，65 files, +12504/−97；含 48 张 `phase03b-*.png` 与 2 份 JSON 证据）
+  - `7731d07` `docs: record Phase 03-B design, architecture, test evidence and Phase 03-C plan`（12 份文档更新）
+- 合并与远程（均 `--no-ff`，保留 feature 历史）：
+  - `feature/phase03b-inventory-life` → `origin/feature/phase03b-inventory-life` `7731d07`（upstream 已设置）
+  - `develop` `0f9d38c` `merge: Phase 03-B inventory, gathering, crafting and life loop into develop` → `origin/develop`（upstream 已设置）；GitHub Actions **CI #11**（run `52466796258`）**Success**（总耗时约 25 s，verify job 17 s）
+  - `main` `bc938be` `merge: Phase 03-B inventory, gathering, crafting and life loop into main` → `origin/main`（upstream 已设置）；GitHub Actions **CI #12**（run `52466950777`）**Success**（总耗时约 24 s，verify job 18 s）
+- 远程追踪：经 GitHub API `/branches` 核验远程 SHA 与本地一致：`main bc938be961f65af23c9c4dba6f9affc861b94768`、`develop 0f9d38c604e9485dc182fcbc83b00e647df0e5ce`、`feature/phase03b-inventory-life 7731d07b001f0b69ae49494419d3ce25a1baa065`；`git branch -vv` 本地追踪一致。
+- 说明：阶段收尾将本次远程核验结果写入文档（仅文档变更）；该文档提交后的分支状态在最终汇报中按实际 CI 再核验，不伪写。
+- 敏感信息：新增代码/脚本/文档未包含 API Key、密码、令牌或个人凭证；提交前密钥模式扫描无匹配。
 
 ## 已锁定的项目约束
 
