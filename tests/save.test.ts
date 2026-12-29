@@ -42,12 +42,12 @@ const makeSave = () => {
 };
 
 describe('save data codec', () => {
-  it('round-trips a valid v3 save including inventory and life slices', () => {
+  it('round-trips a valid v4 save including inventory and life slices', () => {
     const save = makeSave();
     const parsed = parseSaveGame(JSON.parse(JSON.stringify(save)), 1_800_000_000_000);
 
     expect(parsed).toEqual(save);
-    expect(SAVE_VERSION).toBe(3);
+    expect(SAVE_VERSION).toBe(4);
     expect(parsed!.inventory.slots[0]).toEqual({ itemId: 'starlight-grass', count: 3 });
     expect(parsed!.inventory.equipment.charm).toBe('ward-charm');
     expect(parsed!.life.restCount).toBe(2);
@@ -128,7 +128,7 @@ describe('save data codec', () => {
     expect(parsed!.world.flags).toEqual({ campCleared: true });
   });
 
-  it('migrates Phase 02 v1 saves into v3 with default combat/world/inventory/life slices', () => {
+  it('migrates Phase 02 v1 saves into v4 with default combat/world/inventory/life slices', () => {
     const v1 = {
       version: 1,
       savedAt: '2026-12-29T04:47:00.000Z',
@@ -141,7 +141,7 @@ describe('save data codec', () => {
     const migrated = migrateSaveGame(v1);
     expect(migrated).not.toBeNull();
     expect(migrated!.fromVersion).toBe(1);
-    expect(migrated!.save.version).toBe(3);
+    expect(migrated!.save.version).toBe(4);
     expect(migrated!.save.progress.activatedBeacons).toEqual(['grove', 'pool']);
     expect(migrated!.save.combat.playerHp).toBe(120);
     expect(migrated!.save.combat.defeatedEnemies).toEqual([]);
@@ -151,7 +151,7 @@ describe('save data codec', () => {
     expect(migrated!.save.life).toEqual({ depletedNodes: {}, lanternOilUntil: 0, restCount: 0, crafts: 0, totalGathered: 0 });
   });
 
-  it('migrates Phase 03-A v2 saves preserving combat/world and adding empty inventory/life', () => {
+  it('migrates Phase 03-A v2 saves preserving combat/world and adding empty inventory/life/worldTime', () => {
     const v2 = {
       version: 2,
       savedAt: '2026-12-29T13:25:00.000Z',
@@ -171,7 +171,7 @@ describe('save data codec', () => {
     const migrated = migrateSaveGame(v2, 1_800_000_000_000);
     expect(migrated).not.toBeNull();
     expect(migrated!.fromVersion).toBe(2);
-    expect(migrated!.save.version).toBe(3);
+    expect(migrated!.save.version).toBe(4);
     expect(migrated!.save.combat.playerHp).toBe(95);
     expect(migrated!.save.combat.defeatedEnemies).toHaveLength(3);
     expect(migrated!.save.world.flags).toEqual({ campCleared: true });
@@ -279,5 +279,164 @@ describe('save data codec', () => {
     expect(parsed!.progress.activatedBeacons).toEqual(['grove']);
     expect(parsed!.inventory.slots.every((slot) => slot === null)).toBe(true);
     expect(parsed!.life).toEqual({ depletedNodes: {}, lanternOilUntil: 0, restCount: 0, crafts: 0, totalGathered: 0 });
+    expect(parsed!.worldTime).toEqual({ day: 1, minuteOfDay: 1050, timeScale: 0.8 });
+  });
+
+  it('sanitizes v4 worldTime: wraps minutes, clamps day and timeScale, recovers corrupt slices', () => {
+    const parsed = parseSaveGame({
+      version: 4,
+      savedAt: '2026-12-29T05:00:00.000Z',
+      player: { x: 0, y: 2, z: 35, yaw: 0 },
+      camera: { yaw: 0, pitch: 0.2 },
+      progress: createInitialProgress(),
+      stats: { playTime: 1, distanceTraveled: 2 },
+      settings: { soundEnabled: true },
+      worldTime: { day: -9.8, minuteOfDay: 1500.5, timeScale: 99 },
+    });
+    expect(parsed!.worldTime.day).toBe(1);
+    expect(parsed!.worldTime.minuteOfDay).toBeCloseTo(60.5, 5);
+    expect(parsed!.worldTime.timeScale).toBe(10);
+
+    const corrupt = parseSaveGame({
+      version: 4,
+      savedAt: '2026-12-29T05:00:00.000Z',
+      player: { x: 0, y: 2, z: 35, yaw: 0 },
+      camera: { yaw: 0, pitch: 0.2 },
+      progress: createInitialProgress(),
+      stats: { playTime: 1, distanceTraveled: 2 },
+      settings: { soundEnabled: true },
+      worldTime: 'corrupted',
+    });
+    expect(corrupt!.worldTime).toEqual({ day: 1, minuteOfDay: 1050, timeScale: 0.8 });
+  });
+
+  it('migrates Phase 03-B v3 saves into v4 preserving inventory, equipment, life and combat state', () => {
+    const now = 1_800_000_000_000;
+    const v3 = {
+      version: 3,
+      savedAt: '2026-12-29T05:00:00.000Z',
+      player: { x: 5, y: 2.1, z: 28, yaw: 0.3 },
+      camera: { yaw: 0.3, pitch: 0.24 },
+      progress: { activatedBeacons: ['grove'], gateCompleted: false },
+      stats: { playTime: 77, distanceTraveled: 44 },
+      settings: { soundEnabled: true },
+      combat: { playerHp: 101, maxHp: 120, defeatedEnemies: ['marauder-1'], enemiesDefeated: 1 },
+      world: { flags: { campCleared: true } },
+      inventory: {
+        capacity: 12,
+        slots: [
+          { itemId: 'lamp-oil', count: 2 },
+          { itemId: 'ward-charm', count: 1 },
+          null,
+        ],
+        equipment: { charm: 'ward-charm' },
+      },
+      life: {
+        depletedNodes: { 'herb-1': now + 10_000 },
+        lanternOilUntil: now + 30_000,
+        restCount: 4,
+        crafts: 5,
+        totalGathered: 11,
+      },
+    };
+    const migrated = migrateSaveGame(v3, now);
+    expect(migrated).not.toBeNull();
+    expect(migrated!.fromVersion).toBe(3);
+    expect(migrated!.save.version).toBe(4);
+    expect(migrated!.save.combat.playerHp).toBe(101);
+    expect(migrated!.save.inventory.equipment.charm).toBe('ward-charm');
+    expect(migrated!.save.inventory.slots[0]).toEqual({ itemId: 'lamp-oil', count: 2 });
+    expect(migrated!.save.life.restCount).toBe(4);
+    expect(migrated!.save.life.depletedNodes['herb-1']).toBe(now + 10_000);
+    expect(migrated!.save.worldTime).toEqual({ day: 1, minuteOfDay: 1050, timeScale: 0.8 });
+    expect(migrated!.save.npcs).toEqual({ talked: {} });
+  });
+
+  it('sanitizes v4 NPC talk state: keeps known ids, drops unknown/negative/fractional garbage', () => {
+    const parsed = parseSaveGame({
+      version: 4,
+      savedAt: '2026-12-29T05:00:00.000Z',
+      player: { x: 0, y: 2, z: 35, yaw: 0 },
+      camera: { yaw: 0, pitch: 0.2 },
+      progress: createInitialProgress(),
+      stats: { playTime: 1, distanceTraveled: 2 },
+      settings: { soundEnabled: true },
+      npcs: {
+        talked: {
+          keeper: 3.9,
+          artisan: -2,
+          ranger: 'many',
+          stranger: 99,
+        },
+      },
+    });
+    expect(parsed).not.toBeNull();
+    expect(parsed!.npcs.talked).toEqual({ keeper: 3 });
+  });
+
+  it('v2 saves migrate with default quest and NPC slices', () => {
+    const migrated = migrateSaveGame({
+      version: 2,
+      savedAt: '2026-12-29T05:00:00.000Z',
+      player: { x: 0, y: 2, z: 35, yaw: 0 },
+      camera: { yaw: 0, pitch: 0.2 },
+      progress: createInitialProgress(),
+      stats: { playTime: 1, distanceTraveled: 2 },
+      settings: { soundEnabled: true },
+    });
+    expect(migrated?.fromVersion).toBe(2);
+    expect(migrated?.save.version).toBe(4);
+    expect(migrated?.save.quests.ember).toEqual({ status: 'not-started', step: '' });
+    expect(migrated?.save.quests.highland.status).toBe('not-started');
+    expect(migrated?.save.quests.night.status).toBe('not-started');
+  });
+
+  it('v4 round-trips active quest progress, patrol sites and flags', () => {
+    const raw = {
+      version: 4,
+      savedAt: '2026-12-29T05:00:00.000Z',
+      player: { x: 0, y: 2, z: 35, yaw: 0 },
+      camera: { yaw: 0, pitch: 0.2 },
+      progress: createInitialProgress(),
+      stats: { playTime: 5, distanceTraveled: 20 },
+      settings: { soundEnabled: true },
+      quests: {
+        ember: { status: 'completed', step: 'done' },
+        highland: { status: 'completed', step: 'done' },
+        night: { status: 'active', step: 'patrol' },
+        flags: { campCleared: true, rewardEmber: true, rewardHighland: true, rewardNight: false },
+        patrolSites: { square: true, grove: true, pool: false },
+      },
+    };
+    const parsed = parseSaveGame(raw);
+    expect(parsed?.quests.night).toEqual({ status: 'active', step: 'patrol' });
+    expect(parsed?.quests.patrolSites).toEqual({ square: true, grove: true, pool: false });
+    expect(parsed?.quests.flags.rewardNight).toBe(false);
+    const resaved = parseSaveGame(JSON.parse(JSON.stringify(parsed)));
+    expect(resaved?.quests).toEqual(parsed?.quests);
+  });
+
+  it('v4 tampered quest slices are repaired rather than trusted', () => {
+    const raw = {
+      version: 4,
+      savedAt: '2026-12-29T05:00:00.000Z',
+      player: { x: 0, y: 2, z: 35, yaw: 0 },
+      camera: { yaw: 0, pitch: 0.2 },
+      progress: createInitialProgress(),
+      stats: { playTime: 1, distanceTraveled: 2 },
+      settings: { soundEnabled: true },
+      quests: {
+        ember: { status: 'active', step: 'deliver' },
+        highland: { status: 'completed', step: 'done' },
+        night: { status: 'completed', step: 'done' },
+        flags: { rewardHighland: true, rewardNight: true },
+      },
+    };
+    const parsed = parseSaveGame(raw);
+    expect(parsed?.quests.ember).toEqual({ status: 'active', step: 'deliver' });
+    expect(parsed?.quests.highland.status).toBe('not-started');
+    expect(parsed?.quests.night.status).toBe('not-started');
+    expect(parsed?.quests.flags.rewardHighland).toBe(false);
+    expect(parsed?.quests.flags.rewardNight).toBe(false);
   });
 });

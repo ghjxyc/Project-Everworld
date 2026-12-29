@@ -1,0 +1,1308 @@
+{
+  "timestamp": "2026-12-29T07:45:24.302Z",
+  "startedAt": "2026-12-29T07:44:03.146Z",
+  "passed": true,
+  "headless": false,
+  "benchmarkKind": "headed-gui-playwright-controlled",
+  "url": "http://127.0.0.1:4173/",
+  "browser": "159.0.4402.78",
+  "executablePath": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "deviceScaleFactor": 1,
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+  "sceneLoadMs": 2144.5,
+  "wallTimeToPlayingMs": 4721,
+  "performanceTarget": "1080p 60 FPS",
+  "monitorNotes": [
+    "fps = frameCount / elapsedSeconds over the rolling window (up to 600 frame samples).",
+    "frameMsAvg / frameMsP95 come from real rAF frame intervals in the headed window.",
+    "cpuFrameMs = JS work inside the rAF callback (gameplay + world + UI updates + composer.render call).",
+    "renderMs = wall time of composer.render(dt) call.",
+    "gpuFrameMs uses EXT_disjoint_timer_query_webgl2 when available; otherwise null (not estimated).",
+    "gpuMemoryMb is always null: WebGL cannot reliably report VRAM usage.",
+    "jsHeapMb uses Chromium performance.memory (non-standard); longRunTimeline samples heap at >=2s intervals.",
+    "QA helpers (teleport/grantItem/setWorldTime/setTimeScale) are used only for staging; all UI actions and combat use real keyboard/mouse input.",
+    "Sampling is a headed Edge window driven by Playwright scripts on the local Windows desktop; it is not a human free-play session."
+  ],
+  "gpuTimerSupported": false,
+  "gpuFrameMs": null,
+  "gpuMemoryMb": null,
+  "phases": {
+    "idleOverview": {
+      "requestedDurationMs": 5000,
+      "measuredDurationMs": 5017,
+      "summary": {
+        "sampleCount": 1133,
+        "elapsedSeconds": 5,
+        "fps": 226.6,
+        "frameMsAvg": 4.54,
+        "frameMsP95": 8.3,
+        "cpuFrameMsAvg": 3.74,
+        "cpuFrameMsP95": 6.3,
+        "renderMsAvg": 3.49,
+        "renderMsP95": 5.9,
+        "drawCalls": 1180,
+        "triangles": 763140,
+        "points": 260,
+        "geometries": 490,
+        "textures": 28,
+        "jsHeapMb": 33.41,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 5,
+        "heapTrendMb": {
+          "first": 19.87,
+          "last": 22.75,
+          "min": 19.87,
+          "max": 25.33,
+          "delta": 2.88
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 2144.5,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "snapshot": {
+        "mode": "playing",
+        "player": {
+          "x": 0,
+          "y": 2.17,
+          "z": 35,
+          "yaw": 0,
+          "speed": 0,
+          "stamina": 100,
+          "exhausted": false,
+          "grounded": true,
+          "verticalVelocity": 0,
+          "wading": false
+        },
+        "render": {
+          "calls": 1180,
+          "triangles": 763140,
+          "geometries": 490,
+          "textures": 28
+        },
+        "combat": {
+          "playerHp": 120,
+          "playerMaxHp": 120,
+          "phase": "idle",
+          "aliveEnemies": 3,
+          "projectiles": 0
+        },
+        "attributes": {
+          "maxHp": 120,
+          "maxStamina": 100,
+          "attack": 18,
+          "defense": 6,
+          "critChance": 0.14,
+          "critMultiplier": 1.65,
+          "moveSpeed": 4.3,
+          "attackSpeed": 1
+        },
+        "inventory": {
+          "usedSlots": 0,
+          "capacity": 12,
+          "open": false
+        },
+        "life": {
+          "depletedNodes": {},
+          "lanternOilUntil": 0,
+          "lanternActive": false,
+          "lanternRemainingMs": 0,
+          "restCount": 0,
+          "crafts": 0,
+          "totalGathered": 0
+        },
+        "worldTime": {
+          "day": 1,
+          "minuteOfDay": 1055.5066399998948,
+          "timeScale": 0.8,
+          "phase": "dusk",
+          "phaseLabel": "黄昏",
+          "clockLabel": "第 1 日 · 17:35 · 黄昏"
+        },
+        "environment": {
+          "phase": "dusk",
+          "sunIntensity": 3.5692978918356455,
+          "hemiIntensity": 1.4449368453202642,
+          "exposure": 1.0587072796562378,
+          "lampFactor": 0.5537704343359734,
+          "starIntensity": 0.003770434335973375,
+          "moteIntensity": 1.0012927203437623,
+          "fogDensity": 0.005815081737343893,
+          "sunDirection": {
+            "x": -0.4191381864374918,
+            "y": 0.2378454660937295,
+            "z": -0.8806463601718811
+          }
+        },
+        "npcs": [
+          {
+            "id": "keeper",
+            "name": "岑岚",
+            "role": "星岚守望者",
+            "x": 4.35,
+            "z": 31.85,
+            "activity": "rest",
+            "activityLabel": "在驿火旁添柴",
+            "phase": "dusk",
+            "moving": false,
+            "entityId": 13
+          },
+          {
+            "id": "artisan",
+            "name": "闻砚",
+            "role": "星岚工坊匠人",
+            "x": -2.6,
+            "z": 34.35,
+            "activity": "work",
+            "activityLabel": "在星岚工坊收拾工具",
+            "phase": "dusk",
+            "moving": false,
+            "entityId": 14
+          },
+          {
+            "id": "ranger",
+            "name": "云朔",
+            "role": "夜巡旅人",
+            "x": 5.184569545188334,
+            "z": 36.38397363263668,
+            "activity": "patrol",
+            "activityLabel": "沿广场东缘巡看",
+            "phase": "dusk",
+            "moving": false,
+            "entityId": 15
+          }
+        ],
+        "quests": {
+          "ember": {
+            "status": "not-started",
+            "step": ""
+          },
+          "highland": {
+            "status": "not-started",
+            "step": ""
+          },
+          "night": {
+            "status": "not-started",
+            "step": ""
+          }
+        },
+        "overlayTop": null,
+        "ui": {
+          "inventoryOpen": false,
+          "stationOpen": false,
+          "stationId": null,
+          "dialogueOpen": false,
+          "questLogOpen": false,
+          "gathering": null,
+          "gatherProgress": 0,
+          "resting": false,
+          "restProgress": 0,
+          "craftingRecipeId": null,
+          "craftingProgress": 0,
+          "feedback": null
+        }
+      }
+    },
+    "exploration": {
+      "requestedDurationMs": 6000,
+      "measuredDurationMs": 6021,
+      "summary": {
+        "sampleCount": 1416,
+        "elapsedSeconds": 6.02,
+        "fps": 235.3,
+        "frameMsAvg": 4.17,
+        "frameMsP95": 4.3,
+        "cpuFrameMsAvg": 1.75,
+        "cpuFrameMsP95": 2.2,
+        "renderMsAvg": 1.54,
+        "renderMsP95": 1.9,
+        "drawCalls": 601,
+        "triangles": 421360,
+        "points": 260,
+        "geometries": 490,
+        "textures": 28,
+        "jsHeapMb": 33.13,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 7,
+        "heapTrendMb": {
+          "first": 33.41,
+          "last": 29.54,
+          "min": 22.39,
+          "max": 33.41,
+          "delta": -3.87
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 2144.5,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "snapshot": {
+        "mode": "playing",
+        "player": {
+          "x": 0,
+          "y": 1.643923914372714,
+          "z": 26.10426310862587,
+          "yaw": -3.141592653267149,
+          "speed": 1.1057380228651287e-9,
+          "stamina": 100,
+          "exhausted": false,
+          "grounded": true,
+          "verticalVelocity": 0,
+          "wading": false
+        },
+        "render": {
+          "calls": 601,
+          "triangles": 421360,
+          "geometries": 490,
+          "textures": 28
+        },
+        "combat": {
+          "playerHp": 120,
+          "playerMaxHp": 120,
+          "phase": "idle",
+          "aliveEnemies": 3,
+          "projectiles": 0
+        },
+        "attributes": {
+          "maxHp": 120,
+          "maxStamina": 100,
+          "attack": 18,
+          "defense": 6,
+          "critChance": 0.14,
+          "critMultiplier": 1.65,
+          "moveSpeed": 4.3,
+          "attackSpeed": 1
+        },
+        "inventory": {
+          "usedSlots": 0,
+          "capacity": 12,
+          "open": false
+        },
+        "life": {
+          "depletedNodes": {},
+          "lanternOilUntil": 0,
+          "lanternActive": false,
+          "lanternRemainingMs": 0,
+          "restCount": 0,
+          "crafts": 0,
+          "totalGathered": 0
+        },
+        "worldTime": {
+          "day": 1,
+          "minuteOfDay": 1060.3399999997887,
+          "timeScale": 0.8,
+          "phase": "dusk",
+          "phaseLabel": "黄昏",
+          "clockLabel": "第 1 日 · 17:40 · 黄昏"
+        },
+        "environment": {
+          "phase": "dusk",
+          "sunIntensity": 3.4958534380730546,
+          "hemiIntensity": 1.432824952945381,
+          "exposure": 1.055614881603076,
+          "lampFactor": 0.5627899286576951,
+          "starIntensity": 0.012789928657695047,
+          "moteIntensity": 1.0043851183969241,
+          "fogDensity": 0.00585115971463078,
+          "sunDirection": {
+            "x": -0.417076587735384,
+            "y": 0.23269146933845997,
+            "z": -0.882192559198462
+          }
+        },
+        "npcs": [
+          {
+            "id": "keeper",
+            "name": "岑岚",
+            "role": "星岚守望者",
+            "x": 4.35,
+            "z": 31.85,
+            "activity": "rest",
+            "activityLabel": "在驿火旁添柴",
+            "phase": "dusk",
+            "moving": false,
+            "entityId": 13
+          },
+          {
+            "id": "artisan",
+            "name": "闻砚",
+            "role": "星岚工坊匠人",
+            "x": -2.6,
+            "z": 34.35,
+            "activity": "work",
+            "activityLabel": "在星岚工坊收拾工具",
+            "phase": "dusk",
+            "moving": false,
+            "entityId": 14
+          },
+          {
+            "id": "ranger",
+            "name": "云朔",
+            "role": "夜巡旅人",
+            "x": 5.131318808779185,
+            "z": 36.647453857443885,
+            "activity": "patrol",
+            "activityLabel": "沿广场东缘巡看",
+            "phase": "dusk",
+            "moving": false,
+            "entityId": 15
+          }
+        ],
+        "quests": {
+          "ember": {
+            "status": "not-started",
+            "step": ""
+          },
+          "highland": {
+            "status": "not-started",
+            "step": ""
+          },
+          "night": {
+            "status": "not-started",
+            "step": ""
+          }
+        },
+        "overlayTop": null,
+        "ui": {
+          "inventoryOpen": false,
+          "stationOpen": false,
+          "stationId": null,
+          "dialogueOpen": false,
+          "questLogOpen": false,
+          "gathering": null,
+          "gatherProgress": 0,
+          "resting": false,
+          "restProgress": 0,
+          "craftingRecipeId": null,
+          "craftingProgress": 0,
+          "feedback": null
+        }
+      }
+    },
+    "combat": {
+      "requestedDurationMs": 7000,
+      "measuredDurationMs": 7010,
+      "summary": {
+        "sampleCount": 1547,
+        "elapsedSeconds": 7,
+        "fps": 220.9,
+        "frameMsAvg": 5.06,
+        "frameMsP95": 4.3,
+        "cpuFrameMsAvg": 1.64,
+        "cpuFrameMsP95": 2.1,
+        "renderMsAvg": 1.43,
+        "renderMsP95": 1.8,
+        "drawCalls": 540,
+        "triangles": 413818,
+        "points": 260,
+        "geometries": 498,
+        "textures": 29,
+        "jsHeapMb": 24.73,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 7,
+        "heapTrendMb": {
+          "first": 30.83,
+          "last": 27.85,
+          "min": 23.95,
+          "max": 32.49,
+          "delta": -2.98
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 2144.5,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "snapshot": {
+        "mode": "playing",
+        "player": {
+          "x": -13.32379830826638,
+          "y": -0.0349114415160557,
+          "z": 10.169221670216842,
+          "yaw": -0.31781605558182574,
+          "speed": 0.0000017646714246666654,
+          "stamina": 15.032499999999981,
+          "exhausted": true,
+          "grounded": true,
+          "verticalVelocity": 0,
+          "wading": false
+        },
+        "render": {
+          "calls": 540,
+          "triangles": 413818,
+          "geometries": 498,
+          "textures": 29
+        },
+        "combat": {
+          "playerHp": 113,
+          "playerMaxHp": 120,
+          "phase": "idle",
+          "aliveEnemies": 0,
+          "projectiles": 0
+        },
+        "attributes": {
+          "maxHp": 120,
+          "maxStamina": 100,
+          "attack": 18,
+          "defense": 6,
+          "critChance": 0.14,
+          "critMultiplier": 1.65,
+          "moveSpeed": 4.3,
+          "attackSpeed": 1
+        },
+        "inventory": {
+          "usedSlots": 0,
+          "capacity": 12,
+          "open": false
+        },
+        "life": {
+          "depletedNodes": {},
+          "lanternOilUntil": 0,
+          "lanternActive": false,
+          "lanternRemainingMs": 0,
+          "restCount": 0,
+          "crafts": 0,
+          "totalGathered": 0
+        },
+        "worldTime": {
+          "day": 1,
+          "minuteOfDay": 1065.8001599996708,
+          "timeScale": 0.8,
+          "phase": "dusk",
+          "phaseLabel": "黄昏",
+          "clockLabel": "第 1 日 · 17:45 · 黄昏"
+        },
+        "environment": {
+          "phase": "dusk",
+          "sunIntensity": 3.367694288739599,
+          "hemiIntensity": 1.411689935336004,
+          "exposure": 1.050218706894299,
+          "lampFactor": 0.5785287715582949,
+          "starIntensity": 0.02852877155829486,
+          "moteIntensity": 1.009781293105701,
+          "fogDensity": 0.005914115086233179,
+          "sunDirection": {
+            "x": -0.4134791379295326,
+            "y": 0.2236978448238315,
+            "z": -0.8848906465528505
+          }
+        },
+        "npcs": [
+          {
+            "id": "keeper",
+            "name": "岑岚",
+            "role": "星岚守望者",
+            "x": 4.35,
+            "z": 31.85,
+            "activity": "rest",
+            "activityLabel": "在驿火旁添柴",
+            "phase": "dusk",
+            "moving": false,
+            "entityId": 13
+          },
+          {
+            "id": "artisan",
+            "name": "闻砚",
+            "role": "星岚工坊匠人",
+            "x": -2.6,
+            "z": 34.35,
+            "activity": "work",
+            "activityLabel": "在星岚工坊收拾工具",
+            "phase": "dusk",
+            "moving": false,
+            "entityId": 14
+          },
+          {
+            "id": "ranger",
+            "name": "云朔",
+            "role": "夜巡旅人",
+            "x": 4.9048720138121595,
+            "z": 36.858016160656575,
+            "activity": "patrol",
+            "activityLabel": "沿广场东缘巡看",
+            "phase": "dusk",
+            "moving": false,
+            "entityId": 15
+          }
+        ],
+        "quests": {
+          "ember": {
+            "status": "not-started",
+            "step": ""
+          },
+          "highland": {
+            "status": "not-started",
+            "step": ""
+          },
+          "night": {
+            "status": "not-started",
+            "step": ""
+          }
+        },
+        "overlayTop": null,
+        "ui": {
+          "inventoryOpen": false,
+          "stationOpen": false,
+          "stationId": null,
+          "dialogueOpen": false,
+          "questLogOpen": false,
+          "gathering": null,
+          "gatherProgress": 0,
+          "resting": false,
+          "restProgress": 0,
+          "craftingRecipeId": null,
+          "craftingProgress": 0,
+          "feedback": null
+        }
+      }
+    },
+    "lifeSimulation": {
+      "requestedDurationMs": 12000,
+      "measuredDurationMs": 12020,
+      "summary": {
+        "sampleCount": 2694,
+        "elapsedSeconds": 12.01,
+        "fps": 224.3,
+        "frameMsAvg": 4.17,
+        "frameMsP95": 4.3,
+        "cpuFrameMsAvg": 2.09,
+        "cpuFrameMsP95": 2.5,
+        "renderMsAvg": 1.88,
+        "renderMsP95": 2.3,
+        "drawCalls": 657,
+        "triangles": 421148,
+        "points": 260,
+        "geometries": 526,
+        "textures": 29,
+        "jsHeapMb": 22.55,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 12,
+        "heapTrendMb": {
+          "first": 24.73,
+          "last": 27.37,
+          "min": 21.84,
+          "max": 33.15,
+          "delta": 2.64
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 2144.5,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "snapshot": {
+        "mode": "playing",
+        "player": {
+          "x": 6.8,
+          "y": 2.2334506775326215,
+          "z": 32.35,
+          "yaw": 0,
+          "speed": 0,
+          "stamina": 100,
+          "exhausted": false,
+          "grounded": true,
+          "verticalVelocity": 0,
+          "wading": false
+        },
+        "render": {
+          "calls": 657,
+          "triangles": 421148,
+          "geometries": 526,
+          "textures": 29
+        },
+        "combat": {
+          "playerHp": 120,
+          "playerMaxHp": 120,
+          "phase": "idle",
+          "aliveEnemies": 0,
+          "projectiles": 0
+        },
+        "attributes": {
+          "maxHp": 120,
+          "maxStamina": 100,
+          "attack": 18,
+          "defense": 6,
+          "critChance": 0.14,
+          "critMultiplier": 1.65,
+          "moveSpeed": 4.3,
+          "attackSpeed": 1
+        },
+        "inventory": {
+          "usedSlots": 2,
+          "capacity": 12,
+          "open": false
+        },
+        "life": {
+          "depletedNodes": {
+            "herb-1": 1798530285176
+          },
+          "lanternOilUntil": 0,
+          "lanternActive": false,
+          "lanternRemainingMs": 0,
+          "restCount": 1,
+          "crafts": 1,
+          "totalGathered": 2
+        },
+        "worldTime": {
+          "day": 1,
+          "minuteOfDay": 1193.7501599995019,
+          "timeScale": 0.8,
+          "phase": "night",
+          "phaseLabel": "夜晚",
+          "clockLabel": "第 1 日 · 19:53 · 夜晚"
+        },
+        "environment": {
+          "phase": "night",
+          "sunIntensity": 0.48661809274527995,
+          "hemiIntensity": 0.8515210208513561,
+          "exposure": 0.875760510425678,
+          "lampFactor": 0.964239489574322,
+          "starIntensity": 0.6711974478716098,
+          "moteIntensity": 0.9915210208513561,
+          "fogDensity": 0.008035113364466186,
+          "sunDirection": {
+            "x": 0.05828483536079626,
+            "y": 0.36762139682904205,
+            "z": 0.01716839465739739
+          }
+        },
+        "npcs": [
+          {
+            "id": "keeper",
+            "name": "岑岚",
+            "role": "星岚守望者",
+            "x": 7.822473863672907,
+            "z": 31.018562596021976,
+            "activity": "rest",
+            "activityLabel": "在廊下歇息",
+            "phase": "night",
+            "moving": false,
+            "entityId": 13
+          },
+          {
+            "id": "artisan",
+            "name": "闻砚",
+            "role": "星岚工坊匠人",
+            "x": 4.001613677796589,
+            "z": 30.960778692202844,
+            "activity": "rest",
+            "activityLabel": "在廊下歇息",
+            "phase": "night",
+            "moving": true,
+            "entityId": 14
+          },
+          {
+            "id": "ranger",
+            "name": "云朔",
+            "role": "夜巡旅人",
+            "x": 2.1586491018202443,
+            "z": 27.933099078675276,
+            "activity": "patrolNight",
+            "activityLabel": "沿星道夜巡",
+            "phase": "night",
+            "moving": true,
+            "entityId": 15
+          }
+        ],
+        "quests": {
+          "ember": {
+            "status": "not-started",
+            "step": ""
+          },
+          "highland": {
+            "status": "not-started",
+            "step": ""
+          },
+          "night": {
+            "status": "not-started",
+            "step": ""
+          }
+        },
+        "overlayTop": null,
+        "ui": {
+          "inventoryOpen": false,
+          "stationOpen": false,
+          "stationId": null,
+          "dialogueOpen": false,
+          "questLogOpen": false,
+          "gathering": null,
+          "gatherProgress": 0,
+          "resting": false,
+          "restProgress": 0,
+          "craftingRecipeId": null,
+          "craftingProgress": 0,
+          "feedback": null
+        }
+      }
+    },
+    "worldSimulation": {
+      "requestedDurationMs": 11000,
+      "measuredDurationMs": 11019,
+      "summary": {
+        "sampleCount": 2530,
+        "elapsedSeconds": 11.01,
+        "fps": 229.7,
+        "frameMsAvg": 4.17,
+        "frameMsP95": 4.3,
+        "cpuFrameMsAvg": 1.44,
+        "cpuFrameMsP95": 1.7,
+        "renderMsAvg": 1.23,
+        "renderMsP95": 1.5,
+        "drawCalls": 400,
+        "triangles": 404228,
+        "points": 260,
+        "geometries": 528,
+        "textures": 29,
+        "jsHeapMb": 24.11,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 11,
+        "heapTrendMb": {
+          "first": 22.55,
+          "last": 33.36,
+          "min": 22.55,
+          "max": 33.38,
+          "delta": 10.81
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 2144.5,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "snapshot": {
+        "mode": "playing",
+        "player": {
+          "x": -40.90128329300243,
+          "y": 1.16,
+          "z": -19.2733915713014,
+          "yaw": 0,
+          "speed": 6.059252571266325e-36,
+          "stamina": 100,
+          "exhausted": false,
+          "grounded": true,
+          "verticalVelocity": 0,
+          "wading": false
+        },
+        "render": {
+          "calls": 400,
+          "triangles": 404228,
+          "geometries": 528,
+          "textures": 29
+        },
+        "combat": {
+          "playerHp": 120,
+          "playerMaxHp": 120,
+          "phase": "idle",
+          "aliveEnemies": 0,
+          "projectiles": 0
+        },
+        "attributes": {
+          "maxHp": 120,
+          "maxStamina": 100,
+          "attack": 18,
+          "defense": 6,
+          "critChance": 0.14,
+          "critMultiplier": 1.65,
+          "moveSpeed": 4.3,
+          "attackSpeed": 1
+        },
+        "inventory": {
+          "usedSlots": 2,
+          "capacity": 12,
+          "open": false
+        },
+        "life": {
+          "depletedNodes": {
+            "herb-1": 1798530285176
+          },
+          "lanternOilUntil": 0,
+          "lanternActive": false,
+          "lanternRemainingMs": 0,
+          "restCount": 1,
+          "crafts": 1,
+          "totalGathered": 2
+        },
+        "worldTime": {
+          "day": 1,
+          "minuteOfDay": 1267.3600799998417,
+          "timeScale": 0.8,
+          "phase": "night",
+          "phaseLabel": "夜晚",
+          "clockLabel": "第 1 日 · 21:07 · 夜晚"
+        },
+        "environment": {
+          "phase": "night",
+          "sunIntensity": 0.34,
+          "hemiIntensity": 0.78,
+          "exposure": 0.84,
+          "lampFactor": 1,
+          "starIntensity": 0.85,
+          "moteIntensity": 0.92,
+          "fogDensity": 0.0085,
+          "sunDirection": {
+            "x": 0.28,
+            "y": 0.55,
+            "z": 0.55
+          }
+        },
+        "npcs": [
+          {
+            "id": "keeper",
+            "name": "岑岚",
+            "role": "星岚守望者",
+            "x": 7.9,
+            "z": 31,
+            "activity": "rest",
+            "activityLabel": "在廊下歇息",
+            "phase": "night",
+            "moving": false,
+            "entityId": 13
+          },
+          {
+            "id": "artisan",
+            "name": "闻砚",
+            "role": "星岚工坊匠人",
+            "x": 8.6,
+            "z": 28.6,
+            "activity": "rest",
+            "activityLabel": "在廊下歇息",
+            "phase": "night",
+            "moving": false,
+            "entityId": 14
+          },
+          {
+            "id": "ranger",
+            "name": "云朔",
+            "role": "夜巡旅人",
+            "x": 3.336423670748682,
+            "z": 22.153644938769787,
+            "activity": "patrolNight",
+            "activityLabel": "沿星道夜巡",
+            "phase": "night",
+            "moving": false,
+            "entityId": 15
+          }
+        ],
+        "quests": {
+          "ember": {
+            "status": "not-started",
+            "step": ""
+          },
+          "highland": {
+            "status": "not-started",
+            "step": ""
+          },
+          "night": {
+            "status": "not-started",
+            "step": ""
+          }
+        },
+        "overlayTop": null,
+        "ui": {
+          "inventoryOpen": false,
+          "stationOpen": false,
+          "stationId": null,
+          "dialogueOpen": false,
+          "questLogOpen": false,
+          "gathering": null,
+          "gatherProgress": 0,
+          "resting": false,
+          "restProgress": 0,
+          "craftingRecipeId": null,
+          "craftingProgress": 0,
+          "feedback": null
+        }
+      }
+    },
+    "longRun": {
+      "requestedDurationMs": 30000,
+      "measuredDurationMs": 30015,
+      "summary": {
+        "sampleCount": 7202,
+        "elapsedSeconds": 30,
+        "fps": 240,
+        "frameMsAvg": 4.17,
+        "frameMsP95": 4.3,
+        "cpuFrameMsAvg": 2.12,
+        "cpuFrameMsP95": 2.5,
+        "renderMsAvg": 1.89,
+        "renderMsP95": 2.2,
+        "drawCalls": 611,
+        "triangles": 417330,
+        "points": 260,
+        "geometries": 528,
+        "textures": 29,
+        "jsHeapMb": 22.44,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 30,
+        "heapTrendMb": {
+          "first": 24.11,
+          "last": 29.31,
+          "min": 19.93,
+          "max": 31.35,
+          "delta": 5.2
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 2144.5,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "snapshot": {
+        "mode": "playing",
+        "player": {
+          "x": -16.188745892793293,
+          "y": 0.9210550926515264,
+          "z": 25.42205096403687,
+          "yaw": -0.000006928988037795057,
+          "speed": 1.0108135500075608,
+          "stamina": 12.461249999998852,
+          "exhausted": false,
+          "grounded": true,
+          "verticalVelocity": 0,
+          "wading": false
+        },
+        "render": {
+          "calls": 611,
+          "triangles": 417330,
+          "geometries": 528,
+          "textures": 29
+        },
+        "combat": {
+          "playerHp": 71,
+          "playerMaxHp": 120,
+          "phase": "idle",
+          "aliveEnemies": 1,
+          "projectiles": 0
+        },
+        "attributes": {
+          "maxHp": 120,
+          "maxStamina": 100,
+          "attack": 18,
+          "defense": 6,
+          "critChance": 0.14,
+          "critMultiplier": 1.65,
+          "moveSpeed": 4.3,
+          "attackSpeed": 1
+        },
+        "inventory": {
+          "usedSlots": 2,
+          "capacity": 12,
+          "open": false
+        },
+        "life": {
+          "depletedNodes": {
+            "herb-1": 1798530285176
+          },
+          "lanternOilUntil": 0,
+          "lanternActive": false,
+          "lanternRemainingMs": 0,
+          "restCount": 1,
+          "crafts": 1,
+          "totalGathered": 2
+        },
+        "worldTime": {
+          "day": 1,
+          "minuteOfDay": 570.1680000000061,
+          "timeScale": 10,
+          "phase": "day",
+          "phaseLabel": "白昼",
+          "clockLabel": "第 1 日 · 09:30 · 白昼"
+        },
+        "environment": {
+          "phase": "day",
+          "sunIntensity": 3.2607893233815526,
+          "hemiIntensity": 1.5537762631835434,
+          "exposure": 1.0005394661690776,
+          "lampFactor": 0,
+          "starIntensity": 0,
+          "moteIntensity": 0.5473026691546119,
+          "fogDensity": 0.004183816014927671,
+          "sunDirection": {
+            "x": 0.43435548109674893,
+            "y": 0.7118682557197077,
+            "z": -0.5397501427875252
+          }
+        },
+        "npcs": [
+          {
+            "id": "keeper",
+            "name": "岑岚",
+            "role": "星岚守望者",
+            "x": -1.7258268023080214,
+            "z": 37.59999737022185,
+            "activity": "patrol",
+            "activityLabel": "巡视星岚广场",
+            "phase": "day",
+            "moving": false,
+            "entityId": 13
+          },
+          {
+            "id": "artisan",
+            "name": "闻砚",
+            "role": "星岚工坊匠人",
+            "x": -2.5312530260834074,
+            "z": 34.31470579464104,
+            "activity": "work",
+            "activityLabel": "在星岚工坊忙碌",
+            "phase": "day",
+            "moving": false,
+            "entityId": 14
+          },
+          {
+            "id": "ranger",
+            "name": "云朔",
+            "role": "夜巡旅人",
+            "x": 16.230157683394186,
+            "z": 32.42460761163933,
+            "activity": "rest",
+            "activityLabel": "在亭畔补眠",
+            "phase": "day",
+            "moving": false,
+            "entityId": 15
+          }
+        ],
+        "quests": {
+          "ember": {
+            "status": "not-started",
+            "step": ""
+          },
+          "highland": {
+            "status": "not-started",
+            "step": ""
+          },
+          "night": {
+            "status": "not-started",
+            "step": ""
+          }
+        },
+        "overlayTop": null,
+        "ui": {
+          "inventoryOpen": false,
+          "stationOpen": false,
+          "stationId": null,
+          "dialogueOpen": false,
+          "questLogOpen": false,
+          "gathering": null,
+          "gatherProgress": 0,
+          "resting": false,
+          "restProgress": 0,
+          "craftingRecipeId": null,
+          "craftingProgress": 0,
+          "feedback": null
+        }
+      }
+    }
+  },
+  "longRunTimeline": [
+    {
+      "atSeconds": 2.1,
+      "heapMb": 31.27,
+      "fps": 240.5,
+      "frameMsAvg": 4.17,
+      "frameMsP95": 4.3,
+      "drawCalls": 604,
+      "triangles": 417574,
+      "worldMinute": 291,
+      "phase": "night",
+      "npcsMoving": 0
+    },
+    {
+      "atSeconds": 4.1,
+      "heapMb": 20.1,
+      "fps": 240.2,
+      "frameMsAvg": 4.17,
+      "frameMsP95": 4.3,
+      "drawCalls": 593,
+      "triangles": 416670,
+      "worldMinute": 311,
+      "phase": "dawn",
+      "npcsMoving": 3
+    },
+    {
+      "atSeconds": 6.2,
+      "heapMb": 32.46,
+      "fps": 240.2,
+      "frameMsAvg": 4.17,
+      "frameMsP95": 4.3,
+      "drawCalls": 595,
+      "triangles": 414244,
+      "worldMinute": 333,
+      "phase": "dawn",
+      "npcsMoving": 3
+    },
+    {
+      "atSeconds": 8.3,
+      "heapMb": 21.96,
+      "fps": 240.1,
+      "frameMsAvg": 4.17,
+      "frameMsP95": 4.3,
+      "drawCalls": 552,
+      "triangles": 411478,
+      "worldMinute": 354,
+      "phase": "dawn",
+      "npcsMoving": 3
+    },
+    {
+      "atSeconds": 10.4,
+      "heapMb": 33.13,
+      "fps": 240.1,
+      "frameMsAvg": 4.17,
+      "frameMsP95": 4.3,
+      "drawCalls": 565,
+      "triangles": 410916,
+      "worldMinute": 374,
+      "phase": "dawn",
+      "npcsMoving": 3
+    },
+    {
+      "atSeconds": 12.4,
+      "heapMb": 21.34,
+      "fps": 240.1,
+      "frameMsAvg": 4.17,
+      "frameMsP95": 4.3,
+      "drawCalls": 630,
+      "triangles": 421462,
+      "worldMinute": 394,
+      "phase": "dawn",
+      "npcsMoving": 2
+    },
+    {
+      "atSeconds": 14.4,
+      "heapMb": 32.43,
+      "fps": 240.1,
+      "frameMsAvg": 4.17,
+      "frameMsP95": 4.3,
+      "drawCalls": 630,
+      "triangles": 421240,
+      "worldMinute": 414,
+      "phase": "dawn",
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 16.5,
+      "heapMb": 20.12,
+      "fps": 240.1,
+      "frameMsAvg": 4.17,
+      "frameMsP95": 4.3,
+      "drawCalls": 629,
+      "triangles": 421436,
+      "worldMinute": 435,
+      "phase": "day",
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 18.6,
+      "heapMb": 25.47,
+      "fps": 240.1,
+      "frameMsAvg": 4.17,
+      "frameMsP95": 4.3,
+      "drawCalls": 634,
+      "triangles": 421834,
+      "worldMinute": 456,
+      "phase": "day",
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 20.6,
+      "heapMb": 24.17,
+      "fps": 240,
+      "frameMsAvg": 4.17,
+      "frameMsP95": 4.3,
+      "drawCalls": 627,
+      "triangles": 421544,
+      "worldMinute": 476,
+      "phase": "day",
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 22.7,
+      "heapMb": 21.7,
+      "fps": 240,
+      "frameMsAvg": 4.17,
+      "frameMsP95": 4.3,
+      "drawCalls": 618,
+      "triangles": 420718,
+      "worldMinute": 497,
+      "phase": "day",
+      "npcsMoving": 1
+    },
+    {
+      "atSeconds": 24.7,
+      "heapMb": 23.76,
+      "fps": 240,
+      "frameMsAvg": 4.17,
+      "frameMsP95": 4.3,
+      "drawCalls": 615,
+      "triangles": 418012,
+      "worldMinute": 517,
+      "phase": "day",
+      "npcsMoving": 0
+    },
+    {
+      "atSeconds": 26.8,
+      "heapMb": 26.39,
+      "fps": 240,
+      "frameMsAvg": 4.17,
+      "frameMsP95": 4.3,
+      "drawCalls": 610,
+      "triangles": 417146,
+      "worldMinute": 538,
+      "phase": "day",
+      "npcsMoving": 0
+    },
+    {
+      "atSeconds": 28.9,
+      "heapMb": 28.64,
+      "fps": 240,
+      "frameMsAvg": 4.17,
+      "frameMsP95": 4.3,
+      "drawCalls": 611,
+      "triangles": 417702,
+      "worldMinute": 559,
+      "phase": "day",
+      "npcsMoving": 0
+    }
+  ],
+  "consoleErrors": [],
+  "evidence": [
+    "docs/evidence/phase03c-perf-1080p.png",
+    "docs/evidence/phase03c-headed-explore.png",
+    "docs/evidence/phase03c-headed-combat.png",
+    "docs/evidence/phase03c-headed-life.png",
+    "docs/evidence/phase03c-headed-dialogue.png",
+    "docs/evidence/phase03c-headed-questlog.png"
+  ]
+}

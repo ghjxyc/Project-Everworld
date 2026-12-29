@@ -16,6 +16,46 @@ export interface HudData {
   inventoryUsed: number;
   inventoryCapacity: number;
   lanternRemainingMs: number;
+  worldClockLabel: string;
+  worldPhase: string;
+  questTracker: QuestTrackerView | null;
+  questLogCount: number;
+}
+
+export interface QuestTrackerView {
+  questId: string;
+  title: string;
+  step: string;
+  statusLabel: string;
+  progressText: string;
+}
+
+export interface DialogueChoiceView {
+  label: string;
+}
+
+export interface DialogueView {
+  npcId: string;
+  speakerName: string;
+  speakerRole: string;
+  text: string;
+  lineIndex: number;
+  lineCount: number;
+  isLastLine: boolean;
+  showChoices: boolean;
+  choices: DialogueChoiceView[];
+}
+
+export interface QuestLogEntryView {
+  id: string;
+  title: string;
+  giver: string;
+  status: 'not-started' | 'active' | 'completed';
+  statusLabel: string;
+  stepLabel: string;
+  objective: string;
+  reward: string;
+  progressText: string;
 }
 
 export interface InventorySlotView {
@@ -132,6 +172,11 @@ export interface UIHooks {
   onInventoryClose(): void;
   onRecipeCraft(recipeId: string): void;
   onStationClose(): void;
+  onToggleQuestLog(): void;
+  onQuestLogClose(): void;
+  onDialogueAdvance(): void;
+  onDialogueChoice(index: number): void;
+  onDialogueClose(): void;
 }
 
 export interface UISystem {
@@ -172,6 +217,12 @@ export interface UISystem {
   hideStation(): void;
   isStationOpen(): boolean;
   playRestFlash(): void;
+  updateQuestTracker(view: QuestTrackerView | null): void;
+  showDialogue(view: DialogueView): void;
+  updateDialogue(view: DialogueView): void;
+  hideDialogue(): void;
+  showQuestLog(entries: QuestLogEntryView[]): void;
+  hideQuestLog(): void;
 }
 
 const ICON_SVGS: Record<ItemIconId, string> = {
@@ -230,6 +281,8 @@ export function createUI(): UISystem {
   const introDots = requireElement<HTMLDivElement>('intro-dots');
 
   const objectiveTitle = requireElement<HTMLDivElement>('objective-title');
+  const worldClockLabel = requireElement<HTMLSpanElement>('world-clock-label');
+  const worldClock = requireElement<HTMLDivElement>('world-clock');
   const objectiveDetail = requireElement<HTMLDivElement>('objective-detail');
   const objectivePips = Array.from(document.querySelectorAll<HTMLElement>('.pip'));
   const staminaFill = requireElement<HTMLDivElement>('stamina-fill');
@@ -290,6 +343,21 @@ export function createUI(): UISystem {
   const stationRecipes = requireElement<HTMLDivElement>('station-recipes');
   const stationFeedback = requireElement<HTMLDivElement>('station-feedback');
   const btnStationClose = requireElement<HTMLButtonElement>('btn-station-close');
+  const btnHudQuestLog = requireElement<HTMLButtonElement>('btn-hud-quest-log');
+  const questTrackerElement = requireElement<HTMLDivElement>('quest-tracker');
+  const questTrackerStatus = requireElement<HTMLSpanElement>('quest-tracker-status');
+  const questTrackerTitle = requireElement<HTMLDivElement>('quest-tracker-title');
+  const questTrackerStep = requireElement<HTMLDivElement>('quest-tracker-step');
+  const dialogueScreen = requireElement<HTMLElement>('dialogue-screen');
+  const dialogueCard = requireElement<HTMLDivElement>('dialogue-card');
+  const dialogueSpeakerName = requireElement<HTMLSpanElement>('dialogue-speaker-name');
+  const dialogueSpeakerRole = requireElement<HTMLSpanElement>('dialogue-speaker-role');
+  const dialogueText = requireElement<HTMLParagraphElement>('dialogue-text');
+  const dialogueChoices = requireElement<HTMLDivElement>('dialogue-choices');
+  const dialogueHintText = requireElement<HTMLSpanElement>('dialogue-hint-text');
+  const questLogScreen = requireElement<HTMLElement>('quest-log-screen');
+  const questLogList = requireElement<HTMLDivElement>('quest-log-list');
+  const btnQuestLogClose = requireElement<HTMLButtonElement>('btn-quest-log-close');
   const restFlash = requireElement<HTMLDivElement>('rest-flash');
 
   let hooks: UIHooks | null = null;
@@ -545,6 +613,79 @@ export function createUI(): UISystem {
     stationFeedback.textContent = view.feedback?.text ?? '';
   }
 
+  function renderDialogueView(view: DialogueView): void {
+    dialogueScreen.dataset.npcId = view.npcId;
+    dialogueSpeakerName.textContent = view.speakerName;
+    dialogueSpeakerRole.textContent = view.speakerRole;
+    dialogueText.textContent = view.text;
+    dialogueChoices.replaceChildren();
+    dialogueCard.classList.toggle('has-choices', view.showChoices);
+    dialogueChoices.classList.toggle('hidden', !view.showChoices);
+    if (view.showChoices) {
+      view.choices.forEach((choice, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'dialogue-choice';
+        button.dataset.choiceIndex = String(index);
+        button.textContent = choice.label;
+        button.addEventListener('click', (event) => {
+          event.stopPropagation();
+          hooks?.onDialogueChoice(index);
+        });
+        dialogueChoices.append(button);
+      });
+      dialogueHintText.textContent = '请选择回应 · Esc 离开';
+    } else {
+      dialogueHintText.textContent = view.isLastLine ? 'E / 空格 / 点击 继续' : `E / 空格 / 点击 继续（${view.lineIndex + 1} / ${view.lineCount}）`;
+    }
+  }
+
+  function renderQuestLog(entries: QuestLogEntryView[]): void {
+    questLogList.replaceChildren();
+    const active = entries.filter((entry) => entry.status === 'active').length;
+    const completed = entries.filter((entry) => entry.status === 'completed').length;
+    const summary = document.createElement('div');
+    summary.className = 'quest-log-summary';
+    summary.textContent = `进行中 ${active} · 已完成 ${completed} · 未接取 ${entries.length - active - completed}`;
+    questLogList.append(summary);
+    if (entries.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'quest-log-empty';
+      empty.textContent = '札记还是空白。去星岚驿与人们说说话吧。';
+      questLogList.append(empty);
+      return;
+    }
+    for (const entry of entries) {
+      const card = document.createElement('article');
+      card.className = `quest-log-entry ${entry.status}`;
+      card.dataset.questId = entry.id;
+      card.dataset.status = entry.status;
+      const head = document.createElement('div');
+      head.className = 'quest-log-entry-head';
+      const title = document.createElement('strong');
+      title.textContent = entry.title;
+      const status = document.createElement('span');
+      status.className = 'quest-log-status';
+      status.textContent = entry.statusLabel;
+      head.append(title, status);
+      const giver = document.createElement('div');
+      giver.className = 'quest-log-giver';
+      giver.textContent = `委托人 · ${entry.giver}`;
+      const objective = document.createElement('p');
+      objective.className = 'quest-log-objective';
+      objective.textContent = entry.objective;
+      const step = document.createElement('div');
+      step.className = 'quest-log-step';
+      step.textContent = entry.stepLabel;
+      const reward = document.createElement('div');
+      reward.className = 'quest-log-reward';
+      reward.textContent = `奖励 · ${entry.reward}`;
+      card.append(head, giver, objective, step, reward);
+      if (entry.status === 'not-started') card.classList.add('undiscovered');
+      questLogList.append(card);
+    }
+  }
+
   const system: UISystem = {
     bind(nextHooks) {
       hooks = nextHooks;
@@ -593,6 +734,13 @@ export function createUI(): UISystem {
         if (!target || target.disabled) return;
         const recipeId = target.dataset.recipeId;
         if (recipeId) hooks?.onRecipeCraft(recipeId);
+      });
+      btnHudQuestLog.addEventListener('click', () => hooks?.onToggleQuestLog());
+      btnQuestLogClose.addEventListener('click', () => hooks?.onQuestLogClose());
+      dialogueCard.addEventListener('click', (event) => {
+        const target = event.target instanceof Element ? event.target.closest('.dialogue-choice') : null;
+        if (target) return;
+        hooks?.onDialogueAdvance();
       });
 
       window.addEventListener('keydown', (event) => {
@@ -686,6 +834,8 @@ export function createUI(): UISystem {
     updateHUD(data) {
       objectiveTitle.textContent = data.objectiveTitle;
       objectiveDetail.textContent = data.objectiveDetail;
+      worldClockLabel.textContent = data.worldClockLabel;
+      worldClock.dataset.phase = data.worldPhase;
       for (const pip of objectivePips) {
         const beaconId = pip.dataset.beacon;
         if (beaconId === 'gate') {
@@ -706,6 +856,17 @@ export function createUI(): UISystem {
       hpFill.classList.toggle('low', hpPercent <= 30);
       hpLabel.textContent = `生命 ${Math.max(0, Math.round(data.hp))} / ${Math.round(data.maxHp)}`;
       btnHudInventory.textContent = `行囊 ${data.inventoryUsed} / ${data.inventoryCapacity} · B`;
+      btnHudQuestLog.textContent = `札记 ${data.questLogCount} · L`;
+      if (data.questTracker) {
+        questTrackerElement.classList.remove('hidden');
+        questTrackerElement.dataset.questId = data.questTracker.questId;
+        questTrackerTitle.textContent = data.questTracker.title;
+        questTrackerStep.textContent = data.questTracker.step;
+        questTrackerStatus.textContent = data.questTracker.statusLabel;
+      } else {
+        questTrackerElement.classList.add('hidden');
+        questTrackerElement.dataset.questId = '';
+      }
       if (data.lanternRemainingMs > 0) {
         hudLampStatus.classList.remove('hidden');
         hudLampStatus.textContent = `✦ 提灯强化 ${formatDuration(Math.ceil(data.lanternRemainingMs / 1000))}`;
@@ -892,6 +1053,44 @@ export function createUI(): UISystem {
         restFlash.classList.remove('active');
         restFlashTimer = null;
       }, 1250);
+    },
+
+    updateQuestTracker(view) {
+      if (!view) {
+        questTrackerElement.classList.add('hidden');
+        questTrackerElement.dataset.questId = '';
+        return;
+      }
+      questTrackerElement.classList.remove('hidden');
+      questTrackerElement.dataset.questId = view.questId;
+      questTrackerTitle.textContent = view.title;
+      questTrackerStep.textContent = view.step;
+      questTrackerStatus.textContent = view.statusLabel;
+      questTrackerElement.title = view.progressText;
+    },
+
+    showDialogue(view) {
+      dialogueScreen.classList.remove('hidden');
+      renderDialogueView(view);
+    },
+
+    updateDialogue(view) {
+      renderDialogueView(view);
+    },
+
+    hideDialogue() {
+      dialogueScreen.classList.add('hidden');
+      dialogueScreen.dataset.npcId = '';
+      dialogueChoices.replaceChildren();
+    },
+
+    showQuestLog(entries) {
+      questLogScreen.classList.remove('hidden');
+      renderQuestLog(entries);
+    },
+
+    hideQuestLog() {
+      questLogScreen.classList.add('hidden');
     },
   };
 

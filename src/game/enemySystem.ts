@@ -93,6 +93,7 @@ export interface EnemySystem {
   restoreDefeated(ids: readonly string[]): void;
   resetAll(): void;
   getAliveCount(): number;
+  isCampCleared(): boolean;
   getEcsEntityCount(): number;
   getProjectileCount(): number;
 }
@@ -1307,6 +1308,9 @@ export function createEnemySystem(
     },
     resetAll,
     getAliveCount,
+    isCampCleared() {
+      return campClearedNotified || getAliveCount() === 0;
+    },
     getEcsEntityCount() {
       return ecs.getEntityCount();
     },

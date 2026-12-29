@@ -123,3 +123,12 @@ Phase 01 **环境审计与本地工程初始化已完成并验证**；远程 Git
 - **性能变化与优化**：首轮探针起始视角 Draw Calls 1318（7 节点 + 2 站点独立 primitive）→ `bakeStaticGroup` 静态合并后同视角 1046；有头 5 阶段 217–240 fps、calls 394–632、三角面 40.3–42.3 万；`sceneLoadMs` 由 03-A 的 1825 ms 升至 2645.7 ms（+约 821 ms），已列 03-D 优化。
 - **验证覆盖**：无头 Edge 1440×900 冒烟扩展到 173 项（71 单测 / 8 文件），覆盖背包/采集/制作/使用/休息/存档 v3 迁移/满包/快速连点/异常存档/战斗冲突；历史 03-A 性能与截图证据未覆盖。
 - **网络/远程**：GitHub 远程访问可能偶发 TCP443 波动，使用本地 git CLI 重试并核验 push 成功；Actions 网页 HTML 读取可能延迟，阶段收尾以最终核验记录为准。
+
+## 11. Phase 03-C 更新（2026-12-29）
+
+- **工具链与依赖**：Node v22.23.2、npm 10.9.8、three 0.188.0、vite 8.4.6、typescript 6.0.3、eslint 10.17.0、vitest 5.1.2、Playwright Core 1.66.1 均保持不变；本阶段未新增任何运行时或开发依赖；`package.json` / `package-lock.json` 版本升至 `0.5.0`；新增脚本 `smoke`（Phase 03-C E2E）、`regression`（历史回归）、`perf`（Phase 03-C 有头采样），并保留 `smoke:phase03b` / `perf:phase03b` 供追溯。
+- **有头采样能力复验**：`npm run perf` 以可见 Edge 159 窗口（1920×1080、dpr 1，GPU `ANGLE (NVIDIA GeForce RTX 5060 Laptop GPU)` D3D11，WebGL 2.0）完成 6 阶段采样（约 81 s；新增 11 s `worldSimulation`，`longRun` 延长到 30 s 并以 10× 时钟从 04:30 跨到 ~08:30 覆盖 night→dawn→day），输出 `docs/evidence/phase03c-perf-headed.json` 与 6 张 1080p 截图；`consoleErrors=[]`。
+- **GPU/内存能力复核**：`EXT_disjoint_timer_query_webgl2` 仍未暴露（`gpuTimerSupported=false`、`gpuFrameMs=null`）；WebGL 显存不可靠查询（`gpuMemoryMb=null`）；`performance.memory` 可用（JS Heap 上限 4192 MB），30 s 长跑时间线 14 点 20.1–33.13 MB 锯齿波动、无单调增长。
+- **性能变化**：`sceneLoadMs` 由 03-B 的 2645.7 ms 回落至 **2144.5 ms**（`wallTimeToPlayingMs=4721 ms` 含页面加载/点击/跳过序章）；帧率 221–240 fps、frame p95 4.3 ms（`idleOverview` 首测 8.3 ms）；`idleOverview` Draw Calls 由 394 升至 **1180**、三角面 402,614→763,140（新增 NPC/夜间灯柱/石灯/亭灯与默认视角），其余阶段 calls 400–657、三角面 40.4–42.1 万；Draw Calls 上升已列 03-D 优化项。
+- **验证覆盖**：无头 Edge 1440×900 专用 E2E `browser-phase03c-e2e.mjs` 73/73、历史回归 `browser-phase03c-regression.mjs` 173/173；Vitest 14 文件 142 项（+71）；全部产出阶段独立前缀 `phase03c-*`，旧 `phase03b-*` 证据 git 校验零修改。
+- **网络/远程**：GitHub 远程访问仍可能偶发 TCP443 超时/重置，本地 git 重试并核验 push；Actions 通过 `api.github.com/repos/ghjxyc/Project-Everworld/actions/runs` 核验，最终合并与 run 记录见 `TEST_REPORT.md` §7。

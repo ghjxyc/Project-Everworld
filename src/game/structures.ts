@@ -81,7 +81,7 @@ function createPagodaRoof(width: number, depth: number, height: number): THREE.G
   return group;
 }
 
-function createStoneLantern(): THREE.Group {
+function createStoneLantern(lightSink?: THREE.PointLight[]): THREE.Group {
   const group = new THREE.Group();
   addMesh(group, new THREE.CylinderGeometry(0.1, 0.16, 2.05, 6), darkWoodMaterial, 0, 1.025, 0);
   addMesh(group, new THREE.CylinderGeometry(0.28, 0.3, 0.12, 8), darkStoneMaterial, 0, 0.06, 0);
@@ -97,6 +97,16 @@ function createStoneLantern(): THREE.Group {
 
   addMesh(group, new THREE.ConeGeometry(0.34, 0.22, 6), roofMaterial, 0, 2.53, 0);
   addMesh(group, new THREE.SphereGeometry(0.055, 8, 6), goldMaterial, 0, 2.68, 0);
+
+  if (lightSink) {
+    // Only a couple of stone lanterns receive real point lights; the rest rely
+    // on emissive material + bloom so the night scene stays within budget.
+    const light = new THREE.PointLight(0xffb96e, 0, 9.5, 2);
+    light.position.set(0, 2.25, 0);
+    light.castShadow = false;
+    group.add(light);
+    lightSink.push(light);
+  }
   return group;
 }
 
@@ -490,7 +500,7 @@ function createGateVisual(
   };
 }
 
-function createPavilion(scene: THREE.Scene, colliders: Collider[]): void {
+function createPavilion(scene: THREE.Scene, colliders: Collider[]): THREE.PointLight {
   const root = new THREE.Group();
   root.position.set(PAVILION.x, terrainHeightAt(PAVILION.x, PAVILION.z), PAVILION.z);
   scene.add(root);
@@ -550,6 +560,7 @@ function createPavilion(scene: THREE.Scene, colliders: Collider[]): void {
   const warmLight = new THREE.PointLight(0xffb96e, 12, 11, 2);
   warmLight.position.set(0, 2.8, 0.3);
   root.add(warmLight);
+  return warmLight;
 }
 
 function createBridge(scene: THREE.Scene): void {
@@ -715,7 +726,7 @@ export interface StructuresSystem {
   getDebugState(): StructureDebugState;
   getBeaconPosition(id: string): THREE.Vector3;
   getGatePosition(): THREE.Vector3;
-  update(time: number, dt: number): void;
+  update(time: number, dt: number, nightFactor?: number): void;
 }
 
 export function createStructures(scene: THREE.Scene, colliders: Collider[]): StructuresSystem {
@@ -723,9 +734,14 @@ export function createStructures(scene: THREE.Scene, colliders: Collider[]): Str
   const runeTexture = createRuneTexture();
   const gateRuneBase = new THREE.Color('#94ead9');
   const gateRejectColor = new THREE.Color('#ff8f70');
+  const beaconColorScratch = new THREE.Color();
+  const beaconIdleColorScratch = new THREE.Color('#c58a4b');
+  const gateBaseScratch = new THREE.Color('#79dcc8');
+  const gateWarmScratch = new THREE.Color('#ffcf8c');
+  const gateLightScratch = new THREE.Color('#9be8dc');
 
   createPlazaPaving(scene);
-  createPavilion(scene, colliders);
+  const pavilionWarmLight = createPavilion(scene, colliders);
   createBridge(scene);
   const observatory = createObservatory(scene, colliders);
 
@@ -736,13 +752,14 @@ export function createStructures(scene: THREE.Scene, colliders: Collider[]): Str
     [-3.1, -5.5],
     [3.0, -18.0],
   ];
-  for (const [x, z] of lanternPositions) {
-    const post = createStoneLantern();
+  const stoneLanternLights: THREE.PointLight[] = [];
+  lanternPositions.forEach(([x, z], index) => {
+    const post = createStoneLantern(index < 2 ? stoneLanternLights : undefined);
     post.position.set(x, terrainHeightAt(x, z), z);
     post.scale.setScalar(0.88);
     scene.add(post);
     colliders.push({ kind: 'circle', x, z, radius: 0.25 });
-  }
+  });
 
   const beaconVisuals = new Map<string, BeaconVisual>();
   for (const definition of BEACONS) {
@@ -803,14 +820,18 @@ export function createStructures(scene: THREE.Scene, colliders: Collider[]): Str
     getGatePosition() {
       return new THREE.Vector3(ASTRAL_GATE.x, terrainHeightAt(ASTRAL_GATE.x, ASTRAL_GATE.z) + 0.5, ASTRAL_GATE.z);
     },
-    update(time, dt) {
+    update(time, dt, nightFactor = 0.55) {
+      const lamp = Math.max(0, Math.min(1, nightFactor));
+      lanternMaterial.emissiveIntensity = lerp(0.42, 3.1, lamp);
+      pavilionWarmLight.intensity = lerp(2.4, 15, lamp);
+      for (const light of stoneLanternLights) if (light) light.intensity = lamp * 5.2;
       observatory.update(time);
 
       for (const visual of beaconVisuals.values()) {
         visual.level = damp(visual.level, visual.target, 2.8, dt);
         const active = visual.level;
-        const color = new THREE.Color(visual.definition.color);
-        const idleColor = new THREE.Color('#c58a4b');
+        const color = beaconColorScratch.setHex(visual.definition.color);
+        const idleColor = beaconIdleColorScratch;
 
         visual.crystal.position.y = 2.75 + Math.sin(time * 1.4 + visual.phase) * 0.16;
         visual.crystal.rotation.y = time * (0.35 + active * 0.5);
@@ -863,11 +884,11 @@ export function createStructures(scene: THREE.Scene, colliders: Collider[]): Str
       gate.runeMaterial.opacity = 0.16 + gate.unlockLevel * 0.16 + gate.completeLevel * 0.2;
       gate.runeMaterial.color.copy(gateRuneBase).lerp(gateRejectColor, gate.reject);
       gate.ringMaterial.emissiveIntensity = 0.045 + gate.unlockLevel * 0.5 + gate.completeLevel * 0.7;
-      gate.ringMaterial.emissive.set('#79dcc8').lerp(gateRejectColor, gate.reject * 0.8);
+      gate.ringMaterial.emissive.copy(gateBaseScratch).lerp(gateRejectColor, gate.reject * 0.8);
       gate.innerRingMaterial.emissiveIntensity = 0.04 + gate.unlockLevel * 0.34 + gate.completeLevel * 0.5;
-      gate.innerRingMaterial.emissive.set('#ffcf8c').lerp(gateRejectColor, gate.reject * 0.5);
+      gate.innerRingMaterial.emissive.copy(gateWarmScratch).lerp(gateRejectColor, gate.reject * 0.5);
       gate.light.intensity = gate.unlockLevel * 8 + gate.completeLevel * 15;
-      gate.light.color.set('#9be8dc').lerp(gateRejectColor, gate.reject * 0.75);
+      gate.light.color.copy(gateLightScratch).lerp(gateRejectColor, gate.reject * 0.75);
       gate.haloMaterial.opacity = gate.completeLevel * 0.24 + gate.unlockLevel * 0.09;
       gate.halo.scale.setScalar(8 + gate.completeLevel * 2);
 

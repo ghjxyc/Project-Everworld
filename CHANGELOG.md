@@ -1,5 +1,38 @@
 # Changelog
 
+## [0.5.0-phase03c] — 2026-12-29
+
+### Added
+
+- **世界时间核心与存档 v4（C1）**：`src/game/worldTime.ts` 纯时钟（`day/minuteOfDay/timeScale`，默认 0.8 游戏分/现实秒、范围 0.05–10，1 游戏日=30 现实分；起始第 1 日 17:30 黄昏；时段 dawn 05:00–07:00 / day 07:00–17:00 / dusk 17:00–19:30 / night 19:30–05:00）；`advanceWorldClockTick` 仅在 `mode==='playing' && overlays.size()===0` 推进；休息完成固定推进 120 游戏分钟；HUD `#world-clock`；QA `setWorldTime/setTimeScale/advanceGameMinutes`；`SAVE_VERSION=4`，新增 `worldTime/quests/npcs` 切片与 v1/v2/v3→v4 迁移清洗；`tests/worldTime.test.ts` 10 项。
+- **昼夜环境与夜间表现（C2）**：`src/game/timeOfDay.ts` 连续调色纯函数（17:30 精确等于 03-B 既有暮色配方）；`sky.ts` 动态太阳/天空/云/雾/水色/星点/浮尘；`structures.ts` 按 `nightFactor` 点亮灯柱、石灯 PointLight 与亭灯，消除每帧 `new Color` 分配；`audio.ts` 夜间环境音层；`app.ts` 约 7 Hz 采样驱动曝光/Bloom/环境；`tests/timeOfDay.test.ts` 9 项。
+- **统一 Overlay 栈、NPC 与对话（C3）**：`src/game/overlay.ts` 互斥栈（open/嵌套 push/LIFO/top/size/close）；`npcData.ts` 3 位 NPC（岑岚 keeper 守望者、闻砚 artisan 工坊匠人、云朔 ranger 夜巡旅人）四时段锚点/往返巡逻日程与确定性插值；`npcSystem.ts` 程序化人形、共享 ECS（`transform/npc/schedule`）、动态圆形碰撞、夜间提灯；`dialogues.ts` 数据驱动对话树/状态机/动态条件选项与接取/交付动作；`npcs.talked` 持久化；HUD `#quest-tracker`、`#btn-hud-quest-log`、`#dialogue-screen`、`#quest-log-screen` 及墨绿—石青—旧金样式；`tests/overlay.test.ts` 5 项、`tests/npcData.test.ts` 9 项、`tests/dialogue.test.ts` 12 项。
+- **任务链与世界模拟（C4）**：`src/game/quests.ts` 纯任务状态机：`ember` 驿火重燃（采集 2 草 + 沉霜木 1 的合成链→交付 1 瓶灯油并扣除→基础恢复药剂 ×2）、`highland` 高地驱扰（真实肃清星风营地→复命→灯油 ×1 + 药剂 ×1）、`night` 夜巡星岚（入夜+使用灯油点灯→巡查星道中段/东林口/镜池岔口→复命→药剂 ×1 + 灯油 ×1）；前置解锁 ember→highland→night；HUD 追踪、`L` 任务札记；5 Hz `syncQuestWorld()` 投影背包/阶段/提灯/位置/营地并在 `persistGame` 前强制同步；`enemySystem.isCampCleared()`；接取/交付/奖励原子幂等、满包交付整单拒绝并回滚对话；`tests/quests.test.ts` 20 项；`tests/save.test.ts` 扩至 16 项。
+- **系统修复与整合**：`handlePlayerAttackHit` 改用 `getDerivedAttributes()`（关闭 KI-18）；共享 ECS 扩至 15 实体（3 敌 + 7 节点 + 2 站点 + 3 NPC）；完成夜巡后 `sanitizeQuests` 强制 `patrolSites` 全 true；`executeDialogueAction` 返回成功/失败并重建对话树，失败不显示虚假感谢节点。
+- **QA API 与测试证据**：快照版本 `phase03c-world-simulation`，新增 `worldTime/environment/npcs/dialogue/quests/overlayTop` 等切片与 `teleportToNpc/setWorldTime/setTimeScale/advanceGameMinutes`；新增 `scripts/browser-phase03c-e2e.mjs`（73 项）、`scripts/browser-phase03c-regression.mjs`（173 项，输出 `phase03c-reg-*`/`phase03c-reg-legacy-*` 不覆盖旧证据）、`scripts/perf-phase03c.mjs`（6 阶段有头 1080p）；`package.json` 版本 `0.5.0`，`npm run smoke` 指向 03-C E2E、`npm run regression` 历史回归、`npm run perf` 指向 03-C 采样（保留 `smoke:phase03b`/`perf:phase03b`）。
+- **证据归档**：`docs/evidence/phase03c-smoke.json`、`phase03c-regression.json`、`phase03c-perf-headed.json`；`phase03c-*.png`（E2E 18 张 + 回归 43 张 + 有头 6 张 = 67 张）。旧 `phase03b-*`/`phase03a-*`/`phase02-*`/`phase01-*` 零修改。
+
+### Verified
+
+- `npm run ci`：ESLint 0 错误；`tsc --noEmit` 0；Vitest **14 文件 / 142 测试**通过（较 03-B +71）；Vite build 成功（58 modules，JS 838.12 kB / gzip 230.36 kB，CSS 33.49 kB，仅 >500 kB 提示）。
+- `npm run smoke`（Phase 03-C E2E，无头 Edge 159、1440×900）：**73/73** 通过，控制台错误 0；真实键鼠/DOM 覆盖完整任务链、对话互斥、采集/制作/战斗/休息/夜巡联动、满包交付拒绝与回滚、双击防重、刷新恢复、v3→v4 迁移、篡改清洗、损坏存档拒绝。
+- `npm run regression`：**173/173** 通过，控制台错误 0；Phase 02/03-A/03-B 全量回归保持；历史证据未覆盖。
+- `npm run perf`（有头 Edge 159、1920×1080、dpr 1，约 81 s）：6 阶段 idle/exploration/combat/lifeSimulation/worldSimulation/longRun(30 s 跨夜→黎明→白昼)；帧率 226.6 / 235.3 / 220.9 / 224.3 / 229.7 / 240.0 fps；帧间隔均值 4.17–5.06 ms、p95 4.3 ms（idle 首测 8.3 ms）；CPU JS 均值 1.44–3.74 ms；calls 1180（idle）/400–657；三角面 404,228–763,140；`sceneLoadMs=2144.5 ms`；longRun Heap 20.1–33.13 MB 锯齿、无单调增长；GPU 帧时间 `null`（`gpuTimerSupported=false`）、GPU 显存 `null`（WebGL 不可靠）并注明。
+
+### Fixed
+
+- 完成夜巡后 `sanitizeQuests` 会把 `patrolSites` 洗回 false → 已完成 `night` 强制三处为 true，补单测与 E2E 断言。
+- 满包交付失败仍显示感谢节点 → `executeDialogueAction` 返回 boolean，失败时以新状态重建对话树回到起点；E2E 验证任务未推进、材料未扣、奖励未发且无虚假感谢。
+- E2E 持久化前满包采集超时 → 脚本真实打开背包丢弃 1 个护符腾格再采集；刷新耗尽节点断言改为“新鲜节点时间戳精确恢复、其余为存档子集、过期节点正常重生”。
+- 回归脚本 20 张生活截图仍写 `phase03b-*.png` 有覆盖旧证据风险 → 改名 `phase03c-reg-legacy-*.png` 并重跑 173/173；git 校验 `phase03b-*` 无差异。
+- 修复 C3 碰撞导入路径 `../core/collision`、残留 `closeCurrentOverlay`/重复函数、对话测试最后一行选项。
+
+### Not Included
+
+- 天气/季节、关系/声望/经济/商店、任务失败分支、随机事件（Phase 03-D 或后续）。
+- 成长曲线/熟练度、完整装备词缀、最终性能优化（默认视角 Draw Calls 压降、单 chunk 拆分、sceneLoad 进一步降低）——Phase 03-D。
+- 真实 GLB/PBR 高模与骨骼动画资产替换（管线与调研就绪）；扩图/城市/地下城（Phase 04）；移动端/触控、联机、GitHub Pages 部署。
+
 ## [0.4.0-phase03b] — 2026-12-29
 
 ### Added

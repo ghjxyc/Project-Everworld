@@ -1,8 +1,7 @@
 import * as THREE from 'three';
 import { WATER_LEVEL } from './config';
 import { createRng } from '../core/math';
-
-export const SUN_DIRECTION = new THREE.Vector3(-0.42, 0.24, -0.88).normalize();
+import type { DayNightSample } from './timeOfDay';
 
 export interface SkySystem {
   sky: THREE.Mesh;
@@ -11,8 +10,16 @@ export interface SkySystem {
   rim: THREE.DirectionalLight;
   water: THREE.Mesh;
   motes: THREE.Points;
-  update(time: number, camera: THREE.Camera, focus: THREE.Vector3, gateAwake: number): void;
+  update(
+    time: number,
+    camera: THREE.Camera,
+    focus: THREE.Vector3,
+    gateAwake: number,
+    sample: DayNightSample,
+  ): void;
 }
+
+export const SUN_DIRECTION = new THREE.Vector3(-0.42, 0.24, -0.88).normalize();
 
 export function createSkyAndAtmosphere(scene: THREE.Scene): SkySystem {
   scene.fog = new THREE.FogExp2(0xc99067, 0.0058);
@@ -24,6 +31,9 @@ export function createSkyAndAtmosphere(scene: THREE.Scene): SkySystem {
     horizonColor: { value: new THREE.Color('#efa56b') },
     groundColor: { value: new THREE.Color('#b86d4e') },
     sunColor: { value: new THREE.Color('#ffd8a3') },
+    cloudShadowColor: { value: new THREE.Color('#3d4057') },
+    cloudLitColor: { value: new THREE.Color('#ffab73') },
+    starIntensity: { value: 0 },
   };
 
   const skyMaterial = new THREE.ShaderMaterial({
@@ -45,6 +55,9 @@ export function createSkyAndAtmosphere(scene: THREE.Scene): SkySystem {
       uniform vec3 horizonColor;
       uniform vec3 groundColor;
       uniform vec3 sunColor;
+      uniform vec3 cloudShadowColor;
+      uniform vec3 cloudLitColor;
+      uniform float starIntensity;
       varying vec3 vDirection;
 
       float hash21(vec2 p) {
@@ -95,13 +108,24 @@ export function createSkyAndAtmosphere(scene: THREE.Scene): SkySystem {
         float cloudField = cloudA + cloudB * 0.42;
         float cloudMask = smoothstep(0.58, 0.96, cloudField) * smoothstep(0.015, 0.16, dir.y);
         float cloudLight = smoothstep(0.28, 0.95, cloudField);
-        vec3 shadowCloud = vec3(0.24, 0.25, 0.34);
-        vec3 litCloud = vec3(1.0, 0.67, 0.45);
+        vec3 shadowCloud = cloudShadowColor;
+        vec3 litCloud = cloudLitColor;
         vec3 cloudColor = mix(shadowCloud, litCloud, clamp(cloudLight * 0.78 + pow(sunDot, 2.0) * 0.42, 0.0, 1.0));
         color = mix(color, cloudColor, cloudMask * 0.62);
 
         float horizonHaze = exp(-max(dir.y, 0.0) * 8.5);
         color = mix(color, mix(horizonColor, vec3(1.0, 0.83, 0.65), 0.38), horizonHaze * 0.42);
+
+        if (starIntensity > 0.002 && dir.y > 0.015) {
+          vec2 starUv = dir.xz / (dir.y + 0.32) * 46.0;
+          vec2 cell = floor(starUv);
+          float seed = hash21(cell);
+          vec2 offset = fract(starUv) - 0.5;
+          float spark = smoothstep(0.84, 0.995, seed) * smoothstep(0.28, 0.02, length(offset));
+          float twinkle = 0.72 + 0.28 * sin(time * 1.7 + seed * 63.0);
+          float horizonFade = smoothstep(0.015, 0.22, dir.y);
+          color += vec3(0.82, 0.9, 1.0) * spark * twinkle * horizonFade * starIntensity * 1.9;
+        }
 
         if (dir.y < 0.0) {
           color = mix(horizonColor, groundColor, smoothstep(0.0, -0.2, dir.y));
@@ -221,6 +245,7 @@ export function createSkyAndAtmosphere(scene: THREE.Scene): SkySystem {
     time: { value: 0 },
     pixelRatio: { value: Math.min(window.devicePixelRatio || 1, 1.75) },
     tint: { value: new THREE.Color('#ffdcae') },
+    intensity: { value: 1 },
   };
   const moteMaterial = new THREE.ShaderMaterial({
     transparent: true,
@@ -247,18 +272,21 @@ export function createSkyAndAtmosphere(scene: THREE.Scene): SkySystem {
     `,
     fragmentShader: /* glsl */ `
       uniform vec3 tint;
+      uniform float intensity;
       varying float vAlpha;
       void main() {
         vec2 uv = gl_PointCoord - 0.5;
         float d = length(uv);
         float glow = smoothstep(0.5, 0.03, d);
-        gl_FragColor = vec4(tint * (0.75 + glow * 0.7), glow * vAlpha);
+        gl_FragColor = vec4(tint * (0.75 + glow * 0.7), glow * vAlpha * intensity);
       }
     `,
   });
   const motes = new THREE.Points(moteGeometry, moteMaterial);
   motes.frustumCulled = false;
   scene.add(motes);
+
+  const sunDirectionScratch = new THREE.Vector3();
 
   return {
     sky,
@@ -267,25 +295,49 @@ export function createSkyAndAtmosphere(scene: THREE.Scene): SkySystem {
     rim,
     water,
     motes,
-    update(time, camera, focus, gateAwake) {
+    update(time, camera, focus, gateAwake, sample) {
       skyUniforms.time.value = time;
       waterUniforms.time.value = time;
       moteUniforms.time.value = time;
       sky.position.copy(camera.position);
 
+      skyUniforms.topColor.value.setHex(sample.topColor);
+      skyUniforms.horizonColor.value.setHex(sample.horizonColor);
+      skyUniforms.groundColor.value.setHex(sample.groundColor);
+      skyUniforms.sunColor.value.setHex(sample.sunColor);
+      skyUniforms.cloudShadowColor.value.setHex(sample.cloudShadowColor);
+      skyUniforms.cloudLitColor.value.setHex(sample.cloudLitColor);
+      skyUniforms.starIntensity.value = sample.starIntensity * (1 - gateAwake * 0.08);
+
+      sunDirectionScratch
+        .set(sample.sunDirectionX, sample.sunDirectionY, sample.sunDirectionZ)
+        .normalize();
+      skyUniforms.sunDirection.value.copy(sunDirectionScratch);
+      waterUniforms.sunDirection.value.copy(sunDirectionScratch);
+
       sun.target.position.set(focus.x, Math.max(2, focus.y), focus.z);
-      sun.position.copy(sun.target.position).addScaledVector(SUN_DIRECTION, 88);
+      sun.position.copy(sun.target.position).addScaledVector(sunDirectionScratch, 88);
       sun.target.updateMatrixWorld();
 
       const warmth = gateAwake * 0.12;
-      hemisphere.intensity = 1.45 + warmth * 0.45;
-      sun.intensity = 3.6 + warmth * 0.35;
-      (waterMaterial.uniforms.skyColor!.value as THREE.Color).setRGB(
-        0.95 + gateAwake * 0.03,
-        0.69 + gateAwake * 0.08,
-        0.48 + gateAwake * 0.1,
-        THREE.SRGBColorSpace,
-      );
+      sun.intensity = sample.sunIntensity + gateAwake * 0.35;
+      sun.color.setHex(sample.sunColor);
+      hemisphere.intensity = sample.hemiIntensity + warmth * 0.45;
+      hemisphere.color.setHex(sample.hemiSkyColor);
+      hemisphere.groundColor.setHex(sample.hemiGroundColor);
+      rim.color.setHex(sample.rimColor);
+      rim.intensity = sample.rimIntensity + gateAwake * 0.1;
+
+      const fog = scene.fog as THREE.FogExp2;
+      fog.color.setHex(sample.fogColor);
+      fog.density = sample.fogDensity;
+
+      waterUniforms.deepColor.value.setHex(sample.waterDeepColor);
+      waterUniforms.shallowColor.value.setHex(sample.waterShallowColor);
+      waterUniforms.skyColor.value.setHex(sample.waterSkyColor);
+
+      moteUniforms.tint.value.setHex(sample.moteTint);
+      moteUniforms.intensity.value = sample.moteIntensity * (1 + gateAwake * 0.25);
     },
   };
 }

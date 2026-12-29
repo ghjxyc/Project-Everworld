@@ -25,6 +25,11 @@
             </div>
           </div>
 
+          <div id="world-clock" class="world-clock" aria-live="off">
+            <span class="world-clock-sigil">◈</span>
+            <span id="world-clock-label">第 1 日 · 17:30 · 黄昏</span>
+          </div>
+
           <div class="objective-card">
             <div class="panel-kicker">当前指引</div>
             <div id="objective-title" class="objective-title">唤醒星辉信标（0 / 3）</div>
@@ -35,6 +40,13 @@
               <span class="pip" data-beacon="ridge"></span>
               <span class="pip gate-pip" data-beacon="gate"></span>
             </div>
+          </div>
+
+          <div id="quest-tracker" class="quest-tracker hidden" aria-live="polite">
+            <div class="quest-tracker-head"><span class="panel-kicker">星岚札记</span><span id="quest-tracker-status" class="quest-tracker-status">进行中</span></div>
+            <div id="quest-tracker-title" class="quest-tracker-title">驿火重燃</div>
+            <div id="quest-tracker-step" class="quest-tracker-step">与守望者岑岚交谈</div>
+            <div class="quest-tracker-more">按 <kbd>L</kbd> 查看札记</div>
           </div>
 
           <div id="enemy-bar" class="enemy-bar hidden">
@@ -53,6 +65,7 @@
           </div>
           <div class="hud-actions">
             <button id="btn-hud-inventory" class="icon-button inventory-hud-button" type="button" aria-label="打开背包">行囊 0 / 12 · B</button>
+            <button id="btn-hud-quest-log" class="icon-button quest-hud-button" type="button" aria-label="打开星岚札记">札记 0 · L</button>
             <button id="btn-hud-sound" class="icon-button" type="button" aria-label="切换声音">♪ 声音开</button>
           </div>
           <div id="hud-lamp-status" class="lamp-status hidden" aria-live="polite">✦ 提灯强化 01:30</div>
@@ -76,10 +89,11 @@
             <span><kbd>左键</kbd>/<kbd>J</kbd> 轻击</span>
             <span><kbd>右键</kbd>/<kbd>K</kbd> 重击</span>
             <span><kbd>F</kbd> 翻滚</span>
-            <span><kbd>E</kbd> 互动 / 采集 / 休憩</span>
+            <span><kbd>E</kbd> 互动 / 采集 / 交谈 / 休憩</span>
             <span><kbd>B</kbd> 背包</span>
+            <span><kbd>L</kbd> 札记</span>
             <span><kbd>鼠标</kbd> 观察</span>
-            <span><kbd>Esc</kbd> 暂停</span>
+            <span><kbd>Esc</kbd> 暂停 / 关闭面板</span>
           </div>
         </div>
 
@@ -121,7 +135,7 @@
           </button>
         </div>
         <div class="title-footer">
-          <span>Phase 03-B · 背包、采集、制作与生活模拟</span>
+          <span>Phase 03-C · 世界时间、昼夜、NPC 与任务</span>
           <span>键鼠操作 · PC 浏览器 · 单人</span>
         </div>
         <div class="title-ornament bottom-line"></div>
@@ -234,6 +248,36 @@
           <p id="station-description" class="station-copy"></p>
           <div id="station-recipes" class="recipe-list" aria-live="polite"></div>
           <div id="station-feedback" class="station-feedback" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section id="dialogue-screen" class="dialogue-layer hidden" aria-label="对话">
+        <div id="dialogue-card" class="dialogue-card">
+          <div class="dialogue-head">
+            <span id="dialogue-speaker-name" class="dialogue-speaker-name">岑岚</span>
+            <span id="dialogue-speaker-role" class="dialogue-speaker-role">星岚守望者</span>
+          </div>
+          <p id="dialogue-text" class="dialogue-text"></p>
+          <div id="dialogue-choices" class="dialogue-choices"></div>
+          <div class="dialogue-hint">
+            <span id="dialogue-hint-text">E / 空格 继续</span>
+            <span>Esc 离开</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="quest-log-screen" class="screen overlay quest-log-screen hidden" aria-label="星岚札记">
+        <div class="modal-card life-card quest-log-card">
+          <div class="life-head">
+            <div>
+              <div class="panel-kicker">XINGLAN JOURNAL · 星岚札记</div>
+              <h2 class="modal-title">任务札记</h2>
+              <div class="station-subtitle">星岚驿的人与事，会在这里留下记录。</div>
+            </div>
+            <button id="btn-quest-log-close" class="icon-button" type="button">关闭 · Esc</button>
+          </div>
+          <div class="modal-divider"></div>
+          <div id="quest-log-list" class="quest-log-list" aria-live="polite"></div>
         </div>
       </section>
 

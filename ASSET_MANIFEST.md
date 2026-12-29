@@ -1,8 +1,8 @@
 # Asset Manifest
 
 - 更新时间：2026-12-29
-- 当前阶段：Phase 03-B — 背包、采集、制作与生活模拟（v0.4.0）
-- 结论：**所有游戏画面、角色、敌人、建筑、植被、资源节点、生活站点、贴图、音频与 UI 视觉仍在本仓库内以代码程序化生成；无任何外部模型、贴图、音频、音乐或字体文件。** Phase 03-A 新增的 `src/game/assetPipeline.ts`（GLB/DRACO/AnimationMixer 适配器）与 `docs/GRAPHICS_PIPELINE_RESEARCH.md` 保持为后续接入原创/合规高品质资产做架构准备，本阶段仍未引入真实 GLB 或解码器文件；Phase 03-B 通过 `bakeStaticGroup` 静态合批控制新增场景对象 Draw Calls。
+- 当前阶段：Phase 03-C — NPC、任务、昼夜与世界模拟（v0.5.0）
+- 结论：**所有游戏画面、角色、NPC、敌人、建筑、植被、资源节点、生活站点、贴图、音频与 UI 视觉仍在本仓库内以代码程序化生成；无任何外部模型、贴图、音频、音乐或字体文件。** Phase 03-A 新增的 `src/game/assetPipeline.ts`（GLB/DRACO/AnimationMixer 适配器）与 `docs/GRAPHICS_PIPELINE_RESEARCH.md` 保持为后续接入原创/合规高品质资产做架构准备，本阶段仍未引入真实 GLB 或解码器文件；Phase 03-C 新增 3 位程序化 NPC、动态昼夜天空/灯光与对话/任务 UI，仍沿用统一暮色风格与代码生成。
 
 ## 1. 项目自产资源（运行时代码生成，无独立二进制文件）
 
@@ -10,17 +10,19 @@
 | --- | --- | --- | --- |
 | 地形高度场与着色 | `src/game/terrain.ts`、`world.ts` | 确定性噪声 + 顶点色 + Canvas 细节贴图 | 程序化样板，可继续提质 |
 | 远山 | `src/game/world.ts` | 三层环形山脊几何 + 顶点色 + 雾融 | 程序化；Phase 05 可再提质 |
-| 天空 / 水面 / 光尘 | `src/game/sky.ts` | GLSL shader + Sprite/Points | 程序化，已实机验证 |
+| 天空 / 水面 / 光尘 / 星点 | `src/game/sky.ts`、`timeOfDay.ts` | GLSL shader + Sprite/Points + 连续昼夜调色纯函数（17:30 保留 03-B 暮色配方；动态太阳/云/雾/水色/星点/浮尘） | 程序化，已实机验证；有头跨夜→黎明→白昼采样 |
 | 树 / 草 / 花 / 石 / 芦苇 | `src/game/nature.ts` | 扰动几何 + InstancedMesh + 风摆 shader 注入 | 程序化样板，近景偏风格化 |
-| 广场 / 星门 / 信标 / 亭 / 观测站 / 桥 / 灯柱 / 围栏 | `src/game/structures.ts` | Three.js 基础几何体 + 程序化材质 + Canvas 贴图 + 自定义 portal/符文 shader | 程序化，已实机验证 |
+| 广场 / 星门 / 信标 / 亭 / 观测站 / 桥 / 灯柱 / 围栏 / 夜间石灯 | `src/game/structures.ts` | Three.js 基础几何体 + 程序化材质 + Canvas 贴图 + 自定义 portal/符文 shader；夜间灯柱自发光、石灯 `PointLight`、亭灯强度随 `nightFactor` 变化 | 程序化，已实机验证 |
+| 日程 NPC ×3（岑岚/闻砚/云朔） | `src/game/npcSystem.ts`、`npcData.ts` | 程序化分段人形：袍服/披肩/腰带/手/头/发髻/斗笠或兜帽/工具/夜间提灯；共享 PBR 材质；四时段确定性锚点/往返巡逻路径；共享 ECS（`transform/npc/schedule`）与动态圆碰撞 | 程序化样板（非最终写实高模）；NPC 近景可读，`assetPipeline.ts` 可替换表现层 |
 | Canvas 贴图 | `src/game/textures.ts` | 地形细节、光晕、接触阴影、符文、星盘广场贴图 | 运行期由 Canvas2D 生成，无图片文件 |
 | 角色“旅者” | `src/game/character.ts` | 升级版程序化分段骨架 + PBR `MeshPhysicalMaterial` + 斗笠/肩甲/膝甲/围巾/灯笼/挎包/剑鞘/右手绘制剑 + 挥砍残影 `bladeTrail` + 12×14 披风风摆；动作覆盖 idle/walk/run/sprint/air/land/attack0-2/heavy/dodge/hurt/dead + **gather/craft/rest（03-B）**；腰间提灯新增真实 `PointLight`（灯油增益 0.9/4.6→13.5/12.5） | 程序化样板（可读、非最终写实美术）；GLB 适配架构已就绪 |
 | 采集资源节点 ×7（星辉草/星铁矿/沉霜木） | `src/game/resourceNodes.ts` | 共享 PBR 材质 + 分簇几何：星辉草（发光星徽/叶片/光晕）、星铁矿（岩簇/矿脉晶体）、沉霜木（倒木/年轮/霜晶）；地面光环、耗尽/重生缓动过渡、摇动、加性光晕 Sprite；静态部分 `bakeStaticGroup` 合并；3 套图标同时用于 UI 内联 SVG | 程序化统一暮色风格；非最终写实高模；节点实体接入共享 ECS 与碰撞 |
 | 生活站点 ×2（星岚工坊 / 驿火休憩处） | `src/game/lifeStations.ts` | 工坊：木棚架/工作台/工具架/铁砧锤/炭炉与玻璃瓶药剂/灯笼/侧桶，动态炭火与暖光；休憩处：石圈营火/三脚架吊锅/长凳/柴堆/灯笼/柔和光晕，休憩时火光 ×1.35；静态部分 `bakeStaticGroup` 合并 | 程序化统一风格；含真实 `PointLight` 动画；接入共享 ECS 与碰撞 |
-| 背包/工作台面板与物品图标 | `src/game/ui.ts`、`index.html`、`src/style.css` | 原生 DOM/CSS（新增约 600 行）；12 格行囊、护符装备栏、详情/属性统计、操作按钮、配方面板/材料计数/进度条/禁用态、HUD 行囊与提灯倒计时、休憩闪光；6 个自绘内联 SVG 物品图标（草/木/矿/药剂/灯油/护符） | 深墨绿—石青—旧金风格；未使用外部图标/字体；`ID` 复用见 `KNOWN_ISSUES.md` KI-21 |
+| 背包/工作台/对话/任务札记面板与图标 | `src/game/ui.ts`、`index.html`、`src/style.css` | 原生 DOM/CSS（03-C 新增墨绿—石青—旧金对话/札记/时钟/追踪样式）；12 格行囊、护符装备栏、详情/属性统计、操作按钮、配方面板/材料计数/进度条/禁用态、HUD 行囊/提灯倒计时/世界时钟/任务追踪、对话逐句与选项、星岚札记列表、休憩闪光；自绘内联 SVG 物品/任务图标 | 深墨绿—石青—旧金风格；未使用外部图标/字体；`ID` 复用见 `KNOWN_ISSUES.md` KI-21 |
 | 敌人（苔铠游荡者 ×2、星辉哨兵 ×1）与营地道具 | `src/game/enemySystem.ts` | 程序化分段几何 + PBR 材质 + 受击闪白/倒地；符文石/立石/破旗/篝火/木箱 | 当前偏方块化、可读性优先；非最终美术 |
-| 环境光（PMREM） | `src/game/environment.ts` | `PMREMGenerator.fromScene` 烘焙程序化暮色穹顶 + 暖太阳 + 冷补光生成环境贴图 | 运行期生成，无 HDR 文件 |
-| 环境音与反馈音 | `src/game/audio.ts` | Web Audio 振荡器/噪声/滤波/延迟合成；Phase 03-A 增加挥砍/命中/受击/闪避/敌人警觉/敌人死亡/投射物/营地清肃；Phase 03-B 增加采集开始/完成、制作、物品使用（药剂/灯油）、装备、休憩、操作拒绝 | 无音频文件；已实测 AudioContext running |
+| 环境光（PMREM） | `src/game/environment.ts` | `PMREMGenerator.fromScene` 烘焙程序化暮色穹顶 + 暖太阳 + 冷补光生成环境贴图 | 运行期生成，无 HDR 文件；03-C 昼夜环境按 7 Hz 调曝光/Bloom/光色，不逐帧重建 PMREM |
+| 环境音与反馈音 | `src/game/audio.ts` | Web Audio 振荡器/噪声/滤波/延迟合成；03-A 战斗音效；03-B 采集/制作/物品/装备/休憩/拒绝；03-C 新增夜间环境音层随 `timeOfDay` 淡入 | 无音频文件；已实测 AudioContext running |
+| 证据（Phase 03-C） | `docs/evidence/phase03c-*.png`（67 张：E2E 18 + 回归 43 + 有头 6）、`phase03c-smoke.json`、`phase03c-regression.json`、`phase03c-perf-headed.json` | 无头 Edge 1440×900 专用 E2E 73/73 + 历史回归 173/173；有头 Edge 1920×1080 6 阶段性能采样 | 测试证据，真实渲染画面与实测数据；旧 phase01/02/03a/03b 证据零修改 |
 | UI 视觉与舆图 | `index.html`、`src/style.css`、`src/game/ui.ts`、`minimap.ts` | 原生 DOM/CSS/Canvas2D；Phase 03-A 血条/敌人条/伤害数字层/F3 性能面板；Phase 03-B 背包/装备/工作台/HUD 行囊与提灯/休憩闪光 | 深墨绿—石青—旧金纸质舆图风；非模板 UI |
 | 矢量图标 | `public/favicon.svg`、`ui.ts` 内联物品 SVG | 项目自绘 SVG | 可用，非最终品牌定稿 |
 | 实机证据（Phase 03-B） | `docs/evidence/phase03b-*.png`（48 张：功能 20 + 回归 23 + 有头 perf 5）、`phase03b-smoke.json`、`phase03b-perf-headed.json` | 无头 Edge 1440×900 冒烟（173/173）+ 有头 Edge 1920×1080 性能采样（5 阶段） | 测试证据，真实渲染画面与实测数据；旧 phase01/02/03a 证据未覆盖 |

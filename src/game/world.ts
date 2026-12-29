@@ -6,6 +6,7 @@ import { createSkyAndAtmosphere, type SkySystem } from './sky';
 import { createStructures, type StructuresSystem } from './structures';
 import { terrainColorAt, terrainHeightAt, terrainSlopeAt } from './terrain';
 import { createTerrainDetailTexture } from './textures';
+import type { DayNightSample } from './timeOfDay';
 
 export interface WorldSystem {
   scene: THREE.Scene;
@@ -13,7 +14,13 @@ export interface WorldSystem {
   sky: SkySystem;
   nature: NatureSystem;
   structures: StructuresSystem;
-  update(time: number, dt: number, camera: THREE.Camera, focus: THREE.Vector3): void;
+  update(
+    time: number,
+    dt: number,
+    camera: THREE.Camera,
+    focus: THREE.Vector3,
+    dayNight: DayNightSample,
+  ): void;
 }
 
 function createTerrainMesh(): THREE.Mesh {
@@ -209,10 +216,10 @@ export function createWorld(): WorldSystem {
     sky,
     nature,
     structures,
-    update(time, dt, camera, focus) {
-      sky.update(time, camera, focus, structures.getGateAwakeLevel());
+    update(time, dt, camera, focus, dayNight) {
+      sky.update(time, camera, focus, structures.getGateAwakeLevel(), dayNight);
       nature.update(time);
-      structures.update(time, dt);
+      structures.update(time, dt, dayNight.lampFactor);
     },
   };
 }

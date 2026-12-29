@@ -73,12 +73,22 @@ GitHub 远程仓库已由用户确认为公开仓库 `ghjxyc/Project-Everworld`�
 - **休息/世界时间接口**：Phase 03-B 不做昼夜推进，但休息完成提交点（`life.restCount`、`save.life`）必须保持为 03-C 世界时钟的可插入挂点，后续扩展不得绕过它直接改状态。
 - **美术与性能**：新增场景物件沿用统一暮色风格与墨绿/石青/旧金 UI 令牌，禁止引入未登记的样式模板或外部素材；新增静态物件按 `bakeStaticGroup`/实例化/共享材质控制 Draw Calls，并在有头 1080p 采样中复测。
 
+### 5.4 世界模拟与存档 v4 规则（Phase 03-C 起生效）
+
+- **单一时间源**：昼夜、NPC 日程、夜间任务与休息推进只能通过 `game/worldTime.ts` 的 `worldTime` 状态与纯函数；禁止各系统自建 `setInterval`/基于 `Date.now()` 的旁路计时。世界时间仅在 `mode==='playing'` 且 `overlays.size()===0` 时推进；刷新不追赶离线时间。
+- **统一 Overlay 栈**：背包、工作台、对话、任务札记等模态面板必须经 `game/overlay.ts` 的单一栈管理打开/关闭/顶层 Esc，不得新增并列布尔开关或绕过栈直接操作输入/指针锁。
+- **NPC 日程确定性**：NPC 位置、活动与相位必须由 `worldTime.minuteOfDay` 的纯函数（`npcData.ts`）推导；同一时刻必须得到同一结果，存档只存必要状态（`npcs.talked`），不存冗余位置。
+- **任务事务与幂等**：任务接取/交付/奖励只能经 `quests.ts` 纯函数与单次 `commitState` 完成；交付需先校验背包容量与材料，失败不得扣材料/推进阶段/置奖励标志；重复点击、重复交付、刷新恢复不得重复发奖；任务进度投影（`syncQuestWorld`）必须在存档前强制同步。
+- **存档 v4 兼容**：任何持久化新字段必须提升 `SAVE_VERSION` 并提供旧版迁移与清洗（时间夹取/取模、未知 NPC 过滤、任务链修复）；v1/v2/v3 旧档必须可读并保留既有进度；损坏存档必须安全拒绝。
+- **测试与性能命名空间**：阶段专属浏览器脚本与证据使用独立前缀（本阶段 `phase03c-*`、`browser-phase03c-e2e.mjs`、`browser-phase03c-regression.mjs`、`perf-phase03c.mjs`）；旧阶段证据只读保留。`npm run smoke` 运行当前阶段 E2E，`npm run regression` 运行历史回归，`npm run perf` 运行有头 1080p 采样。
+- **核心路径真实输入**：E2E 中 QA helper 仅用于传送布景（`teleportTo*`、`grantItem`、`damagePlayer`、`resetResources`、`setWorldTime`、`setTimeScale`、`setPlayerHp`、`resetEnemies` 等），对话/接取/交付/采集/制作/战斗/休息/任务札记/刷新恢复等核心路径必须走真实键鼠与 DOM；报告逐项披露所用辅助。
+
 ## 6. 代码与架构规则
 
 - TypeScript 保持 `strict`；不使用无理由的 `any` 或 `@ts-ignore`。
 - 一个文件承担清晰职责，不把渲染、输入、状态、存档、UI 全堆入 `main.ts`。
 - 逻辑与表现分离，核心规则尽量可纯函数测试。
-- 统一架构入口：全局状态走 `core/store.ts` + `game/state.ts`；世界实体走 `core/ecs.ts`；属性/伤害走 `core/combat.ts`；性能走 `core/perf.ts`；新增持久化字段必须提升存档版本号并提供迁移函数。
+- 统一架构入口：全局状态走 `core/store.ts` + `game/state.ts`；世界实体走 `core/ecs.ts`；属性/伤害走 `core/combat.ts`；性能走 `core/perf.ts`；世界时间/时段走 `game/worldTime.ts` + `game/timeOfDay.ts`；模态面板走 `game/overlay.ts`；NPC 日程/对话/任务走 `game/npcData.ts` + `game/dialogues.ts` + `game/quests.ts`；新增持久化字段必须提升存档版本号并提供迁移函数。
 - 新依赖需说明必要性、许可证与包体影响；避免无意义技术复杂度。
 - 不在未验证性能前承诺帧率；所有性能结论附测量方法与结果。
 - 公开 API/状态结构变更同步更新文档与测试。

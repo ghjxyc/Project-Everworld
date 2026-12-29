@@ -6,11 +6,19 @@ import { cloneInventory, createInventory, type InventoryState } from './inventor
 import {
   createSaveGame,
   createInitialLife,
+  createInitialNpcs,
   type SaveCombat,
   type SaveGame,
   type SaveLife,
+  type SaveNpcs,
   type SaveWorld,
 } from './save';
+import {
+  cloneQuests,
+  createInitialQuests,
+  type SaveQuests,
+} from './quests';
+import { createInitialWorldTime, type WorldTimeState } from './worldTime';
 
 /**
  * Single source of truth for cross-system game state. Rendering, UI, combat,
@@ -31,6 +39,9 @@ export interface GameState {
   world: SaveWorld;
   inventory: InventoryState;
   life: SaveLife;
+  worldTime: WorldTimeState;
+  npcs: SaveNpcs;
+  quests: SaveQuests;
 }
 
 export function createInitialGameState(): GameState {
@@ -48,6 +59,9 @@ export function createInitialGameState(): GameState {
     world: { flags: {} },
     inventory: createInventory(),
     life: createInitialLife(),
+    worldTime: createInitialWorldTime(),
+    npcs: createInitialNpcs(),
+    quests: createInitialQuests(),
   };
 }
 
@@ -71,6 +85,9 @@ export function createGameStateStore(initial?: SaveGame | null): Store<GameState
     world: { flags: { ...initial.world.flags } },
     inventory: cloneInventory(initial.inventory),
     life: { ...initial.life, depletedNodes: { ...initial.life.depletedNodes } },
+    worldTime: { ...initial.worldTime },
+    npcs: { talked: { ...initial.npcs.talked } },
+    quests: cloneQuests(initial.quests),
   });
 }
 
@@ -89,6 +106,9 @@ export function saveFromState(state: GameState, input: {
     world: state.world,
     inventory: state.inventory,
     life: state.life,
+    worldTime: state.worldTime,
+    npcs: state.npcs,
+    quests: state.quests,
     savedAt: input.savedAt,
   });
 }
