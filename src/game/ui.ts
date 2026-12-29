@@ -54,6 +54,9 @@ export interface DialogueView {
   isLastLine: boolean;
   showChoices: boolean;
   choices: DialogueChoiceView[];
+  /** Phase 04-C: lore entries reuse the dialogue card as a single-page read panel. */
+  panelKind?: 'dialogue' | 'lore';
+  loreId?: string;
 }
 
 export interface QuestLogEntryView {
@@ -808,14 +811,20 @@ export function createUI(): UISystem {
   }
 
   function renderDialogueView(view: DialogueView): void {
+    const panelKind = view.panelKind ?? 'dialogue';
+    dialogueScreen.dataset.panelKind = panelKind;
+    dialogueScreen.dataset.loreId = panelKind === 'lore' ? (view.loreId ?? view.npcId) : '';
     dialogueScreen.dataset.npcId = view.npcId;
     dialogueSpeakerName.textContent = view.speakerName;
     dialogueSpeakerRole.textContent = view.speakerRole;
     dialogueText.textContent = view.text;
     dialogueChoices.replaceChildren();
     dialogueCard.classList.toggle('has-choices', view.showChoices);
+    dialogueCard.classList.toggle('is-lore', panelKind === 'lore');
     dialogueChoices.classList.toggle('hidden', !view.showChoices);
-    if (view.showChoices) {
+    if (panelKind === 'lore') {
+      dialogueHintText.textContent = 'E / 空格 / 点击 合上';
+    } else if (view.showChoices) {
       view.choices.forEach((choice, index) => {
         const button = document.createElement('button');
         button.type = 'button';
@@ -1295,6 +1304,8 @@ export function createUI(): UISystem {
     hideDialogue() {
       dialogueScreen.classList.add('hidden');
       dialogueScreen.dataset.npcId = '';
+      dialogueScreen.dataset.panelKind = 'dialogue';
+      dialogueScreen.dataset.loreId = '';
       dialogueChoices.replaceChildren();
     },
 

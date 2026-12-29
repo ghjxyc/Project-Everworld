@@ -2443,3 +2443,24 @@ kbd {
   line-height: 1.5;
   color: #f0dfba;
 }
+
+/* Phase 04-C: single-page environmental lore reuses the dialogue card with a
+   warm paper tone and generous line-height; no extra UI layer or canvas. */
+.dialogue-card.is-lore {
+  border-color: rgba(214, 178, 112, 0.42);
+  background:
+    linear-gradient(180deg, rgba(58, 50, 38, 0.94), rgba(36, 32, 26, 0.96)),
+    radial-gradient(circle at 20% 0%, rgba(226, 192, 131, 0.12), transparent 60%);
+}
+
+.dialogue-card.is-lore .dialogue-text {
+  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", serif;
+  font-size: 16px;
+  line-height: 1.95;
+  letter-spacing: 0.06em;
+  color: #f1e6cf;
+}
+
+.dialogue-card.is-lore .dialogue-speaker-role {
+  color: rgba(226, 192, 131, 0.84);
+}

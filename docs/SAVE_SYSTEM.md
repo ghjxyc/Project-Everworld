@@ -1,7 +1,7 @@
 # 存档系统说明（Save System）— SAVE_VERSION = 6
 
-> 对应版本：v0.6.0（Phase 04-B 完成，存档 schema v6 增量；Phase 04-C 未实施）｜实现文件：`src/game/save.ts`、`src/game/storage.ts`、`src/game/state.ts`，及各切片清洗函数：`inventory.ts`、`lifeData.ts`、`worldTime.ts`、`quests.ts`、`proficiency.ts`、`wetlandDrops.ts`
-> 本文档描述**已实现并已测试**的行为；04-C 的 `loreRead` 白名单、日常委托与 NPC 选择字段仍为计划中。
+> 对应版本：v0.7.0（Phase 04-C 完成，Phase 04 全部完成；存档 schema 仍为 v6 增量）｜实现文件：`src/game/save.ts`、`src/game/storage.ts`、`src/game/state.ts`，及各切片清洗函数：`inventory.ts`、`lifeData.ts`、`worldTime.ts`、`quests.ts`、`proficiency.ts`、`wetlandDrops.ts`、`wetlandStory.ts`
+> 本文档描述**已实现并已测试**的行为：04-C 的 `daily`、`npcChoices` 与 `wetland.loreRead` 已启用，继续沿用 v6，不升 v7。
 
 ---
 
@@ -53,6 +53,13 @@ interface SaveGame {
   };
   wetland: SaveWetland;
   equipmentUpgrades: Record<string, number>; // 04-B：稳定装备类型键 type:<itemId> → 强化等级 0–3（缺省 {}）
+  daily: {                                  // 04-C 新增：两条日常委托事务状态（跨 worldTime.day 整日重置）
+    day: number;
+    accepted: { ferryLamp: boolean; shallowSample: boolean };
+    lit: { ferryLamp: boolean };
+    completed: { ferryLamp: boolean; shallowSample: boolean };
+  };
+  npcChoices: Record<string, string>;       // 04-C 新增：白名单键 keeper:ferry / artisan:material / ranger:lamp → guard|visit|enhance|steady|night|day
 }
 ```
 
@@ -60,6 +67,7 @@ interface SaveGame {
 - 04-A 新增物品「沉星砂」(`sunken-sand`，材料，堆叠上限 20) 与 3 个采集节点（`herb-4` / `ore-3` / `ore-4`）；`life.depletedNodes` 按 `RESOURCE_NODE_IDS` 自动接纳新节点。
 - 04-B 新增唯一护符「渡灯坠」(`ferry-charm`) 与配方 `recipe-ferry-charm`；`equipmentUpgrades` 以稳定类型键（如 `type:ferry-charm`）记录强化等级，重制渡灯坠后继承而不依赖实例 ID；04-A v6 无此字段读取为 `{}`。
 - `life` 时间戳为 epoch ms，刷新/关标签不重置采集节点重生与灯油时长。
+- 04-C 新增 `daily` 与 `npcChoices`；`wetland.loreRead` 白名单启用为 5 个 `lore-*` ID；`lore:<id>`、`landmark:wetland/ancient-ferry/lost-tower`、`npc:*` 一次性事件写入既有 `proficiency.claimedEvents`（合法事件 ID 校验放行）。
 
 ## 3. 版本历史与迁移链
 
@@ -70,7 +78,7 @@ interface SaveGame {
 | v3 | Phase 03-B | inventory（含 equipment）、life |
 | v4 | Phase 03-C | worldTime、npcs、quests |
 | v5 | Phase 03-D | proficiency；`inventory.equipment` 双槽 `{weapon, charm}`；物品基础属性 + 确定性词缀 |
-| **v6** | **Phase 04-A / 04-B（不升 schema）** | **04-A：wetland 基础切片；第 4 座信标 `wetland` 独立于 3 座星门信标；player 边界扩大到湿地并对联合可行走区域投影；gateCompleted 清洗口径调整。04-B 增量：`equipmentUpgrades`（稳定类型键 → 0–3）；启用 wetland `campCleared/captainDefeated/openedChests/dailyDrops`；04-A v6 档缺字段兼容** |
+| **v6** | **Phase 04-A / 04-B / 04-C（不升 schema）** | **04-A：wetland 基础切片；第 4 座信标 `wetland` 独立于 3 座星门信标；player 边界扩大到湿地并对联合可行走区域投影；gateCompleted 清洗口径调整。04-B 增量：`equipmentUpgrades`（稳定类型键 → 0–3）；启用 wetland `campCleared/captainDefeated/openedChests/dailyDrops`；04-A v6 档缺字段兼容。04-C 增量：`daily`（日常事务状态）、`npcChoices`（三 NPC 分支选择）；启用 `wetland.loreRead` 白名单；缺字段旧 v6 档补默认、不升 v7** |
 
 **迁移实现**（`parseSaveGame` / `migrateSaveGame`，`src/game/save.ts`）：
 - 接受 `version ∈ {1, 2, 3, 4, 5, 6}`；其他版本返回 `null`（拒绝加载）。
@@ -95,7 +103,10 @@ interface SaveGame {
 | npcs | `sanitizeNpcs` | 仅已知 NPC ID，`talked` 计数夹取 `[0,1e6]` |
 | quests | `sanitizeQuests` | 状态仅 `not-started/active/completed`；步骤合法性与任务依赖修复 |
 | proficiency | `sanitizeProficiency(raw, day)` | 未知路线丢弃；`xp` 夹取 `[0,1170]` 并向下取整；`level` 永远由 xp 重算；`claimedEvents` 合法 ID 去重上限 256（`beacon:wetland` 已合法）；`daily` 计数夹取每日上限 30/48/60 并按 `day` 重置；防原型链污染 |
-| wetland | `sanitizeWetland(raw, day)` | 无对象/缺省 → 默认值；`visited/campCleared/captainDefeated` 仅 `=== true`；`loreRead` 仅白名单（04-A 白名单为空，04-C 启用）去重上限 32；`openedChests` 仅 `'wetland-camp' | 'captain-cache'` 去重上限 16；`dailyDrops` 当 `day === worldTime.day`（且 day>0）时保留并夹取计数，否则重置为 `{day:0, mireKills:0, captainDay:0}` |
+| wetland | `sanitizeWetland` / `wetlandDrops` / `wetlandStory` | 无对象/缺省 → 默认值；`visited/campCleared/captainDefeated` 仅 `=== true`；`loreRead` 仅 5 个 `lore-*` 白名单并去重上限 32；`openedChests` 仅 `'wetland-camp' | 'captain-cache'` 去重上限 16；`dailyDrops` 当 `day === worldTime.day`（且 day>0）时保留并夹取计数，否则重置为 `{day:0, mireKills:0, captainDay:0}` |
+| daily 04-C | `sanitizeDaily(raw, worldTime.day)` | 布尔只严格认 `true`；缺省/非对象按当前日默认全 false；`day` 非法夹取 ≥1；`day !== worldTime.day` 整日重置为当前日全 false；未接取（`accepted=false`）的清空对应 `lit/completed`；`completed` 为真时推回 `accepted=true`，`ferryLamp.completed` 同时推回 `lit=true`；读取时 `normalizeDaily` 同口径，运行时 0.2 s tick 对齐当前日 |
+| npcChoices 04-C | `sanitizeNpcChoices` / `sanitizeNpcChoiceValue` | 仅保留白名单键 `keeper:ferry`（`guard`/`visit`）、`artisan:material`（`enhance`/`steady`）、`ranger:lamp`（`night`/`day`）；未知键/非法选项丢弃；非法输入返回 `{}`；防原型链污染 |
+| proficiency 04-C | `sanitizeProficiency` | 在既有规则上放行 `lore:<id>`（5 个）、`landmark:wetland/ancient-ferry/lost-tower`、`npc:keeper:ferry-lore`、`npc:artisan:sand-lore`、`npc:ranger:captain-lore` 一次性事件；日常/里程碑直发奖励（+25 生活、+20 对应熟练度）不占用每日桶计数；`beacon:wetland` +50 规则不变 |
 
 **损坏存档拒绝（返回 `null`）**：
 - 非对象、缺少基础字段、`player/camera` 必需数值非有限数 → 拒绝并回到新开局；
@@ -106,14 +117,16 @@ interface SaveGame {
 
 - 自动保存、手动保存、休息/完成关键事件触发保存，均走 `createSaveGame({...}) → storage.save()`；`applySaveToGame` 先 `syncEquipmentStats()` 再同步玩家体力/生命与 wetland 状态。
 - 读档顺序：`worldTime → inventory → equipment → proficiency → syncEquipmentStats → HUD`；`wetland.visited` 在 04-A 中由主循环首次进入湿地范围时置 true 并随下次保存落盘。
-- 快照接口：`version: 'phase04a-wetland'`、`schemaVersion: 6`，包含 `state.wetland`、`progress.activatedBeacons`（可含 `wetland`）等。
+- 快照接口：`version: 'phase04c-wetland'`、`schemaVersion: 6`，包含 `state.wetland`、`progress.activatedBeacons`（可含 `wetland`）、`daily`、`npcChoices`、`dailyStatus`、`lore`、`ferryLamp`、`minimapObjective`、`loreEntries` 等。
+- 读档时按 `worldTime.day` 清洗 `daily` 并同步旧灯柱灯芯 Sprite（`setLit(isDailyLampLit(daily))`）；`npcChoices` / `loreRead` 同步回状态；日常提交通过单次 `commitState` 原子写 state 并触发存档。
 
 ## 6. 测试覆盖（已测试）
 
-- `tests/save.test.ts`（24 项）与 `tests/phase04b.test.ts`（19 项）：v1–v5 迁移、04-A v6 无 `equipmentUpgrades` 读取补 `{}` 并保留星门/信标/装备/熟练度；v6 正常加载与往返；`equipmentUpgrades` 未知键丢弃、`type:ferry-charm:99` 夹取为 3、负数/非法清除；唯一物品去重与装备槽一致性；湿地震荡切片与跨日重置；损坏结构拒绝；未知版本拒绝。
-- 浏览器 E2E（`scripts/browser-phase04b-e2e.mjs`，39 项）：强化与渡灯坠 +3 存档→刷新恢复；丢失后重制继承 +3；跨日重置；04-A v6 无 `equipmentUpgrades` 旧档兼容；v5 已完成星门旧档迁移并保留星门/装备/熟练度（新战斗 Lv4 里程碑使攻击派生 +1，属预期设计）；注入篡改存档清洗；`beacon:wetland` 一次性 +50 保持。
-- 回归（`scripts/browser-phase04b-regression.mjs`，173 项）：Phase 02/03-A/B/C/D/04-A 全部玩法/迁移断言通过（旧敌断言按 `old-camp` 组限定、工坊配方卡 6→7；旧 04-A 脚本不改）。
+- `tests/save.test.ts`（24 项）、`tests/phase04b.test.ts`（19 项）与 `tests/phase04c.test.ts`（20 项）：除既有 v1–v5/v6 迁移、强化与唯一性清洗外，新增 `daily`/`npcChoices`/`loreRead` 清洗、04-B v6 缺字段默认、同日损坏修复、残旧星门/信标保留、跨日重置、日常事务原子失败与幂等、未知 lore/非法分支拒绝；全量单测 21 文件 / 244 项通过。
+- 浏览器 E2E（`scripts/browser-phase04c-e2e.mjs`，64 项）：五处 lore 阅读与重读幂等、三处地标一次奖励、统一 E 目标与 HUD 一致、两条日常真实扣料/缺料原子失败/交付原子/重复交付拒绝、灯柱精灵与跨日熄灭/再次接取、存档 v6 写入与刷新恢复、刷新后再读/再对话不重复发奖、三位 NPC 分支选择/Lv.7 里程碑/问候优先级与刷新恢复、04-B v6（缺 daily/npcChoices/loreRead）迁移、v5 完成星门旧档迁移；`consoleErrors=[]`。
+- 回归（`scripts/browser-phase04c-regression.mjs`，173 项）：Phase 02/03-A/B/C/D/04-A/04-B 全部玩法/迁移断言通过；04-B 旧脚本与旧证据保持不改。
 
-## 7. 对 04-C 存档扩展的约定
+## 7. 04-C 存档扩展结论
 
-- `wetland.loreRead` 已在 v6 清洗中预留（当前白名单为空），04-C 启用白名单、NPC 分支/日常委托与 `lore:<id>` 一次性经验时沿用 v6 增量方式，新字段走默认值补齐与清洗，不升 schema v7，直至有破坏性结构变更再统一评估。
+- Phase 04-C 已在 v6 内完成 `daily`、`npcChoices` 与 `wetland.loreRead` 的增量，未升 v7；Phase 04-A/04-B v6 旧档缺字段自动补默认，v5 旧档继续沿迁移链升到 v6，已解锁的星门完成状态保留。
+- 后续如涉及破坏性结构变化（如多存档槽、切片重排）再统一评估 schema v7；当前保持 v6 向后兼容。

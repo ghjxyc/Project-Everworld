@@ -1,6 +1,19 @@
 import type { NpcId } from './npcData';
 import type { TimePhase } from './worldTime';
 import { TIME_PHASE_LABELS } from './worldTime';
+import {
+  NPC_BRANCH_META,
+  NPC_MILESTONE_META,
+  createInitialDaily,
+  getFerryLampStatus,
+  getNpcGreeting,
+  getShallowSampleStatus,
+  normalizeDaily,
+  type NpcChoiceKey,
+  type NpcChoiceValue,
+  type NpcChoices,
+  type SaveDaily,
+} from './wetlandStory';
 
 export type QuestDialogueStatus = 'not-started' | 'active' | 'completed';
 
@@ -18,6 +31,16 @@ export interface DialogueContext {
   lanternActive: boolean;
   campCleared: boolean;
   patrolVisited: number;
+  /** Phase 04-C optional story state; omitted fields preserve pre-04-C trees verbatim. */
+  wetlandVisited?: boolean;
+  daily?: SaveDaily;
+  npcChoices?: NpcChoices;
+  currentDay?: number;
+  levels?: { exploration: number; combat: number; life: number };
+  wetlandProgress?: { campCleared: boolean; captainDefeated: boolean };
+  materials?: { lampOil: number; sunkenSand: number; starlightGrass: number };
+  craftedEquipment?: boolean;
+  claimedEvents?: readonly string[];
 }
 
 export type DialogueAction =
@@ -26,7 +49,15 @@ export type DialogueAction =
   | 'accept-quest-night'
   | 'turnin-quest-ember'
   | 'turnin-quest-highland'
-  | 'turnin-quest-night';
+  | 'turnin-quest-night'
+  | 'accept-daily-ferry-lamp'
+  | 'turnin-daily-ferry-lamp'
+  | 'accept-daily-shallow-sample'
+  | 'turnin-daily-shallow-sample'
+  | 'npc-milestone:keeper'
+  | 'npc-milestone:artisan'
+  | 'npc-milestone:ranger'
+  | `npc-choice:${NpcChoiceKey}:${NpcChoiceValue}`;
 
 export interface DialogueChoice {
   label: string;
@@ -319,10 +350,138 @@ function buildRangerTree(ctx: DialogueContext): DialogueTree {
   return makeTree('ranger', 'start', nodes);
 }
 
+function decorateWithPhase04C(npcId: NpcId, base: DialogueTree, ctx: DialogueContext): DialogueTree {
+  const visited = ctx.wetlandVisited === true;
+  const currentDay = ctx.currentDay ?? ctx.daily?.day ?? 1;
+  const daily = normalizeDaily(ctx.daily ?? createInitialDaily(currentDay), currentDay);
+  const npcChoices = ctx.npcChoices ?? {};
+  const claimedEvents = ctx.claimedEvents ?? [];
+  const startNode = base.nodes[base.start]!;
+  const startCopy: DialogueNode = {
+    ...startNode,
+    lines: [...startNode.lines],
+    choices: startNode.choices ? [...startNode.choices] : undefined,
+  };
+  const nodes: Record<string, DialogueNode> = { ...base.nodes, [base.start]: startCopy };
+
+  // State-based greeting priority: branch -> both dailies done -> wetland progress -> original.
+  const greeting = getNpcGreeting(npcId, {
+    wetlandVisited: visited,
+    daily,
+    npcChoices,
+    wetland: ctx.wetlandProgress ?? { campCleared: false, captainDefeated: false },
+    currentDay,
+  });
+  if (greeting.text && !startCopy.lines.includes(greeting.text)) {
+    startCopy.lines.unshift(greeting.text);
+  }
+
+  const extraChoices: DialogueChoice[] = [];
+  const meta = NPC_BRANCH_META[npcId];
+  const hasBranchChoice = Boolean(npcChoices[meta.choiceKey]);
+  const branchUnlocked =
+    npcId === 'keeper'
+      ? ctx.ember.status === 'completed'
+      : npcId === 'artisan'
+        ? ctx.craftedEquipment === true
+        : ctx.night.status === 'completed';
+  if (branchUnlocked && !hasBranchChoice) {
+    const branchId = `p04c-branch-${npcId}`;
+    nodes[branchId] = {
+      id: branchId,
+      lines: [...meta.question],
+      choices: meta.options.map((option) => ({
+        label: option.label,
+        action: `npc-choice:${meta.choiceKey}:${option.value}` as DialogueAction,
+        next: `p04c-branch-${npcId}-${option.value}`,
+      })),
+    };
+    for (const option of meta.options) {
+      const ackId = `p04c-branch-${npcId}-${option.value}`;
+      nodes[ackId] = { id: ackId, lines: [...option.ack] };
+    }
+    extraChoices.push({ label: `话题 · ${meta.topicLabel}`, next: branchId });
+  }
+
+  // Lv.7 milestone topic: one-time reward event; hidden once claimed.
+  const milestone = NPC_MILESTONE_META[npcId];
+  const milestoneTrack = npcId === 'keeper' ? 'exploration' : npcId === 'artisan' ? 'life' : 'combat';
+  const level = ctx.levels?.[milestoneTrack] ?? 1;
+  if (level >= 7 && !claimedEvents.includes(milestone.eventId)) {
+    const milestoneNodeId = `p04c-milestone-${npcId}`;
+    nodes[milestoneNodeId] = { id: milestoneNodeId, lines: [milestone.reply] };
+    extraChoices.push({
+      label: milestone.label,
+      action: `npc-milestone:${npcId}` as DialogueAction,
+      next: milestoneNodeId,
+    });
+  }
+
+  if (visited && npcId === 'keeper') {
+    const status = getFerryLampStatus(daily, currentDay, visited);
+    if (status === 'available') {
+      nodes['p04c-daily-ferry-accepted'] = {
+        id: 'p04c-daily-ferry-accepted',
+        lines: ['灯柱在古渡口西侧。带上灯油，替我把灯添上，再回来告诉我。'],
+      };
+      extraChoices.push({
+        label: '委托 · 渡口换灯',
+        action: 'accept-daily-ferry-lamp',
+        next: 'p04c-daily-ferry-accepted',
+      });
+    } else if (status === 'accepted') {
+      nodes['p04c-daily-ferry-reminder'] = {
+        id: 'p04c-daily-ferry-reminder',
+        lines: ['灯柱在古渡口西侧，记得带上一瓶灯油。'],
+      };
+      extraChoices.push({ label: '渡口换灯 · 我去添灯', next: 'p04c-daily-ferry-reminder' });
+    } else if (status === 'ready') {
+      nodes['p04c-daily-ferry-thanks'] = {
+        id: 'p04c-daily-ferry-thanks',
+        lines: ['灯亮过了？古渡口夜里总算有点暖色。这瓶药剂你收着。'],
+      };
+      extraChoices.push({
+        label: '交付 · 渡口换灯',
+        action: 'turnin-daily-ferry-lamp',
+        next: 'p04c-daily-ferry-thanks',
+      });
+    }
+  }
+
+  if (visited && npcId === 'artisan') {
+    const status = getShallowSampleStatus(daily, currentDay, visited);
+    if (status === 'available') {
+      nodes['p04c-daily-shallow-accepted'] = {
+        id: 'p04c-daily-shallow-accepted',
+        lines: ['沉星砂生在浅滩，星辉草在芦苇荡。取一份砂、三株草回来，我给你换灯油。'],
+      };
+      extraChoices.push({
+        label: '委托 · 浅滩取样',
+        action: 'accept-daily-shallow-sample',
+        next: 'p04c-daily-shallow-accepted',
+      });
+    } else if (status === 'ready') {
+      nodes['p04c-daily-shallow-thanks'] = {
+        id: 'p04c-daily-shallow-thanks',
+        lines: ['砂够细，草也新鲜。灯油给你，路上别省着用。'],
+      };
+      extraChoices.push({
+        label: '交付 · 浅滩取样（沉星砂 ×1 · 星辉草 ×3）',
+        action: 'turnin-daily-shallow-sample',
+        next: 'p04c-daily-shallow-thanks',
+      });
+    }
+  }
+
+  if (extraChoices.length > 0) {
+    startCopy.choices = [...(startCopy.choices ?? []), ...extraChoices];
+  }
+  return { ...base, nodes };
+}
+
 export function buildDialogueTree(npcId: NpcId, ctx: DialogueContext): DialogueTree {
-  if (npcId === 'keeper') return buildKeeperTree(ctx);
-  if (npcId === 'artisan') return buildArtisanTree(ctx);
-  return buildRangerTree(ctx);
+  const base = npcId === 'keeper' ? buildKeeperTree(ctx) : npcId === 'artisan' ? buildArtisanTree(ctx) : buildRangerTree(ctx);
+  return decorateWithPhase04C(npcId, base, ctx);
 }
 
 export function createDialogueSession(tree: DialogueTree, startNodeId?: string): DialogueState {
