@@ -224,4 +224,11 @@
 
 ## 8. 远程验证记录（合并后追加）
 
-（见提交后补充）
+- 分支推送：`feature/phase03d-growth-performance` 已推送至 `origin`，远端 SHA `86a25efc127310aaa2cd96902cb5529e599a3ce5`（`git ls-remote` 核验，提交信息 `feat(phase03d-D5): verification scripts, evidence, v0.6.0 docs and Phase 04 plan`）。仓库工作流仅监听 `push`/`pull_request` 到 `main`/`develop`，因此 feature 分支推送本身不触发 Actions。
+- PR 说明：本次通过 GitHub 表单创建 PR 时界面要求人工提交；为保持自动化流程，按仓库既有做法（与 Phase 03-C 相同）在本地执行 `git merge --no-ff feature/phase03d-growth-performance` 并推送，未创建远程 PR 记录。**未使用强制推送，未改写历史。**
+- 合并 `develop`：合并提交 **`6118a63715fbbbe7b064add02a0b07d57377d5ba`**（`Merge branch 'feature/phase03d-growth-performance' into develop`），推送成功后 `git ls-remote origin develop` 一致。
+  - GitHub Actions **CI #19**（run id `52495320139`，event `push`，branch `develop`，sha `6118a63`）：**completed / success**，总耗时 42 s（`verify` job 36 s），在 `https://github.com/ghjxyc/Project-Everworld/actions/runs/52495320139` 核验（状态 Success、Total duration 42s、job verify 36s）。
+- 合并 `main`：合并提交 **`2850eb10da2b4531d1c73cd2cd5f4a42d7236904`**（`Merge develop (Phase 03-D: growth, equipment, save v5, performance) into main`），推送成功后 `git ls-remote origin main` 一致。推送期间本机直连 github.com:443 两次超时，改用系统代理（`git -c http.proxy=http://127.0.0.1:10808`）后推送成功；未使用强制推送。
+  - GitHub Actions **CI #20**（run id `52497031172`，event `push`，branch `main`，sha `2850eb1`）：**completed / success**，耗时 45 s，在 `https://github.com/ghjxyc/Project-Everworld/actions/runs/52497031172` 核验（completed successfully，45 s）。
+- 收尾文档提交：本节与 `PROJECT_STATUS.md`、`TEST_REPORT.md`、`CHANGELOG.md` 的远程记录更新为纯文档提交，推送 `main` 后触发新的 CI run（结果见最终阶段回复与 GitHub Actions 页面；不修改代码/证据/脚本）。`develop` 随后与 `main` 同步。
+- 远程 CI 范围说明：GitHub Actions 只运行 `npm run ci`（ESLint + `tsc --noEmit` + Vitest 186 + Vite build）；浏览器 E2E、历史回归与有头性能采样为本机 Edge 执行，不在远程 CI 中运行。

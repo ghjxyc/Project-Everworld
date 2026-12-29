@@ -22,7 +22,7 @@
 - `npm run smoke`（Phase 03-D E2E，无头 Edge、1600×900）：**88/88** 通过，控制台错误 0；`docs/evidence/phase03d-e2e.json`。
 - `npm run regression`（Phase 03-D 历史回归，无头 Edge）：**173/173** 通过，控制台错误 0；`docs/evidence/phase03d-regression.json`。
 - `npm run perf`（有头 Edge 159.0.4402.78、1920×1080、dpr 1、RTX 5060 Laptop ANGLE D3D11）：baseline / after / after-run2 三份 JSON 均 `passed=true`、控制台错误 0；默认视角 Draw Calls 1166→811（−30.4%）、阴影投射体 339→204（−39.8%）、网格 551→387、几何体 543→379、可见三角面 339,506 不变；`sceneLoadMs` 4106→3912（run2 3658）ms；长跑 62 s Heap 前后半均值差 +1.46 / +0.67 / +0.23 MB（锯齿波动，无持续增长）；同构建两轮 fps 差异 15–30%（240 Hz vsync 量化 + 外部负载），**不宣称帧率提升**；GPU 帧时间 / 显存 `null`。
-- 远程 CI / Actions 结果：见 `PHASE_03D_REPORT.md` §8「远程验证记录」（合并后按实际运行结果填写，不在本条目预填）。
+- 远程 CI 结果（见 `PHASE_03D_REPORT.md` §8）：feature 远端 `86a25ef`；合并 `develop` `6118a63` → CI #19（run `52495320139`）success 42 s；合并 `main` `2850eb1` → CI #20（run `52497031172`）success 45 s（远程 CI 仅跑 lint/typecheck/test/build；浏览器 E2E、回归与有头性能在本机执行）。
 
 ### Fixed
 

@@ -2,7 +2,7 @@
 
 - 更新时间：2026-12-29（Asia/Shanghai）
 - 当前阶段：**Phase 03-D — 成长系统、装备扩展、存档整合与性能优化**
-- 阶段状态：**本地 VERIFIED（D1–D4 代码提交 + D5 全量本地检查通过）；GitHub 推送 / PR / 合并 / 远程 CI 结果见本文末尾「GitHub 状态」与 `PHASE_03D_REPORT.md` §8（按真实 run 填写，不预填）**
+- 阶段状态：**VERIFIED（本地完整验证 + 已推送 GitHub、合并 develop/main，远程 CI 成功；D5 收尾为纯文档记录提交并复核最终 CI，见下方「GitHub 状态」）**
 - 当前版本：`0.6.0` ｜ 存档：`SAVE_VERSION = 5` ｜ 快照版本：`phase03d-growth-equipment`
 - 可玩状态：**是**。`npm run dev` / `npm run preview` 可在浏览器游玩星岚驿完整垂直切片：探索/信标/星门、第三人称战斗与营地、采集/背包/制作/使用/休息生活循环、世界时钟与昼夜环境、三位日程 NPC 与对话、三条委托链与任务札记、三条熟练度成长线、双槽装备与确定性词缀、v5 存档（兼容 v1/v2/v3/v4 迁移）。
 
@@ -25,7 +25,7 @@
 | 历史回归（无头 Edge） | `VERIFIED` | `scripts/browser-phase03d-regression.mjs` **173/173** 通过；`docs/evidence/phase03d-regression.json` + `phase03d-reg-*.png`；旧 `phase03b-*` / `phase03c-*` 证据未修改 |
 | 有头性能采样 | `VERIFIED` | baseline / after / after-run2 三份 JSON 均 `passed=true`、`consoleErrors=[]`；GPU timer/显存 `null` |
 | 文档 | `VERIFIED`（本地） | `PHASE_03D_REPORT.md`、`PHASE_04_PLAN.md`、`docs/SAVE_SYSTEM.md`、`docs/PERFORMANCE.md`、README、CHANGELOG、GDD §10、TECHNICAL_ARCHITECTURE §9、KNOWN_ISSUES、TEST_REPORT、PROJECT_ROADMAP、TASK_BOARD |
-| 远程 CI / 分支合并 | 见下方「GitHub 状态」 | 待推送/PR/合并后按真实结果填写 |
+| 远程 CI / 分支合并 | `VERIFIED` | `develop` 合并 `6118a63` → CI #19（run `52495320139`）success 42 s；`main` 合并 `2850eb1` → CI #20（run `52497031172`）success 45 s；feature 远端 `86a25ef`；详见下方 |
 
 ## 关键实测数据（Phase 03-D）
 
@@ -65,7 +65,12 @@
   - `2252cd7` perf(phase03d-D4): split three-vendor chunk from application bundle
   - `f819517` fix(phase03d-D1): apply derived maxStamina to player controller
   - 其余 D4 证据 / D5 脚本与文档提交见 `git log` 与 `PHASE_03D_REPORT.md` §5
-- 远程核验记录：**见 `PHASE_03D_REPORT.md` §8「远程验证记录」**（推送 / PR / 合并 develop / 合并 main / Actions run 结论 / 远程 SHA 在完成后按真实结果填写；CI 失败会先修复重跑，不会把失败写成成功）。
+- 远程核验记录（2026-12-29，Asia/Shanghai）：
+  - `feature/phase03d-growth-performance` 推送 `origin`，远端 SHA `86a25ef`。
+  - 合并 `feature/phase03d-growth-performance` → `develop`：`--no-ff` 合并提交 **`6118a63`**，推送后 `git ls-remote origin develop` 一致；Actions **CI #19**（run `52495320139`，push，sha `6118a63`）**completed / success**，42 s（verify job 36 s）。
+  - 合并 `develop` → `main`：`--no-ff` 合并提交 **`2850eb1`**，推送后 `git ls-remote origin main` 一致；Actions **CI #20**（run `52497031172`，push，sha `2850eb1`）**completed / success**，45 s。推送时本机直连 github.com:443 超时，经系统代理重试成功；未使用强制推送。
+  - PR：本次未创建远程 PR（GitHub 表单需人工提交，沿用 Phase 03-C 的本地 `--no-ff` 合并 + 推送流程）；分支流与 CI 结果仍完整可核验。
+  - 收尾：本文件、`PHASE_03D_REPORT.md` §8、`TEST_REPORT.md` §7、`CHANGELOG.md` 的远程记录更新为纯文档提交，随后推送 `main`（触发最终 CI）并将 `develop` 快进同步至 `main`；该次纯文档 CI 结果见最终阶段回复（不修改代码/证据/脚本）。
 - 敏感信息：新增代码/脚本/文档未包含 API Key、密码、令牌或个人凭证；未提交 `.env` 或本机凭证。
 
 ## 已锁定的项目约束

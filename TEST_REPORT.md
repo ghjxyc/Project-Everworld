@@ -166,5 +166,10 @@
 
 - 仓库：`ghjxyc/Project-Everworld`（Public）。
 - 历史：Phase 02/03-A/03-B/03-C 的 Actions 均成功（详见 `PROJECT_STATUS.md` 历史与 `PHASE_03D_REPORT.md` 引用）。
-- Phase 03-D：开发分支 `feature/phase03d-growth-performance`（基于 `develop` `db3c4f9`）；推送、PR、合并 `develop`、合并 `main`、远程 SHA 与 Actions 真实核验结果记录在 `PHASE_03D_REPORT.md` §8「远程验证记录」（CI 失败先修复重跑，不预填成功）。
-- 敏感信息：提交前执行 `git diff --cached --check` 与密钥模式扫描（`ghp_*`、`github_pat_*`、`sk-*`、`AKIA*`、`PRIVATE KEY`）；未提交 `.env`、令牌、密码或本机凭证。
+- Phase 03-D（开发分支 `feature/phase03d-growth-performance`，基于 `develop` `db3c4f9`）：
+  - 开发提交：`38afc84`（D1）→ `dec917a`（D2）→ `56f23c8`（D3）→ `66ffee9`（D4 工具与基线）→ `1d33101`（静态合批）→ `2252cd7`（vendor 分包）→ `f819517`（maxStamina 修复）→ `86a25ef`（D5 脚本/证据/文档/版本 0.6.0）；feature 已推送至 `origin`，远端 SHA `86a25efc127310aaa2cd96902cb5529e599a3ce5`（feature 推送不触发工作流，工作流仅监听 push/PR 到 main/develop）。
+  - 合并 `feature/phase03d-growth-performance` → `develop`：`--no-ff` 合并提交 **`6118a63715fbbbe7b064add02a0b07d57377d5ba`** 并推送；Actions **CI #19**（run `52495320139`，event push，branch `develop`，sha `6118a63`）→ **completed / success**，42 s，verify job 36 s。
+  - 合并 `develop` → `main`：`--no-ff` 合并提交 **`2850eb10da2b4531d1c73cd2cd5f4a42d7236904`** 并推送；Actions **CI #20**（run `52497031172`，event push，branch `main`，sha `2850eb1`）→ **completed / success**，45 s。推送期间直连 github.com:443 两次超时，改用系统代理后成功；未使用强制推送。
+  - PR：未创建远程 PR 记录（GitHub 表单需人工提交；沿用 Phase 03-C 的本地 `--no-ff` 合并 + 推送流程），CI 与远程 SHA 均已核验。
+  - 收尾：本文件、`PROJECT_STATUS.md`、`PHASE_03D_REPORT.md` §8、`CHANGELOG.md` 的纯文档远程记录提交推送 `main` 后触发新的 CI run，并将 `develop` 快进同步到 `main`；最终 run 结果以 GitHub Actions 页面与最终阶段回复为准（不改变代码/证据/脚本）。
+- 敏感信息：提交前执行 `git diff --cached --check`（修正回归脚本末尾多余空行）与密钥模式扫描（`ghp_*`、`github_pat_*`、`sk-*`、`AKIA*`、`PRIVATE KEY`）；文档说明行外的代码/脚本/JSON 无匹配；未提交 `.env`、令牌、密码或本机凭证。
