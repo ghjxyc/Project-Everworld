@@ -155,6 +155,11 @@ import {
   type EnemySystem,
   type PlayerDamageResult,
 } from './enemySystem';
+import {
+  MIRE_MARAUDER_ASSET_URL,
+  loadMireMarauderSource,
+  type MireMarauderSource,
+} from './enemyAsset';
 import { createWetlandChests } from './wetlandChests';
 import { createWetlandLampGlow } from './wetlandLamp';
 import {
@@ -546,6 +551,20 @@ interface AssetStateView {
       error: string | null;
     };
   };
+  enemies: {
+    mireMarauder: {
+      status: 'idle' | 'loading' | 'loaded' | 'fallback';
+      mode: 'procedural' | 'glb';
+      preference: 'auto' | 'procedural';
+      clips: string[];
+      missingClips: string[];
+      triangles: number;
+      meshes: number;
+      loadMs: number;
+      activeClips: Record<string, string>;
+      error: string | null;
+    };
+  };
 }
 
 interface EverworldDebugApi {
@@ -586,6 +605,7 @@ interface EverworldDebugApi {
   getAssetPipelineStats(): ReturnType<typeof getAssetPipelineStats>;
   setCharacterAssetMode(mode: 'auto' | 'procedural'): AssetStateView;
   setNpcAssetMode(mode: 'auto' | 'procedural'): AssetStateView;
+  setEnemyAssetMode(mode: 'auto' | 'procedural'): AssetStateView;
   skipIntro(): DebugSnapshot;
   saveNow(): Promise<DebugSnapshot>;
   clearSave(): Promise<DebugSnapshot>;
@@ -707,6 +727,11 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
   let npcAssetError: string | null = null;
   let npcAssetLoadMs = 0;
   let npcAssetHandle: KeeperSkinHandle | null = null;
+  let enemyAssetMode: 'auto' | 'procedural' = 'auto';
+  let enemyAssetStatus: 'idle' | 'loading' | 'loaded' | 'fallback' = 'idle';
+  let enemyAssetError: string | null = null;
+  let enemyAssetLoadMs = 0;
+  let enemyAssetSource: MireMarauderSource | null = null;
 
   /**
    * Phase 06-A: start network prefetch + GLTFLoader chunk download while the
@@ -721,6 +746,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     const base = import.meta.env.BASE_URL;
     prefetchGltf(TRAVELER_ASSET_URL);
     prefetchGltf(KEEPER_ASSET_URL);
+    prefetchGltf(MIRE_MARAUDER_ASSET_URL);
     prefetchGltf(`${base}${STONE_LANTERN_MODEL_URL}`);
     prefetchGltf(`${base}${REED_CLUSTER_MODEL_URL}`);
   }
@@ -765,6 +791,28 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     }
   }
 
+  /**
+   * Phase 06-C: load the mire-marauder GLB after traveler/keeper. Failure
+   * keeps every procedural marauder and never blocks combat or saves.
+   */
+  async function loadMireMarauderAsset(): Promise<void> {
+    if (enemyAssetSource || enemyAssetStatus === 'loading') return;
+    enemyAssetStatus = 'loading';
+    const startedAt = performance.now();
+    try {
+      const source = await loadMireMarauderSource();
+      enemyAssetSource = source;
+      enemyAssetLoadMs = Math.round((performance.now() - startedAt) * 10) / 10;
+      enemyAssetStatus = 'loaded';
+      enemyAssetError = null;
+      enemySystem.attachMireMarauderSource(source, enemyAssetMode === 'auto');
+    } catch (error) {
+      enemyAssetStatus = 'fallback';
+      enemyAssetError = error instanceof Error ? error.message : String(error);
+      console.warn('[Everworld] Mire marauder GLB unavailable — keeping procedural enemies:', enemyAssetError);
+    }
+  }
+
   function startPhase05AssetLoad(): void {
     if (phase05AssetLoadStarted) return;
     phase05AssetLoadStarted = true;
@@ -772,7 +820,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       .catch(() => {
         // loadCharacterAsset records fallback state internally.
       })
-      .then(() => loadKeeperNpcAsset());
+      .then(() => loadKeeperNpcAsset().finally(() => loadMireMarauderAsset()));
     void loadEnvironmentAssets({
       scene: world.scene,
       nature: world.nature,
@@ -829,6 +877,25 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
           activeClip: npcAssetHandle?.activeClip ?? 'none',
           error: npcAssetError,
         },
+      },
+      enemies: {
+        mireMarauder: (() => {
+          const states = enemySystem.getAssetStates().filter((state) => state.kind === 'mire-marauder');
+          const activeClips: Record<string, string> = {};
+          for (const state of states) activeClips[state.id] = state.activeClip;
+          return {
+            status: enemyAssetStatus,
+            mode: states.some((state) => state.mode === 'glb') ? 'glb' as const : 'procedural' as const,
+            preference: enemyAssetMode,
+            clips: enemyAssetSource?.clipNames ?? [],
+            missingClips: enemyAssetSource?.missingClips ?? [],
+            triangles: enemyAssetSource?.triangles ?? 0,
+            meshes: enemyAssetSource?.meshes ?? 0,
+            loadMs: enemyAssetLoadMs,
+            activeClips,
+            error: enemyAssetError,
+          };
+        })(),
       },
     };
   }
@@ -4710,6 +4777,17 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         npcSystem.attachSkin('keeper', npcAssetHandle);
       } else {
         void loadKeeperNpcAsset();
+      }
+      return collectAssetState();
+    },
+    setEnemyAssetMode(mode: 'auto' | 'procedural') {
+      enemyAssetMode = mode;
+      if (mode === 'procedural') {
+        enemySystem.attachMireMarauderSource(null, false);
+      } else if (enemyAssetSource) {
+        enemySystem.attachMireMarauderSource(enemyAssetSource, true);
+      } else {
+        void loadMireMarauderAsset();
       }
       return collectAssetState();
     },

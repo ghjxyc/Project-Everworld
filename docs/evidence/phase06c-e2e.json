@@ -1,0 +1,213 @@
+{
+  "phase": "06-c",
+  "startedAt": "2026-12-29T16:59:33.608Z",
+  "timestamp": "2026-12-29T16:59:59.839Z",
+  "passed": true,
+  "fatal": null,
+  "checks": [
+    {
+      "name": "mire-marauder GLB loaded (not fallback)",
+      "passed": true,
+      "detail": "loaded / null"
+    },
+    {
+      "name": "mire-marauder uses GLB mode",
+      "passed": true,
+      "detail": "glb"
+    },
+    {
+      "name": "8 clips present with no missing clip",
+      "passed": true,
+      "detail": {
+        "clips": [
+          "Idle",
+          "Walk",
+          "Chase",
+          "Alert",
+          "Attack",
+          "Hit",
+          "Stagger",
+          "Death"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "name": "mire triangle count within budget",
+      "passed": true,
+      "detail": 2320
+    },
+    {
+      "name": "all 4 mire instances use GLB skins",
+      "passed": true,
+      "detail": {
+        "mire-1": "idle",
+        "mire-2": "idle",
+        "mire-3": "idle",
+        "mire-4": "idle"
+      }
+    },
+    {
+      "name": "player attacks reduce mire-marauder hp through real combat",
+      "passed": true,
+      "detail": {
+        "hpBefore": 54,
+        "minHp": 0
+      }
+    },
+    {
+      "name": "mire animation follows AI/combat states",
+      "passed": true,
+      "detail": [
+        "chase",
+        "state:chase",
+        "attack",
+        "state:windup",
+        "hit",
+        "state:stagger",
+        "stagger",
+        "state:recover",
+        "idle",
+        "death",
+        "state:dead"
+      ]
+    },
+    {
+      "name": "mire shows attack/enemy windup during fight",
+      "passed": true,
+      "detail": [
+        "chase",
+        "state:chase",
+        "attack",
+        "state:windup",
+        "hit",
+        "state:stagger",
+        "stagger",
+        "state:recover",
+        "idle",
+        "death",
+        "state:dead"
+      ]
+    },
+    {
+      "name": "mire shows hit/stagger reaction during fight",
+      "passed": true,
+      "detail": [
+        "chase",
+        "state:chase",
+        "attack",
+        "state:windup",
+        "hit",
+        "state:stagger",
+        "stagger",
+        "state:recover",
+        "idle",
+        "death",
+        "state:dead"
+      ]
+    },
+    {
+      "name": "enemy melee can still damage player (logic intact)",
+      "passed": true,
+      "detail": {
+        "hpBefore": 120
+      }
+    },
+    {
+      "name": "setEnemyAssetMode(procedural) switches mire to procedural",
+      "passed": true,
+      "detail": "procedural"
+    },
+    {
+      "name": "setEnemyAssetMode(auto) restores GLB mode",
+      "passed": true,
+      "detail": "glb"
+    },
+    {
+      "name": "aborted enemy GLB falls back to procedural",
+      "passed": true,
+      "detail": {
+        "status": "fallback",
+        "mode": "procedural"
+      }
+    },
+    {
+      "name": "fallback mire can still be damaged in combat",
+      "passed": true,
+      "detail": 14
+    },
+    {
+      "name": "fallback path has no page errors",
+      "passed": true,
+      "detail": []
+    }
+  ],
+  "consoleErrors": [],
+  "result": {
+    "normal": {
+      "mar": {
+        "status": "loaded",
+        "mode": "glb",
+        "preference": "auto",
+        "clips": [
+          "Idle",
+          "Walk",
+          "Chase",
+          "Alert",
+          "Attack",
+          "Hit",
+          "Stagger",
+          "Death"
+        ],
+        "missingClips": [],
+        "triangles": 2320,
+        "meshes": 10,
+        "loadMs": 3.4,
+        "activeClips": {
+          "mire-1": "idle",
+          "mire-2": "idle",
+          "mire-3": "idle",
+          "mire-4": "idle"
+        },
+        "error": null
+      },
+      "clipsSeen": [
+        "chase",
+        "state:chase",
+        "attack",
+        "state:windup",
+        "hit",
+        "state:stagger",
+        "stagger",
+        "state:recover",
+        "idle",
+        "death",
+        "state:dead"
+      ],
+      "minHp": 0,
+      "playerDamaged": true,
+      "modeAfterAuto": "glb"
+    },
+    "fallback": {
+      "mar": {
+        "status": "fallback",
+        "mode": "procedural",
+        "preference": "auto",
+        "clips": [],
+        "missingClips": [],
+        "triangles": 0,
+        "meshes": 0,
+        "loadMs": 0,
+        "activeClips": {
+          "mire-1": "procedural",
+          "mire-2": "procedural",
+          "mire-3": "procedural",
+          "mire-4": "procedural"
+        },
+        "error": "Failed to fetch"
+      },
+      "hpAfterHit": 14,
+      "pageErrors": []
+    }
+  }
+}

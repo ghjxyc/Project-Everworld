@@ -1,5 +1,12 @@
 # Test Report
 
+## Phase 06-C — 敌人真实 3D 资产试点（湿地游荡者，2026-12-30）
+
+- 分支 `phase/06-c-enemy-assets`。本机实际执行：
+  - `npm run ci`（lint + tsc + Vitest + Vite build）：**PASS**；26 个测试文件 / 276 项（新增 `tests/phase06c.test.ts` 4 项；`phase05b.test.ts` 适配 5 GLB 清单与 mire 2,320 tris）。日志 `docs/evidence/phase06-ci.log`。
+  - `node scripts/browser-phase06c-e2e.mjs`：**PASS 15/15**，`consoleErrors=0`，`fatal=null`。验证：`mire-marauder.glb` loaded / mode glb / 8 clips `Idle,Walk,Chase,Alert,Attack,Hit,Stagger,Death` / missingClips [] / 2,320 tris；4 个实例（mire-1..4）全部 glb；真实战斗按键 J 使 mire-1 HP 54→6、玩家被敌方近战击中 120→110，采集到状态动画映射 `alert/chase/attack/hit/stagger`；`setEnemyAssetMode('procedural')` → procedural、`auto` → glb；拦截 `**/mire-marauder.glb` 时 fallback/procedural，仍可被 J 击中（HP 54→22）且无页面错误。证据 `docs/evidence/phase06c-e2e.json`、4 张截图（`phase06c-mire-{portrait,approach,combat,fallback}.png`）。
+- 未覆盖/边界：无头 Playwright 非真人试玩；Attack 动画命中帧与逻辑命中时刻由同一 `windupTime/recoverTime` 进度驱动（单元测试路由 + E2E 实测掉血/玩家受伤），未做逐帧动作捕捉级对齐；多敌人性能与 06-D 性能验收一起复测。
+
 ## Phase 06-B — NPC 真实 3D 资产试点（岑岚，2026-12-30）
 
 - 分支 `phase/06-b-npc-assets`。本机实际执行：

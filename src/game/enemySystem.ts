@@ -13,6 +13,11 @@ import { createGlowTexture } from './textures';
 import { bakeStaticGroup } from './renderBatch';
 import { createLodEnvelope, nextHysteresisVisibility, type LodEnvelope, type VisibilityHysteresis } from './lod';
 import { createShadowLodController, type ShadowLodController } from './lodScene';
+import {
+  createMireMarauderSkin,
+  type MireMarauderSkin,
+  type MireMarauderSource,
+} from './enemyAsset';
 
 /** Enemies are visible up to `hideDistance` once shown, and reappear at `showDistance`. */
 export const ENEMY_LOD_HYSTERESIS: VisibilityHysteresis = { showDistance: 48, hideDistance: 58 };
@@ -124,6 +129,13 @@ export interface EnemySystem {
   isWetlandCampCleared(): boolean;
   getEcsEntityCount(): number;
   getProjectileCount(): number;
+  /**
+   * Phase 06-C: mount (or detach with `enabled=false` / null source) the
+   * rigged mire-marauder GLB skin on all `mire-marauder` enemies. Combat
+   * logic, stats, AI, loot and camp state stay unchanged.
+   */
+  attachMireMarauderSource(source: MireMarauderSource | null, enabled?: boolean): void;
+  getAssetStates(): Array<{ id: string; kind: EnemyKind; mode: 'procedural' | 'glb'; activeClip: string }>;
 }
 
 interface EnemyDefinition {
@@ -290,6 +302,8 @@ interface EnemyEntity {
   waitTimer: number;
   deadTimer: number;
   visual: EnemyVisual;
+  /** Phase 06-C rigged GLB skin (mire-marauder only); null → procedural visual. */
+  skin: MireMarauderSkin | null;
   root: THREE.Group;
   hasFiredStrike: boolean;
   /** Base scale authored by the visual (mire 0.9 / captain 1.22 / default 1). */
@@ -307,10 +321,15 @@ interface EnemyVisualUpdate {
   state: EnemyAIState;
   stateTime: number;
   windupTime: number;
+  recoverTime: number;
   staggerDuration: number;
   charge: number;
   hitFlash: number;
   deadTimer: number;
+}
+
+function enemyVisualUpdateFrom(info: EnemyVisualUpdate): EnemyVisualUpdate {
+  return info;
 }
 
 interface EnemyVisual {
@@ -537,7 +556,7 @@ function createMarauderVisual(variant: 'default' | 'mire' = 'default'): EnemyVis
         shoulderL.rotation.x = 0.4 * p;
         bladeMat.emissiveIntensity = 0.4 + p * 1.8;
       } else if (info.state === 'recover') {
-        const p = clamp(info.stateTime / 0.85, 0, 1);
+        const p = clamp(info.stateTime / Math.max(0.05, info.recoverTime), 0, 1);
         const arc = 1 - Math.pow(1 - p, 2);
         body.rotation.x = lerp(-0.22, 0.08, arc);
         shoulderR.rotation.x = lerp(1.35, 0.15, arc);
@@ -939,6 +958,7 @@ export function createEnemySystem(
       waitTimer: 0.8 + Math.random() * 1.8,
       deadTimer: 0,
       visual,
+      skin: null,
       root,
       hasFiredStrike: false,
       baseScale: root.scale.x,
@@ -987,7 +1007,7 @@ export function createEnemySystem(
     ecs.addComponent(entity.entityId, 'transform', { x: entity.x, y: entity.y, z: entity.z, yaw: 0 });
     ecs.addComponent(entity.entityId, 'health', { hp: entity.hp, maxHp: def.maxHp });
     ecs.addComponent(entity.entityId, 'ai', { state: entity.state, homeX: entity.homeX, homeZ: entity.homeZ });
-    entity.visual.update({
+    const initialRespawnInfo: EnemyVisualUpdate = {
       time: 0,
       dt: 0.016,
       moveBlend: 0,
@@ -995,11 +1015,14 @@ export function createEnemySystem(
       state: 'idle',
       stateTime: 0,
       windupTime: def.windupTime,
+      recoverTime: def.recoverTime,
       staggerDuration: entity.staggerDuration,
       charge: 0,
       hitFlash: 0,
       deadTimer: 0,
-    });
+    };
+    if (entity.skin) entity.skin.update({ ...initialRespawnInfo, distance: 0 });
+    else entity.visual.update(initialRespawnInfo);
   }
 
   function resetEnemyEntity(entity: EnemyEntity): void {
@@ -1042,19 +1065,37 @@ export function createEnemySystem(
         }
       }
       entity.moveBlend = damp(entity.moveBlend, 0, 8, dt);
-      entity.visual.update({
-        time,
-        dt,
-        moveBlend: entity.moveBlend,
-        stride: entity.stride,
-        state: 'dead',
-        stateTime: entity.stateTime,
-        windupTime: def.windupTime,
-        staggerDuration: entity.staggerDuration,
-        charge: 0,
-        hitFlash: entity.hitFlash,
-        deadTimer: entity.deadTimer,
-      });
+      if (entity.skin) {
+        entity.skin.update({
+          time,
+          dt,
+          moveBlend: entity.moveBlend,
+          state: 'dead',
+          stateTime: entity.stateTime,
+          windupTime: def.windupTime,
+          recoverTime: def.recoverTime,
+          staggerDuration: entity.staggerDuration,
+          charge: 0,
+          hitFlash: entity.hitFlash,
+          deadTimer: entity.deadTimer,
+          distance: distPlayer,
+        });
+      } else {
+        entity.visual.update({
+          time,
+          dt,
+          moveBlend: entity.moveBlend,
+          stride: entity.stride,
+          state: 'dead',
+          stateTime: entity.stateTime,
+          windupTime: def.windupTime,
+          recoverTime: def.recoverTime,
+          staggerDuration: entity.staggerDuration,
+          charge: 0,
+          hitFlash: entity.hitFlash,
+          deadTimer: entity.deadTimer,
+        });
+      }
       return;
     }
 
@@ -1266,7 +1307,7 @@ export function createEnemySystem(
     ecs.addComponent(entity.entityId, 'health', { hp: entity.hp, maxHp: def.maxHp });
     entity.root.position.set(entity.x, entity.y, entity.z);
     entity.root.rotation.y = entity.yaw;
-    entity.visual.update({
+    const visualInfo: EnemyVisualUpdate = {
       time,
       dt,
       moveBlend: entity.moveBlend,
@@ -1274,11 +1315,14 @@ export function createEnemySystem(
       state: entity.state,
       stateTime: entity.stateTime,
       windupTime: def.windupTime,
+      recoverTime: def.recoverTime,
       staggerDuration: entity.staggerDuration,
       charge: entity.charge,
       hitFlash: entity.hitFlash,
       deadTimer: entity.deadTimer,
-    });
+    };
+    if (entity.skin) entity.skin.update({ ...visualInfo, distance: distPlayer });
+    else entity.visual.update(enemyVisualUpdateFrom(visualInfo));
   }
 
   function spawnProjectile(enemy: EnemyEntity, context: EnemyUpdateContext, time: number): void {
@@ -1410,6 +1454,27 @@ export function createEnemySystem(
       events.onCampCleared?.('wetland-camp');
     }
   }
+
+  let mireSource: MireMarauderSource | null = null;
+  const applyMireSkins = (enabled: boolean): void => {
+    for (const entity of enemies) {
+      if (entity.kind !== 'mire-marauder') continue;
+      if (entity.skin) {
+        entity.root.remove(entity.skin.root);
+        entity.skin.dispose();
+        entity.skin = null;
+        for (const child of entity.root.children) child.visible = true;
+      }
+      if (enabled && mireSource) {
+        const skin = createMireMarauderSkin(mireSource);
+        for (const child of entity.root.children) child.visible = false;
+        entity.root.add(skin.root);
+        entity.skin = skin;
+      }
+      entity.shadowLod.dispose();
+      entity.shadowLod = createShadowLodController(entity.root, ENEMY_SHADOW_LOD);
+    }
+  };
 
   const system: EnemySystem = {
     group,
@@ -1572,6 +1637,18 @@ export function createEnemySystem(
     },
     getProjectileCount() {
       return projectiles.length;
+    },
+    attachMireMarauderSource(source, enabled = true) {
+      if (source) mireSource = source;
+      applyMireSkins(Boolean(mireSource) && enabled);
+    },
+    getAssetStates() {
+      return enemies.map((entity) => ({
+        id: entity.id,
+        kind: entity.kind,
+        mode: entity.skin ? 'glb' as const : 'procedural' as const,
+        activeClip: entity.skin ? entity.skin.activeClip : 'procedural',
+      }));
     },
   };
 

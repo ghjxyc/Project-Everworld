@@ -17,6 +17,7 @@
     "smoke:phase05a": "node scripts/browser-phase05a-e2e.mjs",
     "visual:phase05b": "node scripts/browser-phase05b-visual-e2e.mjs",
     "e2e:phase06b": "node scripts/browser-phase06b-e2e.mjs",
+    "e2e:phase06c": "node scripts/browser-phase06c-e2e.mjs",
     "memory:phase05": "node scripts/browser-memory-phase05.mjs --seconds=300",
     "smoke:phase04c": "node scripts/browser-phase04c-e2e.mjs",
     "smoke:phase04b": "node scripts/browser-phase04b-e2e.mjs",

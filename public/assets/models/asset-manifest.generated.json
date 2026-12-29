@@ -61,6 +61,25 @@
       ],
       "bytes": 479976,
       "sha256": "3ed1a088160fe94ecfffe3d01af93393c1c7c1f084a92ef8bb181c1de2c03a43"
+    },
+    "mire-marauder.glb": {
+      "triangles": 2320,
+      "vertices": 6960,
+      "primitives": 10,
+      "materials": 10,
+      "bones": 23,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Chase",
+        "Alert",
+        "Attack",
+        "Hit",
+        "Stagger",
+        "Death"
+      ],
+      "bytes": 448080,
+      "sha256": "cbcbbe182a2f65b36a5775ac763a30869fc598225afc5c5bb9acbb670799c601"
     }
   }
 }

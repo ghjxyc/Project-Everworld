@@ -20,6 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { GlbBuilder, finalizeExtensions, srgbToLinear } from './glb.mjs';
 import { buildTravelerGlb } from './build-traveler.mjs';
 import { buildKeeperGlb } from './build-keeper.mjs';
+import { buildMireMarauderGlb } from './build-mire-marauder.mjs';
 import {
   latheY, ellipsoid, boxSoup, toSoup,
 } from './geometry.mjs';
@@ -245,11 +246,13 @@ async function main() {
   const lantern = buildLanternGlb();
   const reed = buildReedGlb();
   const keeper = buildKeeperGlb();
+  const marauder = buildMireMarauderGlb();
   const outputs = [
     ['traveler-rigged.glb', traveler],
     ['wetland-stone-lantern.glb', lantern],
     ['wetland-reed-cluster.glb', reed],
     ['npc-keeper.glb', keeper],
+    ['mire-marauder.glb', marauder],
   ];
   const manifest = { generatedBy: 'tools/assetgen/build-assets.mjs', license: 'Original work — Project Everworld (author-owned)', assets: {} };
   for (const [name, result] of outputs) {
