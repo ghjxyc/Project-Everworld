@@ -81,9 +81,21 @@
 
 **本子阶段未做（按计划留给后续）：** 完整昼夜/NPC/任务/世界模拟（03-C）、成长曲线与最终性能优化（03-D）、真实 GLB/PBR 高品质资产替换。
 
-### Phase 03-C — NPC、任务、昼夜与世界模拟（下一子阶段，`PLANNED`）
+### Phase 03-C — NPC、任务、昼夜与世界模拟（`VERIFIED`，v0.5.0）
 
-> 用户长期自主规划要求：完成 03-B 后主动提出 03-C 最合理实施计划，不改变已确认核心定位；以下为推荐计划，进入开发时按长期规则直接推进可控部分。
+**已完成交付：**
+
+1. **世界时间核心与存档 v4（C1）**：`worldTime.ts` 纯时钟（`day/minuteOfDay/timeScale`，默认 0.8 分/秒、范围 0.05–10、起始第 1 日 17:30、四时段 dawn 05–07 / day 07–17 / dusk 17–19:30 / night 19:30–05）；仅 `mode==='playing' && overlays.size()===0` 推进；休息完成推进 120 游戏分钟；HUD `#world-clock`；存档 `SAVE_VERSION=4`，v1/v2/v3→v4 迁移与清洗；`worldTime.test.ts` 10 项、`save.test.ts` 扩至 16 项。
+2. **昼夜环境（C2）**：`timeOfDay.ts` 连续调色（17:30 精确等于 03-B 暮色配方）；`sky.ts` 动态太阳/天空/云/雾/水/星点/浮尘；`structures.ts` 夜间灯柱/石灯/亭灯与 `lampFactor`；`audio.ts` 夜间环境层；`app.ts` ~7 Hz 采样写曝光/Bloom/环境；`timeOfDay.test.ts` 9 项。
+3. **统一 Overlay 栈与 NPC/对话（C3）**：`overlay.ts` 单一互斥栈（open/嵌套 push/LIFO/top/size）；`npcData.ts` 3 NPC（岑岚 keeper、闻砚 artisan、云朔 ranger）四时段确定性日程与往返路径；`npcSystem.ts` 程序化人形、共享 ECS（`transform/npc/schedule`）、动态碰撞、夜间提灯；`dialogues.ts` 数据树/状态机/动态选项与接取/交付动作；`npcs.talked` 持久化；HUD `#quest-tracker`、`#btn-hud-quest-log`、`#dialogue-screen`、`#quest-log-screen`；`overlay.test.ts` 5 项、`npcData.test.ts` 9 项、`dialogue.test.ts` 12 项；`handlePlayerAttackHit` 改用 `getDerivedAttributes()`（原 KI-18 关闭）。
+4. **任务链与世界模拟（C4）**：`quests.ts` 纯状态机（`ember` 驿火重燃、`highland` 高地驱扰、`night` 夜巡星岚，前置链 ember→highland→night）；`syncQuestWorld()` 5 Hz 投影背包/阶段/提灯/位置/营地并在 `persistGame` 前强制同步；交付/奖励原子幂等、满包整单拒绝且回滚对话；HUD 追踪与 `L` 星岚札记；`quests.test.ts` 20 项。
+5. **整合验证与收尾（C5）**：Vitest 14 文件 **142** 项（+71）；Phase 03-C E2E `browser-phase03c-e2e.mjs` **73/73**；历史回归 `browser-phase03c-regression.mjs` **173/173**；有头 1080p `perf-phase03c.mjs` 6 阶段（worldSimulation + 30 s 跨时段 longRun）实测 221–240 fps、frame p95 4.3 ms（idle 首测 8.3 ms）、sceneLoad 2144.5 ms、GPU timer/显存 `null`；版本 `0.5.0`；全部文档与 `phase03c-*` 证据（E2E 18 张 + 回归 43 张 + 有头 6 张 + 3 份 JSON），旧证据未改动。
+
+**本子阶段未做（按计划留给 Phase 03-D/后续）：** 成长/熟练度、完整装备词缀、经济/商店、天气/季节、跨子阶段最终性能优化（Draw Calls 实例化/单 chunk 拆分/sceneLoad）、真实 GLB/PBR 高模替换、扩图与 GitHub Pages 部署。
+
+#### 原建议计划（已全部落地，保留作追溯）
+
+> 用户长期自主规划要求：完成 03-B 后主动提出 03-C 最合理实施计划，不改变已确认核心定位；以下为当时的推荐计划，实际实现以上方交付列表为准。
 
 #### C1 — 世界时间核心与存档 v4（优先，一切昼夜/日程/任务的时间基座）
 
@@ -136,9 +148,37 @@
 
 - 时间/事件/任务/NPC 接口数据驱动、可配置、可迁移，后续区域只需新增数据表与实体，不重写核心；overlay/对话/任务 UI 可复用于城市 NPC 与阵营任务；存档版本链支撑内容扩充；昼夜参数化支撑不同生态时段氛围；本次不扩图、不提前堆叠经济/势力/天气等未验证系统。
 
-### Phase 03-D — 系统整合、成长、存档与性能优化（`PLANNED`）
+### Phase 03-D — 系统整合、成长、存档与性能优化（下一子阶段，`PLANNED`，建议计划）
 
-- 成长曲线与系统联动；全量存档迁移测试；跨子阶段端到端回归；真实性能采样驱动的优化（实例化/LOD/分包等）；最终 Phase 03 验收。
+**目标**：在 03-C 已稳定的统一状态/ECS/属性/物品/任务/时间/存档架构上完成“系统整合与品质收口”，不扩图、不堆孤立功能，重点让既有系统产生长期成长动力并把性能/资产底座做实，为 Phase 04 完整区域做准备。
+
+#### 推荐开发顺序与依赖
+
+1. **D1 — 成长数据契约与熟练度闭环**（依赖 03-A 战斗、03-B 生活、03-C 任务）：在 `GameState` 增加版本化 `progression` 切片（如探索/战斗/生活三类经验或熟练度等级），由现有事件点（信标/营地清场/采集/制作/任务完成）投影累积；等级只通过现有 `deriveAttributes` 产生小幅属性修正（生命/防御/体力/采集效率等），不另建并行数值系统；新增 `progression.ts` 纯函数与单测；HUD 轻量等级显示。
+2. **D2 — 装备/物品扩展与战斗闭环**（依赖 D1）：在现有 `inventory.ts` 基础上支持少量可扩展装备槽（武器/护符）与确定性词缀（先固定表而非随机刷词，避免不可复现）；所有攻击/防御修正经 `deriveAttributes` 进入 `handlePlayerAttackHit` 与敌方减伤；保持存档清洗与事务一致性；补战斗/装备/存档测试。
+3. **D3 — 全量存档迁移与跨系统整合**（依赖 D1–D2）：`SAVE_VERSION=5`，实现 v1→v2→v3→v4→v5 全链迁移与清洗；集成回归（战斗→生活→任务→昼夜→成长→装备→刷新恢复）；补跨系统 E2E（成长获取、装备效果、v1/v3/v4 迁移、异常存档）。
+4. **D4 — 真实采样驱动的性能优化**（依赖全部功能稳定）：针对 03-C 实测重点：默认视角 Draw Calls 1180（灯柱/石灯/NPC 实例化或合批、可见性/阴影 cast 优化）；单 chunk 838 kB 拆分（动态 import 场景/UI 或 vendor 分包）；`sceneLoadMs` 2144 ms（延迟初始化/预构建程序化几何）；延长有头 1080p 长跑到 ≥60 s 观察 Heap 与跨时段；所有改动前后同条件复测并保留证据 `phase03d-*`。
+5. **D5 — 文档、Git 与阶段验收**：更新全套文档、CHANGELOG/TEST_REPORT/KNOWN_ISSUES/ASSET_MANIFEST，提交推送 `feature/phase03d-* → develop → main`，核验 Actions 与远程状态，提出 Phase 04 准备建议。
+
+#### 为什么下一步做这些
+
+- 03-A/B/C 已打通“探索→战斗→采集→制作→任务→昼夜→存档”的完整垂直切片；当前最大缺口是**长期成长动力**（玩家变强路径）与**性能/包体债务**（Draw Calls、单 chunk、sceneLoad），而不是继续加系统数量。
+- 成长与装备必须复用现有属性/战斗公式与事务规则，否则后续扩区会出现多套数值与无法迁移的存档；因此先 D1 数据契约、再 D2 装备、再 D3 迁移，顺序不可倒置。
+- 性能优化放在功能稳定后的 D4，避免优化后又被 D1–D3 新功能推翻；但架构上提前避免新增每帧分配/独立计时器/绕过合批的静态物件。
+
+#### 技术风险与质量控制
+
+| 风险 | 质控 |
+| --- | --- |
+| 成长数值破坏战斗平衡或形成不可迁移的旁路体系 | 只改 `deriveAttributes` 输入；纯函数单测覆盖边界；E2E 真实伤害对比；数值保持小步基线 |
+| 装备词缀随机导致测试/存档不可复现 | 先用确定性词缀表与种子；`sanitizeInventory` 校验；失败回滚事务 |
+| v5 迁移破坏 v1–v4 旧档 | 全版本迁移单测 + 浏览器注入 v1/v3/v4；损坏存档安全拒绝；保存前强制同步投影 |
+| 性能优化改坏合批/画面 | 每项优化单独提交、同机有头 1080p 前后对比、`phase03d-*` 新证据；保留旧 `phase03c-*` 证据 |
+| 范围膨胀到开放世界量产 | 本阶段只在星岚驿垂直切片内；不新增区域/敌人种类/货币商店；重大方向变更先报告用户 |
+
+#### 为完整开放世界（Phase 04）做好准备
+
+- 数据驱动（`items/lifeData/npcData/dialogues/quests/progression`）与版本化存档链使新区域可只加数据表与实体；统一 overlay/对话/任务 UI 可直接复用于城市 NPC 与阵营任务；性能优化沉淀的实例化/分包/加载方案支撑后续区域与资产扩容；图形管线 `assetPipeline.ts` 与 `docs/GRAPHICS_PIPELINE_RESEARCH.md` 保持就绪，待 D4/Phase 05 接入原创/合规高品质 GLB/PBR 资产。
 
 ### 阶段验收基线
 
@@ -170,3 +210,4 @@ GitHub Pages 生产部署、在线地址实测、隐私/许可清单（`THIRD_PA
 - 2026-12-29：GitHub 公开仓库 `ghjxyc/Project-Everworld` 建立并推送；五项设计 E/E/B/A/D 正式确认写入 GDD；Phase 02 Core Vertical Slice 完成并通过 20 单元测试 + 62 项真实浏览器检查；Phase 01/02 标为 `VERIFIED`，进入 Phase 03 Core Gameplay 方案。
 - 2026-12-29：用户确认 Phase 03 拆分为 03-A/03-B/03-C/03-D 与长期架构/画质/性能/自主开发规范；Phase 03-A（角色、动画与战斗基础）完成：41 单元测试、90/90 无头端到端、有头 1080p 性能采样，版本升至 `0.3.0`；下一子阶段 Phase 03-B。
 - 2026-12-29：Phase 03-B（背包、采集、制作与生活模拟）完成：物品/背包/装备、三类 7 节点采集与重生、工作台三配方链、药剂/灯油/护符接入属性与战斗、驿火休息与自动存档、存档 v3 与 v2→v3 迁移；71 单元测试（+30）、173/173 无头 E2E、有头 1080p 5 阶段采样；版本升至 `0.4.0`；提出 Phase 03-C C1–C5 建议计划。
+- 2026-12-29：Phase 03-C（NPC、任务、昼夜与世界模拟）完成并验证：世界时钟与存档 v4、连续昼夜环境与夜间灯火、统一 overlay 栈、3 位日程 NPC 与对话、3 条任务链与任务札记/追踪；142 单元测试（+71）、73/73 专用 E2E、173/173 历史回归、有头 1080p 6 阶段采样（221–240 fps、sceneLoad 2144.5 ms、GPU timer/显存 null）；版本升至 `0.5.0`；提出 Phase 03-D 建议计划（D1–D5）。

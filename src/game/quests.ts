@@ -234,6 +234,9 @@ export function sanitizeQuests(raw: unknown): SaveQuests {
     } else if (result.night.step === 'return') {
       result.patrolSites = { square: true, grove: true, pool: true };
     }
+  } else if (result.night.status === 'completed') {
+    // A completed night watch is an audit record of all three visited sites.
+    result.patrolSites = { square: true, grove: true, pool: true };
   }
   return result;
 }

@@ -1,0 +1,2144 @@
+{
+  "timestamp": "2026-12-29T07:39:26.490Z",
+  "startedAt": "2026-12-29T07:38:30.115Z",
+  "passed": true,
+  "fatal": null,
+  "total": 73,
+  "passedCount": 73,
+  "failedChecks": [],
+  "checks": [
+    {
+      "name": "version is phase03c-world-simulation",
+      "passed": true,
+      "detail": "phase03c-world-simulation"
+    },
+    {
+      "name": "world clock starts at day 1 dusk 17:30",
+      "passed": true,
+      "detail": {
+        "day": 1,
+        "minuteOfDay": 1050.7032799999888,
+        "timeScale": 0.8,
+        "phase": "dusk",
+        "phaseLabel": "黄昏",
+        "clockLabel": "第 1 日 · 17:30 · 黄昏"
+      }
+    },
+    {
+      "name": "HUD clock is visible and labelled",
+      "passed": true,
+      "detail": "◈\n第 1 日 · 17:30 · 黄昏"
+    },
+    {
+      "name": "three scheduled NPCs are present in world and ECS",
+      "passed": true,
+      "detail": {
+        "npcs": [
+          {
+            "id": "keeper",
+            "name": "岑岚",
+            "role": "星岚守望者",
+            "x": 4.35,
+            "z": 31.85,
+            "activity": "rest",
+            "activityLabel": "在驿火旁添柴",
+            "phase": "dusk",
+            "moving": false,
+            "entityId": 13
+          },
+          {
+            "id": "artisan",
+            "name": "闻砚",
+            "role": "星岚工坊匠人",
+            "x": -2.6,
+            "z": 34.35,
+            "activity": "work",
+            "activityLabel": "在星岚工坊收拾工具",
+            "phase": "dusk",
+            "moving": false,
+            "entityId": 14
+          },
+          {
+            "id": "ranger",
+            "name": "云朔",
+            "role": "夜巡旅人",
+            "x": 5.16,
+            "z": 36.04,
+            "activity": "patrol",
+            "activityLabel": "沿广场东缘巡看",
+            "phase": "dusk",
+            "moving": false,
+            "entityId": 15
+          }
+        ],
+        "ecs": 15
+      }
+    },
+    {
+      "name": "keeper schedules dusk rest beside the station fire",
+      "passed": true,
+      "detail": {
+        "id": "keeper",
+        "name": "岑岚",
+        "role": "星岚守望者",
+        "x": 4.35,
+        "z": 31.85,
+        "activity": "rest",
+        "activityLabel": "在驿火旁添柴",
+        "phase": "dusk",
+        "moving": false,
+        "entityId": 13
+      }
+    },
+    {
+      "name": "dusk environment uses day-night sample",
+      "passed": true,
+      "detail": {
+        "phase": "dusk",
+        "sunIntensity": 3.5996383128255305,
+        "hemiIntensity": 1.4499403533431576,
+        "exposure": 1.0599847710663381,
+        "lampFactor": 0.5500444177231806,
+        "starIntensity": 0.000044417723180501694,
+        "moteIntensity": 1.000015228933662,
+        "fogDensity": 0.005800177670892722,
+        "sunDirection": {
+          "x": -0.41998984737755873,
+          "y": 0.23997461844389684,
+          "z": -0.880007614466831
+        }
+      }
+    },
+    {
+      "name": "world clock advances during exploration only",
+      "passed": true,
+      "detail": {
+        "before": 1050.7032799999888,
+        "after": 1052.009919999962
+      }
+    },
+    {
+      "name": "NPC schedule poses remain deterministic and finite",
+      "passed": true,
+      "detail": {
+        "before": {
+          "x": 4.35,
+          "z": 31.85
+        },
+        "after": {
+          "x": 4.35,
+          "z": 31.85
+        }
+      }
+    },
+    {
+      "name": "L opens the quest journal overlay",
+      "passed": true,
+      "detail": {
+        "top": "questLog"
+      }
+    },
+    {
+      "name": "journal lists the three quest chains with lock states",
+      "passed": true,
+      "detail": "进行中 0 · 已完成 0 · 未接取 3 驿火重燃 可接取 委托人 · 岑岚 前往星岚驿与岑岚交谈接取。 前往星岚驿与岑岚交谈接取。 奖励 · 基础恢复药剂 ×2 高地驱扰 未解锁 委托人 · 岑岚 需先完成「驿火重燃」。 需先完成「驿火重燃」。 奖励 · 灯油 ×1、基础恢复药剂 ×1 夜巡星岚 未解锁 委托人 · 云朔 需先完成「高地驱扰」。 需先完成「高地驱扰」。 奖励 · 基础恢复药剂 ×1、灯油 ×1"
+    },
+    {
+      "name": "quest journal pauses the world clock",
+      "passed": true,
+      "detail": {
+        "before": 1052.013279999962
+      }
+    },
+    {
+      "name": "Escape closes the quest journal and resumes play",
+      "passed": true
+    },
+    {
+      "name": "HUD quest tracker shows the available ember quest",
+      "passed": true,
+      "detail": "星岚札记 可接取 待接取 · 驿火重燃 与岑岚交谈接取委托 按 L 查看札记"
+    },
+    {
+      "name": "NPC shows a talk interaction prompt",
+      "passed": true,
+      "detail": {
+        "kind": "npc",
+        "id": "keeper",
+        "text": "交谈 · 岑岚（星岚守望者）",
+        "distance": 1.6000000000000014
+      }
+    },
+    {
+      "name": "E opens dialogue and freezes world time",
+      "passed": true,
+      "detail": "dialogue"
+    },
+    {
+      "name": "inventory cannot open on top of dialogue",
+      "passed": true,
+      "detail": {
+        "top": "dialogue"
+      }
+    },
+    {
+      "name": "dialogue choices appear on the final line",
+      "passed": true,
+      "detail": 2
+    },
+    {
+      "name": "accepting ember activates the quest exactly once",
+      "passed": true,
+      "detail": {
+        "ember": {
+          "status": "active",
+          "step": "collect"
+        },
+        "node": "ember-accepted"
+      }
+    },
+    {
+      "name": "NPC talk counter increments once for the conversation",
+      "passed": true,
+      "detail": {
+        "talked": {
+          "keeper": 1
+        }
+      }
+    },
+    {
+      "name": "dialogue closes and returns to exploration",
+      "passed": true
+    },
+    {
+      "name": "tracker switches to active ember step",
+      "passed": true,
+      "detail": "星岚札记 进行中 驿火重燃 采集材料：星辉草 0/2 · 沉霜木 0/1 按 L 查看札记"
+    },
+    {
+      "name": "rapid E during gathering yields a single herb harvest",
+      "passed": true,
+      "detail": {
+        "grass": 2,
+        "gathered": 2,
+        "nodes": [
+          "herb-1"
+        ]
+      }
+    },
+    {
+      "name": "gathered node becomes depleted with respawn timestamp",
+      "passed": true,
+      "detail": {
+        "id": "herb-1",
+        "kind": "herb",
+        "name": "东径星辉草",
+        "itemId": "starlight-grass",
+        "x": -5.6,
+        "y": 2.15,
+        "z": 39.2,
+        "ready": false,
+        "readyAt": 1798529937478,
+        "remainingSeconds": 14,
+        "gatherTime": 1.05,
+        "yieldCount": 2,
+        "interactRadius": 2.25
+      }
+    },
+    {
+      "name": "wood gathering plus materials advances ember objective to craft",
+      "passed": true,
+      "detail": {
+        "wood": 2,
+        "ember": {
+          "status": "active",
+          "step": "craft"
+        }
+      }
+    },
+    {
+      "name": "tracker updates to the workbench step",
+      "passed": true,
+      "detail": "星岚札记 进行中 驿火重燃 到星岚工坊制作 1 瓶灯油 按 L 查看札记"
+    },
+    {
+      "name": "workbench overlay opens and pauses play",
+      "passed": true
+    },
+    {
+      "name": "rapid double-click crafts exactly one lamp oil and consumes materials once",
+      "passed": true,
+      "detail": {
+        "oil": 1,
+        "grass": 0,
+        "wood": 1,
+        "crafts": 1
+      }
+    },
+    {
+      "name": "crafting advances ember objective to deliver",
+      "passed": true,
+      "detail": {
+        "status": "active",
+        "step": "deliver"
+      }
+    },
+    {
+      "name": "Escape closes workbench",
+      "passed": true
+    },
+    {
+      "name": "keeper offers ember turn-in when carrying lamp oil",
+      "passed": true,
+      "detail": {
+        "open": true,
+        "npcId": "keeper",
+        "nodeId": "start",
+        "lineIndex": 0,
+        "text": "灯油已经熬好了？驿火就在广场东南侧。交给我吧，我来续上这缕灯芯。",
+        "isLastLine": true,
+        "choices": [
+          "交付灯油 · 完成驿火重燃",
+          "我再留一会儿"
+        ]
+      }
+    },
+    {
+      "name": "ember turn-in completes quest and consumes exactly one lamp oil",
+      "passed": true,
+      "detail": {
+        "ember": {
+          "status": "completed",
+          "step": "done"
+        },
+        "oil": 0
+      }
+    },
+    {
+      "name": "ember reward grants exactly two healing potions (double-click guarded)",
+      "passed": true,
+      "detail": {
+        "potion": 2
+      }
+    },
+    {
+      "name": "tracker advances to highland offer after ember",
+      "passed": true,
+      "detail": "星岚札记 可接取 待接取 · 高地驱扰 与岑岚交谈接取委托 按 L 查看札记"
+    },
+    {
+      "name": "highland quest can be accepted after ember completion",
+      "passed": true,
+      "detail": {
+        "highland": {
+          "status": "active",
+          "step": "clear"
+        },
+        "node": "highland-accepted"
+      }
+    },
+    {
+      "name": "real combat clears the starwind camp",
+      "passed": true,
+      "detail": {
+        "alive": 0,
+        "campCleared": true
+      }
+    },
+    {
+      "name": "camp clear advances highland quest to return step",
+      "passed": true,
+      "detail": {
+        "highland": {
+          "status": "active",
+          "step": "return"
+        },
+        "flags": {
+          "campCleared": true,
+          "rewardEmber": true,
+          "rewardHighland": false,
+          "rewardNight": false
+        }
+      }
+    },
+    {
+      "name": "keeper offers highland turn-in after camp clear",
+      "passed": true,
+      "detail": {
+        "open": true,
+        "npcId": "keeper",
+        "nodeId": "start",
+        "lineIndex": 0,
+        "text": "你回来了。星风营地那边，情形如何？",
+        "isLastLine": true,
+        "choices": [
+          "复命 · 星风营地已肃清",
+          "稍后再说"
+        ]
+      }
+    },
+    {
+      "name": "highland turn-in completes and grants lamp oil + potion once",
+      "passed": true,
+      "detail": {
+        "highland": {
+          "status": "completed",
+          "step": "done"
+        },
+        "oil": 1,
+        "potion": 3
+      }
+    },
+    {
+      "name": "ranger unlocks night quest after highland",
+      "passed": true,
+      "detail": {
+        "open": true,
+        "npcId": "ranger",
+        "nodeId": "start",
+        "lineIndex": 1,
+        "text": "若你愿意，点亮提灯，入夜后走完东林口、星道中段、镜池岔口三处。",
+        "isLastLine": true,
+        "choices": [
+          "接下委托 · 夜巡星岚",
+          "我还没准备好"
+        ]
+      }
+    },
+    {
+      "name": "night quest activates at prepare step",
+      "passed": true,
+      "detail": {
+        "status": "active",
+        "step": "prepare"
+      }
+    },
+    {
+      "name": "rest at station restores HP/stamina and advances 2 game hours into night",
+      "passed": true,
+      "detail": {
+        "rests": 1,
+        "worldTime": {
+          "day": 1,
+          "minuteOfDay": 1182.4367199997375,
+          "timeScale": 0.8,
+          "phase": "night",
+          "phaseLabel": "夜晚",
+          "clockLabel": "第 1 日 · 19:42 · 夜晚"
+        },
+        "restCount": 1
+      }
+    },
+    {
+      "name": "rest saves v4 schema with quest progress",
+      "passed": true,
+      "detail": {
+        "lastSavedAt": "2026-12-29T07:38:59.373Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true,
+        "schemaVersion": 4
+      }
+    },
+    {
+      "name": "night quest still preparing before lantern is lit",
+      "passed": true,
+      "detail": {
+        "status": "active",
+        "step": "prepare"
+      }
+    },
+    {
+      "name": "using lamp oil through inventory activates the lantern",
+      "passed": true,
+      "detail": {
+        "depletedNodes": {
+          "herb-1": 1798529937478,
+          "wood-1": 1798529943490
+        },
+        "lanternOilUntil": 1798530030336,
+        "lanternActive": true,
+        "lanternRemainingMs": 89564,
+        "restCount": 1,
+        "crafts": 1,
+        "totalGathered": 4
+      }
+    },
+    {
+      "name": "lantern at night starts the patrol step",
+      "passed": true,
+      "detail": {
+        "status": "active",
+        "step": "patrol"
+      }
+    },
+    {
+      "name": "inventory closes with B",
+      "passed": true
+    },
+    {
+      "name": "patrolling all three night sites completes the patrol objective",
+      "passed": true,
+      "detail": {
+        "ember": {
+          "status": "completed",
+          "step": "done"
+        },
+        "highland": {
+          "status": "completed",
+          "step": "done"
+        },
+        "night": {
+          "status": "active",
+          "step": "return"
+        },
+        "flags": {
+          "campCleared": true,
+          "rewardEmber": true,
+          "rewardHighland": true,
+          "rewardNight": false
+        },
+        "patrolSites": {
+          "square": true,
+          "grove": true,
+          "pool": true
+        },
+        "patrolVisited": 3,
+        "tracker": {
+          "questId": "night",
+          "title": "夜巡星岚",
+          "step": "回星岚驿向云朔复命",
+          "hint": "与星岚广场的云朔对话完成委托。",
+          "status": "active"
+        }
+      }
+    },
+    {
+      "name": "tracker updates to the ranger turn-in step",
+      "passed": true,
+      "detail": "星岚札记 进行中 夜巡星岚 回星岚驿向云朔复命 按 L 查看札记"
+    },
+    {
+      "name": "bag is filled to 12/12 before turn-in guard test",
+      "passed": true,
+      "detail": {
+        "used": 12
+      }
+    },
+    {
+      "name": "full bag blocks night turn-in without consuming or completing",
+      "passed": true,
+      "detail": {
+        "night": {
+          "status": "active",
+          "step": "return"
+        },
+        "toast": "无法交付委托 行囊已满，请腾出至少一个空位再交付。"
+      }
+    },
+    {
+      "name": "failed turn-in does not show the false thanks node",
+      "passed": true,
+      "detail": {
+        "open": true,
+        "npcId": "ranger",
+        "nodeId": "start",
+        "lineIndex": 0,
+        "text": "三处灯火都还亮着吧？辛苦了，夜里的星道会记得你。",
+        "isLastLine": true,
+        "choices": [
+          "复命 · 夜巡完成",
+          "稍后再说"
+        ]
+      }
+    },
+    {
+      "name": "dropping one charm frees a slot",
+      "passed": true,
+      "detail": 11
+    },
+    {
+      "name": "night turn-in completes after freeing a slot and rewards once",
+      "passed": true,
+      "detail": {
+        "night": {
+          "status": "completed",
+          "step": "done"
+        },
+        "oil": 1,
+        "potion": 4
+      }
+    },
+    {
+      "name": "tracker reports all three quests complete",
+      "passed": true,
+      "detail": "星岚札记 已完成 星岚驿的灯与路 三件委托均已完成 按 L 查看札记"
+    },
+    {
+      "name": "journal shows three completed entries",
+      "passed": true,
+      "detail": "进行中 0 · 已完成 3 · 未接取 0 驿火重燃 已完成 委托人 · 岑岚 委托已经完成。 委托已经完成。 奖励 · 基础恢复药剂 ×2 高地驱扰 已完成 委托人 · 岑岚 委托已经完成。 委托已经完成。 奖励 · 灯油 ×1、基础恢复药剂 ×1 夜巡星岚 已完成 委托人 · 云朔 委托已经完成。 委托已经完成。 奖励 · 基础恢复药剂 ×1、灯油 ×1"
+    },
+    {
+      "name": "one more dropped charm leaves room for a fresh herb harvest",
+      "passed": true,
+      "detail": 11
+    },
+    {
+      "name": "title recognizes v4 save after reload",
+      "passed": true,
+      "detail": {
+        "save": {
+          "lastSavedAt": "2026-12-29T07:39:10.412Z",
+          "backend": null,
+          "hasCachedSave": true,
+          "schemaVersion": 4
+        },
+        "summary": "第 1 日 19:46 夜晚 · 0 / 3 座信标 · 行程 5 m · 存档 12-29 15:39"
+      }
+    },
+    {
+      "name": "reload restores all quest progress, flags and patrol sites",
+      "passed": true,
+      "detail": {
+        "before": {
+          "ember": {
+            "status": "completed",
+            "step": "done"
+          },
+          "highland": {
+            "status": "completed",
+            "step": "done"
+          },
+          "night": {
+            "status": "completed",
+            "step": "done"
+          },
+          "flags": {
+            "campCleared": true,
+            "rewardEmber": true,
+            "rewardHighland": true,
+            "rewardNight": true
+          },
+          "patrolSites": {
+            "square": true,
+            "grove": true,
+            "pool": true
+          },
+          "tracker": {
+            "questId": "night",
+            "title": "星岚驿的灯与路",
+            "step": "三件委托均已完成",
+            "hint": "驿火长明，星道安宁。可继续采集、制作或探索。",
+            "status": "completed"
+          }
+        },
+        "after": {
+          "ember": {
+            "status": "completed",
+            "step": "done"
+          },
+          "highland": {
+            "status": "completed",
+            "step": "done"
+          },
+          "night": {
+            "status": "completed",
+            "step": "done"
+          },
+          "flags": {
+            "campCleared": true,
+            "rewardEmber": true,
+            "rewardHighland": true,
+            "rewardNight": true
+          },
+          "patrolSites": {
+            "square": true,
+            "grove": true,
+            "pool": true
+          },
+          "tracker": {
+            "questId": "night",
+            "title": "星岚驿的灯与路",
+            "step": "三件委托均已完成",
+            "hint": "驿火长明，星道安宁。可继续采集、制作或探索。",
+            "status": "completed"
+          }
+        }
+      }
+    },
+    {
+      "name": "reload restores inventory stacks and equipment",
+      "passed": true,
+      "detail": {
+        "inv": [
+          {
+            "itemId": "healing-potion",
+            "count": 4
+          },
+          {
+            "itemId": "frostwood",
+            "count": 1
+          },
+          {
+            "itemId": "lamp-oil",
+            "count": 1
+          },
+          {
+            "itemId": "starlight-grass",
+            "count": 2
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          }
+        ],
+        "equipment": {
+          "charm": null
+        }
+      }
+    },
+    {
+      "name": "reload restores world clock day/phase and rest counters",
+      "passed": true,
+      "detail": {
+        "time": {
+          "day": 1,
+          "minuteOfDay": 1187.240159999636,
+          "timeScale": 0.8,
+          "phase": "night",
+          "phaseLabel": "夜晚",
+          "clockLabel": "第 1 日 · 19:47 · 夜晚"
+        },
+        "life": {
+          "depletedNodes": {
+            "herb-1": 1798529964095
+          },
+          "lanternOilUntil": 1798530030336,
+          "lanternActive": true,
+          "lanternRemainingMs": 74238,
+          "restCount": 1,
+          "crafts": 1,
+          "totalGathered": 6
+        }
+      }
+    },
+    {
+      "name": "reload restores live depleted resource timestamps and lantern buff (expired nodes regrow normally)",
+      "passed": true,
+      "detail": {
+        "before": {
+          "herb-1": 1798529964095,
+          "wood-1": 1798529943490
+        },
+        "after": {
+          "herb-1": 1798529964095
+        },
+        "lantern": true
+      }
+    },
+    {
+      "name": "reload restores NPC talk counts",
+      "passed": true,
+      "detail": {
+        "before": {
+          "talked": {
+            "keeper": 4,
+            "ranger": 3
+          }
+        },
+        "after": {
+          "talked": {
+            "keeper": 4,
+            "ranger": 3
+          }
+        }
+      }
+    },
+    {
+      "name": "keeper talk count persisted in save state",
+      "passed": true,
+      "detail": {
+        "talked": {
+          "keeper": 4,
+          "ranger": 3
+        }
+      }
+    },
+    {
+      "name": "v3 save recognized and migrated to schema v4",
+      "passed": true,
+      "detail": {
+        "lastSavedAt": "2026-12-29T07:39:16.582Z",
+        "backend": null,
+        "hasCachedSave": true,
+        "schemaVersion": 4
+      }
+    },
+    {
+      "name": "v3 migration seeds v4 world clock at default dusk 17:30",
+      "passed": true,
+      "detail": {
+        "day": 1,
+        "minuteOfDay": 1050.673359999987,
+        "timeScale": 0.8,
+        "phase": "dusk",
+        "phaseLabel": "黄昏",
+        "clockLabel": "第 1 日 · 17:30 · 黄昏"
+      }
+    },
+    {
+      "name": "v3 migration seeds default quest and NPC slices",
+      "passed": true,
+      "detail": {
+        "quests": {
+          "ember": {
+            "status": "not-started",
+            "step": ""
+          },
+          "highland": {
+            "status": "not-started",
+            "step": ""
+          },
+          "night": {
+            "status": "not-started",
+            "step": ""
+          },
+          "flags": {
+            "campCleared": false,
+            "rewardEmber": false,
+            "rewardHighland": false,
+            "rewardNight": false
+          },
+          "patrolSites": {
+            "square": false,
+            "grove": false,
+            "pool": false
+          },
+          "tracker": {
+            "questId": "ember",
+            "title": "待接取 · 驿火重燃",
+            "step": "与岑岚交谈接取委托",
+            "hint": "为星岚驿的驿火熬一瓶灯油：采集星辉草与沉霜木，在工坊制作灯油后交给岑岚。",
+            "status": "available"
+          }
+        },
+        "npcs": 3
+      }
+    },
+    {
+      "name": "v3 migration keeps inventory, equipment, life counters and combat progress",
+      "passed": true,
+      "detail": {
+        "inv": {
+          "capacity": 12,
+          "usedSlots": 2,
+          "slots": [
+            {
+              "itemId": "healing-potion",
+              "count": 2
+            },
+            {
+              "itemId": "star-ore",
+              "count": 3
+            },
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "equipment": {
+            "charm": "ward-charm"
+          },
+          "selectedIndex": null,
+          "open": false
+        },
+        "life": {
+          "depletedNodes": {
+            "herb-1": 1798529986582
+          },
+          "lanternOilUntil": 0,
+          "lanternActive": false,
+          "lanternRemainingMs": 0,
+          "restCount": 3,
+          "crafts": 2,
+          "totalGathered": 10
+        },
+        "combat": {
+          "playerHp": 96,
+          "playerMaxHp": 130,
+          "phase": "idle",
+          "invulnerable": false,
+          "attackSpecId": null,
+          "comboIndex": 0,
+          "attackCount": 0,
+          "dodgeCount": 0,
+          "enemiesDefeated": 1,
+          "campCleared": false,
+          "enemies": [
+            {
+              "id": "marauder-1",
+              "kind": "marauder",
+              "name": "苔铠游荡者",
+              "hp": 0,
+              "maxHp": 48,
+              "state": "dead",
+              "x": -14.4,
+              "y": 0.28,
+              "z": 16.4,
+              "yaw": 0,
+              "aggro": false,
+              "alive": false,
+              "homeX": -14.4,
+              "homeZ": 16.4
+            },
+            {
+              "id": "marauder-2",
+              "kind": "marauder",
+              "name": "苔铠游荡者",
+              "hp": 48,
+              "maxHp": 48,
+              "state": "idle",
+              "x": -18.3,
+              "y": 0.21,
+              "z": 12.3,
+              "yaw": 0,
+              "aggro": false,
+              "alive": true,
+              "homeX": -18.3,
+              "homeZ": 12.3
+            },
+            {
+              "id": "sentinel-1",
+              "kind": "sentinel",
+              "name": "星辉哨兵",
+              "hp": 40,
+              "maxHp": 40,
+              "state": "idle",
+              "x": -13.5,
+              "y": 0.12,
+              "z": 12,
+              "yaw": 0,
+              "aggro": false,
+              "alive": true,
+              "homeX": -13.5,
+              "homeZ": 12
+            }
+          ],
+          "ecsEntities": 15,
+          "projectiles": 0
+        },
+        "attrs": {
+          "maxHp": 130,
+          "maxStamina": 100,
+          "attack": 18,
+          "defense": 9,
+          "critChance": 0.14,
+          "critMultiplier": 1.65,
+          "moveSpeed": 4.3,
+          "attackSpeed": 1
+        }
+      }
+    },
+    {
+      "name": "v3 migration keeps depleted resource timestamps",
+      "passed": true,
+      "detail": {
+        "herb-1": 1798529986582
+      }
+    },
+    {
+      "name": "tampered v4 clock is clamped/wrapped safely",
+      "passed": true,
+      "detail": {
+        "day": 3,
+        "minuteOfDay": 646.9150000000061,
+        "timeScale": 10,
+        "phase": "day",
+        "phaseLabel": "白昼",
+        "clockLabel": "第 3 日 · 10:46 · 白昼"
+      }
+    },
+    {
+      "name": "tampered NPC talk counters are filtered to known IDs",
+      "passed": true,
+      "detail": {
+        "talked": {
+          "keeper": 4
+        }
+      }
+    },
+    {
+      "name": "tampered quest chain is repaired: invalid step resets, followers dropped",
+      "passed": true,
+      "detail": {
+        "quests": {
+          "ember": {
+            "status": "active",
+            "step": "collect"
+          },
+          "highland": {
+            "status": "not-started",
+            "step": ""
+          },
+          "night": {
+            "status": "not-started",
+            "step": ""
+          },
+          "flags": {
+            "campCleared": false,
+            "rewardEmber": false,
+            "rewardHighland": false,
+            "rewardNight": false
+          },
+          "patrolSites": {
+            "square": false,
+            "grove": false,
+            "pool": false
+          },
+          "tracker": {
+            "questId": "ember",
+            "title": "驿火重燃",
+            "step": "采集材料：星辉草 0/2 · 沉霜木 0/1",
+            "hint": "星辉草在东径与南坡，沉霜木在林缘；矿石可顺路采些备用。",
+            "status": "active",
+            "progress": "0/3"
+          }
+        }
+      }
+    },
+    {
+      "name": "corrupt v4 save is rejected safely with no cached save",
+      "passed": true,
+      "detail": {
+        "lastSavedAt": null,
+        "backend": null,
+        "hasCachedSave": false,
+        "schemaVersion": null
+      }
+    },
+    {
+      "name": "no browser console or page errors during Phase 03-C E2E",
+      "passed": true,
+      "detail": []
+    }
+  ],
+  "keySnapshots": {
+    "initial": {
+      "version": "phase03c-world-simulation",
+      "worldTime": {
+        "day": 1,
+        "minuteOfDay": 1050.7032799999888,
+        "timeScale": 0.8,
+        "phase": "dusk",
+        "phaseLabel": "黄昏",
+        "clockLabel": "第 1 日 · 17:30 · 黄昏"
+      },
+      "environment": {
+        "phase": "dusk",
+        "sunIntensity": 3.5996383128255305,
+        "hemiIntensity": 1.4499403533431576,
+        "exposure": 1.0599847710663381,
+        "lampFactor": 0.5500444177231806,
+        "starIntensity": 0.000044417723180501694,
+        "moteIntensity": 1.000015228933662,
+        "fogDensity": 0.005800177670892722,
+        "sunDirection": {
+          "x": -0.41998984737755873,
+          "y": 0.23997461844389684,
+          "z": -0.880007614466831
+        }
+      },
+      "npcs": [
+        {
+          "id": "keeper",
+          "name": "岑岚",
+          "role": "星岚守望者",
+          "x": 4.35,
+          "z": 31.85,
+          "activity": "rest",
+          "activityLabel": "在驿火旁添柴",
+          "phase": "dusk",
+          "moving": false,
+          "entityId": 13
+        },
+        {
+          "id": "artisan",
+          "name": "闻砚",
+          "role": "星岚工坊匠人",
+          "x": -2.6,
+          "z": 34.35,
+          "activity": "work",
+          "activityLabel": "在星岚工坊收拾工具",
+          "phase": "dusk",
+          "moving": false,
+          "entityId": 14
+        },
+        {
+          "id": "ranger",
+          "name": "云朔",
+          "role": "夜巡旅人",
+          "x": 5.16,
+          "z": 36.04,
+          "activity": "patrol",
+          "activityLabel": "沿广场东缘巡看",
+          "phase": "dusk",
+          "moving": false,
+          "entityId": 15
+        }
+      ],
+      "quests": {
+        "ember": {
+          "status": "not-started",
+          "step": ""
+        },
+        "highland": {
+          "status": "not-started",
+          "step": ""
+        },
+        "night": {
+          "status": "not-started",
+          "step": ""
+        },
+        "flags": {
+          "campCleared": false,
+          "rewardEmber": false,
+          "rewardHighland": false,
+          "rewardNight": false
+        },
+        "patrolSites": {
+          "square": false,
+          "grove": false,
+          "pool": false
+        },
+        "tracker": {
+          "questId": "ember",
+          "title": "待接取 · 驿火重燃",
+          "step": "与岑岚交谈接取委托",
+          "hint": "为星岚驿的驿火熬一瓶灯油：采集星辉草与沉霜木，在工坊制作灯油后交给岑岚。",
+          "status": "available"
+        }
+      },
+      "ecsEntities": 15
+    },
+    "emberAccepted": {
+      "dialogue": {
+        "open": true,
+        "npcId": "keeper",
+        "nodeId": "ember-accepted",
+        "lineIndex": 0,
+        "text": "工坊就在广场西侧。星辉草长在东径与南坡，沉霜木在南侧林缘。",
+        "isLastLine": false,
+        "choices": []
+      },
+      "quests": {
+        "ember": {
+          "status": "active",
+          "step": "collect"
+        },
+        "highland": {
+          "status": "not-started",
+          "step": ""
+        },
+        "night": {
+          "status": "not-started",
+          "step": ""
+        },
+        "flags": {
+          "campCleared": false,
+          "rewardEmber": false,
+          "rewardHighland": false,
+          "rewardNight": false
+        },
+        "patrolSites": {
+          "square": false,
+          "grove": false,
+          "pool": false
+        },
+        "tracker": {
+          "questId": "ember",
+          "title": "驿火重燃",
+          "step": "采集材料：星辉草 0/2 · 沉霜木 0/1",
+          "hint": "星辉草在东径与南坡，沉霜木在林缘；矿石可顺路采些备用。",
+          "status": "active",
+          "progress": "0/3"
+        }
+      },
+      "npcs": [
+        {
+          "id": "keeper",
+          "name": "岑岚",
+          "role": "星岚守望者",
+          "x": 4.35,
+          "z": 31.85,
+          "activity": "rest",
+          "activityLabel": "在驿火旁添柴",
+          "phase": "dusk",
+          "moving": false,
+          "entityId": 13
+        },
+        {
+          "id": "artisan",
+          "name": "闻砚",
+          "role": "星岚工坊匠人",
+          "x": -2.6,
+          "z": 34.35,
+          "activity": "work",
+          "activityLabel": "在星岚工坊收拾工具",
+          "phase": "dusk",
+          "moving": false,
+          "entityId": 14
+        },
+        {
+          "id": "ranger",
+          "name": "云朔",
+          "role": "夜巡旅人",
+          "x": 5.167876361376164,
+          "z": 36.150269059266314,
+          "activity": "patrol",
+          "activityLabel": "沿广场东缘巡看",
+          "phase": "dusk",
+          "moving": false,
+          "entityId": 15
+        }
+      ]
+    },
+    "lampOilCrafted": {
+      "inv": [
+        {
+          "itemId": "lamp-oil",
+          "count": 1
+        },
+        {
+          "itemId": "frostwood",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "life": {
+        "depletedNodes": {
+          "herb-1": 1798529937478,
+          "wood-1": 1798529943490
+        },
+        "lanternOilUntil": 0,
+        "lanternActive": false,
+        "lanternRemainingMs": 0,
+        "restCount": 0,
+        "crafts": 1,
+        "totalGathered": 4
+      },
+      "quests": {
+        "ember": {
+          "status": "active",
+          "step": "deliver"
+        },
+        "highland": {
+          "status": "not-started",
+          "step": ""
+        },
+        "night": {
+          "status": "not-started",
+          "step": ""
+        },
+        "flags": {
+          "campCleared": false,
+          "rewardEmber": false,
+          "rewardHighland": false,
+          "rewardNight": false
+        },
+        "patrolSites": {
+          "square": false,
+          "grove": false,
+          "pool": false
+        },
+        "tracker": {
+          "questId": "ember",
+          "title": "驿火重燃",
+          "step": "把灯油交给驿火旁的岑岚",
+          "hint": "与岑岚对话并选择交付灯油。",
+          "status": "active"
+        }
+      }
+    },
+    "emberTurnIn": {
+      "quests": {
+        "ember": {
+          "status": "completed",
+          "step": "done"
+        },
+        "highland": {
+          "status": "not-started",
+          "step": ""
+        },
+        "night": {
+          "status": "not-started",
+          "step": ""
+        },
+        "flags": {
+          "campCleared": false,
+          "rewardEmber": true,
+          "rewardHighland": false,
+          "rewardNight": false
+        },
+        "patrolSites": {
+          "square": false,
+          "grove": false,
+          "pool": false
+        },
+        "tracker": {
+          "questId": "highland",
+          "title": "待接取 · 高地驱扰",
+          "step": "与岑岚交谈接取委托",
+          "hint": "星风营地的高地游荡者惊扰了驿道。肃清营地后回星岚驿向岑岚复命。",
+          "status": "available"
+        }
+      },
+      "inv": [
+        {
+          "itemId": "healing-potion",
+          "count": 2
+        },
+        {
+          "itemId": "frostwood",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "dialogue": {
+        "open": true,
+        "npcId": "keeper",
+        "nodeId": "ember-thanks",
+        "lineIndex": 0,
+        "text": "火盆认了这缕灯油，暖意重新漫开。这两瓶药剂是驿站的心意，收好。",
+        "isLastLine": true,
+        "choices": []
+      }
+    },
+    "campCleared": {
+      "combat": {
+        "campCleared": true,
+        "defeated": 3
+      },
+      "highland": {
+        "status": "active",
+        "step": "return"
+      },
+      "tracker": {
+        "questId": "highland",
+        "title": "高地驱扰",
+        "step": "回星岚驿向岑岚复命",
+        "hint": "与驿火旁的岑岚对话完成委托。",
+        "status": "active"
+      }
+    },
+    "highlandTurnIn": {
+      "quests": {
+        "ember": {
+          "status": "completed",
+          "step": "done"
+        },
+        "highland": {
+          "status": "completed",
+          "step": "done"
+        },
+        "night": {
+          "status": "not-started",
+          "step": ""
+        },
+        "flags": {
+          "campCleared": true,
+          "rewardEmber": true,
+          "rewardHighland": true,
+          "rewardNight": false
+        },
+        "patrolSites": {
+          "square": false,
+          "grove": false,
+          "pool": false
+        },
+        "tracker": {
+          "questId": "night",
+          "title": "待接取 · 夜巡星岚",
+          "step": "与云朔交谈接取委托",
+          "hint": "入夜后点亮提灯，沿星道巡查广场、东林与镜池三处，再回到星岚驿向云朔复命。",
+          "status": "available"
+        }
+      },
+      "inv": [
+        {
+          "itemId": "healing-potion",
+          "count": 3
+        },
+        {
+          "itemId": "frostwood",
+          "count": 1
+        },
+        {
+          "itemId": "lamp-oil",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "afterRest": {
+      "worldTime": {
+        "day": 1,
+        "minuteOfDay": 1182.4367199997375,
+        "timeScale": 0.8,
+        "phase": "night",
+        "phaseLabel": "夜晚",
+        "clockLabel": "第 1 日 · 19:42 · 夜晚"
+      },
+      "life": {
+        "depletedNodes": {
+          "herb-1": 1798529937478,
+          "wood-1": 1798529943490
+        },
+        "lanternOilUntil": 0,
+        "lanternActive": false,
+        "lanternRemainingMs": 0,
+        "restCount": 1,
+        "crafts": 1,
+        "totalGathered": 4
+      },
+      "player": {
+        "x": 6.8,
+        "y": 2.2334506775326215,
+        "z": 32.35,
+        "yaw": 0,
+        "speed": 0,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      }
+    },
+    "lanternUsed": {
+      "life": {
+        "depletedNodes": {
+          "herb-1": 1798529937478,
+          "wood-1": 1798529943490
+        },
+        "lanternOilUntil": 1798530030336,
+        "lanternActive": true,
+        "lanternRemainingMs": 89564,
+        "restCount": 1,
+        "crafts": 1,
+        "totalGathered": 4
+      },
+      "quests": {
+        "ember": {
+          "status": "completed",
+          "step": "done"
+        },
+        "highland": {
+          "status": "completed",
+          "step": "done"
+        },
+        "night": {
+          "status": "active",
+          "step": "patrol"
+        },
+        "flags": {
+          "campCleared": true,
+          "rewardEmber": true,
+          "rewardHighland": true,
+          "rewardNight": false
+        },
+        "patrolSites": {
+          "square": true,
+          "grove": false,
+          "pool": false
+        },
+        "tracker": {
+          "questId": "night",
+          "title": "夜巡星岚",
+          "step": "夜间巡查星岚三处（1/3）",
+          "hint": "待巡查：东林口、镜池岔口。需保持夜间与提灯点亮。",
+          "status": "active",
+          "progress": "1/3"
+        }
+      },
+      "inv": [
+        {
+          "itemId": "healing-potion",
+          "count": 3
+        },
+        {
+          "itemId": "frostwood",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "patrolDone": {
+      "quests": {
+        "ember": {
+          "status": "completed",
+          "step": "done"
+        },
+        "highland": {
+          "status": "completed",
+          "step": "done"
+        },
+        "night": {
+          "status": "active",
+          "step": "return"
+        },
+        "flags": {
+          "campCleared": true,
+          "rewardEmber": true,
+          "rewardHighland": true,
+          "rewardNight": false
+        },
+        "patrolSites": {
+          "square": true,
+          "grove": true,
+          "pool": true
+        },
+        "tracker": {
+          "questId": "night",
+          "title": "夜巡星岚",
+          "step": "回星岚驿向云朔复命",
+          "hint": "与星岚广场的云朔对话完成委托。",
+          "status": "active"
+        }
+      }
+    },
+    "fullBagTurnIn": {
+      "quests": {
+        "ember": {
+          "status": "completed",
+          "step": "done"
+        },
+        "highland": {
+          "status": "completed",
+          "step": "done"
+        },
+        "night": {
+          "status": "active",
+          "step": "return"
+        },
+        "flags": {
+          "campCleared": true,
+          "rewardEmber": true,
+          "rewardHighland": true,
+          "rewardNight": false
+        },
+        "patrolSites": {
+          "square": true,
+          "grove": true,
+          "pool": true
+        },
+        "patrolVisited": 3,
+        "tracker": {
+          "questId": "night",
+          "title": "夜巡星岚",
+          "step": "回星岚驿向云朔复命",
+          "hint": "与星岚广场的云朔对话完成委托。",
+          "status": "active"
+        }
+      },
+      "inv": [
+        {
+          "itemId": "healing-potion",
+          "count": 3
+        },
+        {
+          "itemId": "frostwood",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        }
+      ],
+      "dialogue": {
+        "open": true,
+        "npcId": "ranger",
+        "nodeId": "start",
+        "lineIndex": 0,
+        "text": "三处灯火都还亮着吧？辛苦了，夜里的星道会记得你。",
+        "isLastLine": true,
+        "choices": [
+          "复命 · 夜巡完成",
+          "稍后再说"
+        ]
+      }
+    },
+    "nightTurnIn": {
+      "quests": {
+        "ember": {
+          "status": "completed",
+          "step": "done"
+        },
+        "highland": {
+          "status": "completed",
+          "step": "done"
+        },
+        "night": {
+          "status": "completed",
+          "step": "done"
+        },
+        "flags": {
+          "campCleared": true,
+          "rewardEmber": true,
+          "rewardHighland": true,
+          "rewardNight": true
+        },
+        "patrolSites": {
+          "square": true,
+          "grove": true,
+          "pool": true
+        },
+        "tracker": {
+          "questId": "night",
+          "title": "星岚驿的灯与路",
+          "step": "三件委托均已完成",
+          "hint": "驿火长明，星道安宁。可继续采集、制作或探索。",
+          "status": "completed"
+        }
+      },
+      "inv": [
+        {
+          "itemId": "healing-potion",
+          "count": 4
+        },
+        {
+          "itemId": "frostwood",
+          "count": 1
+        },
+        {
+          "itemId": "lamp-oil",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        }
+      ]
+    },
+    "beforeReload": {
+      "quests": {
+        "ember": {
+          "status": "completed",
+          "step": "done"
+        },
+        "highland": {
+          "status": "completed",
+          "step": "done"
+        },
+        "night": {
+          "status": "completed",
+          "step": "done"
+        },
+        "flags": {
+          "campCleared": true,
+          "rewardEmber": true,
+          "rewardHighland": true,
+          "rewardNight": true
+        },
+        "patrolSites": {
+          "square": true,
+          "grove": true,
+          "pool": true
+        },
+        "tracker": {
+          "questId": "night",
+          "title": "星岚驿的灯与路",
+          "step": "三件委托均已完成",
+          "hint": "驿火长明，星道安宁。可继续采集、制作或探索。",
+          "status": "completed"
+        }
+      },
+      "inv": [
+        {
+          "itemId": "healing-potion",
+          "count": 4
+        },
+        {
+          "itemId": "frostwood",
+          "count": 1
+        },
+        {
+          "itemId": "lamp-oil",
+          "count": 1
+        },
+        {
+          "itemId": "starlight-grass",
+          "count": 2
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        }
+      ],
+      "equipment": {
+        "charm": null
+      },
+      "worldTime": {
+        "day": 1,
+        "minuteOfDay": 1187.0301599996396,
+        "timeScale": 0.8,
+        "phase": "night",
+        "phaseLabel": "夜晚",
+        "clockLabel": "第 1 日 · 19:47 · 夜晚"
+      },
+      "life": {
+        "depletedNodes": {
+          "herb-1": 1798529964095,
+          "wood-1": 1798529943490
+        },
+        "lanternOilUntil": 1798530030336,
+        "lanternActive": true,
+        "lanternRemainingMs": 79355,
+        "restCount": 1,
+        "crafts": 1,
+        "totalGathered": 6
+      },
+      "save": {
+        "lastSavedAt": "2026-12-29T07:39:10.412Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true,
+        "schemaVersion": 4
+      }
+    },
+    "afterReload": {
+      "quests": {
+        "ember": {
+          "status": "completed",
+          "step": "done"
+        },
+        "highland": {
+          "status": "completed",
+          "step": "done"
+        },
+        "night": {
+          "status": "completed",
+          "step": "done"
+        },
+        "flags": {
+          "campCleared": true,
+          "rewardEmber": true,
+          "rewardHighland": true,
+          "rewardNight": true
+        },
+        "patrolSites": {
+          "square": true,
+          "grove": true,
+          "pool": true
+        },
+        "tracker": {
+          "questId": "night",
+          "title": "星岚驿的灯与路",
+          "step": "三件委托均已完成",
+          "hint": "驿火长明，星道安宁。可继续采集、制作或探索。",
+          "status": "completed"
+        }
+      },
+      "inv": [
+        {
+          "itemId": "healing-potion",
+          "count": 4
+        },
+        {
+          "itemId": "frostwood",
+          "count": 1
+        },
+        {
+          "itemId": "lamp-oil",
+          "count": 1
+        },
+        {
+          "itemId": "starlight-grass",
+          "count": 2
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        }
+      ],
+      "equipment": {
+        "charm": null
+      },
+      "worldTime": {
+        "day": 1,
+        "minuteOfDay": 1187.240159999636,
+        "timeScale": 0.8,
+        "phase": "night",
+        "phaseLabel": "夜晚",
+        "clockLabel": "第 1 日 · 19:47 · 夜晚"
+      },
+      "life": {
+        "depletedNodes": {
+          "herb-1": 1798529964095
+        },
+        "lanternOilUntil": 1798530030336,
+        "lanternActive": true,
+        "lanternRemainingMs": 74238,
+        "restCount": 1,
+        "crafts": 1,
+        "totalGathered": 6
+      }
+    },
+    "v3Migrated": {
+      "save": {
+        "lastSavedAt": "2026-12-29T07:39:16.582Z",
+        "backend": null,
+        "hasCachedSave": true,
+        "schemaVersion": 4
+      },
+      "worldTime": {
+        "day": 1,
+        "minuteOfDay": 1050.673359999987,
+        "timeScale": 0.8,
+        "phase": "dusk",
+        "phaseLabel": "黄昏",
+        "clockLabel": "第 1 日 · 17:30 · 黄昏"
+      },
+      "quests": {
+        "ember": {
+          "status": "not-started",
+          "step": ""
+        },
+        "highland": {
+          "status": "not-started",
+          "step": ""
+        },
+        "night": {
+          "status": "not-started",
+          "step": ""
+        },
+        "flags": {
+          "campCleared": false,
+          "rewardEmber": false,
+          "rewardHighland": false,
+          "rewardNight": false
+        },
+        "patrolSites": {
+          "square": false,
+          "grove": false,
+          "pool": false
+        },
+        "tracker": {
+          "questId": "ember",
+          "title": "待接取 · 驿火重燃",
+          "step": "与岑岚交谈接取委托",
+          "hint": "为星岚驿的驿火熬一瓶灯油：采集星辉草与沉霜木，在工坊制作灯油后交给岑岚。",
+          "status": "available"
+        }
+      },
+      "inv": [
+        {
+          "itemId": "healing-potion",
+          "count": 2
+        },
+        {
+          "itemId": "star-ore",
+          "count": 3
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "equipment": {
+        "charm": "ward-charm"
+      },
+      "life": {
+        "depletedNodes": {
+          "herb-1": 1798529986582
+        },
+        "lanternOilUntil": 0,
+        "lanternActive": false,
+        "lanternRemainingMs": 0,
+        "restCount": 3,
+        "crafts": 2,
+        "totalGathered": 10
+      },
+      "npcs": {
+        "talked": {}
+      },
+      "attributes": {
+        "maxHp": 130,
+        "maxStamina": 100,
+        "attack": 18,
+        "defense": 9,
+        "critChance": 0.14,
+        "critMultiplier": 1.65,
+        "moveSpeed": 4.3,
+        "attackSpeed": 1
+      },
+      "combat": {
+        "hp": 96,
+        "max": 130
+      }
+    },
+    "tamperedV4": {
+      "worldTime": {
+        "day": 3,
+        "minuteOfDay": 646.9150000000061,
+        "timeScale": 10,
+        "phase": "day",
+        "phaseLabel": "白昼",
+        "clockLabel": "第 3 日 · 10:46 · 白昼"
+      },
+      "npcsTalked": {
+        "keeper": 4
+      },
+      "quests": {
+        "ember": {
+          "status": "active",
+          "step": "collect"
+        },
+        "highland": {
+          "status": "not-started",
+          "step": ""
+        },
+        "night": {
+          "status": "not-started",
+          "step": ""
+        },
+        "flags": {
+          "campCleared": false,
+          "rewardEmber": false,
+          "rewardHighland": false,
+          "rewardNight": false
+        },
+        "patrolSites": {
+          "square": false,
+          "grove": false,
+          "pool": false
+        },
+        "tracker": {
+          "questId": "ember",
+          "title": "驿火重燃",
+          "step": "采集材料：星辉草 0/2 · 沉霜木 0/1",
+          "hint": "星辉草在东径与南坡，沉霜木在林缘；矿石可顺路采些备用。",
+          "status": "active",
+          "progress": "0/3"
+        }
+      }
+    }
+  },
+  "consoleErrors": [],
+  "shots": [
+    "phase03c-title.png",
+    "phase03c-questlog-initial.png",
+    "phase03c-dialogue-keeper.png",
+    "phase03c-gathering-herb.png",
+    "phase03c-workbench-crafting.png",
+    "phase03c-workbench-crafted.png",
+    "phase03c-dialogue-ember-turnin.png",
+    "phase03c-camp-cleared.png",
+    "phase03c-quest-night-accepted.png",
+    "phase03c-resting.png",
+    "phase03c-inventory-lampoil.png",
+    "phase03c-night-patrol.png",
+    "phase03c-dialogue-night-turnin.png",
+    "phase03c-questlog-complete.png",
+    "phase03c-title-continue.png",
+    "phase03c-restored.png",
+    "phase03c-v3-migrated.png",
+    "phase03c-v4-sanitized.png"
+  ]
+}

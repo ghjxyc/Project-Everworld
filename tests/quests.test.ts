@@ -360,6 +360,16 @@ describe('quest state machine (Phase 03-C)', () => {
     expect(validChain.patrolSites).toEqual({ square: true, grove: false, pool: false });
     expect(validChain.flags.rewardNight).toBe(false);
 
+    const completedChain = sanitizeQuests({
+      ember: { status: 'completed', step: 'done' },
+      highland: { status: 'completed', step: 'done' },
+      night: { status: 'completed', step: 'bogus' },
+      flags: { rewardEmber: true, rewardHighland: true, rewardNight: true },
+    });
+    expect(completedChain.night).toEqual({ status: 'completed', step: 'done' });
+    expect(completedChain.patrolSites).toEqual({ square: true, grove: true, pool: true });
+    expect(completedChain.flags.rewardNight).toBe(true);
+
     const invalidNight = sanitizeQuests({
       ember: { status: 'completed', step: 'done' },
       highland: { status: 'completed', step: 'done' },

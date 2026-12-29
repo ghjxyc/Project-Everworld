@@ -1,7 +1,7 @@
 # Task Board
 
-- 更新时间：2026-12-29 14:45（Asia/Shanghai）
-- 当前阶段：Phase 03-B — 背包、采集、制作与生活模拟（`VERIFIED`）→ 进入 Phase 03-C 规划
+- 更新时间：2026-12-29 16:05（Asia/Shanghai）
+- 当前阶段：Phase 03-C — NPC、任务、昼夜与世界模拟（`VERIFIED`，v0.5.0）→ Phase 03-D 规划
 
 ## Phase 01
 
@@ -58,20 +58,28 @@
 | P03B-08 | 自动化与真实浏览器验证：≥20 新单测、173 项 E2E、有头 1080p 5 阶段性能采样 | `VERIFIED` | `npm run ci` 0；Vitest 71/71（+30）；`phase03b-smoke.json` 173/173；`phase03b-perf-headed.json`（217–240 fps、sceneLoad 2645.7 ms、GPU null） |
 | P03B-09 | 文档更新、Git 提交、推送 GitHub、合并 develop/main 与 Actions 核验 | `VERIFIED` | `087407b` / `992e9e3` / `7731d07`；`develop 0f9d38c`（CI #11 success）、`main bc938be`（CI #12 success）；远程分支追踪一致；详见 `PROJECT_STATUS.md`、`TEST_REPORT.md` §7 |
 
-## Phase 03-C/D（`PLANNED`）
+## Phase 03-C — NPC、任务、昼夜与世界模拟（v0.5.0）
+
+| ID | 任务 | 状态 | 证据 / 备注 |
+| --- | --- | --- | --- |
+| P03C-01 | 世界时间核心（`worldTime` 纯时钟/四时段/速率夹取/仅 playing 且无 overlay 推进）、休息推进 2 小时、HUD 时钟、存档 v4 与 v1/v2/v3 迁移清洗 | `VERIFIED` | `src/game/worldTime.ts`、`state.ts`、`save.ts`、`app.ts`；`tests/worldTime.test.ts` 10 项、`tests/save.test.ts` 16 项；E2E 时钟/HUD/冻结/休息跳时/迁移/篡改清洗/损坏拒绝 |
+| P03C-02 | 连续昼夜环境：`timeOfDay` 调色（17:30 保留旧配方）、动态天空/太阳/水/雾/星点/浮尘、夜间灯柱/石灯/亭灯、夜间环境音层 | `VERIFIED` | `timeOfDay.ts`、`sky.ts`、`structures.ts`、`audio.ts`、`app.ts`；`tests/timeOfDay.test.ts` 9 项；有头 1080p 跨夜→黎明→白昼采样与截图 |
+| P03C-03 | 统一 overlay 栈 + 3 位日程 NPC + 对话系统（共享 ECS、动态碰撞、夜间提灯、动态对话/接取/交付、`npcs.talked`） | `VERIFIED` | `overlay.ts`、`npcData.ts`、`npcSystem.ts`、`dialogues.ts`、`app.ts`、`ui.ts`；`tests/overlay.test.ts` 5、`npcData.test.ts` 9、`dialogue.test.ts` 12；E2E 互斥/对话/日程/失败回滚 |
+| P03C-04 | 三条任务链（驿火重燃/高地驱扰/夜巡星岚）：纯状态机、前置解锁、真实采集/制作/战斗/休息/巡查联动、原子交付与幂等奖励、HUD 追踪与 L 星岚札记、5 Hz 世界投影 | `VERIFIED` | `quests.ts`、`app.ts`、`dialogues.ts`、`enemySystem.ts`；`tests/quests.test.ts` 20 项；E2E 完整三任务链 + 双击/满包交付防护 + 刷新恢复 |
+| P03C-05 | 系统整合：`handlePlayerAttackHit` 改用派生属性、共享 ECS 扩至 15 实体、`syncQuestWorld` 存档前强制同步、完成夜巡清洗修复 | `VERIFIED` | `app.ts`、`quests.ts`、`enemySystem.ts`；全套单测/回归/E2E 通过 |
+| P03C-06 | 测试/性能/文档/合并收尾：≥20 新单测（实际 +71）、专用 E2E 73/73、历史回归 173/173、有头 1080p 6 阶段采样、版本 0.5.0、全套文档、Git 提交推送合并与 Actions 核验 | `VERIFIED`（本地验证完成；Git 合并/Actions 见 `TEST_REPORT.md` §7 与 `PROJECT_STATUS.md`） | `phase03c-smoke.json`、`phase03c-regression.json`、`phase03c-perf-headed.json`、`phase03c-*.png`；旧 `phase03b-*` 未改动 |
+
+## Phase 03-D（`PLANNED`，建议计划）
 
 | ID | 任务 | 状态 | 依赖 / 备注 |
 | --- | --- | --- | --- |
-| P03C-01 | 世界时间系统（时/日/时段状态、时间流速、Save v4 字段与迁移） | `PLANNED` | 接入 `life.restCount` 休息完成挂点与现有 store/save |
-| P03C-02 | 昼夜循环与环境时段表现（天空/太阳/环境光/雾/灯柱/提灯自动亮灭、音景变化） | `PLANNED` | 依赖 P03C-01；保持 1080p 60 预算 |
-| P03C-03 | 星岚驿可对话 NPC（守望者等）与对话/交互系统 | `PLANNED` | 共享 ECS + 交互提示统一路由；UI 风格沿用现有令牌 |
-| P03C-04 | 短任务链（采集/制作/探索/战斗交付）与奖励、任务日志与持久化 | `PLANNED` | 依赖背包/制作/战斗/昼夜；系统接口可测试 |
-| P03C-05 | 世界模拟状态：资源重生随世界时间调节、NPC 日程/商贩/任务刷新（受控范围） | `PLANNED` | 不扩图；与 ECS/时间系统解耦 |
-| P03C-06 | 测试/性能/文档/合并收尾（≥20 新单测、扩展 E2E、有头 1080p 采样、Actions 核验） | `PLANNED` | 延续 03-B 质量门与证据规则 |
-| P03D-01 | 角色成长（探索/制作/战斗经验或熟练度）与系统整合 | `PLANNED` | 跨子阶段，不新增孤立数值体系 |
-| P03D-02 | 全量存档迁移（v1→v4）、跨子阶段回归、真实性能优化（分包/延迟初始化/场景加载/实例化）与 Phase 03 最终验收 | `PLANNED` | `npm run perf` + 无头回归；解决 sceneLoad 增长与单 chunk 偏大 |
+| P03D-01 | 成长数据契约与熟练度闭环（版本化 `progression` 切片、现有事件投影、纯函数等级/属性小步修正、HUD） | `PLANNED` | 依赖 03-A/03-B/03-C；不另建数值体系 |
+| P03D-02 | 装备/物品扩展与战斗闭环（有限装备槽 + 确定性词缀，全部经 `deriveAttributes` 进入命中/减伤） | `PLANNED` | 依赖 P03D-01；先确定性表不做随机刷词 |
+| P03D-03 | 全量存档迁移与跨系统整合（`SAVE_VERSION=5`、v1→…→v5 全链迁移、跨系统 E2E、v1/v3/v4 注入迁移与异常清洗） | `PLANNED` | 依赖 P03D-01/02 |
+| P03D-04 | 真实采样驱动的性能优化（默认视角 Draw Calls 1180 → 实例化/合批/可见性；单 chunk 拆分；sceneLoad 2144.5 ms；≥60 s 长时内存复测） | `PLANNED` | 依赖功能稳定；每项前后同机有头 1080p 对比 |
+| P03D-05 | 文档、Git 合并推送与 Actions 核验，Phase 03 最终验收与 Phase 04 准备建议 | `PLANNED` | 新证据前缀 `phase03d-*`，旧证据只读 |
 
 ## 阻塞与待用户输入
 
-- 无。长期架构、画质、性能与自主开发规范已由用户确认；Phase 03-A 已完成，进入 Phase 03-B 不需要额外确认。
+- 无。长期架构、画质、性能与自主开发规范已由用户确认；Phase 03-C 已完成并验证，进入 Phase 03-D 不需要额外确认。
 - 仅在涉及重大方向变更、不可逆操作、权限授权、重大成本或必须由用户选择时再发起确认（例如是否提前部署 GitHub Pages 公开可玩预览）。

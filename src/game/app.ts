@@ -323,6 +323,7 @@ interface DebugSnapshot {
     defeatedEnemyIds: string[];
     worldFlags: Record<string, boolean>;
     quests: SaveQuests;
+    npcs: { talked: Record<string, number> };
   };
   quests: SaveQuests & {
     patrolVisited: number;
@@ -1263,7 +1264,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
     return '当前无法交付这件委托。';
   }
 
-  function handleAcceptQuest(id: QuestId): void {
+  function handleAcceptQuest(id: QuestId): boolean {
     const state = gameStore.getState();
     const result = acceptQuest(state.quests, id, state.inventory);
     if (!result.ok) {
@@ -1271,7 +1272,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
       if (result.reason === 'prerequisite-missing') {
         ui.toast('委托尚未解锁', '需要先完成前一件委托。', 'warn');
       }
-      return;
+      return false;
     }
     commitState('quest-accept', (current) => ({ ...current, quests: result.quests }));
     audio.playInteract();
@@ -1280,15 +1281,16 @@ function boot(ui: ReturnType<typeof createUI>): void {
     refreshQuestLogUI();
     updateHUDNow();
     void persistGame('接受委托', true);
+    return true;
   }
 
-  function handleTurnInQuest(id: QuestId): void {
+  function handleTurnInQuest(id: QuestId): boolean {
     const state = gameStore.getState();
     const result = turnInQuest(state.quests, state.inventory, id);
     if (!result.ok) {
       audio.playDenied();
       ui.toast('无法交付委托', questTurnInFailureText(result.reason), 'warn');
-      return;
+      return false;
     }
     commitState('quest-turnin', (current) => ({
       ...current,
@@ -1301,6 +1303,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
     refreshQuestLogUI();
     updateHUDNow();
     void persistGame('完成委托', true);
+    return true;
   }
 
   const QUEST_TITLE: Record<QuestId, string> = {
@@ -1309,14 +1312,15 @@ function boot(ui: ReturnType<typeof createUI>): void {
     night: '夜巡星岚',
   };
 
-  function executeDialogueAction(action: DialogueAction | null): void {
-    if (!action) return;
-    if (action === 'accept-quest-ember') handleAcceptQuest('ember');
-    else if (action === 'accept-quest-highland') handleAcceptQuest('highland');
-    else if (action === 'accept-quest-night') handleAcceptQuest('night');
-    else if (action === 'turnin-quest-ember') handleTurnInQuest('ember');
-    else if (action === 'turnin-quest-highland') handleTurnInQuest('highland');
-    else if (action === 'turnin-quest-night') handleTurnInQuest('night');
+  function executeDialogueAction(action: DialogueAction | null): boolean {
+    if (!action) return true;
+    if (action === 'accept-quest-ember') return handleAcceptQuest('ember');
+    if (action === 'accept-quest-highland') return handleAcceptQuest('highland');
+    if (action === 'accept-quest-night') return handleAcceptQuest('night');
+    if (action === 'turnin-quest-ember') return handleTurnInQuest('ember');
+    if (action === 'turnin-quest-highland') return handleTurnInQuest('highland');
+    if (action === 'turnin-quest-night') return handleTurnInQuest('night');
+    return true;
   }
 
   /** Keeps an open dialogue tree in sync when time/quest state changed underneath it. */
@@ -1410,7 +1414,13 @@ function boot(ui: ReturnType<typeof createUI>): void {
     if (getVisibleDialogueChoices(dialogueTree, dialogueState).length === 0) return;
     const result = chooseDialogueOption(dialogueTree, dialogueState, choiceIndex);
     dialogueState = result.state;
-    executeDialogueAction(result.action);
+    const actionSucceeded = executeDialogueAction(result.action);
+    if (result.action && result.action.startsWith('turnin-') && !actionSucceeded && dialogueNpcId) {
+      // Failed turn-in (e.g. full bag) rolls the conversation back to the fresh
+      // quest branch so the player never sees a false "thanks" line.
+      dialogueTree = buildDialogueTree(dialogueNpcId, getDialogueContext());
+      dialogueState = createDialogueSession(dialogueTree);
+    }
     audio.playUiClick();
     if (result.done) {
       closeDialogue();
@@ -2991,6 +3001,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
         defeatedEnemyIds: [...state.combat.defeatedEnemies],
         worldFlags: { ...state.world.flags },
         quests: cloneQuests(state.quests),
+        npcs: { talked: { ...state.npcs.talked } },
       },
       perf: perf.getSummary(),
       audio: {
