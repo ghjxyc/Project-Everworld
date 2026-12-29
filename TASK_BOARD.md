@@ -1,7 +1,7 @@
 # Task Board
 
 - 更新时间：2026-12-29（Asia/Shanghai）
-- 当前阶段：**Phase 05 — 世界品质与视觉进化（v0.8.0）**（本地 `VERIFIED`；05-A `b0285a7` → 05-B `338579b` → 05-C 整合/文档/发布；CI、Pages 与线上探针见 `PHASE_05_FINAL_REPORT.md`；详见 `PHASE_05_AUDIT_REPORT.md`、`PHASE_05A_REPORT.md`、`PHASE_05B_REPORT.md`、`PHASE_05C_REPORT.md`、`ART_PIPELINE.md`）→ 下一阶段建议见最终报告
+- 当前阶段：**Phase 05 — 世界品质与视觉进化（v0.8.0）**（`VERIFIED / RELEASED`；发布提交 `c6e6945` → develop/main；CI #45/#46/#47 success、Deploy Pages #11 success；线上探针 14/14 `passed=true`；详见 `PHASE_05_AUDIT_REPORT.md`、`PHASE_05A_REPORT.md`、`PHASE_05B_REPORT.md`、`PHASE_05C_REPORT.md`、`PHASE_05_FINAL_REPORT.md`、`ART_PIPELINE.md`）→ 下一阶段建议见最终报告 §10（待你确认后启动）
 
 ## Phase 05（v0.8.0）
 
@@ -19,7 +19,7 @@
 | P05-B4 | 视觉 E2E 31/31（动作、远近景、昼夜、对比、fallback） | `VERIFIED` | `browser-phase05b-visual-e2e.mjs`、16 张截图；提交 `338579b` |
 | P05-C1 | 整合与有头性能（11 阶段 + 185 s 长跑，`passed=true`） | `VERIFIED` | `phase05-perf-after.json`；`PHASE_05C_REPORT.md` |
 | P05-C2 | 存档 v6 兼容 / v1–v6 迁移 / 损坏回退复测 | `VERIFIED` | `phase05-regression.json` 173/173 + Vitest |
-| P05-D1 | 文档/版本 0.8.0、分支合并、CI、Pages、线上探针 | `IN_PROGRESS` | 见 `PHASE_05_FINAL_REPORT.md` |
+| P05-D1 | 文档/版本 0.8.0、分支合并、CI、Pages、线上探针 | `VERIFIED` | `c6e6945` → develop/main；CI #45/#46/#47 success；Deploy Pages #11 success；线上探针 14/14 `passed=true`（`docs/evidence/phase05-pages-live.json`）；详见 `PHASE_05_FINAL_REPORT.md` |
 
 ## Phase 01
 

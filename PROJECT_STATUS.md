@@ -2,7 +2,7 @@
 
 - 更新时间：2026-12-29（Asia/Shanghai）
 - 当前阶段：**Phase 05 — 世界品质与视觉进化（v0.8.0）**
-- 阶段状态：**本地 VERIFIED；远程发布状态见 `PHASE_05_FINAL_REPORT.md`**：264 单测 / 05-A E2E 44/44 / 05-B 视觉 E2E 31/31 / 全量回归 173/173 / 有头 1080p 11 阶段性能达标（742 / 649,516；629 / 853,696；预算 933 / 878,000）/ 300 s 内存长跑 + Heap Snapshot / 185 s 长跑
+- 阶段状态：**VERIFIED / RELEASED（本地完整验证 + 远程 CI/Pages + 线上探针通过）**：264 单测 / 05-A E2E 44/44 / 05-B 视觉 E2E 31/31 / 全量回归 173/173 / 有头 1080p 11 阶段性能达标（742 / 649,516；629 / 853,696；预算 933 / 878,000）/ 300 s 内存长跑 + Heap Snapshot / 185 s 长跑；发布提交 `c6e6945` 已合并 develop/main 并推送，CI #45/#46/#47 success、Deploy Pages #11 success，线上探针 14/14 `passed=true`（见 `PHASE_05_FINAL_REPORT.md`）
 - 当前版本：`0.8.0` ｜ 存档：`SAVE_VERSION = 6`（未改） ｜ 快照版本：`phase05-visual`
 - 可玩状态：**是**。`npm run dev` / `npm run preview` / GitHub Pages 可游玩星岚驿 + 沉星渡湿地全部 04-A/B/C 内容，并新增：战斗态交互规则（KI-33）、LOD 滞回与阴影分级（KI-32）、首屏分段（KI-30）、原创 GLB 旅者（14 clip）与湿地芦苇/石灯（含程序化回退与手动切换）。
 
