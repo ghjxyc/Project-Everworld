@@ -1,4 +1,11 @@
-import { getItemDefinition, getItemStackLimit, type EquipmentSlot, type ItemDefinition, type RecipeDefinition } from './items';
+import {
+  EQUIPMENT_SLOTS,
+  getItemDefinition,
+  getItemStackLimit,
+  isEquippableItem,
+  type EquipmentSlot,
+  type RecipeDefinition,
+} from './items';
 
 export const INVENTORY_CAPACITY = 12;
 
@@ -58,7 +65,7 @@ export interface CraftResult extends InventoryResult {
 }
 
 export function createEmptyEquipment(): InventoryEquipment {
-  return { charm: null };
+  return { weapon: null, charm: null };
 }
 
 export function createInventory(capacity = INVENTORY_CAPACITY): InventoryState {
@@ -74,7 +81,10 @@ export function cloneInventory(inventory: InventoryState): InventoryState {
   return {
     capacity: inventory.capacity,
     slots: inventory.slots.map((slot) => (slot ? { ...slot } : null)),
-    equipment: { ...inventory.equipment },
+    equipment: {
+      weapon: inventory.equipment.weapon ?? null,
+      charm: inventory.equipment.charm ?? null,
+    },
   };
 }
 
@@ -193,27 +203,28 @@ export function equipFromSlot(inventory: InventoryState, slotIndex: number): Inv
   const next = cloneInventory(inventory);
   const removed = dropFromSlot(next, slotIndex, 1);
   if (!removed.ok) return { ok: false, inventory, reason: removed.reason };
+  const targetSlot: EquipmentSlot = def.equipSlot;
   let working = removed.inventory;
-  const previous = working.equipment.charm;
+  const previous = working.equipment[targetSlot];
   working = { ...working, equipment: { ...working.equipment } };
   if (previous) {
     const returned = addItem(working, previous, 1);
     if (!returned.ok) return { ok: false, inventory, reason: 'inventory-full' };
     working = returned.inventory;
   }
-  working = { ...working, equipment: { ...working.equipment, charm: slot.itemId } };
+  working = { ...working, equipment: { ...working.equipment, [targetSlot]: slot.itemId } };
   return { ok: true, inventory: working };
 }
 
-/** Moves the equipped item back into the inventory if there is room. */
-export function unequipSlot(inventory: InventoryState): InventoryResult {
-  const equipped = inventory.equipment.charm;
+/** Moves the equipped item of `slot` back into the inventory if there is room. */
+export function unequipSlot(inventory: InventoryState, slot: EquipmentSlot = 'charm'): InventoryResult {
+  const equipped = inventory.equipment[slot];
   if (!equipped) return { ok: false, inventory, reason: 'empty-equipment' };
   const added = addItem(inventory, equipped, 1);
   if (!added.ok) return { ok: false, inventory, reason: 'inventory-full' };
   return {
     ok: true,
-    inventory: { ...added.inventory, equipment: { ...added.inventory.equipment, charm: null } },
+    inventory: { ...added.inventory, equipment: { ...added.inventory.equipment, [slot]: null } },
   };
 }
 
@@ -275,11 +286,12 @@ export function sanitizeInventory(raw: unknown, capacity = INVENTORY_CAPACITY): 
   let result = createInventory(capacity);
   if (isRecord(raw)) {
     const rawEquipment = isRecord(raw.equipment) ? raw.equipment : null;
-    const charmId = rawEquipment && typeof rawEquipment.charm === 'string' ? rawEquipment.charm : null;
-    if (charmId) {
-      const charmDef: ItemDefinition | undefined = getItemDefinition(charmId);
-      if (charmDef?.equippable && charmDef.equipSlot === 'charm') {
-        result = { ...result, equipment: { charm: charmId } };
+    if (rawEquipment) {
+      for (const slot of EQUIPMENT_SLOTS) {
+        const itemId = rawEquipment[slot];
+        if (typeof itemId === 'string' && isEquippableItem(itemId, slot)) {
+          result.equipment[slot] = itemId;
+        }
       }
     }
     if (Array.isArray(raw.slots)) {

@@ -1,11 +1,10 @@
 # Test Report
 
-- 测试对象：Project Everworld Phase 03-C — NPC、任务、昼夜与世界模拟（v0.5.0）
-- 测试时间：2026-12-29 15:30–16:10（Asia/Shanghai；Phase 03-C E2E 最终运行 15:38:30–15:39:26；历史回归重跑 15:48:38–15:50:52；有头 perf 采样 15:44:03–15:45:24；feature push 15:56、develop/main 合并推送 15:56–15:57；远程 CI 核验 15:57–16:06）
-- 测试环境：Windows；PowerShell 7.6.4；Node v22.23.2；npm 10.9.8；Microsoft Edge 159.0.4402.78；NVIDIA GeForce RTX 5060 Laptop GPU / 13th Gen Intel Core i9-13900HX / 15.7 GB RAM（JS Heap 上限 4192 MB）
-- 工作目录：`E:\开放世界`
-- 开发分支：`feature/phase03c-world-simulation`（基于 `develop` `d4d599a`；开发提交 `82c6d5c`、`296b6f7`、`d60376c`、`44cf512`、C5 `9f37901`）；合并与 Actions 哈希见 §7 与 `PROJECT_STATUS.md`
-- 原则：以下结果均为本机实际执行输出；未执行、不可得或不可靠的数据明确标注。历史 Phase 01/02/03-A/03-B 证据文件未覆盖、未删除（`git status` 对 `phase03b-*` 零修改）。
+- 测试对象：Project Everworld Phase 03-D — 成长系统、装备扩展、存档整合与性能优化（v0.6.0，`SAVE_VERSION = 5`）
+- 测试时间：2026-12-29（Asia/Shanghai）；证据时间：perf baseline 16:43:23–16:45:27、perf after-run2 17:00:12–17:02:16、perf after 17:35:11–17:37:17、E2E 17:30:39–17:31:59、历史回归 17:32:07–17:34:39、最终 `npm run ci` 17:45:53 起（均为 `docs/evidence/*.json` 内 UTC 时间换算）
+- 测试环境：Windows；PowerShell 7.6.4；Node v22.23.2；npm 10.9.8；Microsoft Edge 159.0.4402.78；NVIDIA GeForce RTX 5060 Laptop GPU（ANGLE D3D11）/ 13th Gen Intel Core i9-13900HX / 15.7 GB RAM；工作目录 `E:\开放世界`
+- 开发分支：`feature/phase03d-growth-performance`（基于 `develop` `db3c4f9`）；提交链 `38afc84` → `dec917a` → `56f23c8` → `66ffee9` → `1d33101` → `2252cd7` → `f819517` →（D4 证据 / D5 脚本 / 文档，见 `git log`）；合并与 Actions 见 §7 与 `PHASE_03D_REPORT.md` §8
+- 原则：以下结果均为本机实际执行输出；未执行、不可得或不可靠的数据明确标注。历史 Phase 01/02/03-A/03-B/03-C 证据文件未覆盖、未删除。
 
 ## 1. 最终验证结果
 
@@ -13,171 +12,159 @@
 | --- | --- | --- | --- |
 | ESLint | `npm run lint`（`npm run ci` 内） | **PASS** | 0 错误、0 警告 |
 | TypeScript | `npm run typecheck` | **PASS** | `tsc --noEmit` 退出码 0 |
-| Vitest | `npm run test` | **PASS** | 14 个测试文件、**142 / 142** 通过（较 03-B 新增 71 项） |
-| Vite build | `npm run build` | **PASS** | 构建成功（58 modules）；主 JS 838.12 kB（gzip 230.36 kB）；CSS 33.49 kB；仅 >500 kB chunk 提示（非错误） |
-| Phase 03-C E2E | `npm run smoke`（`scripts/browser-phase03c-e2e.mjs`） | **PASS** | **73 / 73** 检查通过；consoleErrors 0；`docs/evidence/phase03c-smoke.json`；18 张 `phase03c-*.png` |
-| 历史回归 | `npm run regression`（`scripts/browser-phase03c-regression.mjs`） | **PASS** | **173 / 173** 通过；consoleErrors 0；`docs/evidence/phase03c-regression.json`；43 张 `phase03c-reg-*.png`（23 + 20 legacy） |
-| 有头 1080p 性能采样 | `npm run perf`（`scripts/perf-phase03c.mjs`） | **PASS** | 6 阶段（idle/exploration/combat/lifeSimulation/worldSimulation/longRun 30 s）+ 14 点长时内存时间线；`docs/evidence/phase03c-perf-headed.json`；6 张有头截图 |
+| Vitest | `npm run test` | **PASS** | **18 个测试文件、186 / 186 通过**（03-C 为 14 / 142；新增 `proficiency` 15、`equipment` 16、`renderBatch` 4、`player` 4，`save` 16→21） |
+| Vite build | `npm run build` | **PASS** | 构建成功（60 modules）；`three-vendor` 594.90 kB（Vite 报告 gzip 146.43 kB）+ 应用 263.25 kB（gzip 91.28 kB）+ CSS 34.68 kB（gzip 8.44 kB）+ index.html 16.59 kB；仅 >500 kB chunk 提示（非错误） |
+| Phase 03-D E2E | `npm run smoke`（`scripts/browser-phase03d-e2e.mjs`） | **PASS** | **88 / 88** 检查通过；`consoleErrors=[]`；`docs/evidence/phase03d-e2e.json`；12 张 `phase03d-e2e-*.png` |
+| 历史回归 | `npm run regression`（`scripts/browser-phase03d-regression.mjs`） | **PASS** | **173 / 173** 通过；`consoleErrors=[]`；`docs/evidence/phase03d-regression.json`；43 张 `phase03d-reg-*.png` |
+| 有头 1080p 性能采样 | `npm run perf` / `node scripts/perf-phase03d.mjs <label>` | **PASS** | baseline / after / after-run2 三份 JSON 均 `passed=true`、`consoleErrors=[]`；各 7 张截图；GPU 帧时间/显存 `null` |
 | 远程 CI | GitHub Actions | 见 §7 | 推送/合并后按实际核验记录 |
 
-### 构建产物（关键）
+说明：`docs/evidence/phase03d-perf-*.json` 中 `bundle` 的 gzip 值（`three-vendor` 144.84 kB、应用 90.51 kB、CSS 8.31 kB）由性能脚本用 Node `zlib` 单独统计，与 Vite 终端汇报的 gzip 值（146.43 / 91.28 / 8.44）存在压缩参数差异，二者均为真实测量，不混用对比。
 
-| 文件 | 大小 | gzip |
+### 构建产物（最终构建，Vite 终端输出）
+
+| 文件 | 大小 | Vite 报告 gzip |
 | --- | ---: | ---: |
-| `dist/index.html` | 15.02 kB | 3.99 kB |
-| `dist/assets/index-*.css` | 33.49 kB | 8.18 kB |
-| `dist/assets/index-*.js` | 838.12 kB | 230.36 kB |
+| `dist/index.html` | 16.59 kB | 4.22 kB |
+| `dist/assets/index-*.css` | 34.68 kB | 8.44 kB |
+| `dist/assets/index-*.js`（应用） | 263.25 kB | 91.28 kB |
+| `dist/assets/three-vendor-*.js`（引擎） | 594.90 kB | 146.43 kB |
 
-说明：JS 较 03-B（789.23 kB / gzip 214.36 kB）增加约 48.9 kB，来自世界时间、昼夜调色、overlay、NPC 系统/对话、任务状态机、v4 存档与 UI；CSS 增加约 4.5 kB；代码拆分与按需初始化仍列入 Phase 03-D。
+对比 03-C：单 JS chunk 838.12 kB / gzip 230.36 kB → 拆为 2 个 JS chunk（应用 + 引擎），应用 gzip 90.5–91.3 kB 可在玩法更新后保持缓存。
 
-## 2. 单元测试（142 / 142，14 文件）
+## 2. 单元测试（186 / 186，18 文件）
 
-| 文件 | 数量 | 覆盖内容 |
+| 文件 | 数量 | 覆盖内容（Phase 03-D 相关重点） |
 | --- | ---: | --- |
-| `tests/environment.test.ts` | 3 | WebGL2 检测、WebGPU API 存在性、非浏览器安全默认值 |
-| `tests/collision.test.ts` | 4 | 无碰撞直行、圆-AABB 推出、滑移、世界边界夹紧 |
-| `tests/terrain.test.ts` | 5 | 地形确定性、可行走高度与水深、路径/桥/广场高度、结构平台高度 |
-| `tests/progression.test.ts` | 4 | 目标文案与完成条件、重复激活去重、未集齐拒绝、集齐后完成 |
-| `tests/core.test.ts` | 12 | store 订阅/不可变提交/reset；ECS 实体、组件、query、system；属性 Modifier、减伤、暴击、伤害、攻击弧；招式表常量 |
-| `tests/playerCombat.test.ts` | 9 | 三连击/重击/翻滚无敌帧/受击/死亡复活、`setMaxHp` 提升补差值/降低夹取当前 HP |
-| `tests/inventory.test.ts` | 24 | 物品/配方完整性、堆叠/转移/满包、装备护符修正、缺料/原子制作、清洗 |
-| `tests/worldTime.test.ts`（新增） | 10 | 初始第 1 日 17:30、时段边界（05/07/17/19:30）、跨日/多日推进、取模、timeScale 夹取、休息 120 分钟、`setWorldClock`、格式化标签、负值/NaN 防护 |
-| `tests/timeOfDay.test.ts`（新增） | 9 | 17:30 精确等于 03-B 配方、白昼/黄昏/夜晚采样连续、lampFactor/starIntensity 范围、sunDirection 单位化、边界与异常输入 |
-| `tests/overlay.test.ts`（新增） | 5 | 打开/互斥替换/嵌套 push/LIFO close/top/size/未知 ID 防护 |
-| `tests/npcData.test.ts`（新增） | 9 | 3 NPC 定义、四时段时长总和 1440、相位进度边界、日程确定性、路径插值、活动标签、未知时间/负值归一化 |
-| `tests/dialogue.test.ts`（新增） | 12 | 对话开始/推进/最后一行/选项可见性/选择跳转/结束/动态节点、接取与交付动作态、锁定选项、被拒绝/未知选项不改变状态 |
-| `tests/quests.test.ts`（新增） | 20 | 初始未接取、前置解锁（ember→highland→night）、ember 采集/制作/交付/完成步骤推导、交付扣除 1 灯油、奖励幂等、满包交付 `inventory-full` 不改状态、`advanceQuestState` 投影与事件、重复交付防护、夜巡 patrol 需夜晚+提灯与三处巡查、completed 夜巡 `patrolSites` 全 true、非法 step 重置、断链 follower 降级、flags 清洗、追踪/札记条目 |
-| `tests/save.test.ts`（扩至 16） | 16 | 原有 10 项 + v3→v4 迁移默认时钟/任务/NPC、保留 03-B 背包/装备/生活/战斗、v4 往返保存世界时间/任务/NPC、非法时钟夹取/取模、未知 NPC ID 过滤、损坏任务链修复（非法 step/断链/flags/patrolSites）、v4 篡改字段清洗 |
-| **合计** | **142** | 较 03-B（71）新增 71 项，新增 6 个测试文件（总 14 文件） |
+| `tests/proficiency.test.ts`（新增） | 15 | 三线初始与事件表、前缀事件、经验/升级/满级、每日上限、重复事件/重复任务幂等、非法经验/非法等级清洗、存档恢复、派生修正 |
+| `tests/equipment.test.ts`（新增） | 16 | 双槽装备/卸下/槽位互斥、确定性词缀与 `statsLabel`、属性求和与派生、背包满边界、`sanitizeInventory` 槽位/未知物品清洗、`describeEquipmentComparison`、伤害公式验证 |
+| `tests/renderBatch.test.ts`（新增） | 4 | 合批网格/几何体数量与变换烘焙、`noBake`/`exclude` 保留、透明/带子节点/非标准材质不合并、合并失败回退保留原 Mesh |
+| `tests/player.test.ts`（新增） | 4 | `maxStamina` 跟随派生上限、`setMaxStamina` 增量补满、读档不赠量、非法值回退 100 |
+| `tests/save.test.ts`（16→21） | 21 | v1/v2/v3/v4→v5 迁移补齐、v5 正常加载、非法 v5（熟练度/装备/物品/任务/时钟/NPC）清洗、损坏拒绝、`migrateSaveGame` 返回来源版本、未知版本拒绝 |
+| `tests/inventory.test.ts` | 24 | 原有堆叠/制作/装备清洗 + 双槽装备适配 |
+| `tests/quests.test.ts` | 20 | 三任务链状态机保持不变 |
+| `tests/core.test.ts` / `dialogue.test.ts` / `worldTime.test.ts` / `playerCombat.test.ts` / `npcData.test.ts` / `timeOfDay.test.ts` / `overlay.test.ts` / `terrain.test.ts` / `collision.test.ts` / `progression.test.ts` / `environment.test.ts` | 12 / 12 / 10 / 9 / 9 / 9 / 5 / 5 / 4 / 4 / 3 | 基线既有覆盖保持通过 |
+| **合计** | **186** | 18 文件；较 03-C（14 文件 / 142 项）+44 项 |
 
 ## 3. 真实浏览器端到端测试（无头 Edge）
 
-### 3.0 Phase 03-C 专用 E2E（`npm run smoke`，73 / 73）
+### 3.0 Phase 03-D 专用 E2E（`npm run smoke`，88 / 88）
 
-- 脚本：`scripts/browser-phase03c-e2e.mjs`；证据：`docs/evidence/phase03c-smoke.json`（`passed=true`、73 checks、failed 0、consoleErrors 0、keySnapshots 15 组）；浏览器：Playwright Core 1.66.1 启动本机 Edge 159.0.4402.78，headless，1440×900。
-- 与历史回归分离：E2E 从全新存档开始走完整三任务链；回归脚本 `scripts/browser-phase03c-regression.mjs` 专注 Phase 02/03-A/03-B 既有流程。
+- 脚本：`scripts/browser-phase03d-e2e.mjs`；证据：`docs/evidence/phase03d-e2e.json`（`passed=true`、total 88、passedCount 88、failed 0、consoleErrors 空）；Playwright Core 启动本机无头 Edge 159.0.4402.78，1600×900、dpr 1；截图 12 张。
+- 从全新存档开始，真实键鼠 + DOM 操作为主，QA 辅助仅用于传送/注入存档等布景（见 §3.2）。
 
-| 模块 | 实测结论（均来自 JSON 逐项 checks） |
+| 模块 | 实测结论（来自 JSON 逐项 checks） |
 | --- | --- |
-| 初始/时钟/NPC | 快照 `phase03c-world-simulation`；初始 `第 1 日 · 17:30 · 黄昏`，HUD 时钟可见带文字；3 位 NPC 全部存在于 `npcs[]` 与共享 ECS（`ecsEntities=15`）；`keeper` 黄昏在驿火旁歇息、姿态有限确定；环境 `phase=dusk` 使用昼夜采样；探索时世界时钟推进 |
-| 札记 + overlay 互斥 | 真实 `L` 打开任务札记，列出三条委托及锁定状态；打开期间世界时钟冻结；`Esc` 关闭并恢复 `playing` 与时钟推进；HUD 追踪显示待接取“驿火重燃” |
-| 对话交互 | 靠近岑岚提示“交谈”；真实 `E` 打开对话且世界时间冻结；对话中按 `B` 不打开背包（互斥）；最后一行出现选项；点击“接下委托”只激活一次 `ember`，`npcs.talked.keeper` 仅 +1；关闭对话恢复探索，追踪切换为进行中采集步骤 |
-| 采集/制作事务 | 连点 `E` 只成功采集一次星辉草（草 +2、节点耗尽写 `readyAt`）；采集沉霜木后 `ember` 步骤推进到 `craft`；工作台真实打开并暂停世界；双击制作按钮只启动并完成 1 次灯油制作、材料恰好扣一次（草 2 + 木 1），`ember` 推进到 `deliver`；`Esc` 关闭工作台 |
-| 交付/奖励/解锁 | 携带灯油对话时出现“交付灯油”选项；交付后 `ember=completed`、灯油恰好扣 1、只发一次奖励药剂 ×2；追踪推进到高地待接取；接取 `highland` 后清场战斗（真实 `J` 连击）使 `highland` 转 `return`；向岑岚复命完成并只发一次灯油 ×1 + 药剂 ×1；云朔解锁夜巡委托 |
-| 夜巡完整链路 | 接取 `night` 为 `prepare`；驿火真实休息回满 HP/体力、`restCount=1`、推进 2 游戏小时至 `第 1 日 19:42 夜晚` 并自动存 v4；休息后任务仍 `prepare`；真实 `B` 打开背包装备/使用灯油→提灯激活、任务转 `patrol`；`B` 关背包；巡查三处地标后 `patrolSites` 全 true、`patrolVisited=3`、任务转 `return`；HUD 追踪指向云朔 |
-| 满包交付防护 | QA 填满 12/12 → 向云朔交付被拒：toast“无法交付委托 / 行囊已满，请腾出至少一个空位再交付。”，任务仍 `return`、未扣料未完成；失败交付不显示虚假感谢（仍是“三处灯火都还亮着吧？辛苦了…”并保留交付选项）；真实丢弃 1 件护符腾格后交付成功且只发一次奖励（灯油 ×1 + 药剂 ×1）；追踪与札记显示三任务均已完成（已完成 3） |
-| 刷新持久化（v4） | 保存前再丢弃 1 个护符并真实采集新鲜 `herb-1`；整页刷新后标题识别 v4、摘要含 `第 1 日 19:46 夜晚`；继续后恢复三任务 completed、全部 flags、三处 patrolSites、背包堆叠（药剂 4 / 沉霜木 1 / 灯油 1 / 星辉草 2 / 护符 8）与装备状态、世界时钟（day 1 夜晚 19:46）、`restCount=1 / crafts=1 / totalGathered=6`、新鲜 `herb-1` 耗尽时间戳与提灯激活（剩余约 73.7 s）、`npcs.talked`（keeper 4 / ranger 3）；刷新期间自然过期的 `wood-1` 正常重生移除 |
-| v3→v4 迁移 | 注入合法 v3 存档刷新：识别并迁移为 schema 4；时钟种子为默认第 1 日 17:30 黄昏；任务为默认未接取（追踪待接取驿火重燃）、NPC 切片默认；保留背包（药 2 / 矿 3）、护符已装备（maxHp 130/defense 9）、`life` 耗尽/计数、战斗 HP 96、已击败 marauder-1/营地状态与 `herb-1` 耗尽时间戳 |
-| 篡改 v4 清洗 | 注入篡改 v4：时钟 `day 99/minute 99999/timeScale 999` → 清洗为第 3 日 10:46 白昼、`timeScale=10`；`npcs.talked` 未知 ID 被过滤，仅保留 keeper 4；损坏任务链 `ember` 非法 step 重置为 `active/collect`，后续 highland/night 断链降级未接取、奖励/巡查 flags 归零 |
-| 损坏存档 | 注入损坏 v4 存档刷新：`hasCachedSave=false`、`schemaVersion=null`、标题安全回退新开局；控制台 0 错误 |
-| 控制台健康 | `consoleErrors=[]`，无 pageerror |
+| 初始 HUD 与 base 属性 | 快照版本 `phase03d-growth-equipment`、`schemaVersion=5`；HUD 三行探索/战斗/生活 Lv.1 与进度条可见；初始派生攻击/防御/生命/体力上限与 base 一致 |
+| 探索线 + 升级反馈 | 真实走到广场触发地标 +25；依次激活东林/镜池/高脊三座信标；星门首次到访 `landmark:gate` +25 与 `gate:completed` +100 → 探索 375 XP **Lv.5**，`maxStamina 108`、`moveSpeed 4.38`；升级 toast 文本含「探索熟练度提升 · Lv.2 · 体力上限 +2 · 移动速度 +0.02」，HUD 行实时刷新；探索 Lv.2 后 `player.stamina` 实测 102（验证体力上限链路） |
+| 幂等与上限 | 重复激活信标、重复进入地标不再给经验；重复 `quest:ember` / `camp:cleared` / `enemy:marauder-1` 无收益；未知事件 ID 被忽略；重复击杀 16 次只结算到每日常规上限 48 XP（215→263）；重复采集只结算到每日上限 60 XP（70→110） |
+| 生活线 | 真实与岑岚对话接取「驿火重燃」→ 真实采集星辉草/沉霜木（+4/+4）→ 工坊双击只制作 1 份灯油（+12）→ 向岑岚交付（+50）→ 生活 70 XP **Lv.2**，`maxHp 122`，HUD 生活行 Lv.2 |
+| 战斗线 | 真实击败高地营地 2 游荡者 + 1 哨兵（首次各 +25、营地肃清 +60，交任务 +80）→ 战斗 215 XP **Lv.4**，攻击 28 / 生命上限 142；清营地时曾到 Lv.3（攻击 27 / 生命上限 140），交付后叠加为 28 / 142 |
+| 武器战斗伤害实伤 | 空手真实 `J` 轻击 6 次命中 HP 降幅 `[16,15,15,15,15,23]`（含 1 次暴击）；装备逐风长剑（攻击 +7）后 6 次命中的**非暴击下限 ≥17 且高于空手非暴击上限**（规避 ±8% 浮动与 14% 暴击的随机性） |
+| 装备与对比 | 物品详情显示名称、攻击 +7、词缀 锋锐/轻灵、装备后对比；装备后物品移出背包、背包 `equipment.weapon='gale-blade'`、属性即时刷新、`#btn-weapon-slot` 显示名称/属性；星辉短剑替换逐风长剑（槽位互斥、逐风长剑回包）、再换回；霜纹护符详情（防御 +3 / 生命 +14 / 体力 +6，守御/生息/沉稳）与装备后防御 6→9、生命上限 122→136、体力上限 108→114；点击 `#btn-equip-slot` 卸下 → 属性回落、`charm:null`、按钮显示未佩戴；满包 12/12 时卸下被拒（反馈「行囊已满，无法完成这次调整。」、属性不变、护符不丢），满包换护符成功（基础护符上身、霜纹护符回包）；丢弃 1 格后卸下成功、再装回霜纹护符；成长与装备叠加后攻击 28 / 防御 9 / 生命上限 142 / 体力上限 114 |
+| 存档 v5 刷新恢复 | 手动保存 → `schemaVersion=5`；整页刷新后标题显示继续与存档摘要；继续后熟练度（三线 XP/等级/`claimedEvents`/`daily`）、双槽装备、背包、派生属性（攻 28 / 防 9 / 血 142 / 耐 114）、世界时钟、任务状态、HUD（探索 Lv.5 / 战斗 Lv.4 / 生活 Lv.2）全部恢复 |
+| v1 注入迁移 | 注入 v1 存档刷新 → 迁移为 v5；默认成长（三线 Lv.1、空 `claimedEvents`、daily 全 0）、空背包与空装备槽、基础属性；到场触发广场地标后探索 25 XP |
+| v3 注入迁移 | 注入 v3 存档（含基础护符已装备、药剂、HP 96、生活计数）→ 迁移为 v5；护符保留（防御 9 / 生命上限 130 / HP 96），成长默认，生活计数保留 |
+| v4 注入迁移 | 注入 v4 存档（第 3 日 10:15、任务 ember 完成/highland 进行中、NPC talked）→ 迁移为 v5；世界时钟、任务、NPC 计数、装备保留；`proficiency.daily.day = 3`（按存档世界日） |
+| 篡改 v5 清洗 | 注入篡改 v5（探索 50000/等级 -3、战斗 `'lots'`、生活 300、重复/伪造 `claimedEvents`、越界 daily、错误槽位装备、未知物品）→ 探索 1170 **Lv.10**、战斗 0 **Lv.1**、生活 300 **Lv.4**、`claimedEvents === ['quest:ember']`、`daily = {30,0,60}`、非法装备/物品丢弃、派生属性（maxStamina 118 / moveSpeed 4.48 / maxHp 126 / defense 7 / attack 18）；HUD 显示 Lv.10/Lv.1/Lv.4；满级后再加经验不越界 |
+| 损坏存档拒绝 | 结构损坏 v5（`player.x='NaN'`、`camera:null`）与非法 JSON 载荷（非对象）均被安全拒绝：`hasCachedSave=false`、标题可点开始、新开局正常；控制台 0 错误 |
 
 ### 3.1 历史回归（`npm run regression`，173 / 173）
 
-- 脚本 `scripts/browser-phase03c-regression.mjs`（由 Phase 03-B `browser-smoke.mjs` 派生，独立证据前缀）；证据 `docs/evidence/phase03c-regression.json`（`passed=true`、173 checks、43 张截图、consoleErrors 0）。
-- Phase 02 全流程（标题→序章→探索/疾行/跳跃/视角→三信标与星门→暂停/存档/声音→刷新恢复）保持通过；截图 23 张 `phase03c-reg-*.png`，未覆盖 `phase02-*`。
-- Phase 03-A 全流程（F3 性能面板、营地 3 敌警觉、真实近战命中、重击、翻滚无敌帧与位移、J 三连清场、自动存档、刷新恢复战斗、致死倒地与重生）保持通过。
-- Phase 03-B 全流程（12 格背包开关/选择/使用/装备/卸下/丢弃、7 节点采集与中断/连点/重生、工作台缺料/满包/重复制作、药剂/灯油/护符效果、休息点、满包边界、死亡/攻击冲突、刷新恢复、v2→v4 迁移）保持通过；20 张生活截图另存 `phase03c-reg-legacy-*.png`，未覆盖 `phase03b-*`。
-- 历史证据校验：重跑回归后 `git status -- docs/evidence/phase03b-*` 为空，旧 Phase 03-B 的 48 张 PNG 与 JSON 未改动。
+- 脚本 `scripts/browser-phase03d-regression.mjs`（由 `browser-phase03c-regression.mjs` 派生，仅改快照版本为 `phase03d-growth-equipment`、`schemaVersion 5`、证据前缀 `phase03d-reg-*`、文件名 `phase03d-regression.json`）；无头 Edge，1440×900、dpr 1；证据 `docs/evidence/phase03d-regression.json`（`passed=true`、173 checks、`consoleErrors=[]`、43 张截图）。
+- Phase 02 主线（标题→序章→探索/疾行/跳跃/视角→三信标与星门→暂停/存档/声音→刷新恢复）保持通过。
+- Phase 03-A 战斗全流程（F3、警觉、真实近战/重击/翻滚无敌帧/连击清场、刷新恢复、致死重生）保持通过。
+- Phase 03-B 生活循环（背包/工作台/采集/制作/药剂/灯油/护符/休息/满包/迁移等）保持通过；期望随 D1/D2 行为演进修改 7 处：营地 toast 扫描全部 `.toast.good`；continue/respawn/药剂回血上限按派生 `maxHp` 计算；工坊配方数 3→6（原配方 ID 仍在）；药水满血拒绝前先设 HP 到 `attributes.maxHp`；护符段先记录成长后的基础属性作相对增量；休息体力等于 `attributes.maxStamina`。
+- 历史证据校验：`scripts/browser-phase03c-e2e.mjs`、`scripts/browser-phase03c-regression.mjs` 与 `docs/evidence/phase03b-*`、`phase03c-*` 保持原样未修改；新回归截图全部写入 `phase03d-reg-*.png`。
 
 ### 3.2 测试辅助披露（QA helper）
 
-- Phase 03-C E2E 仅使用以下 `window.__EVERWORLD__` 辅助布置边界/缩短赶路：`teleport`、`teleportToNode`、`teleportToStation`、`teleportToNpc`、`teleportNearEnemy`、`grantItem`（填满背包/布景材料）、`resetEnemies`、`setPlayerHp`、`saveNow`、`getSnapshot`；历史回归沿用其既有辅助（`teleportToBeacon/Gate/Camp`、`damagePlayer`、`resetResources` 等）。
-- 核心玩法路径全部走真实键盘/鼠标 + DOM：`E` 交谈/采集/工作台/休息、`Space`/`Enter` 推进对话、鼠标点击选项与接取/交付、`B` 开关背包与点击使用/装备/丢弃、`L` 开关札记、`Esc` 关闭面板、点击制作（含双击）、真实 `J` 战斗连击、真实 `W` 移动、真实整页刷新恢复；未用 QA 直接改任务阶段/奖励/背包结果伪造流程。
-- E2E 的 v3/v4 迁移与篡改测试通过向浏览器 IndexedDB + localStorage 注入存档数据后刷新完成（验证真实解析/迁移/清洗路径）；性能采样 `perf-phase03c.mjs` 使用 `setWorldTime/setTimeScale/teleportToNpc/teleportNearEnemy/grantItem/resetEnemies/setPlayerHp` 布景，所有帧统计来自可见窗口真实 rAF 与渲染器。
+- Phase 03-D E2E 仅用 `window.__EVERWORLD__` 做布景/读快照/注入存档：`teleport`、`grantItem`、`setPlayerHp`、`saveNow`、`getSnapshot` 以及 `awardProficiency`（仅用于验证未知事件忽略与满级不越界）；v1/v3/v4/v5 迁移与篡改通过向 IndexedDB + localStorage 注入原始存档后整页刷新完成，走真实解析/迁移/清洗路径。
+- 核心路径全部走真实键盘/鼠标 + DOM：真实 `W` 移动、真实 `E` 交互/采集/对话、真实工坊双击制作、真实 `J` 轻击命中敌人取 HP 降幅、真实 `B` 背包/装备/卸下/丢弃、真实 `L` 札记关闭、鼠标点击槽位按钮、真实整页刷新。
+- perf 脚本使用 `teleport` / `setWorldTime` / `setTimeScale` / `grantItem` / `resetEnemies` / `setPlayerHp` 仅布置阶段；所有帧统计来自可见窗口真实 rAF 与 `renderer.info`。
 
-### 3.3 截图证据清单（`docs/evidence/phase03c-*.png`，67 张）
+### 3.3 截图与证据清单（`docs/evidence/phase03d-*`，87 个文件）
 
-- **Phase 03-C 功能 E2E（18 张）**：`phase03c-title.png`、`phase03c-questlog-initial.png`、`phase03c-dialogue-keeper.png`、`phase03c-gathering-herb.png`、`phase03c-workbench-crafting.png`、`phase03c-workbench-crafted.png`、`phase03c-dialogue-ember-turnin.png`、`phase03c-camp-cleared.png`、`phase03c-quest-night-accepted.png`、`phase03c-resting.png`、`phase03c-inventory-lampoil.png`、`phase03c-night-patrol.png`、`phase03c-dialogue-night-turnin.png`、`phase03c-questlog-complete.png`、`phase03c-title-continue.png`、`phase03c-restored.png`、`phase03c-v3-migrated.png`、`phase03c-v4-sanitized.png`。
-- **历史回归（43 张）**：23 张 `phase03c-reg-*.png`（Phase 02 主线 + Phase 03-A 战斗/恢复，文件名与 Phase 03-B 回归对应）+ 20 张 `phase03c-reg-legacy-*.png`（Phase 03-B 生活循环/满包/迁移回归）。
-- **有头 1080p 性能采样（6 张）**：`phase03c-perf-1080p.png`（长跑后 F3 面板）、`phase03c-headed-explore.png`、`phase03c-headed-combat.png`、`phase03c-headed-life.png`、`phase03c-headed-dialogue.png`、`phase03c-headed-questlog.png`。
-- 历史证据：`phase03b-*`（48 张 + 2 JSON）、`phase03a-*`、`phase02-*`、`phase01-*` 均保持未修改。
+- **Phase 03-D E2E（1 JSON + 12 PNG）**：`phase03d-e2e.json`；`phase03d-e2e-initial-hud.png`、`exploration-level2`、`weapon-equipped`、`equipment-both-slots`、`combat-level3`、`title-v5-continue`、`reloaded`、`v1-migrated`、`v3-migrated`、`v4-migrated`、`v5-sanitized`、`corrupt-rejected-newgame`。
+- **历史回归（1 JSON + 43 PNG）**：`phase03d-regression.json` + `phase03d-reg-*.png`（43 张）。
+- **有头性能（3 JSON + 21 PNG）**：`phase03d-perf-baseline.json`、`phase03d-perf-after.json`、`phase03d-perf-after-run2.json`；每次 7 张（`idle / explore / combat / life / daynight / dialogue / panel`）。
+- **探针（3 JSON + 3 PNG）**：`phase03d-probe-opt1-batch{,-idle}`、`opt1-batch2{,-idle}`、`opt2-vendor{,-idle}`。
+- 历史证据：`phase03c-*`、`phase03b-*`、`phase03a-*`、`phase02-*`、`phase01-*` 均未修改。
 
-## 4. 有头真实渲染性能采样（`npm run perf`）
+## 4. 有头真实渲染性能采样（`scripts/perf-phase03d.mjs`）
 
-- 时间：2026-12-29 15:44:03–15:45:24（Asia/Shanghai）；证据：`docs/evidence/phase03c-perf-headed.json`（`passed=true`、`headless=false`、`consoleErrors=[]`）；脚本 `scripts/perf-phase03c.mjs`（约 81 s）。
-- 方式：Playwright Core 启动**可见** Edge 窗口（`headless:false`），viewport 1920×1080、deviceScaleFactor 1；GPU 参数 `--use-angle=d3d11 --enable-gpu --ignore-gpu-blocklist --enable-webgl`，禁用背景节流。
-- GPU：`ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)`，WebGL 2.0；浏览器 Edge `159.0.4402.78`。
-- 采样阶段：`idleOverview` 5 s 默认黄昏 → `exploration` 6 s Shift+W/S → `combat` 7 s J/K/F 对 marauder-1 → `lifeSimulation` 12 s 采集 herb-1/工作台制作药剂/背包开关/休息 → `worldSimulation` 11 s 设置 21:00 夜晚/NPC 对话/札记/三处巡查真实移动 → `longRun` 30 s 混合移动/战斗/翻滚，世界时钟 10×（允许最大值）从 04:30 自动推进到 ~08:30，跨越 `night → dawn → day`；每阶段 `resetPerf(false)` 隔离，每 2 s 记录 Heap/帧率/调用/三角面/世界分钟/NPC 移动数时间线。
+- 时间：baseline 16:43:23–16:45:27、after-run2 17:00:12–17:02:16、after 17:35:11–17:37:17（CST）；三份证据均 `passed=true`、`headless=false`、`consoleErrors=[]`、`gpuTimerSupported=false`。
+- 方式：Playwright Core 启动**可见** Edge 159.0.4402.78 窗口，1920×1080、dpr 1；GPU `ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU ... Direct3D11 vs_5_0 ps_5_0, D3D11)`，WebGL2。
+- 阶段：`idleOverview` 5 s → `exploration` 6 s → `combat` 7 s → `lifeSimulation` 12 s → `dayNightCycle` 9 s → `npcDialogue` 10 s → `longRun` 62 s（31 s 处跳至第 2 日 04:40，覆盖黄昏→夜晚→黎明→白昼，期间开关背包/札记）。
+- 口径：`fps = frameCount / elapsedSeconds`（累加 rAF 间隔）；`frameMsAvg = mean(min(raw, 1000))`；P95 为 `ceil(0.95n)` 分位；每阶段 `fpsConsistency` 记录 `1000 / frameMsAvg` 与 `ratio` 供核对。
 
-### 4.1 首帧与能力
+### 4.1 结构指标（默认 idle 视角，`idleRenderBreakdown`）
 
-| 指标 | 实测值 | 说明 |
-| --- | ---: | --- |
-| 场景加载 `sceneLoadMs` | **2144.5 ms** | `boot()` 开始至首帧 `composer.render` 完成；较 03-B 2645.7 ms 回落约 501 ms，仍高于 03-A 1825 ms；列入 03-D 优化 |
-| 导航到可玩 `wallTimeToPlayingMs` | 4721 ms | `page.goto` → 标题 → 点击开始 → 跳过序章 → `mode=playing`（含网络加载/输入等待，不等同 sceneLoadMs） |
-| GPU 帧时间 | `null` | `gpuTimerSupported=false`，Edge 159/驱动未暴露 `EXT_disjoint_timer_query_webgl2`，不估算 |
-| GPU 显存 | `null` | WebGL 无可靠显存查询接口；JSON `notes` 明确标注，不以估算代替 |
-| JS Heap 上限 | 4192 MB | 浏览器 `performance.memory.jsHeapSizeLimit` |
+| 指标 | baseline | after | after-run2 |
+| --- | ---: | ---: | ---: |
+| Draw Calls | 1166 | **811** | 811 |
+| meshes / visibleMeshes | 551 / 527 | 387 / 363 | 387 / 363 |
+| shadowCasters | 339 | 204 | 204 |
+| geometries | 543 | 379 | 379 |
+| materials / textures | 142 / 4 | 142 / 4 | 142 / 4 |
+| visibleTriangles | 339,506 | 339,506 | 339,506 |
+| `sceneLoadMs` | 4106 ms | 3912 ms | 3658 ms |
+| `wallTimeToPlayingMs` | 5626 ms | 5213 ms | 4892 ms |
+| JS 产物（chunk 数） | 855.36 kB / gz 233.78（1） | 858.15 / 235.35（2） | 857.83 / 235.26（2） |
 
-### 4.2 分阶段结果
+### 4.2 分阶段帧指标
 
-| 阶段（时长） | 样本帧 | fps | 帧间隔 均值 / p95 | CPU JS 均值 / p95 | render 均值 / p95 | Draw calls | 三角面 | Points | 几何/纹理 | Heap 末值 |
-| --- | ---: | ---: | --- | --- | --- | ---: | ---: | ---: | --- | ---: |
-| idleOverview（5 s 广场默认黄昏） | 1133 | 226.6 | 4.54 / 8.3 ms | 3.74 / 6.3 ms | 3.49 / 5.9 ms | 1180 | 763,140 | 260 | 490 / 28 | 33.41 MB |
-| exploration（6 s 疾行） | 1416 | 235.3 | 4.17 / 4.3 ms | 1.75 / 2.2 ms | 1.54 / 1.9 ms | 601 | 421,360 | 260 | 490 / 28 | 33.13 MB |
-| combat（7 s J/K/F 战斗） | 1547 | 220.9 | 5.06 / 4.3 ms | 1.64 / 2.1 ms | 1.43 / 1.8 ms | 540 | 413,818 | 260 | 498 / 29 | 24.73 MB |
-| lifeSimulation（12 s 采集/制作/背包/休息） | 2694 | 224.3 | 4.17 / 4.3 ms | 2.09 / 2.5 ms | 1.88 / 2.3 ms | 657 | 421,148 | 260 | 526 / 29 | 22.55 MB |
-| worldSimulation（11 s 夜晚/对话/札记/巡查） | 2530 | 229.7 | 4.17 / 4.3 ms | 1.44 / 1.7 ms | 1.23 / 1.5 ms | 400 | 404,228 | 260 | 528 / 29 | 24.11 MB |
-| longRun（30 s 混合 + 跨时段） | 7202 | 240.0 | 4.17 / 4.3 ms | 2.12 / 2.5 ms | 1.89 / 2.2 ms | 611 | 417,330 | 260 | 528 / 29 | 22.44 MB |
+| 阶段 | fps（baseline / after / run2） | 帧均 ms（同） | P95 ms（同） | CPU 均 ms（同） | Draw Calls（同） | 三角面（同） |
+| --- | --- | --- | --- | --- | --- | --- |
+| idleOverview | 213.9 / 149.4 / 184.6 | 4.25 / 6.41 / 5.51 | 4.3 / 8.4 / 8.4 | 3.16 / 5.73 / 4.74 | 1166 / 811 / 811 | 762,932 / 763,728 / 763,728 |
+| exploration | 232.8 / 221.2 / 233.2 | 4.17 / 4.33 / 4.17 | 4.3 / 4.4 / 4.3 | 1.92 / 3.47 / 3.00 | 598 / 371 / 371 | 418,010 / 421,516 / 421,516 |
+| combat | 218.7 / 181.3 / 191.5 | 4.81 / 5.89 / 5.47 | 4.3 / 8.3 / 4.3 | 1.85 / 3.30 / 2.79 | 574 / 310 / 322 | 415,516 / 412,240 / 413,182 |
+| lifeSimulation | 217.0 / 177.6 / 186.7 | 4.17 / 4.65 / 4.31 | 4.3 / 8.4 / 4.3 | 2.18 / 3.94 / 3.64 | 616 / 457 / 457 | 419,464 / 421,292 / 421,292 |
+| dayNightCycle | 229.8 / 204.5 / 219.7 | 4.81 / 5.22 / 5.13 | 4.3 / 4.3 / 4.4 | 2.14 / 3.68 / 3.25 | 603 / 404 / 404 | 424,804 / 426,258 / 426,258 |
+| npcDialogue | 232.0 / 217.5 / 226.4 | 4.17 / 4.17 / 4.19 | 4.3 / 4.3 / 4.3 | 1.56 / 2.71 / 2.72 | 400 / 272 / 272 | 404,228 / 406,194 / 406,194 |
+| longRun（62 s 末帧） | 238.1 / 212.5 / 179.4 | 4.33 / 4.60 / 6.26 | 4.3 / 8.3 / 8.4 | 3.65 / 3.69 / 4.91 | 1117 / 404 / 421 | 760,440 / 419,958 / 423,860 |
 
-- 与 03-B 对比（同机、同为 Playwright 驱动的有头 1080p）：03-B 217–240 fps → 03-C 221–240 fps；CPU JS p95 2.2–3.7 → 1.7–6.3 ms（idle 首测较高、其余 ≤2.5 ms）；render p95 2.1–3.4 → 1.5–5.9 ms；**`idleOverview` Draw Calls 394 → 1180、三角面 402,614 → 763,140**（默认黄昏视角同时进入新增 NPC、夜间灯柱/石灯/亭灯与相关结构，且首测包含初始帧阶段；其余阶段 calls 400–657、三角面 40.4–42.1 万）。帧率没有明显退化，但 Draw Calls 上升已列 Phase 03-D 优化项，不掩饰。
-- 所有阶段帧间隔 p95 ≤ 8.3 ms（idle 首测；其余 4.3 ms），均值 4.17–5.06 ms，远低于 60 FPS 的 16.67 ms 帧预算；GPU timer/显存不可得。
-- 说明：本机为 RTX 5060 Laptop + i9-13900HX 高性能独显，以上不能外推到低端核显；Playwright 脚本驱动不等同于真实人工自由游玩；F3 面板关闭期间采样。
+- **解读（如实）**：Draw Calls、网格、阴影投射体、几何体与默认视角三角面的变化是确定性的；fps / CPU / render 帧时间在同一构建两次运行之间波动 15–30%（idle 149.4 vs 184.6、longRun 212.5 vs 179.4），且 after 轮 CPU 时间普遍高于基线，说明存在外部负载/频率波动，**不能宣称优化提升了帧率或 CPU 性能**；`longRun` 末帧视角/位置与其他运行不同，不作为同口径对比。240 Hz vsync 量化使帧间隔呈 4.17/4.3/4.5/5.x/6.x/8.3 ms 离散档，`fpsConsistency.ratio` 0.805–1.127。
+- GPU 帧时间 `null`（接口不可得）、GPU 显存 `null`。
 
-### 4.3 长时运行内存（30 s，longRun，跨夜晚→黎明→白昼）
+### 4.3 长时运行内存（62 s）
 
-| 指标 | 值（MB） |
-| --- | ---: |
-| `heapTrendMb` 首个 ≥1 s 采样 | 24.11 |
-| 末尾采样 | 29.31 |
-| 最小值 | 19.93 |
-| 最大值 | 31.35 |
-| 净变化 | **+5.20 MB**（GC 锯齿，无单调增长信号） |
-| 额外 2 s 时间线（14 点）范围 | 20.1 – 33.13 |
+| 运行 | 采样 | 前半均值 MB | 后半均值 MB | 差值 MB | min / max MB |
+| --- | ---: | ---: | ---: | ---: | --- |
+| baseline | 30 | 25.84 | 27.30 | +1.46 | 19.92 / 36.16 |
+| after | 30 | 25.66 | 26.34 | +0.67 | 19.72 / 33.05 |
+| after-run2 | 29 | 26.21 | 26.43 | +0.23 | 20.12 / 32.76 |
 
-- 14 点时间线（atSeconds / heapMb / worldMinute / phase / npcsMoving）：2.1 s 31.27 / minute 291 / night / 0 → 4.1 s 20.10 / 311 / dawn / 3 → 8.3 s 21.96 / 354 / dawn / 3 → 12.4 s 21.34 / 394 / dawn / 2 → 16.5 s 20.12 / 435 / day / 1 → 24.7 s 23.76 / 517 / day / 0 → 28.9 s 28.64 / 559 / day / 0；fps 全程 240，calls 552–634，三角面 41.1–42.2 万。
-- 说明：Heap 在 20–33 MB 区间锯齿波动，末值高于首值属于 GC 周期相位，未见持续单向增长；30 s 时长短于分钟级稳定性要求，Phase 03-D 将延长到 ≥60 s 并覆盖更多场景切换。
+采用分段均值差而非“首值→末值”是因为 Heap 在 20–36 MB 间 GC 锯齿波动，单点差值受 GC 相位影响大。三份时间线覆盖黄昏/夜晚/黎明/白昼、战斗、采集、制作、对话与 UI 开关，未见持续单向增长；该结果不构成“内存已优化”的结论，只表示 62 s 内无泄漏信号。
 
-## 5. 首次失败、根因与修复记录
+## 5. 首次失败、根因与修复记录（Phase 03-D）
 
 | 现象 | 根因 | 修复与复验 |
 | --- | --- | --- |
-| Phase 03-C E2E 首跑 68/72 | 期望误判：wood 节点实际产 2（脚本写 1）、制作后余 1 木（脚本写 0）、完成后 night `patrolSites` 被持久化清洗为 false、持久化前 herb 重生时间已过期 | 脚本修正产量/余量期望；`sanitizeQuests` 对 completed night 强制 `patrolSites` 全 true 并补单测；保存前重新采集新鲜 herb-1；复跑 73/73 |
-| 复跑 55/55 后 fatal：等待 `totalGathered` 增长超时（592 行） | 夜巡交付奖励后背包重新 12/12 满，脚本再采 herb-1 被满包规则正确拒绝 | 脚本真实打开背包再丢弃 1 个护符腾格（新增断言 `usedSlots=11`）再采集；复跑 73/73 |
-| 随后 72/73：刷新后 depleted 断言失败 | 存档时 `wood-1` 耗尽时间戳仍在 18 s 窗口内，但整页刷新耗时约 5.6 s 后过期，引擎按规则移除并重生，非缺陷 | 断言改为“新鲜 `herb-1` 时间戳精确恢复；刷新后 depleted 项均为存档内相同时间戳的子集；过期节点正常移除；提灯/`totalGathered` 保留”；复跑 73/73 |
-| 回归脚本改写 20 张旧 `phase03b-*.png` | `browser-phase03c-regression.mjs` 的生活段截图名未从源脚本改名 | 全部改为 `phase03c-reg-legacy-*.png` 并重跑 173/173；`git status` 确认 `phase03b-*` 零改动；旧文件已从 git 恢复原版 |
-| 有头 perf 首版 longRun 只停在夜晚 | 10× 上限下从 20:00 起跑 30 s 仅到 00:00，未跨时段 | 改为从 04:30 起跑，30 s 内真实覆盖 `night → dawn → day`、NPC 日程切换（移动数 0–3）；重跑完整采样写入最终 JSON |
-| C3 编译/测试问题 | 碰撞模块导入路径、残留旧函数与重复函数、对话测试最后一行选项 | 路径改为 `../core/collision`，清理残留函数，修正测试断言后整体通过 |
+| 回归中休息后 `player.stamina === 100` 而 `attributes.maxStamina === 108` | `player.ts` 旧常量 `STAMINA_MAX = 100`、`app.ts` 5 处 `player.stamina = 100`，派生体力上限未进入控制器 | 新增 `PlayerController.maxStamina` / `setMaxStamina(value, grantDelta)`；`syncEquipmentStats()` 同步；休憩/重生/读档改用派生上限；新增 `tests/player.test.ts` 4 项；E2E 增加 `player.stamina === 102` 断言；提交 `f819517`；全套复跑通过 |
+| `renderBatch` 单测断言失败 2 次 | 合并后几何体数量与合并顺序/分桶预期不符（`directOnly` 与排除项） | 修正断言后 4 项通过 |
+| 回归脚本 7 处期望失败 | D1 成长提高 `maxHp`/`maxStamina`、新增升级 toast、工坊配方 3→6 | 按派生值动态断言、toast 扫描全部 `.toast.good`、配方数改 6；复跑 173/173 |
+| 有头 perf 同构建两轮 fps 差异大 | 240 Hz vsync 量化 + 本机外部负载/频率波动 | 保留 after 与 after-run2 两份真实证据并如实分析，不将波动写成优化成效 |
+| E2E 装备满包换装边界 | 满包 12/12 时卸下被拒、换装可进行 | 断言按真实规则编写并通过（卸下拒绝 + 满包换护符成功 + 丢弃腾格后卸下成功） |
 
 ## 6. 未验证 / 不可夸大项
 
 | 项目 | 状态 | 说明 |
 | --- | --- | --- |
-| GPU 帧时间 | 不可得（`null`） | 驱动未暴露 `EXT_disjoint_timer_query_webgl2`；未用估算替代 |
-| GPU 显存 | 不可得（`null`） | WebGL 无可靠接口 |
-| 低端硬件/核显 1080p 60 FPS | 未验证 | 仅 RTX 5060 Laptop 实测；需更多设备矩阵 |
-| 60 s+ 长时内存与真实人工游玩性能 | 未验证 | 已做 30 s 有头长跑（20–33 MB 锯齿无单调增长）；Phase 03-D 延长 |
-| 最终美术品质 | 未达 | NPC/夜间灯具/资源节点仍为统一暮色风格程序化模型；GLB/PBR 高品质资产未接入（管线与调研就绪） |
-| NPC 对话/任务/昼夜手感与平衡 | 待用户体验 | 时间流速 0.8 分/秒、休息 +2 h、三任务奖励与步骤为首版基线；自动测试只证明规则/状态/流程正确 |
-| 天气/季节、关系/声望、经济/商店、任务失败分支 | 未实现 | 不在 Phase 03-C 范围（后续阶段） |
-| Firefox / Safari / 移动端 / 触控 | 未验证 | 本阶段只验证 Windows Edge 159 无头 + 有头 |
-| GitHub Pages 在线部署 | 未配置 | 待后续阶段（Phase 07 或经确认提前） |
+| GPU 帧时间 / 显存 | 不可得（`null`） | `EXT_disjoint_timer_query_webgl2` 未暴露；WebGL 无可可靠显存接口；未估算 |
+| 优化后的 FPS / CPU 帧时间提升 | **无可信结论** | 同构建两轮运行差异大于前后差异；需要固定电源/负载连续 ≥3 轮取中位数 |
+| 低端硬件 / 核显 / Firefox / Safari / 移动端 | 未验证 | 仅 Windows Edge 159 + RTX 5060 Laptop（无头与有头） |
+| 真人完整试玩（新开局→三任务→满级→装备循环） | 未进行 | 全部为单测、无头 E2E、有头采样脚本驱动；手感、节奏、成长曲线与装备强度需用户人工试玩确认 |
+| 成长数值长期平衡 | 未验证 | 当前内容约可得 800+ XP，Lv.10 需 1170 XP；曲线未经多轮游玩验证 |
+| 首屏加载优化（`sceneLoadMs` 3.7–4.1 s） | 未做 | 着色器编译/合成器首帧为主，未做延后初始化 |
+| NPC 剩余网格进一步合批 | 未做 | 材质/阴影标志各异，无法同桶合并 |
+| 60 s+ 内存泄漏结论 | 仅 62 s 观察无信号 | 更长时长（≥3 分钟）与更多阶段未测 |
+| 天气/季节、掉落/强化、NPC 关系、第二区域、货币经济、GitHub Pages | 未实现 | 见 `PHASE_04_PLAN.md` |
+| CI 远程结果 | 见 §7 | 按真实 run 填写 |
 
 ## 7. GitHub 与 Actions 核验
 
-- 仓库：`ghjxyc/Project-Everworld`（Public，id `1516072932`）。
-- 历史：Phase 02/03-A/03-B 的 Actions 均成功（详见历史记录与 `PROJECT_STATUS.md`）。
-- Phase 03-C：开发分支 `feature/phase03c-world-simulation`（基于 `develop` `d4d599a`）：
-  - 开发提交：`82c6d5c`（C1 世界时间核心与存档 v4）→ `296b6f7`（C2 昼夜环境）→ `d60376c`（C3 overlay/NPC/对话）→ `44cf512`（C4 任务链/奖励/札记）→ `9f37901`（C5 验证修复、脚本/证据、版本 0.5.0、文档；90 files changed，+14455/-366）。feature 分支已推送到 `origin/feature/phase03c-world-simulation`（工作流仅监听 `push`/`pull_request` 到 main/develop，feature push 不单独触发 run）。
-  - `feature/phase03c-world-simulation` → `develop`：`--no-ff` 合并提交 **`74c9671`** 并推送；GitHub Actions **CI #15**（run id `52477101787`，event `push`，branch `develop`，sha `74c9671`）→ **completed / success**（attempt 1；耗时约 30 s）。
-  - `develop` → `main`：`--no-ff` 合并提交 **`d07a68e`** 并推送；GitHub Actions **CI #16**（run id `52477133175`，event `push`，branch `main`，sha `d07a68e`）→ **completed / success（run_attempt 2）**。说明：attempt 1 在 GitHub 托管 runner 上 `Checkout` 步骤停滞约 8 分钟，经 GitHub API 取消后重跑（`rerun`）；attempt 2 中 Setup job / Checkout / Set up Node.js / Install dependencies / Lint, type-check, test, and build / Post setup / Post checkout / Complete 全部 success，运行时间 2026-12-29 08:05:07–08:05:27 UTC（16:05:07–16:05:27 CST）。该次停滞发生在远程 runner 基础设施阶段，非代码/依赖失败，本地与 develop 同一代码已通过。
-  - 收尾：本次纯文档提交记录远程哈希与 Actions 结果并推送 `main`，触发 CI #17（仅文档变更，不修改代码/证据/脚本）；其结果在最终阶段回复中按实际核验说明。
-- 敏感信息：提交前执行 `git diff --cached --check`（修正 `package.json`/`package-lock.json` 末尾多余空行后清零）与密钥模式扫描（`ghp_*`、`github_pat_*`、`sk-*`、`AKIA*`、`PRIVATE KEY`），`NO_SECRET_MATCHES`；未提交 `.env`、令牌、密码或本机凭证。
-
-### 最终核验
-
-- 本地质量门：`npm run ci` 退出码 0（ESLint 0 / tsc 0 / Vitest 14 文件 142 通过 / Vite 构建 58 modules、JS 838.12 kB gzip 230.36 kB）；`npm run smoke` 73/73 通过（consoleErrors 0）；`npm run regression` 173/173 通过（consoleErrors 0）；`npm run perf` 6 阶段通过（consoleErrors 0，`headless=false`，GPU timer/显存 `null`）。
-- Git 状态：`feature/phase03c-world-simulation` = `9f37901`、`develop` = `74c9671`、`main` = `d07a68e`，推送后与 `origin/*` 一致；历史 `phase03b-*` 及更早证据在 `git status` 中无修改/删除，仅新增 `phase03c-*`（67 张 PNG + 3 份 JSON）。
-- GitHub Actions：#15（develop `74c9671`）success；#16（main `d07a68e`，attempt 2）success；收尾纯文档提交触发的 #17 以最终回复实际核验为准。
-- 已知待办：`idleOverview` Draw Calls 1180、单 chunk 838.12 kB、`sceneLoadMs` 2144.5 ms、GPU 帧时间/显存 `null`、长时采样仅 30 s、程序化美术未替换——详见 `KNOWN_ISSUES.md` 与阶段汇报。
+- 仓库：`ghjxyc/Project-Everworld`（Public）。
+- 历史：Phase 02/03-A/03-B/03-C 的 Actions 均成功（详见 `PROJECT_STATUS.md` 历史与 `PHASE_03D_REPORT.md` 引用）。
+- Phase 03-D：开发分支 `feature/phase03d-growth-performance`（基于 `develop` `db3c4f9`）；推送、PR、合并 `develop`、合并 `main`、远程 SHA 与 Actions 真实核验结果记录在 `PHASE_03D_REPORT.md` §8「远程验证记录」（CI 失败先修复重跑，不预填成功）。
+- 敏感信息：提交前执行 `git diff --cached --check` 与密钥模式扫描（`ghp_*`、`github_pat_*`、`sk-*`、`AKIA*`、`PRIVATE KEY`）；未提交 `.env`、令牌、密码或本机凭证。

@@ -1,5 +1,42 @@
 # Changelog
 
+## [0.6.0-phase03d] — 2026-12-29
+
+### Added
+
+- **成长系统与熟练度闭环（D1）**：新增 `src/game/proficiency.ts`（与既有世界目标 `progression.ts` 并列、不改名）：探索 / 战斗 / 生活三线熟练度，等级 Lv.1–Lv.10，阈值 `[0, 50, 120, 210, 320, 450, 600, 770, 960, 1170]`（`PROFICIENCY_MAX_XP = 1170`）；加成配置表：探索每级 体力上限 +2 / 移速 +0.02，战斗每级 攻击 +1 / 生命上限 +2，生活每级 生命上限 +2、Lv.4/7/10 各 防御 +1，采集读条倍率 `1 − 0.02×(level−1)`（下限 0.7）；一次性事件表 `PROFICIENCY_ONCE_EVENTS`（`gate:completed` +100 探索、`camp:cleared` +60 战斗、`quest:ember` +50 生活、`quest:highland` +80 战斗、`quest:night` +70 探索）与前缀事件 `beacon:<id>`（+50 探索）、`landmark:<id>`（7 地标，+25 探索）、`enemy:<id>`（首次击败 +25 战斗）；可重复事件 `gather` +4 / `craft` +12 / `combat:repeat-kill` +8，每日上限 `{exploration 30, combat 48, life 60}` 按 `worldTime.day` 重置；`awardProficiency(state, eventId, day)` 纯函数幂等，`claimedEvents` 去重上限 256；`sanitizeProficiency(raw, day)` 清洗非法 XP/等级/事件/每日计数并防原型链污染；`tests/proficiency.test.ts` 15 项。
+- **属性派生接入与体力上限修复**：`app.ts` 的 `getDerivedAttributes()` = `deriveAttributes(PLAYER_BASE_ATTRIBUTES, [...装备, ...熟练度])`，升级 / 装备变化 / 读档统一走 `syncEquipmentStats()`；`player.ts` 新增 `maxStamina` 与 `setMaxStamina(value, grantDelta)`（增长时补差值、否则夹取、非法值回 100），休憩 / 重生 / 读档 / 装备回满改为派生上限，`tests/player.test.ts` 4 项。
+- **HUD 与反馈**：`index.html` `#proficiency-hud` 三条 `.proficiency-row[data-track]`（名称 / Lv. / 进度条）；升级 toast「探索熟练度提升 · Lv.N」+ `describeProficiencyBonuses()` + 提示音；地标 / 信标 / 任务 / 敌人成长提示。
+- **装备扩展（D2）**：`EquipmentSlot = 'weapon' | 'charm'`，`inventory.equipment = { weapon, charm }`；确定性词缀表 `AFFIX_DEFINITIONS`（`keen` 锋锐 攻 +2、`vital` 生息 生命 +6、`warding` 守御 防御 +1、`steadfast` 沉稳 体力 +6、`swift` 轻灵 移速 +0.08）；物品定义改为 `baseModifiers + affixIds`，`statsLabel` 由 `describeModifiers()` 生成并校验；新增 `gale-blade` 逐风长剑（攻 +7、锋锐 + 轻灵）、`starlight-blade` 星辉短剑（攻 +5、锋锐）、`frost-charm` 霜纹护符（防御 +3 / 生命 +14 / 体力 +6；守御 + 生息 + 沉稳）及配方 `recipe-gale-blade` / `recipe-starlight-blade` / `recipe-frost-charm`（工坊 6 配方）；`ward-charm` 基础护符保持 防御 +3 / 生命 +10；`equipFromSlot` / `unequipSlot('weapon'|'charm')`；`getEquipmentModifiers` / `describeEquipmentComparison`（已装备 / 装备后 / 替换当前装备 / 属性相同）；`sanitizeInventory` 拒绝物品与槽位不匹配；武器真实进入 `handlePlayerAttackHit` 伤害，护符进入防御/生命/体力上限；`tests/equipment.test.ts` 16 项。
+- **装备 UI**：`#btn-weapon-slot` 武器栏（图标 / 名称 / 属性 / 未装备提示，点击卸下）；护符栏改双槽逻辑；物品详情展示类型、描述、属性、词缀、已装备状态与对比文本；`#inventory-stats` 实时显示生命 / 攻击 / 防御 / 暴击 / 体力上限；满包时卸下被拒（反馈「行囊已满，无法完成这次调整。」）但换装可进行。
+- **存档 v5 与全量整合（D3）**：`SAVE_VERSION = 5`；`SaveGame` / `GameState` / `GameStore` 新增 `proficiency`；`parseSaveGame` 接受 v1–v5 并走同一 `parseCommon + sanitize*` 管线连续补齐（先清洗 `worldTime` 取得当天 `day` 再 `sanitizeProficiency`）；`createSaveGame` 写出 v5；跨系统成长钩子：信标激活 / 星门完成 / 5 Hz `syncLandmarks()` 地标发现 / 任务交付 / 营地肃清 / 敌人首次击败 / 重复击败 / 采集完成 / 制作完成；采集时长乘 `getGatherDurationMultiplier()`；`tests/save.test.ts` 扩至 21 项（v1–v4 迁移、v5 加载、非法 v5 清洗、损坏拒绝）。
+- **D4 性能工具与证据**：`scripts/probe-phase03d.mjs`（有头快速 Draw Calls 拆解 + idle 截图）；`scripts/perf-phase03d.mjs`（有头 Edge 1080p 7 阶段：idleOverview 5 s / exploration 6 s / combat 7 s / lifeSimulation 12 s / dayNightCycle 9 s / npcDialogue 10 s / longRun 62 s，含 31 s 处跳第 2 日 04:40 覆盖夜晚→黎明→白昼与 UI 开关；每阶段 fps / frameMsAvg / P95 / cpuFrameMs / renderMs / drawCalls / triangles / jsHeapMb / fpsConsistency，`gpuFrameMs` / `gpuMemoryMb` 不可得记 `null`；输出 `docs/evidence/phase03d-perf-<label>.json` + 7 张截图）；基线 `phase03d-perf-baseline.json`（旧构建，单 chunk 855.36 kB / gzip 233.78 kB）。
+- **静态刚体合批**：`src/game/renderBatch.ts` `bakeStaticGroup(root, { directOnly, exclude, minBucket })`（按 `material.uuid + castShadow + receiveShadow + 属性布局` 分桶，合并相对 root 变换，跳过透明 / `depthWrite=false` / 非 NormalBlending / 非 Standard|Basic / `renderOrder≠0` / 负行列式 / `userData.noBake` / 带子节点 Mesh / InstancedMesh / SkinnedMesh / morph，合并失败回退保留原 Mesh）；接入 `structures.ts`（亭 / 桥 / 观星台塔身 / 5 石灯 / 3 信标底座散石 / 星门石构金饰，动态水晶 / 轨道环 / 浑天仪 / 门环节点 / 符文盘 / 光柱标 `noBake`）、`npcSystem.ts`（各 NPC 头 / 臂 / 腿枢轴内 + 静态躯干件）、`enemySystem.ts`（躯干件 + 头 / 肩 / 腿）、`character.ts`（躯干件、头、帽子、上臂、前臂、大腿、小腿、收鞘剑柄、手持剑、提灯）；`tests/renderBatch.test.ts` 4 项。
+- **Bundle 拆分**：`vite.config.ts` `build.rolldownOptions.output.codeSplitting.groups = [{ name: 'three-vendor', test: /node_modules[\\/]three/ }]`（Vite 8 / Rolldown，`manualChunks` 不适用）；产物 `three-vendor` 594.90 kB / gzip 144.84 kB + 应用 263.25 kB / gzip 90.51 kB（CSS 34.69 / 8.31）。
+- **D5 验收脚本与文档**：`scripts/browser-phase03d-e2e.mjs`（88 项）；`scripts/browser-phase03d-regression.mjs`（173 项历史回归适配版，快照版本 `phase03d-growth-equipment`、`schemaVersion 5`、证据前缀 `phase03d-reg-*`，旧 03-C 脚本与证据保留不动）；`package.json` 版本 `0.6.0`，scripts：`smoke`→03-D E2E、`regression`→03-D 回归、`perf`→`perf-phase03d.mjs after`，新增 `perf:baseline` / `perf:probe`，保留 `smoke:phase03c` / `regression:phase03c` / `perf:phase03c` / `perf:phase03b` / `smoke:phase03b`；新建 `PHASE_03D_REPORT.md`、`PHASE_04_PLAN.md`、`docs/SAVE_SYSTEM.md`、`docs/PERFORMANCE.md`；更新 README、GDD（§10 Phase 03-D）、TECHNICAL_ARCHITECTURE（§9 成长/装备/存档 v5/合批）、KNOWN_ISSUES、PROJECT_STATUS、TEST_REPORT、PROJECT_ROADMAP、TASK_BOARD。
+- **证据归档（旧证据零修改）**：`docs/evidence/phase03d-e2e.json` + 12 张 `phase03d-e2e-*.png`；`phase03d-regression.json` + `phase03d-reg-*.png`；`phase03d-perf-baseline/after/after-run2.json` + 各 7 张 `phase03d-perf-*-*.png`；`phase03d-probe-opt1-batch*.json/.png`、`opt2-vendor.*`。
+
+### Verified
+
+- 本机（D4/D5 期间多次真实执行）：`npx eslint .` 0 错误；`npx tsc --noEmit` 0；Vitest **18 文件 / 186 测试**通过（03-C 为 14 文件 / 142 项；新增 `proficiency` 15 + `equipment` 16 + `renderBatch` 4 + `player` 4，`save` 16→21）；`npx vite build` 成功（2 JS chunk + CSS）。
+- `npm run smoke`（Phase 03-D E2E，无头 Edge、1600×900）：**88/88** 通过，控制台错误 0；`docs/evidence/phase03d-e2e.json`。
+- `npm run regression`（Phase 03-D 历史回归，无头 Edge）：**173/173** 通过，控制台错误 0；`docs/evidence/phase03d-regression.json`。
+- `npm run perf`（有头 Edge 159.0.4402.78、1920×1080、dpr 1、RTX 5060 Laptop ANGLE D3D11）：baseline / after / after-run2 三份 JSON 均 `passed=true`、控制台错误 0；默认视角 Draw Calls 1166→811（−30.4%）、阴影投射体 339→204（−39.8%）、网格 551→387、几何体 543→379、可见三角面 339,506 不变；`sceneLoadMs` 4106→3912（run2 3658）ms；长跑 62 s Heap 前后半均值差 +1.46 / +0.67 / +0.23 MB（锯齿波动，无持续增长）；同构建两轮 fps 差异 15–30%（240 Hz vsync 量化 + 外部负载），**不宣称帧率提升**；GPU 帧时间 / 显存 `null`。
+- 远程 CI / Actions 结果：见 `PHASE_03D_REPORT.md` §8「远程验证记录」（合并后按实际运行结果填写，不在本条目预填）。
+
+### Fixed
+
+- 回归暴露：升级/装备提升 `maxStamina` 后 `player.stamina` 仍被硬编码 100 夹取（`player.ts` 旧 `STAMINA_MAX` 与 `app.ts` 5 处 `player.stamina = 100`）→ 增加 `PlayerController.maxStamina` / `setMaxStamina`，`syncEquipmentStats()` 同步，所有回满处改用 `player.maxStamina`，`applySaveToGame` / `resetForNewGame` 调整为先 `sync` 再回满（提交 `f819517`）。
+- `DebugSnapshot.equipment` 类型由单护符修正为 `{ weapon, charm }`。
+- 回归脚本期望随 D1/D2 行为演进更新 7 处：营地 toast 扫描所有 `.toast.good`；continue / respawn / 药剂回血上限按派生 `maxHp` 计算；工坊配方数 3→6；休息体力改为 `attributes.maxStamina`；护符段先记录成长后的基础值再作相对增量断言。
+
+### Not Included
+
+- 天气 / 季节、以物易物 / 经济系统、NPC 关系与分支对话、第二区域 / 扩图（见 `PHASE_04_PLAN.md`）。
+- 敌人掉落 / 装备强化 / 随机词缀（本轮明确只做确定性词缀）。
+- GPU 帧时间与显存采集（接口不可得，保持 `null`）；首屏加载的进一步分段优化；低端设备 / Firefox / Safari / 移动端验证；真人完整试玩记录；GitHub Pages 部署与触控适配。
+- 远程 CI 的最终结果请以 `PHASE_03D_REPORT.md` §8 与 GitHub Actions 页面为准。
+
 ## [0.5.0-phase03c] — 2026-12-29
 
 ### Added

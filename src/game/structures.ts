@@ -11,6 +11,7 @@ import {
   type BeaconDefinition,
 } from './config';
 import { terrainHeightAt } from './terrain';
+import { bakeStaticGroup } from './renderBatch';
 import {
   createGlowTexture,
   createPlazaTexture,
@@ -278,6 +279,12 @@ function createBeaconVisual(
     });
   });
 
+  // 静态基座与散石按材质合批；水晶、轨道环、光晕、符文盘、光柱为动态/特效对象，不参与合批。
+  crystal.userData.noBake = true;
+  orbitRing.userData.noBake = true;
+  orbitRingTwo.userData.noBake = true;
+  bakeStaticGroup(root);
+
   return {
     definition,
     root,
@@ -482,6 +489,11 @@ function createGateVisual(
   light.position.set(0, 4.6, 2.2);
   root.add(light);
 
+  // 静态石构、塔柱、檐顶与金饰合批；门环材质独立、节点与符文/传送门为动态/特效对象，不参与合批。
+  for (const node of nodes) node.mesh.userData.noBake = true;
+  outerRing.userData.noBake = true;
+  bakeStaticGroup(root);
+
   return {
     root,
     ringMaterial,
@@ -560,6 +572,7 @@ function createPavilion(scene: THREE.Scene, colliders: Collider[]): THREE.PointL
   const warmLight = new THREE.PointLight(0xffb96e, 12, 11, 2);
   warmLight.position.set(0, 2.8, 0.3);
   root.add(warmLight);
+  bakeStaticGroup(root);
   return warmLight;
 }
 
@@ -607,6 +620,7 @@ function createBridge(scene: THREE.Scene): void {
     lantern.castShadow = false;
     addMesh(root, new THREE.ConeGeometry(0.28, 0.18, 6), roofMaterial, x, 2.24, z);
   }
+  bakeStaticGroup(root);
 }
 
 function createObservatory(scene: THREE.Scene, colliders: Collider[]): { update(time: number): void } {
@@ -660,6 +674,9 @@ function createObservatory(scene: THREE.Scene, colliders: Collider[]): { update(
   armillary.add(light);
 
   colliders.push({ kind: 'circle', x: OBSERVATORY.x, z: OBSERVATORY.z, radius: 3.8 });
+  // 塔身静态部分合批；浑天仪组（环与星体会逐帧旋转）保持独立。
+  armillary.userData.noBake = true;
+  bakeStaticGroup(root);
 
   return {
     update(time) {
@@ -757,6 +774,7 @@ export function createStructures(scene: THREE.Scene, colliders: Collider[]): Str
     const post = createStoneLantern(index < 2 ? stoneLanternLights : undefined);
     post.position.set(x, terrainHeightAt(x, z), z);
     post.scale.setScalar(0.88);
+    bakeStaticGroup(post);
     scene.add(post);
     colliders.push({ kind: 'circle', x, z, radius: 0.25 });
   });

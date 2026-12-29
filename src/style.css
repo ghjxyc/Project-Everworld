@@ -2313,3 +2313,76 @@ kbd {
     padding: 16px 18px 12px;
   }
 }
+
+/* ===== Phase 03-D: proficiency HUD & equipment detail ===== */
+.proficiency-hud {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  width: min(280px, 100%);
+  box-sizing: border-box;
+  border-radius: 4px;
+  background: linear-gradient(135deg, rgba(7, 19, 24, 0.78), rgba(12, 30, 35, 0.5));
+  border: 1px solid rgba(226, 192, 131, 0.2);
+  border-left: 2px solid rgba(140, 214, 190, 0.55);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+.proficiency-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: rgba(232, 240, 236, 0.86);
+}
+.proficiency-row .prof-name {
+  width: 26px;
+  color: rgba(208, 173, 100, 0.92);
+  font-weight: 600;
+}
+.proficiency-row .prof-level {
+  width: 34px;
+  font-variant-numeric: tabular-nums;
+  color: #e9f3ee;
+}
+.proficiency-row .prof-bar {
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+.proficiency-row .prof-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(140, 214, 190, 0.9), rgba(240, 214, 150, 0.95));
+  transition: width 0.35s ease;
+}
+.item-detail-affixes {
+  margin-top: 6px;
+  font-size: 12px;
+  color: rgba(190, 226, 214, 0.9);
+}
+.item-detail-equipped {
+  margin-top: 6px;
+  font-size: 12px;
+  color: rgba(240, 214, 150, 0.95);
+  font-weight: 600;
+}
+.item-detail-compare {
+  margin-top: 6px;
+  font-size: 12px;
+  color: rgba(232, 240, 236, 0.82);
+}
+.item-detail-compare::before {
+  content: '⇄ ';
+  color: rgba(140, 214, 190, 0.9);
+}
+@media (max-width: 700px) {
+  .proficiency-hud {
+    display: none;
+  }
+}

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { clamp, damp, lerp, smoothstep } from '../core/math';
 import { createContactShadowTexture, createGlowTexture } from './textures';
+import { bakeStaticGroup } from './renderBatch';
 
 export interface CharacterMotionState {
   speed: number;
@@ -690,6 +691,23 @@ export function createCharacter(): CharacterSystem {
   bladeTrail.rotation.x = -Math.PI / 2;
   bladeTrail.visible = false;
   rig.add(bladeTrail);
+
+  // Phase 03-D (D4)：按刚体部件合批。动画只驱动 rollPivot / rig / 各枢轴 Group 的变换，
+  // 各部件内部的静态 Mesh 按材质与阴影标志合并，外观不变。
+  bakeStaticGroup(rig, { directOnly: true });
+  bakeStaticGroup(headGroup, { directOnly: true });
+  bakeStaticGroup(hatGroup);
+  bakeStaticGroup(leftArm.shoulder, { directOnly: true });
+  bakeStaticGroup(rightArm.shoulder, { directOnly: true });
+  bakeStaticGroup(leftArm.elbow, { directOnly: true });
+  bakeStaticGroup(rightArm.elbow, { directOnly: true });
+  bakeStaticGroup(leftLeg.hip, { directOnly: true });
+  bakeStaticGroup(rightLeg.hip, { directOnly: true });
+  bakeStaticGroup(leftLeg.knee, { directOnly: true });
+  bakeStaticGroup(rightLeg.knee, { directOnly: true });
+  bakeStaticGroup(sheathedHilt);
+  bakeStaticGroup(handSword);
+  bakeStaticGroup(lanternGroup, { directOnly: true });
 
   let phase = 0;
   let moveBlend = 0;

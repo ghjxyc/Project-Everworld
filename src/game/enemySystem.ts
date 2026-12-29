@@ -11,6 +11,7 @@ import {
 import { PLAYABLE_RADIUS } from './config';
 import { walkableHeightAt, waterDepthAt } from './terrain';
 import { createGlowTexture } from './textures';
+import { bakeStaticGroup } from './renderBatch';
 
 export type EnemyKind = 'marauder' | 'sentinel';
 export type EnemyAIState =
@@ -383,6 +384,14 @@ function createMarauderVisual(): EnemyVisual {
   cape.position.set(0, 1.08, 0.24);
   cape.rotation.x = 0.16;
   body.add(cape);
+
+  // Phase 03-D (D4)：按刚体部件合批（躯干直接件、头、双肩、双腿）；动画只驱动枢轴 Group 的变换。
+  bakeStaticGroup(body, { directOnly: true });
+  bakeStaticGroup(headGroup);
+  bakeStaticGroup(shoulderL);
+  bakeStaticGroup(shoulderR);
+  bakeStaticGroup(legL);
+  bakeStaticGroup(legR);
 
   return {
     root,

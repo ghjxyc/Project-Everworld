@@ -1,7 +1,7 @@
 # Task Board
 
-- 更新时间：2026-12-29 16:06（Asia/Shanghai）
-- 当前阶段：Phase 03-C — NPC、任务、昼夜与世界模拟（`VERIFIED`，v0.5.0，已合并 main）→ Phase 03-D 规划
+- 更新时间：2026-12-29（Asia/Shanghai）
+- 当前阶段：Phase 03-D — 成长系统、装备扩展、存档整合与性能优化（本地 `VERIFIED`，v0.6.0，远程核验结果见 `PHASE_03D_REPORT.md` §8）→ Phase 04 规划（`PHASE_04_PLAN.md`）
 
 ## Phase 01
 
@@ -69,17 +69,23 @@
 | P03C-05 | 系统整合：`handlePlayerAttackHit` 改用派生属性、共享 ECS 扩至 15 实体、`syncQuestWorld` 存档前强制同步、完成夜巡清洗修复 | `VERIFIED` | `app.ts`、`quests.ts`、`enemySystem.ts`；全套单测/回归/E2E 通过 |
 | P03C-06 | 测试/性能/文档/合并收尾：≥20 新单测（实际 +71）、专用 E2E 73/73、历史回归 173/173、有头 1080p 6 阶段采样、版本 0.5.0、全套文档、Git 提交推送合并与 Actions 核验 | `VERIFIED` | `phase03c-smoke.json`、`phase03c-regression.json`、`phase03c-perf-headed.json`、`phase03c-*.png`（67 张）；旧 `phase03b-*` 未改动；develop 合并 `74c9671`（CI #15 success）、main 合并 `d07a68e`（CI #16 attempt 2 success） |
 
-## Phase 03-D（`PLANNED`，建议计划）
+## Phase 03-D — 成长系统、装备扩展、存档整合与性能优化（v0.6.0）
 
-| ID | 任务 | 状态 | 依赖 / 备注 |
+| ID | 任务 | 状态 | 证据 / 备注 |
 | --- | --- | --- | --- |
-| P03D-01 | 成长数据契约与熟练度闭环（版本化 `progression` 切片、现有事件投影、纯函数等级/属性小步修正、HUD） | `PLANNED` | 依赖 03-A/03-B/03-C；不另建数值体系 |
-| P03D-02 | 装备/物品扩展与战斗闭环（有限装备槽 + 确定性词缀，全部经 `deriveAttributes` 进入命中/减伤） | `PLANNED` | 依赖 P03D-01；先确定性表不做随机刷词 |
-| P03D-03 | 全量存档迁移与跨系统整合（`SAVE_VERSION=5`、v1→…→v5 全链迁移、跨系统 E2E、v1/v3/v4 注入迁移与异常清洗） | `PLANNED` | 依赖 P03D-01/02 |
-| P03D-04 | 真实采样驱动的性能优化（默认视角 Draw Calls 1180 → 实例化/合批/可见性；单 chunk 拆分；sceneLoad 2144.5 ms；≥60 s 长时内存复测） | `PLANNED` | 依赖功能稳定；每项前后同机有头 1080p 对比 |
-| P03D-05 | 文档、Git 合并推送与 Actions 核验，Phase 03 最终验收与 Phase 04 准备建议 | `PLANNED` | 新证据前缀 `phase03d-*`，旧证据只读 |
+| P03D-01 | D1 成长系统与熟练度闭环：`src/game/proficiency.ts`（三线 Lv.1–10、阈值表、一次性事件 + 前缀事件、每日重复上限 30/48/60、`awardProficiency` 幂等、`sanitizeProficiency`）；HUD 三条进度条 + 升级 toast/音效；全部加成进入 `getDerivedAttributes()`；修复 `PlayerController.maxStamina` 派生体力上限链路 | `VERIFIED` | `tests/proficiency.test.ts` 15 项、`tests/player.test.ts` 4 项；E2E 三路线 / 幂等 / 每日上限 / 存档恢复；提交 `38afc84`、`f819517` |
+| P03D-02 | D2 装备扩展与战斗闭环：`equipment = { weapon, charm }`；确定性词缀 5 种；新增逐风长剑 / 星辉短剑 / 霜纹护符与 3 配方；`describeEquipmentComparison`；武器栏按钮与物品详情词缀/对比/已装备；护符卸下与满包拒绝/换装；真实伤害验证 | `VERIFIED` | `tests/equipment.test.ts` 16 项；E2E 真实键鼠伤害采样与换装；提交 `dec917a` |
+| P03D-03 | D3 存档 v5 与全量整合：`SAVE_VERSION=5`、`proficiency` 切片、v1–v5 单一管线连续补齐与清洗；跨系统钩子（信标/星门/地标/任务/营地/击杀/采集/制作）；v1/v3/v4 注入迁移、篡改 v5 清洗、损坏拒绝 | `VERIFIED` | `tests/save.test.ts` 21 项；E2E；`docs/SAVE_SYSTEM.md`；提交 `56f23c8` |
+| P03D-04A | D4 统一性能基准工具与优化前基线：`scripts/perf-phase03d.mjs`（有头 1080p 7 阶段 + 62 s 长跑）、`scripts/probe-phase03d.mjs`、baseline JSON/截图 | `VERIFIED` | `docs/evidence/phase03d-perf-baseline.json`；提交 `66ffee9` |
+| P03D-04B | D4 Draw Calls 优化：通用静态刚体合批 `renderBatch.ts` 接入 structures / npcSystem / enemySystem / character | `VERIFIED` | idle Draw Calls 1166→811（−30.4%）、阴影投射体 339→204、网格 551→387、几何体 543→379、可见三角面不变；`tests/renderBatch.test.ts` 4 项；提交 `1d33101` |
+| P03D-04C | D4 Bundle 优化：`three-vendor` 与应用代码分块 | `VERIFIED` | vendor 594.90 kB/gz 144.84 + app 263.25 kB/gz 90.51；提交 `2252cd7` |
+| P03D-04D | D4 优化后真实采样与噪声分析（after / after-run2）、长跑 Heap 观察、未优化项说明 | `VERIFIED`（结构指标）/ 如实标注（帧时间无可信结论；GPU null） | `phase03d-perf-after.json`、`phase03d-perf-after-run2.json`；`docs/PERFORMANCE.md` |
+| P03D-05 | D5 全量验收：ESLint / tsc / Vitest 186 / Build / Phase 03-D E2E 88/88 / 历史回归 173/173 / 有头性能 / 存档迁移；新建 E2E 与回归适配脚本 | `VERIFIED`（本地） | `docs/evidence/phase03d-e2e.json`、`phase03d-regression.json`、`phase03d-reg-*.png`；`scripts/browser-phase03d-e2e.mjs`、`browser-phase03d-regression.mjs` |
+| P03D-06 | D5 文档：`PHASE_03D_REPORT`、`PHASE_04_PLAN`、`docs/SAVE_SYSTEM.md`、`docs/PERFORMANCE.md`、README、CHANGELOG、GDD §10、TECHNICAL_ARCHITECTURE §9、KNOWN_ISSUES、TEST_REPORT、PROJECT_STATUS、PROJECT_ROADMAP、TASK_BOARD | `VERIFIED`（本地） | 见各文件 |
+| P03D-07 | D5 Git / GitHub 发布：feature 分支提交推送 → PR → 合并 develop → 合并 main → 远程 SHA 与 GitHub Actions 真实核验 | 进行中（见 `PHASE_03D_REPORT.md` §8） | 结果按真实 run 填写；CI 失败先修复重跑 |
+| P03D-08 | Phase 04 规划建议（至少两方案 + 推荐 + 阶段拆分 + 下一轮 AI 指令） | `VERIFIED`（文档） | `PHASE_04_PLAN.md`；等待用户确认方向后执行 |
 
 ## 阻塞与待用户输入
 
-- 无。长期架构、画质、性能与自主开发规范已由用户确认；Phase 03-C 已完成并验证，进入 Phase 03-D 不需要额外确认。
-- 仅在涉及重大方向变更、不可逆操作、权限授权、重大成本或必须由用户选择时再发起确认（例如是否提前部署 GitHub Pages 公开可玩预览）。
+- Phase 03-D 无阻塞项；待用户在 Phase 04 启动前确认：① 走方案 A（内容纵深，推荐）/ B（在线可分发与触控）/ C（沙盒深化）；② 是否允许配置 GitHub Pages 在线试玩入口（或由用户手动开启 Pages）；③ 是否先看湿地新区域/敌人/叙事大纲再动工（见 `PHASE_04_PLAN.md` §3）。
+- 其余仅在涉及重大方向变更、不可逆操作、权限授权、重大成本或必须由用户选择时再发起确认。
