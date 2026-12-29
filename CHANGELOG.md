@@ -1,5 +1,40 @@
 # Changelog
 
+## [0.3.0-phase03a] — 2026-12-29
+
+### Added
+
+- **长期开发规范**（用户确认写入 `GAME_DESIGN_DOCUMENT.md` §6、`DEVELOPMENT_RULES.md` §5.1–5.2、README）：Phase 03 拆分为 03-A 角色/动画/战斗基础、03-B 背包/采集/制作与生活模拟、03-C NPC/任务/昼夜与世界模拟、03-D 系统整合/成长/存档与性能优化；统一状态/ECS/属性战斗/物品/任务/时间/版本存档架构；程序化到高品质资产过渡；持续真实性能监控（1080p 60 FPS 目标，禁止无头 rAF 估算冒充实机）。
+- **核心架构模块**：`src/core/store.ts`（同步不可变 store）、`src/core/ecs.ts`（轻量 EcsWorld）、`src/core/combat.ts`（属性/修正/减伤/暴击/攻击弧纯函数与玩家招式表）、`src/core/perf.ts`（PerformanceMonitor：帧/CPU/render 均值与 P95、draw calls/三角面/点/几何/纹理、JS Heap 趋势、可选 GPU timer、GPU 显存显式 null、场景加载耗时、resetSamples 分阶段隔离）、`src/game/state.ts`（GameState 与 store 工厂）。
+- **玩家战斗与动画**：`src/game/playerCombat.ts`（三连轻击 `light-1/2/3`、重击 `heavy`、翻滚无敌帧与位移、软锁定、受击硬直与保护、死亡/复活）；`src/game/character.ts` 重写为分段骨架 + PBR 材质 + 斗笠/肩甲/膝甲/围巾/灯笼/挎包/剑鞘/右手绘制剑/挥砍残影 `bladeTrail`，新增 attack0–2/heavy/dodge/hurt/dead 动作与披风风摆；`player.ts` 强制位移/速度覆盖/体力消耗。
+- **敌人营地（星风营地）**：`src/game/enemySystem.ts` — ECS 驱动的 2 名苔铠游荡者（近战）+ 1 名星辉哨兵（远程蓄力投射物），AI 状态 idle/patrol/alert/chase/windup/recover/stagger/return/dead；弧形命中结算（轻击最多 2、重击最多 3 目标）；营地道具符文石/立石/破旗/篝火/木箱加入碰撞（碰撞体 127 → 136）；全灭触发营地肃清状态并写入 `world.flags.campCleared`。
+- **战斗输入与反馈**：J/鼠标左键轻击、K/鼠标右键重击、F 翻滚、F3 性能面板；血条与低血警示、敌人血条/名称/状态、浮动伤害数字（普通/暴击/受击/闪避/击破）、体力不足节流提示、8 组新增 Web Audio 战斗音效。
+- **存档 v2 与迁移**：`save.ts` 增加 `combat{playerHp,maxHp,defeatedEnemies,enemiesDefeated}`、`world{flags}`，`settings.soundEnabled`；新增 `migrateSaveGame(raw)` 支持 v1→v2 并清洗字段；`tests/save.test.ts` 扩展至 6 项。
+- **环境与资产管线预备**：`src/game/environment.ts` 用 `PMREMGenerator` 烘焙程序化暮色环境贴图（`scene.environment`，强度 0.42）；`src/game/assetPipeline.ts`（`ASSET_MANIFEST`、`loadRiggedGltf`、`createRiggedCharacterSystem`、`validateAssetManifest`）；新增 `docs/GRAPHICS_PIPELINE_RESEARCH.md`（模型/骨骼动画/PBR/光照/植被/后处理与资产量化预算研究）。
+- **真实性能采样**：`scripts/perf-sample.mjs`（`npm run perf`）以有头 Edge 1920×1080 分段采样 idleOverview/exploration/combat/longRun（24 s）并输出 `docs/evidence/phase03a-perf-headed.json` 与截图。
+- **QA API 扩展**：`teleportToCamp`、`teleportNearEnemy`、`resetEnemies`、`setPlayerHp`、`damagePlayer`、`getPerf`、`resetPerf`；快照版本 `phase03a-character-combat`，新增 `combat/state/perf/save.schemaVersion`。
+- **测试与证据**：新增 `tests/core.test.ts`（12）、`tests/playerCombat.test.ts`（7）；`scripts/browser-smoke.mjs` 扩展至 90 项（Phase 02 回归 62 + Phase 03-A 28），新增 14 张 `phase03a-*.png`、`phase03a-smoke.json`、`phase03a-perf-headed.json`。
+
+### Verified
+
+- `npm run ci`：ESLint 0 错误；`tsc --noEmit` 0；Vitest 7 文件 / 41 测试全部通过；Vite build 成功（JS 730.91 kB / gzip 195.44 kB，Vite >500 kB 提示仍在，非错误）。
+- `npm run smoke`：无头 Edge 159、1440×900，90/90 通过，控制台错误 0。
+- `npm run perf`：有头 Edge 159、1920×1080、dpr 1，约 50 s；场景加载 1825 ms；各阶段帧间隔 p95 4.3 ms、CPU JS p95 1.3–1.7 ms；长时 Heap 首 25.61 → 末 23.85 MB（Δ −1.76 MB，24 采样无单调增长）；GPU timer 不可用 `null`、显存 `null` 并注明原因。详见 `TEST_REPORT.md`。
+
+### Fixed
+
+- `enemySystem.resetAll()` 补齐 attackCooldown/attackTimer/staggerDuration/alertFired/hasFiredStrike/stride/moveBlend/waitTimer/patrolIndex 重置，修复重置后敌人 AI 时序漂移与冒烟不稳定。
+- 性能面板文字在窄宽度下换行 → 宽度 308px + `white-space: pre`；`PerformanceMonitor.resetSamples()` 支持阶段隔离。
+- 冒烟脚本因 hurt/无敌/近战残留状态造成 K/J 偶发被忽略 → 新增 `prepareFreshFight`/`approachAliveEnemy` 与真实状态等待。
+
+### Not Included
+
+- 物品/背包/装备、采集、制作、生活模拟（Phase 03-B）。
+- NPC 对话与任务系统、昼夜循环与世界模拟（Phase 03-C）。
+- 成长曲线、Phase 03 最终系统整合与性能优化（Phase 03-D）。
+- 真实 GLB 高模/骨骼动画资产接入（仅架构与调研）；当前角色/敌人/植被仍为程序化样板。
+- 大型城市、多生态区域、地下城、完整任务线（Phase 04）；联机、移动端、GitHub Pages 部署（后续）。
+
 ## [0.2.0-phase02] — 2026-12-29
 
 ### Added

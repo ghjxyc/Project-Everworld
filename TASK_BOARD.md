@@ -1,7 +1,7 @@
 # Task Board
 
-- 更新时间：2026-12-29 12:52（Asia/Shanghai）
-- 当前阶段：Phase 02 — Core Vertical Slice（`VERIFIED`）→ 准备进入 Phase 03
+- 更新时间：2026-12-29 13:50（Asia/Shanghai）
+- 当前阶段：Phase 03-A — 角色、动画与战斗基础（`VERIFIED`）→ 准备进入 Phase 03-B
 
 ## Phase 01
 
@@ -29,21 +29,33 @@
 | P02-05 | UI（标题/序章/HUD/暂停/完成）、状态、IndexedDB 存档与恢复 | `VERIFIED` | `ui.ts`、`minimap.ts`、`storage.ts`、`save.ts`；实测刷新后恢复位置/镜头/进度/视觉 |
 | P02-06 | 单元测试、真实浏览器端到端冒烟、截图证据 | `VERIFIED` | 20 单元测试通过；`scripts/browser-smoke.mjs` 62/62 通过；13 张截图 + `phase02-smoke.json` |
 | P02-07 | 独立审查、视觉/过曝/性能修正、文档更新与阶段汇报 | `VERIFIED` | 修复 shader 保留字、阴影类型、Bloom 过曝、广场与远山质量；本文档与提交 `b8edf5a` 及收尾提交 |
-| P02-08 | 合并 `feature/phase02-core-slice` → `develop` → `main` 并推送、核验 Actions | `IN_PROGRESS` | 收尾步骤；推送后记录分支头与 Actions 结论 |
+| P02-08 | 合并 `feature/phase02-core-slice` → `develop` → `main` 并推送、核验 Actions | `VERIFIED` | `develop` `887a255`、`main` `b901e91`；GitHub Actions #1–#6 均 success |
 
-## Phase 03 — Core Gameplay（`PLANNED`）
+## Phase 03-A — 角色、动画与战斗基础（v0.3.0）
+
+| ID | 任务 | 状态 | 证据 / 备注 |
+| --- | --- | --- | --- |
+| P03A-01 | 统一状态 store、轻量 ECS、属性/伤害公式、性能监控核心模块 | `VERIFIED` | `src/core/store.ts`、`ecs.ts`、`combat.ts`、`perf.ts`、`src/game/state.ts`；`tests/core.test.ts` 12 项 |
+| P03A-02 | 玩家战斗控制器：三段轻击连招、重击、翻滚无敌帧、软锁定、受击/死亡/复活 | `VERIFIED` | `playerCombat.ts`、`character.ts`、`player.ts`、`input.ts`；`tests/playerCombat.test.ts` 7 项；浏览器实测 J/K/F |
+| P03A-03 | 敌人营地与 ECS AI：2 苔铠游荡者 + 1 星辉哨兵、投射物、清场状态 | `VERIFIED` | `enemySystem.ts`；浏览器实测警觉/追击/近战伤害/连招击杀/三敌清场 |
+| P03A-04 | 战斗 UI/反馈/音频：血条、敌人条、伤害数字、性能面板、战斗音效 | `VERIFIED` | `ui.ts`、`index.html`、`style.css`、`audio.ts`；截图 `phase03a-*.png` |
+| P03A-05 | 存档 v2 与 v1→v2 迁移：生命、击败敌人、世界标志 | `VERIFIED` | `save.ts`、`state.ts`、`tests/save.test.ts`；浏览器实测刷新恢复 95 HP、3 击败、campCleared |
+| P03A-06 | 画面与环境光预备：PMREM 暮色环境光、GLB/骨骼动画适配器、管线研究 | `VERIFIED`（PMREM/研究）/ `IMPLEMENTED`（GLB 适配器，未接真实资产） | `environment.ts`、`assetPipeline.ts`、`docs/GRAPHICS_PIPELINE_RESEARCH.md` |
+| P03A-07 | 自动化与真实浏览器验证：41 单测、无头 90/90、有头 1080p 性能采样 | `VERIFIED` | `npm run ci` 0；`phase03a-smoke.json` 90/90；`phase03a-perf-headed.json` |
+| P03A-08 | 文档更新、Git 提交、推送 GitHub、合并 develop/main 与 Actions 核验 | `IN_PROGRESS` | 收尾步骤；推送后记录分支头、提交哈希与 Actions 结论 |
+
+## Phase 03-B/C/D（`PLANNED`，按用户确认拆分）
 
 | ID | 任务 | 状态 | 依赖 / 备注 |
 | --- | --- | --- | --- |
-| P03-01 | 角色模型/动画提质与手感打磨 | `PLANNED` | 保持程序化，不引入外部模型 |
-| P03-02 | 近战战斗、闪避/受击、2 类敌人 AI 与营地遭遇 | `PLANNED` | 复用玩家控制器与碰撞 |
-| P03-03 | 采集/制作/背包/装备与休息生活循环 | `PLANNED` | 所有状态进入版本化存档 |
-| P03-04 | 昼夜循环与夜间视觉/音景/资源变化 | `PLANNED` | 与存档时间同步 |
-| P03-05 | NPC 对话与短任务链、状态持久化 | `PLANNED` | 星岚驿内闭合，不扩图 |
-| P03-06 | 自动化测试扩展（≥40 单测）+ 浏览器端到端扩展 + 性能采样 | `PLANNED` | 性能预算 60 fps@1080p 目标 |
-| P03-07 | Phase 03 文档、截图、提交、推送与阶段汇报 | `PLANNED` | 遵循每轮验证后自动推进原则 |
+| P03B-01 | 物品定义、背包/装备栏、采集节点与重生计时 | `PLANNED` | 03-A store/ECS 架构；存档 v3 + v2→v3 迁移 |
+| P03B-02 | 工作台配方链（药剂/灯油/护符）与生活休息循环 | `PLANNED` | 与探索/战斗数值联动 |
+| P03C-01 | 驿站守望者 NPC 对话与短任务链、状态持久化 | `PLANNED` | 任务系统模块，不扩图 |
+| P03C-02 | 昼夜/环境时段与世界模拟变化 | `PLANNED` | 驱动环境光/音景/资源刷新 |
+| P03D-01 | 成长曲线、系统整合与全量存档迁移回归 | `PLANNED` | 跨子阶段端到端 |
+| P03D-02 | 真实性能采样驱动的优化（实例化/LOD/分包）与 Phase 03 最终验收 | `PLANNED` | `npm run perf` + 无头回归 |
 
 ## 阻塞与待用户输入
 
-- 无。五项设计已由用户确认，GitHub 仓库已指定为公开仓库 `Project-Everworld`；Phase 02 收尾与 Phase 03 均可按自主开发原则继续。
-- 仅在涉及重大方向变更、不可逆操作、权限授权、重大成本或必须由用户选择时再发起确认（例如是否在 Phase 03 末提前部署 GitHub Pages 公开可玩预览）。
+- 无。长期架构、画质、性能与自主开发规范已由用户确认；Phase 03-A 已完成，进入 Phase 03-B 不需要额外确认。
+- 仅在涉及重大方向变更、不可逆操作、权限授权、重大成本或必须由用户选择时再发起确认（例如是否提前部署 GitHub Pages 公开可玩预览）。

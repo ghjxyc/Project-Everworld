@@ -1,6 +1,6 @@
 {
   "name": "project-everworld",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Project Everworld - browser-first 3D open-world game.",
   "type": "module",
@@ -13,6 +13,7 @@
     "build": "vite build",
     "ci": "npm run lint && npm run typecheck && npm run test && npm run build",
     "smoke": "node scripts/browser-smoke.mjs",
+    "perf": "node scripts/perf-sample.mjs",
     "verify": "npm run ci && npm run smoke"
   },
   "dependencies": {

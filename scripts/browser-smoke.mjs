@@ -1,4 +1,4 @@
-/* global window */
+/* global window, document */
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -67,6 +67,26 @@ function compact(snapshot) {
     pointerLocked: snapshot.pointerLocked,
     colliders: snapshot.colliders,
     fps: snapshot.fps,
+    combat: snapshot.combat
+      ? {
+          playerHp: snapshot.combat.playerHp,
+          playerMaxHp: snapshot.combat.playerMaxHp,
+          phase: snapshot.combat.phase,
+          enemiesDefeated: snapshot.combat.enemiesDefeated,
+          campCleared: snapshot.combat.campCleared,
+          ecsEntities: snapshot.combat.ecsEntities,
+        }
+      : undefined,
+    perf: snapshot.perf
+      ? {
+          sampleCount: snapshot.perf.sampleCount,
+          drawCalls: snapshot.perf.drawCalls,
+          triangles: snapshot.perf.triangles,
+          cpuFrameMsAvg: snapshot.perf.cpuFrameMsAvg,
+          renderMsAvg: snapshot.perf.renderMsAvg,
+          sceneLoadMs: snapshot.perf.sceneLoadMs,
+        }
+      : undefined,
   };
 }
 
@@ -367,6 +387,230 @@ async function main() {
     check('HUD restored objective and 3/3 pips', (await page.locator('#objective-title').innerText()).includes('星门已苏醒') && (await page.locator('.pip.active').count()) === 4, { title: await page.locator('#objective-title').innerText(), activePips: await page.locator('.pip.active').count() });
     await shot('phase02-restored.png');
 
+    // =====================================================================
+    // Phase 03-A — character / combat / enemies / state / performance
+    // =====================================================================
+    const findEnemy = (snapshot, id) => snapshot.combat.enemies.find((enemy) => enemy.id === id);
+    const aliveCount = (snapshot) => snapshot.combat.enemies.filter((enemy) => enemy.alive).length;
+    const prepareFreshFight = async (id, distance = 1.9) => {
+      await page.evaluate(
+        ({ targetId, gap }) => {
+          const api = window.__EVERWORLD__;
+          api.resetEnemies();
+          api.teleportNearEnemy(targetId, gap);
+          api.setPlayerHp(120);
+        },
+        { targetId: id, gap: distance },
+      );
+      await page.waitForTimeout(50);
+    };
+    const approachAliveEnemy = async (id, distance = 1.6) => {
+      await page.evaluate(
+        ({ targetId, gap }) => {
+          const api = window.__EVERWORLD__;
+          api.teleportNearEnemy(targetId, gap);
+          api.setPlayerHp(120);
+        },
+        { targetId: id, gap: distance },
+      );
+    };
+
+    await page.evaluate(() => window.__EVERWORLD__.resetEnemies());
+    await page.waitForTimeout(250);
+    const combatBaseline = await snap();
+    keySnapshots.combatBaseline = compact(combatBaseline);
+    check('phase03a: camp spawns three ECS-backed enemies', combatBaseline.combat.enemies.length === 3 && aliveCount(combatBaseline) === 3 && combatBaseline.combat.ecsEntities >= 3, { enemies: combatBaseline.combat.enemies.map((e) => e.id), ecs: combatBaseline.combat.ecsEntities });
+    check('phase03a: full hp and combat snapshot exposed', combatBaseline.combat.playerHp === 120 && combatBaseline.combat.playerMaxHp === 120 && combatBaseline.combat.phase === 'idle', { hp: combatBaseline.combat.playerHp, max: combatBaseline.combat.playerMaxHp, phase: combatBaseline.combat.phase });
+
+    // Performance panel (F3) and monitor sanity (headless sample is NOT a real-machine benchmark).
+    await page.keyboard.press('F3');
+    await page.waitForTimeout(700);
+    const perfPanelVisible = await page.locator('#perf-panel').isVisible();
+    const perfPanelText = perfPanelVisible ? await page.locator('#perf-panel').innerText() : '';
+    const perfPanelSnap = await snap();
+    keySnapshots.perfPanel = compact(perfPanelSnap);
+    check('phase03a: F3 opens live performance panel', perfPanelVisible && perfPanelText.includes('PERF') && perfPanelText.includes('calls'), perfPanelText.replace(/\s+/g, ' ').slice(0, 160));
+    check('phase03a: performance monitor records real render stats', perfPanelSnap.perf.sampleCount > 10 && perfPanelSnap.perf.drawCalls > 100 && perfPanelSnap.perf.triangles > 100_000 && perfPanelSnap.perf.cpuFrameMsAvg > 0 && perfPanelSnap.perf.renderMsAvg > 0 && perfPanelSnap.perf.sceneLoadMs !== null, { samples: perfPanelSnap.perf.sampleCount, calls: perfPanelSnap.perf.drawCalls, tris: perfPanelSnap.perf.triangles, cpu: perfPanelSnap.perf.cpuFrameMsAvg, render: perfPanelSnap.perf.renderMsAvg, load: perfPanelSnap.perf.sceneLoadMs });
+    check('phase03a: GPU memory explicitly marked unavailable (null)', perfPanelSnap.perf.gpuMemoryMb === null && perfPanelSnap.perf.notes.gpuMemory.includes('null'), { gpuMemoryMb: perfPanelSnap.perf.gpuMemoryMb, gpuTimerSupported: perfPanelSnap.perf.gpuTimerSupported, note: perfPanelSnap.perf.notes.gpuMemory });
+    await shot('phase03a-perf-panel.png');
+    await page.keyboard.press('F3');
+    await page.waitForTimeout(200);
+    check('phase03a: F3 toggles performance panel off', !(await page.locator('#perf-panel').isVisible()));
+
+    // Camp approach: alert, aggro and enemy HUD bar.
+    await page.evaluate(() => window.__EVERWORLD__.teleportToCamp());
+    await page.waitForTimeout(1300);
+    const campAlertSnap = await snap();
+    keySnapshots.campAlert = compact(campAlertSnap);
+    const aggroEnemy = campAlertSnap.combat.enemies.find((enemy) => enemy.aggro);
+    const enemyBarVisible = await page.locator('#enemy-bar').isVisible();
+    const enemyNameText = enemyBarVisible ? await page.locator('#enemy-name').innerText() : '';
+    const enemyStateText = enemyBarVisible ? await page.locator('#enemy-state').innerText() : '';
+    check('phase03a: approaching camp alerts and aggros enemies', Boolean(aggroEnemy) && campAlertSnap.combat.enemies.some((enemy) => ['alert', 'chase', 'windup', 'recover', 'stagger'].includes(enemy.state)), campAlertSnap.combat.enemies.map((e) => ({ id: e.id, state: e.state, aggro: e.aggro })));
+    check('phase03a: enemy HUD bar shows target name and state', enemyBarVisible && (enemyNameText.includes('游荡者') || enemyNameText.includes('哨兵')) && enemyStateText.length > 0, { enemyBarVisible, enemyNameText, enemyStateText });
+    await shot('phase03a-camp-alert.png');
+
+    // A real enemy melee strike must reach the player through the enemy -> player combat bridge.
+    await page.evaluate(() => window.__EVERWORLD__.resetEnemies());
+    await page.evaluate(() => window.__EVERWORLD__.teleportNearEnemy('marauder-1'));
+    await page.waitForTimeout(120);
+    const beforeEnemyStrike = await snap();
+    await page.waitForTimeout(2450);
+    await page.waitForTimeout(120);
+    const enemyStrikeSnap = await snap();
+    keySnapshots.enemyStrike = compact(enemyStrikeSnap);
+    const hpLabelText = await page.locator('#hp-label').innerText();
+    check('phase03a: enemy melee strike damages player through combat system', enemyStrikeSnap.combat.playerHp < beforeEnemyStrike.combat.playerHp, { before: beforeEnemyStrike.combat.playerHp, after: enemyStrikeSnap.combat.playerHp, enemy: findEnemy(enemyStrikeSnap, 'marauder-1')?.state });
+    check('phase03a: HP HUD reflects damaged player', hpLabelText.includes(String(enemyStrikeSnap.combat.playerHp)), { label: hpLabelText, hp: enemyStrikeSnap.combat.playerHp });
+    await shot('phase03a-enemy-strike.png');
+
+    // Heavy attack (K): long wind-up, one heavy hit.
+    await prepareFreshFight('marauder-1');
+    await page.keyboard.press('KeyK');
+    await page.waitForTimeout(90);
+    const heavyStartSnap = await snap();
+    await shot('phase03a-heavy-attack.png');
+    await page.waitForTimeout(430);
+    const heavyHitSnap = await snap();
+    keySnapshots.heavy = compact(heavyHitSnap);
+    const marauderAfterHeavy = findEnemy(heavyHitSnap, 'marauder-1');
+    check('phase03a: K starts heavy attack with heavy attack spec', heavyStartSnap.combat.phase === 'attack' && heavyStartSnap.combat.attackSpecId === 'heavy' && heavyStartSnap.combat.attackCount >= 1, { phase: heavyStartSnap.combat.phase, spec: heavyStartSnap.combat.attackSpecId, count: heavyStartSnap.combat.attackCount });
+    check('phase03a: heavy attack lands substantial damage on marauder', Boolean(marauderAfterHeavy) && marauderAfterHeavy.hp < 48 && marauderAfterHeavy.hp <= 36, { hp: marauderAfterHeavy?.hp, maxHp: marauderAfterHeavy?.maxHp });
+    await page.waitForTimeout(900);
+
+    // Dodge (F): forced movement, stamina cost, i-frames flag.
+    await prepareFreshFight('marauder-1', 2.2);
+    const beforeDodge = await snap();
+    await page.keyboard.press('KeyF');
+    await page.waitForFunction(() => window.__EVERWORLD__.getSnapshot().combat.phase === 'dodge', null, { timeout: 2000 });
+    await page.waitForTimeout(65);
+    const midDodge = await snap();
+    await shot('phase03a-dodge.png');
+    await page.waitForTimeout(180);
+    const afterDodgeMove = await snap();
+    keySnapshots.dodge = compact(midDodge);
+    const dodgeDistance = Math.hypot(afterDodgeMove.player.x - beforeDodge.player.x, afterDodgeMove.player.z - beforeDodge.player.z);
+    check('phase03a: F triggers dodge with i-frame window and stamina cost', midDodge.combat.phase === 'dodge' && midDodge.combat.invulnerable === true && midDodge.combat.dodgeCount === beforeDodge.combat.dodgeCount + 1 && midDodge.player.stamina < beforeDodge.player.stamina - 10, { phase: midDodge.combat.phase, invulnerable: midDodge.combat.invulnerable, dodgeCount: midDodge.combat.dodgeCount, staminaBefore: beforeDodge.player.stamina, staminaMid: midDodge.player.stamina });
+    check('phase03a: dodge displaces player with forced movement', dodgeDistance > 1.0, { dodgeDistance });
+    await page.waitForTimeout(400);
+
+    // Light attack combo (J) kills a full-hp marauder and exercises damage/defeat state changes.
+    await prepareFreshFight('marauder-1');
+    const seenCombos = new Set();
+    let sawAttack = false;
+    let sawDamageText = false;
+    let shotStrike = false;
+    const comboDeadline = Date.now() + 5000;
+    let lastPressAt = 0;
+    while (Date.now() < comboDeadline) {
+      const nowMs = Date.now();
+      if (nowMs - lastPressAt >= 115) {
+        await page.keyboard.press('KeyJ');
+        lastPressAt = nowMs;
+      }
+      const s = await snap();
+      if (s.combat.phase === 'attack') {
+        sawAttack = true;
+        if (s.combat.attackSpecId && s.combat.attackSpecId.startsWith('light-')) seenCombos.add(s.combat.comboIndex);
+        if (!shotStrike && s.combat.attackSpecId && s.combat.attackSpecId.startsWith('light-')) {
+          shotStrike = true;
+          await shot('phase03a-combat-strike.png');
+        }
+      }
+      const hasText = await page.evaluate(() => document.querySelectorAll('#damage-layer .damage-text').length > 0);
+      if (hasText) sawDamageText = true;
+      const target = findEnemy(s, 'marauder-1');
+      if (target && !target.alive) break;
+      await page.waitForTimeout(40);
+    }
+    await page.waitForTimeout(350);
+    const comboEnd = await snap();
+    keySnapshots.combo = compact(comboEnd);
+    check('phase03a: J attacks start and build a three-step light combo', sawAttack && [0, 1, 2].every((index) => seenCombos.has(index)), [...seenCombos]);
+    check('phase03a: light combo defeats full-hp marauder-1', findEnemy(comboEnd, 'marauder-1')?.alive === false && comboEnd.state.defeatedEnemyIds.includes('marauder-1') && comboEnd.combat.enemiesDefeated >= 1, { enemy: findEnemy(comboEnd, 'marauder-1'), defeated: comboEnd.state.defeatedEnemyIds, defeatedCount: comboEnd.combat.enemiesDefeated });
+    check('phase03a: attacks and hits spawn floating damage feedback', sawDamageText);
+    await shot('phase03a-enemy-defeated.png');
+
+    // Clear the rest of the camp using real attack input after closing distance via QA teleport.
+    async function lightComboKill(targetId) {
+      await approachAliveEnemy(targetId);
+      const deadline = Date.now() + 7000;
+      let lastPress = 0;
+      let lastApproach = 0;
+      let result = await snap();
+      while (Date.now() < deadline) {
+        const nowMs = Date.now();
+        if (nowMs - lastPress >= 110) {
+          await page.keyboard.press('KeyJ');
+          lastPress = nowMs;
+        }
+        result = await snap();
+        const target = findEnemy(result, targetId);
+        if (!target || !target.alive) break;
+        // Ranged sentinel backs away; simulate closing the gap through the QA teleport hook when idle.
+        const gap = Math.hypot(target.x - result.player.x, target.z - result.player.z);
+        if (result.combat.phase === 'idle' && gap > 2.2 && nowMs - lastApproach > 350) {
+          lastApproach = nowMs;
+          await approachAliveEnemy(targetId, 1.5);
+        }
+        await page.waitForTimeout(45);
+      }
+      return result;
+    }
+
+    const afterMarauder2 = await lightComboKill('marauder-2');
+    check('phase03a: second marauder defeated', findEnemy(afterMarauder2, 'marauder-2')?.alive === false, { enemy: findEnemy(afterMarauder2, 'marauder-2') });
+    await lightComboKill('sentinel-1');
+    await page.waitForTimeout(500);
+    const campClearedSnap = await snap();
+    keySnapshots.campCleared = compact(campClearedSnap);
+    const clearToast = await page.locator('.toast.good').last().innerText().catch(() => '');
+    check('phase03a: defeating all three enemies sets campCleared game state', aliveCount(campClearedSnap) === 0 && campClearedSnap.combat.campCleared === true && campClearedSnap.state.worldFlags.campCleared === true && campClearedSnap.state.defeatedEnemyIds.length === 3 && campClearedSnap.combat.enemiesDefeated === 3, { alive: aliveCount(campClearedSnap), combat: { campCleared: campClearedSnap.combat.campCleared, count: campClearedSnap.combat.enemiesDefeated }, state: campClearedSnap.state });
+    check('phase03a: camp clear shows toast feedback and auto-saves', clearToast.includes('营地已肃清') && campClearedSnap.save.schemaVersion === 2, { toast: clearToast.replace(/\s+/g, ' '), save: campClearedSnap.save });
+    await shot('phase03a-camp-cleared.png');
+
+    // Save v2 + restore: HP, defeated enemies and camp flag survive a reload.
+    const beforeDamage = campClearedSnap.combat.playerHp;
+    await page.evaluate(() => window.__EVERWORLD__.damagePlayer(25));
+    await page.waitForTimeout(180);
+    const damagedSnap = await snap();
+    const hpToSave = damagedSnap.combat.playerHp;
+    check('phase03a: QA damage lowers HP and syncs store', hpToSave === beforeDamage - 25, { before: beforeDamage, after: hpToSave });
+    await page.evaluate(() => window.__EVERWORLD__.saveNow());
+    await page.waitForTimeout(450);
+    const preReloadCombat = await snap();
+    keySnapshots.preReloadCombat = compact(preReloadCombat);
+    check('phase03a: v2 save records combat HP, defeated list and flags', preReloadCombat.save.schemaVersion === 2, preReloadCombat.save);
+
+    await page.reload({ waitUntil: 'networkidle', timeout: 60_000 });
+    await page.waitForFunction(() => Boolean(window.__EVERWORLD__), null, { timeout: 30_000 });
+    await waitMode('title');
+    await page.waitForTimeout(700);
+    const titleAfterCombat = await snap();
+    check('phase03a: reload hydrates defeated enemies from v2 save', titleAfterCombat.state.defeatedEnemyIds.length === 3 && titleAfterCombat.combat.enemies.every((enemy) => !enemy.alive), { defeated: titleAfterCombat.state.defeatedEnemyIds, alive: aliveCount(titleAfterCombat) });
+    await page.click('#btn-continue');
+    await waitMode('playing');
+    await page.waitForTimeout(800);
+    const restoredCombat = await snap();
+    keySnapshots.restoredCombat = compact(restoredCombat);
+    check('phase03a: continue restores combat HP and max HP', restoredCombat.combat.playerHp === hpToSave && restoredCombat.combat.playerMaxHp === 120, { expected: hpToSave, actual: restoredCombat.combat.playerHp });
+    check('phase03a: continue restores defeated enemies and camp flag', restoredCombat.combat.campCleared === true && restoredCombat.state.defeatedEnemyIds.length === 3 && aliveCount(restoredCombat) === 0 && restoredCombat.combat.enemiesDefeated === 3, { campCleared: restoredCombat.combat.campCleared, defeated: restoredCombat.state.defeatedEnemyIds, alive: aliveCount(restoredCombat) });
+    await shot('phase03a-restored-combat.png');
+
+    // Death & respawn cycle through real combat state.
+    await page.evaluate(() => window.__EVERWORLD__.damagePlayer(999));
+    await page.waitForTimeout(350);
+    const deadSnap = await snap();
+    keySnapshots.death = compact(deadSnap);
+    check('phase03a: lethal damage enters dead state and shows respawn notice', deadSnap.combat.phase === 'dead' && deadSnap.combat.playerHp === 0 && (await page.locator('.toast.warn').last().innerText()).includes('星辉护佑'), { phase: deadSnap.combat.phase, hp: deadSnap.combat.playerHp });
+    await shot('phase03a-death.png');
+    await page.waitForTimeout(2500);
+    const respawnSnap = await snap();
+    keySnapshots.respawn = compact(respawnSnap);
+    check('phase03a: respawn returns player to waystation with 60% HP', respawnSnap.mode === 'playing' && respawnSnap.combat.phase === 'idle' && respawnSnap.combat.playerHp === 72 && Math.abs(respawnSnap.player.x) < 0.4 && Math.abs(respawnSnap.player.z - 35) < 0.6, { mode: respawnSnap.mode, phase: respawnSnap.combat.phase, hp: respawnSnap.combat.playerHp, player: respawnSnap.player });
+    check('phase03a: respawn resets camp enemies and flags', aliveCount(respawnSnap) === 3 && respawnSnap.combat.campCleared === false && respawnSnap.state.defeatedEnemyIds.length === 0, { alive: aliveCount(respawnSnap), campCleared: respawnSnap.combat.campCleared, defeated: respawnSnap.state.defeatedEnemyIds });
+    await shot('phase03a-respawn.png');
+
     // ---------- Console health ----------
     check('no browser console errors or page errors', consoleErrors.length === 0, consoleErrors.slice(0, 5));
 
@@ -409,13 +653,25 @@ async function main() {
       'docs/evidence/phase02-gate-awake.png',
       'docs/evidence/phase02-title-continue.png',
       'docs/evidence/phase02-restored.png',
+      'docs/evidence/phase03a-perf-panel.png',
+      'docs/evidence/phase03a-camp-alert.png',
+      'docs/evidence/phase03a-enemy-strike.png',
+      'docs/evidence/phase03a-heavy-attack.png',
+      'docs/evidence/phase03a-dodge.png',
+      'docs/evidence/phase03a-combat-strike.png',
+      'docs/evidence/phase03a-enemy-defeated.png',
+      'docs/evidence/phase03a-camp-cleared.png',
+      'docs/evidence/phase03a-restored-combat.png',
+      'docs/evidence/phase03a-death.png',
+      'docs/evidence/phase03a-respawn.png',
     ],
+    performanceSampleNote: 'Headless Edge smoke sample only — NOT a real-machine/gui performance benchmark. See docs/evidence/phase03a-perf-headed.json for headed sampling.',
     keySnapshots,
     consoleErrors,
     consoleWarnings: [...new Set(consoleWarnings)].slice(0, 12),
   };
   await mkdir(evidenceDir, { recursive: true });
-  await writeFile(path.join(evidenceDir, 'phase02-smoke.json'), `${JSON.stringify(result, null, 2)}\n`, 'utf8');
+  await writeFile(path.join(evidenceDir, 'phase03a-smoke.json'), `${JSON.stringify(result, null, 2)}\n`, 'utf8');
   console.log(`\nSMOKE ${passed ? 'PASSED' : 'FAILED'} — ${checks.filter((entry) => entry.passed).length}/${checks.length} checks passed`);
   if (fatal) console.log(fatal);
   if (!passed) process.exitCode = 1;

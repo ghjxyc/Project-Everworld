@@ -21,6 +21,14 @@ export interface AudioSystem {
   playGateComplete(): void;
   playJump(): void;
   playLand(speed: number): void;
+  playSwing(heavy?: boolean): void;
+  playHit(critical?: boolean): void;
+  playPlayerHurt(): void;
+  playDodge(): void;
+  playEnemyAlert(): void;
+  playEnemyDeath(): void;
+  playProjectile(): void;
+  playCampCleared(): void;
   dispose(): void;
 }
 
@@ -349,6 +357,48 @@ export function createAudio(): AudioSystem {
       const weight = clamp(speed / 7.4, 0.3, 1);
       playTone(72, 0, 0.14, 'sine', 0.085 * weight, sfxBus);
       playNoiseBurst(0, 0.12, 'lowpass', 420, 0.7, 0.055 * weight);
+    },
+    playSwing(heavy = false) {
+      playNoiseBurst(0, heavy ? 0.3 : 0.17, 'bandpass', heavy ? 380 : 760, 0.9, heavy ? 0.075 : 0.055);
+      playNoiseBurst(0.02, heavy ? 0.2 : 0.12, 'highpass', heavy ? 900 : 1500, 0.6, 0.028);
+      playTone(heavy ? 146 : 260, 0, heavy ? 0.22 : 0.12, 'triangle', heavy ? 0.05 : 0.03, sfxBus);
+    },
+    playHit(critical = false) {
+      playTone(84, 0, 0.16, 'sine', 0.12, sfxBus);
+      playNoiseBurst(0, 0.12, 'lowpass', critical ? 1400 : 720, 0.8, critical ? 0.085 : 0.06);
+      if (critical) {
+        playTone(1244.5, 0.01, 0.2, 'triangle', 0.055, sfxBus, 0, true);
+        playTone(1661.2, 0.035, 0.26, 'sine', 0.045, sfxBus, 0, true);
+      }
+    },
+    playPlayerHurt() {
+      playTone(92, 0, 0.2, 'sine', 0.11, sfxBus);
+      playTone(138.6, 0.02, 0.24, 'sawtooth', 0.035, sfxBus);
+      playNoiseBurst(0, 0.16, 'bandpass', 520, 0.7, 0.06);
+    },
+    playDodge() {
+      playNoiseBurst(0, 0.22, 'bandpass', 980, 0.65, 0.06);
+      playTone(220, 0, 0.16, 'sine', 0.03, sfxBus);
+    },
+    playEnemyAlert() {
+      playTone(392, 0, 0.12, 'triangle', 0.055, sfxBus);
+      playTone(523.25, 0.11, 0.18, 'triangle', 0.06, sfxBus);
+    },
+    playEnemyDeath() {
+      playTone(196, 0, 0.28, 'sawtooth', 0.045, sfxBus);
+      playTone(146.83, 0.1, 0.42, 'triangle', 0.055, sfxBus, 0, true);
+      playNoiseBurst(0, 0.3, 'lowpass', 480, 0.7, 0.055);
+    },
+    playProjectile() {
+      playTone(880, 0, 0.18, 'sine', 0.045, sfxBus, 0, true);
+      playTone(1174.66, 0.04, 0.24, 'triangle', 0.03, sfxBus, 0, true);
+    },
+    playCampCleared() {
+      const notes = [293.66, 369.99, 440.0, 587.33];
+      notes.forEach((freq, i) => {
+        playTone(freq, i * 0.13, 1.1, 'sine', 0.07, master, 0, true);
+        playTone(freq * 2, i * 0.13 + 0.02, 0.7, 'triangle', 0.025, master, 0, true);
+      });
     },
     dispose() {
       if (context) {
