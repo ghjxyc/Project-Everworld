@@ -2386,3 +2386,60 @@ kbd {
     display: none;
   }
 }
+
+/* ===== Phase 04-B: workbench enhancement tab & inventory upgrade badges ===== */
+
+.station-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0 4px;
+}
+
+.station-tab {
+  padding: 7px 16px;
+  border-radius: 3px;
+  border: 1px solid rgba(226, 192, 131, 0.26);
+  background: rgba(5, 16, 19, 0.5);
+  color: rgba(232, 220, 196, 0.72);
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.station-tab:hover {
+  border-color: rgba(226, 192, 131, 0.55);
+  color: #f3e7cd;
+}
+
+.station-tab.active {
+  background: rgba(226, 192, 131, 0.18);
+  border-color: rgba(226, 192, 131, 0.7);
+  color: #f8ecd2;
+}
+
+.enhance-stats {
+  margin: 4px 0 8px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: rgba(232, 220, 196, 0.86);
+}
+
+.station-enhance-empty {
+  padding: 18px;
+  border: 1px dashed rgba(226, 192, 131, 0.24);
+  border-radius: 3px;
+  font-size: 12px;
+  color: rgba(232, 220, 196, 0.72);
+}
+
+.item-detail-upgrade {
+  margin-top: 8px;
+  padding: 6px 8px;
+  border-left: 2px solid rgba(226, 192, 131, 0.7);
+  background: rgba(226, 192, 131, 0.08);
+  font-size: 11px;
+  line-height: 1.5;
+  color: #f0dfba;
+}

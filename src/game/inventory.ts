@@ -1,9 +1,15 @@
 import {
   EQUIPMENT_SLOTS,
+  MAX_EQUIPMENT_UPGRADE_LEVEL,
+  clampEquipmentUpgradeLevel,
+  getEquipmentTypeId,
+  getEquipmentUpgradeLevel,
+  getEquipmentUpgradeRule,
   getItemDefinition,
   getItemStackLimit,
   isEquippableItem,
   type EquipmentSlot,
+  type EquipmentUpgradeMap,
   type RecipeDefinition,
 } from './items';
 
@@ -30,7 +36,10 @@ export type InventoryFailureReason =
   | 'empty-slot'
   | 'not-equippable'
   | 'empty-equipment'
-  | 'missing-materials';
+  | 'missing-materials'
+  | 'already-owned'
+  | 'max-upgrade'
+  | 'not-owned';
 
 export interface InventoryResult {
   ok: boolean;
@@ -57,7 +66,7 @@ export interface CraftCheck {
   ok: boolean;
   missing: MissingIngredient[];
   outputFits: boolean;
-  reason?: 'missing-materials' | 'inventory-full';
+  reason?: 'missing-materials' | 'inventory-full' | 'already-owned';
 }
 
 export interface CraftResult extends InventoryResult {
@@ -96,6 +105,22 @@ export function countItem(inventory: InventoryState, itemId: string): number {
   return total;
 }
 
+/**
+ * Real-time uniqueness check over backpack + equipment slots. There is no
+ * mutable boolean flag that a tampered save could forge.
+ */
+export function hasUniqueItem(inventory: InventoryState, itemId: string): boolean {
+  const def = getItemDefinition(itemId);
+  if (!def?.unique) return false;
+  for (const slot of inventory.slots) {
+    if (slot && slot.itemId === itemId && slot.count > 0) return true;
+  }
+  for (const slot of EQUIPMENT_SLOTS) {
+    if (inventory.equipment[slot] === itemId) return true;
+  }
+  return false;
+}
+
 export function countUsedSlots(inventory: InventoryState): number {
   let used = 0;
   for (const slot of inventory.slots) if (slot && slot.count > 0) used += 1;
@@ -114,6 +139,9 @@ export function addItem(inventory: InventoryState, itemId: string, count: number
   const limit = getItemStackLimit(itemId);
   if (!getItemDefinition(itemId) || limit <= 0) {
     return { ok: false, inventory, added: 0, overflow: count, reason: 'unknown-item' };
+  }
+  if (hasUniqueItem(inventory, itemId)) {
+    return { ok: false, inventory, added: 0, overflow: count, reason: 'already-owned' };
   }
   const next = cloneInventory(inventory);
   let remaining = count;
@@ -220,12 +248,13 @@ export function equipFromSlot(inventory: InventoryState, slotIndex: number): Inv
 export function unequipSlot(inventory: InventoryState, slot: EquipmentSlot = 'charm'): InventoryResult {
   const equipped = inventory.equipment[slot];
   if (!equipped) return { ok: false, inventory, reason: 'empty-equipment' };
-  const added = addItem(inventory, equipped, 1);
+  // Clear the equipment slot before adding back so a unique item does not
+  // collide with itself.
+  const cleared = cloneInventory(inventory);
+  cleared.equipment[slot] = null;
+  const added = addItem(cleared, equipped, 1);
   if (!added.ok) return { ok: false, inventory, reason: 'inventory-full' };
-  return {
-    ok: true,
-    inventory: { ...added.inventory, equipment: { ...added.inventory.equipment, [slot]: null } },
-  };
+  return { ok: true, inventory: added.inventory };
 }
 
 export function checkCraft(inventory: InventoryState, recipe: RecipeDefinition): CraftCheck {
@@ -233,6 +262,10 @@ export function checkCraft(inventory: InventoryState, recipe: RecipeDefinition):
   for (const ingredient of recipe.ingredients) {
     const have = countItem(inventory, ingredient.itemId);
     if (have < ingredient.count) missing.push({ itemId: ingredient.itemId, need: ingredient.count, have });
+  }
+  if (hasUniqueItem(inventory, recipe.output.itemId)) {
+    const outputCheck = addItem(inventory, recipe.output.itemId, recipe.output.count);
+    return { ok: false, missing, outputFits: outputCheck.ok, reason: 'already-owned' };
   }
   const outputCheck = addItem(inventory, recipe.output.itemId, recipe.output.count);
   const outputFits = outputCheck.ok;
@@ -284,12 +317,18 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  */
 export function sanitizeInventory(raw: unknown, capacity = INVENTORY_CAPACITY): InventoryState {
   let result = createInventory(capacity);
+  const keptUnique = new Set<string>();
   if (isRecord(raw)) {
     const rawEquipment = isRecord(raw.equipment) ? raw.equipment : null;
     if (rawEquipment) {
       for (const slot of EQUIPMENT_SLOTS) {
         const itemId = rawEquipment[slot];
         if (typeof itemId === 'string' && isEquippableItem(itemId, slot)) {
+          const def = getItemDefinition(itemId);
+          if (def?.unique) {
+            if (keptUnique.has(itemId)) continue;
+            keptUnique.add(itemId);
+          }
           result.equipment[slot] = itemId;
         }
       }
@@ -302,7 +341,13 @@ export function sanitizeInventory(raw: unknown, capacity = INVENTORY_CAPACITY): 
         if (typeof itemId !== 'string' || typeof count !== 'number' || !Number.isFinite(count)) continue;
         const limit = getItemStackLimit(itemId);
         if (limit <= 0) continue;
-        const safeCount = Math.min(limit, Math.floor(count));
+        const def = getItemDefinition(itemId);
+        if (def?.unique) {
+          // Prefer the equipped copy; otherwise keep the first backpack copy.
+          if (keptUnique.has(itemId)) continue;
+          keptUnique.add(itemId);
+        }
+        const safeCount = def?.unique ? 1 : Math.min(limit, Math.floor(count));
         if (safeCount <= 0) continue;
         const added = addItem(result, itemId, safeCount);
         if (added.ok) result = added.inventory;
@@ -310,6 +355,98 @@ export function sanitizeInventory(raw: unknown, capacity = INVENTORY_CAPACITY): 
     }
   }
   return result;
+}
+
+/** Rebuilds a trustworthy upgrade map from untrusted save data. */
+export function sanitizeEquipmentUpgrades(raw: unknown): Record<string, number> {
+  const result: Record<string, number> = {};
+  if (!isRecord(raw)) return result;
+  for (const [key, value] of Object.entries(raw)) {
+    let itemId: string | null = null;
+    if (key.startsWith('type:')) itemId = key.slice('type:'.length);
+    else if (getEquipmentTypeId(key)) itemId = key;
+    if (!itemId) continue;
+    const typeId = getEquipmentTypeId(itemId);
+    if (!typeId) continue;
+    if (typeof value !== 'number' || !Number.isFinite(value)) continue;
+    const safe = clampEquipmentUpgradeLevel(value);
+    if (safe <= 0) continue;
+    result[typeId] = Math.max(result[typeId] ?? 0, safe);
+  }
+  return result;
+}
+
+export function isEquipmentOwned(inventory: InventoryState, itemId: string): boolean {
+  if (countItem(inventory, itemId) > 0) return true;
+  return EQUIPMENT_SLOTS.some((slot) => inventory.equipment[slot] === itemId);
+}
+
+export interface EnhanceCheck {
+  ok: boolean;
+  nextLevel: number;
+  reason?: 'not-owned' | 'max-upgrade' | 'missing-materials';
+  missing: MissingIngredient[];
+}
+
+export function checkEnhanceEquipment(
+  inventory: InventoryState,
+  upgrades: EquipmentUpgradeMap,
+  itemId: string,
+): EnhanceCheck {
+  const def = getItemDefinition(itemId);
+  if (!def?.equippable || !isEquipmentOwned(inventory, itemId)) {
+    return { ok: false, nextLevel: 0, reason: 'not-owned', missing: [] };
+  }
+  const current = getEquipmentUpgradeLevel(upgrades, itemId);
+  const rule = getEquipmentUpgradeRule(current);
+  if (!rule) return { ok: false, nextLevel: current, reason: 'max-upgrade', missing: [] };
+  const missing: MissingIngredient[] = [];
+  for (const ingredient of rule.ingredients) {
+    const have = countItem(inventory, ingredient.itemId);
+    if (have < ingredient.count) missing.push({ itemId: ingredient.itemId, need: ingredient.count, have });
+  }
+  if (missing.length > 0) {
+    return { ok: false, nextLevel: rule.level, reason: 'missing-materials', missing };
+  }
+  return { ok: true, nextLevel: rule.level, missing: [] };
+}
+
+export interface EnhanceResult extends InventoryResult {
+  upgrades: Record<string, number>;
+  level: number;
+  missing?: MissingIngredient[];
+}
+
+/**
+ * Atomic enhancement: validates ownership, level cap and materials up front,
+ * then consumes materials and records the new level under the stable type key.
+ * Failure returns the original inventory/upgrades untouched.
+ */
+export function enhanceEquipment(
+  inventory: InventoryState,
+  upgrades: EquipmentUpgradeMap,
+  itemId: string,
+): EnhanceResult {
+  const check = checkEnhanceEquipment(inventory, upgrades, itemId);
+  const current = getEquipmentUpgradeLevel(upgrades, itemId);
+  if (!check.ok) {
+    return { ok: false, inventory, upgrades: { ...upgrades }, level: current, reason: check.reason, missing: check.missing };
+  }
+  const typeId = getEquipmentTypeId(itemId);
+  const rule = getEquipmentUpgradeRule(current);
+  if (!typeId || !rule) {
+    return { ok: false, inventory, upgrades: { ...upgrades }, level: current, reason: 'max-upgrade', missing: [] };
+  }
+  let working = cloneInventory(inventory);
+  for (const ingredient of rule.ingredients) {
+    const removed = removeItem(working, ingredient.itemId, ingredient.count);
+    if (!removed.ok) {
+      return { ok: false, inventory, upgrades: { ...upgrades }, level: current, reason: 'missing-materials', missing: check.missing };
+    }
+    working = removed.inventory;
+  }
+  const nextUpgrades = { ...upgrades, [typeId]: Math.min(MAX_EQUIPMENT_UPGRADE_LEVEL, rule.level) };
+  return { ok: true, inventory: working, upgrades: nextUpgrades, level: rule.level };
 }
 
 export function inventoryItemCountTotal(inventory: InventoryState): number {

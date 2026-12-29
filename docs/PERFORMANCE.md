@@ -1,12 +1,59 @@
-# 性能基准与优化记录（Performance）— Phase 03-D（v0.6.0）与 Phase 04-A（湿地扩展）
+# 性能基准与优化记录（Performance）— Phase 03-D、04-A 与 04-B 最新基准
 
 > 本文记录 **真实有头浏览器采样** 的基准、逐项优化、优化前后对比、未优化原因与后续建议。
-> 证据：`docs/evidence/phase03d-perf-baseline.json`、`phase03d-perf-after.json`、`phase03d-perf-after-run2.json`，以及 `phase03d-perf-{baseline,after,after-run2}-*.png`（各 7 张）与 `phase03d-probe-*.json/.png`。
+> **当前最新证据**：Phase 04-B `docs/evidence/phase04b-perf-after.json` 与 11 张 `phase04b-perf-after-*.png`（2026-12-29，脚本 `scripts/perf-phase04b.mjs after`，10 阶段 + 185 s 湿地战斗长跑）。以下 §Latest 为 04-B 最终实测，§1 之后保留 03-D/04-A 历史基准原文。
+> 历史证据：`phase03d-perf-*.json`、`phase04a-perf-after.json` 及对应截图。
 > 结论适用边界：单台开发机（Windows 11，RTX 5060 Laptop GPU，ANGLE/D3D11，Edge 159.0.4402.78，1920×1080，dpr 1，非 headless 有头窗口，Playwright 驱动）。**不外推到低端 GPU、核显、Firefox/Safari 或移动端。**
 
 ---
 
-## 1. 测量工具与口径
+## 0. 最新基准：Phase 04-B（v0.6.0 / 存档 v6）
+
+- 测试环境：Windows 11 / Edge 159.0.4402.78 有头 GUI / 1920×1080 dpr 1 / ANGLE D3D11（RTX 5060 Laptop GPU）/ Playwright 驱动；JSON `startedAt` 12:54:19Z、`finishedAt` 12:58:46Z（UTC）。
+- 预算与门禁：`drawCalls ≤ 933`、`triangles ≤ 878,000`；脚本对 `idleOverview`、`wetlandTraversal`、`wetlandCombat` 均计算 `withinBudget`，`passed`/`budgetPassed` 仅在全部满足时为 `true`。本次实测 **`passed=true` / `budgetPassed=true`**。
+
+| 阶段 | 内容 | fps | frameMsAvg | frameMsP95 | CPU avg | render avg | Draw Calls | Triangles | 阶段末 Heap |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `idleOverview` | 默认视角 idle（5 s） | 228.8 | 4.44 | 8.1 | 3.32 | 3.02 | **836** | **673,486** | 30.11 MB |
+| `exploration` | 旧区探索/视角 | 237.8 | 4.17 | 4.3 | 1.77 | 1.49 | 394 | 381,006 | 27.09 MB |
+| `wetlandTraversal` | 湿地栈道/浅滩/渡口/营地/残塔 | 180.0 | 4.18 | 4.3 | 1.56 | 1.24 | 282 | 299,134 | 35.30 MB |
+| `combat` | 旧营地 2 游荡者 + 1 哨兵 | 148.4 | 6.71 | 4.3 | 6.11 | 5.76 | 306 | 368,352 | 34.64 MB |
+| `wetlandCombat` | **湿地营地真实战斗（新增）** | 185.9 | 5.07 | 8.3 | 3.45 | 3.07 | **754** | **736,288** | 33.90 MB |
+| `workbenchEnhance` | **工坊「强化」页签 + +1 真实点击（新增）** | 199.5 | 4.76 | 4.3 | 3.11 | 2.77 | 760 | 668,334 | 50.92 MB |
+| `lifeSimulation` | 采集/制作/使用/休息 | 219.7 | 4.21 | 4.3 | 2.32 | 1.99 | 454 | 380,566 | 30.26 MB |
+| `dayNightCycle` | 昼夜连续推进 | 230.3 | 4.78 | 4.3 | 2.11 | 1.81 | 416 | 384,756 | 43.08 MB |
+| `npcDialogue` | NPC 对话/推进/关闭 | 228.9 | 4.19 | 4.3 | 1.67 | 1.36 | 250 | 362,978 | 32.14 MB |
+| `longRun`（185 s） | 湿地连续战斗/昼夜/UI/移动/真实攻击 | 234.2 | 4.29 | 4.3 | 3.44 | 3.10 | 794 | 741,404 | 38.97 MB |
+
+**预算对照**
+
+| 指标 | 04-A 最终（对照） | 04-B 最终 | 上限 | 结果 |
+| --- | ---: | ---: | ---: | --- |
+| 默认视角 Draw Calls | 833 | **836** | ≤933 | 通过（余量 97） |
+| 默认视角 Triangles | 870,598 | **673,486** | ≤878,000 | 通过（余量 204,514） |
+| 湿地遍历 Draw Calls / Triangles | 216 / 338,266 | **282 / 299,134** | ≤933 / ≤878,000 | 通过 |
+| 湿地战斗 Draw Calls / Triangles | 未单独设阶段 | **754 / 736,288** | ≤933 / ≤878,000 | 通过（余量 179 / 141,712） |
+
+**首轮超限与 04-B 优化（如实记录）**：04-B 初版接入 6 个新敌人、2 个新箱体后，首轮有头采样（该轮 JSON 未保留，随后复跑覆盖）出现湿地战斗视角 Draw Calls 约 1,042 / Triangles 约 955,442（超上限），idle 约 885 calls / 877,334 tris（贴近三角面上限）；原因是湿地战斗镜头朝旧区方向时把 9 个敌人全部逐网格渲染（含阴影）、旧区 NPC 约 72 个网格、以及全部植被/阴影投射进入视锥。采取的优化（不改玩法与设计方向、不给新敌增加模型复杂度）：
+1. **敌人视觉距离剔除**：`enemySystem.ts` 距玩家 >55 m 隐藏视觉根节点（AI/ECS/碰撞照常模拟），死亡动画结束后隐藏根节点；旧营地与湿地在同一镜头下互斥显示，减少约 60–80 Draw Calls。
+2. **NPC 距离剔除**：`npcSystem.ts` 距玩家 >58 m 隐藏 NPC 视觉（日程/对话逻辑照常），湿地战斗视角减少约 72 Draw Calls。
+3. **低面数植被优化**：`nature.ts` 草叶 4→3 片（`meadow-grass` 58,000→43,500 tris；`wetland-sedge` 14,400→10,800 tris）；野花花瓣/花心球体 6×4→4×2 段、茎 5 边闭合→3 边开口（两组 `wildflowers-*` 从约 85,000 tris 降至约 13,608 tris，远景视觉不变）；`wetland-reeds` 不再投射阴影（节省 ~29,920 shadow tris，仍保留 680 簇主通道与密度）。
+4. **新敌人/箱体低增量**：新增变体复用既有分段几何/材质，只加少量共享几何挂件（4 个芦苇羽饰、队长灯芯/冠饰等）；湿地两箱走 `bakeStaticGroup` 合批（仅箱盖单独动画，以减少每帧对象数）。
+
+**185 s 长跑与 Heap 观察（`longRun`，90 个 2 s 采样点）**
+
+- 采样方法：`performance.memory.usedJSHeapSize`（Chromium 非标准）；无页面级直接 GC 事件 API；“GC 式回落”定义为相邻 2 s 采样下降 ≥0.25 MB。
+- 总览：初始 **45.50 MB** → 结束 **34.82 MB**；范围 **27.13–52.73 MB**；前半均值 **41.29 MB** → 后半均值 **40.19 MB**，差 **−1.10 MB**；最后 30 s 均值 **39.24 MB**，较初始低 **6.26 MB**；最后 30 s（战斗后段）均值 38.84 MB。
+- 阶段窗口均值：0–30 s **40.52 MB**；30–90 s **42.52 MB**（较首窗 +2.00 MB）；90–150 s **40.19 MB**；150–185 s **38.84 MB**。
+- 阶段采样示例：2.1 s 45.50 MB（第1日白昼/战斗中）→ 30.7 s 32.16 MB（第1日夜晚）→ 59.7 s 45.49 MB（第2日白昼）→ 90.5 s 29.76 MB → 119 s 42.71 MB（第2日黄昏/战斗中）→ 149.7 s 31.83 MB（第3日夜晚）→ 180.5 s 44.81 MB（第3日黎明/战斗中）→ 184.6 s 34.82 MB。
+- 回落：共记录 **45 次**下降 ≥0.25 MB 的锯齿回落，累计回落 **391.73 MB**，最大单次回落 **22.98 MB**；多次从 ~45–52 MB 回落到 ~27–32 MB。30–90 s 窗口均值短暂抬高约 2 MB，但后半段回落并低于前半段，未呈单调持续增长；**不宣称“不存在内存泄漏”**，仅陈述 185 s 观察结果。原因定位：时间线与周期性战斗中大量短时分配 + V8 GC 节奏一致（锯齿与战斗/昼夜循环同步），未见单次采样后不回落的内存累积；如需进一步归因，需在后续版本用 DevTools Heap Snapshot / Allocation Timeline 做对象级对比（本阶段未执行，列为遗留）。
+- `gpuFrameMs = null`（`EXT_disjoint_timer_query_webgl2` 不可得）、`gpuMemoryMb = null`（WebGL 无可靠显存接口），未估算。
+- 构建产物（Node zlib 统计）：`three-vendor` 594.90 kB / gzip 144.84 kB；应用 `index-*.js` 309.41 kB / gzip 105.14 kB；CSS 35.45 kB / gzip 8.46 kB；JS 合计 904.32 kB / gzip 249.98 kB。`sceneLoadMs = 2445.8 ms`、`wallTimeToPlayingMs = 6403 ms`（单次测量，含首屏舆图烘焙，未做 A/B 归因，见 KI-30）。
+- 未测/限制：仅本机 Edge + RTX 5060 Laptop 单硬件；低端 GPU/核显/Firefox/Safari/移动端未测；无头 E2E 数据不作性能结论；`wetland-perf-after-wetland-combat.png` 截图前景被营地棚架局部遮挡（不影响 renderer 计数采样，视觉体验以 E2E 实机截图为准）。
+
+---
+
+## 1. 测量工具与口径（历史：Phase 03-D / 04-A）
 
 **脚本**：`scripts/perf-phase03d.mjs <label>`（`npm run perf` 默认 label `after`；`npm run perf:baseline` 为 `baseline`；`npm run perf:probe` 为 `scripts/probe-phase03d.mjs` 快速单点探针）。
 

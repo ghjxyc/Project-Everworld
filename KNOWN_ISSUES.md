@@ -1,8 +1,8 @@
 # Known Issues
 
 - 更新时间：2026-12-29（Asia/Shanghai）
-- 适用版本：v0.6.0（Phase 04-A — 沉星渡湿地；存档 v6；Phase 04-B/04-C 未实施）
-- 说明：Phase 04-A 新增地形/浅滩/水面/建筑/芦苇/第四信标/采集/舆图/存档 v6；以下为当前真实状态，04-A 未做敌人掉落、装备强化、成长奖励、NPC 分支与日常委托。
+- 适用版本：v0.6.0（Phase 04-B — 沉星渡湿地循环；存档 v6；Phase 04-C 未实施）
+- 说明：Phase 04-B 在 04-A 基础上新增湿地敌人变体与布点、确定性掉落/两只旧箱、每日战斗 XP/每日材料、工坊强化 0–3、唯一护符渡灯坠及重制强化继承、9 条熟练度里程碑、`equipmentUpgrades` 存档增量；以下为当前真实状态。04-C（NPC 分支、日常委托、环境叙事交互）未实施。
 
 ## 已关闭
 
@@ -47,23 +47,23 @@
 
 ## 当前已知问题与限制
 
-### KI-27 — 62 s 长跑 Heap 前后半均值 +5.64 MB，需更长时长复核（Phase 04-A 观察）
+### KI-27 — Heap 长跑锯齿与对象级归因（04-B 185 s 复核后降级为观察项）
 
-- 严重度：中
-- 现象：`docs/evidence/phase04a-perf-after.json` 的 62 s `longRun` Heap 前半均值 26.82 MB → 后半 32.46 MB，差 +5.64 MB；范围 22.85–46.06 MB，时间线多次锯齿回落、非单调增长，但高于 03-D 基线（+0.23~+1.46 MB）。
-- 处理：如实记录，不宣称无泄漏；04-B 性能采样延长至 ≥3 分钟并增加 GC 可控性观察，定位是否为运行时分配/GC 波动或真实累积。
+- 严重度：低（观察项，非已确认泄漏）
+- 04-A 记录：62 s 长跑前后半均值 +5.64 MB（26.82→32.46 MB，范围 22.85–46.06 MB，锯齿）。
+- 04-B 185 s 复核：`phase04b-perf-after.json` 90 个 2 s 样本；初始 45.50 MB、结束 34.82 MB、范围 27.13–52.73 MB；前半 41.29 → 后半 40.19 MB（**−1.10 MB**）；0–30 s 均值 40.52、30–90 s 42.52（+2.00）、90–150 s 40.19、150–185 s 38.84；45 次 ≥0.25 MB 回落（累计 391.73 MB、最大单次 22.98 MB）。
+- 判断：未出现单调累积，末段低于初始；30–90 s 短暂抬高符合 V8 GC 节奏/战斗短时分配锯齿，但页面未暴露直接 GC 事件，未执行 DevTools Heap Snapshot 对象级对比，故**不宣称无内存泄漏**。
+- 处理：保留 `perf-phase04b.mjs` 长跑采样与 `longRunHeapSummary`；后续需要对象级归因时用 DevTools Allocation Timeline/Heap Snapshot 补充。
 
-### KI-28 — 沉星渡湿地环境叙事与敌人内容尚未接线（阶段边界，非缺陷）
+### KI-28 — 沉星渡湿地环境叙事与日常委托尚未接线（阶段边界，非缺陷；04-B 已完成敌人/箱子部分）
 
 - 严重度：低（设计边界）
-- 现象：古渡口石碑、旧灯柱、搁浅沉船旁的半截航簿、落星台残塔的塔内铭牌与日志讲台均为静态场景物件，04-A 不响应交互；湿地尚无敌人、掉落与宝箱开启（`openedChests`/`campCleared`/`captainDefeated`/`dailyDrops` 仅为存档基础切片占位）。
-- 处理：04-B 接敌人变体/确定性掉落/强化/渡灯坠/成长里程碑；04-C 接 NPC 分支、日常与 5 处环境叙事交互。不提前实现。
+- 04-A 状态：石碑、旧灯柱、沉船航簿、残塔铭牌/日志讲台为静态场景；湿地无敌人/掉落/箱子。**04-B 已补完**：6 个敌人布点 + 湿地营地清场 + 两只旧箱（`wetland-camp` / `captain-cache`）+ 每日掉落 + `campCleared/captainDefeated/openedChests/dailyDrops` 存档启用。
+- 剩余（04-C）：5 处环境叙事 `E` 阅读交互、`lore:<id>` 一次性经验与 `loreRead` 白名单、岑岚/闻砚里程碑话题（探索 Lv7 / 生活 Lv7 解锁，当前仅暴露规则标记不解锁 04-C 分支）、2 条日常委托、`daily`/`npcChoices` 字段。
 
-### KI-29 — 第四信标沿用既有 `beacon:<id>` 经验事件
+### ~~KI-29 — 第四信标沿用既有 `beacon:<id>` 经验事件~~（已关闭 2026-12-29）
 
-- 严重度：低（需在 04-B 决策）
-- 现象：激活 `beacon:wetland` 走既有通用信标 +50 探索 XP，可能触发探索熟练度升级 toast（E2E 已观测 Lv.2）；大纲约定熟练度成长保留现有逐级加成并叠加 04-B 里程碑奖励，未提前改事件表。
-- 处理：04-B 明确新里程碑是否复用/拆分该事件，并在存档迁移与回归中覆盖。
+- 04-B 用户正式决定：`beacon:wetland` 保留现有一次性 +50 探索 XP，不并入新的熟练度里程碑事件表，不改变既有信标奖励规则；已写入 `PHASE_04B_PLAN.md` §2，单测 `keeps beacon:wetland as a one-time +50 exploration reward outside the new milestone event table` 与 E2E 覆盖锁定。
 
 ### KI-30 — 首屏加载与舆图逐像素烘焙开销
 
@@ -71,11 +71,17 @@
 - 现象：04-A 有头 `sceneLoadMs=2296.8 ms`、`wallTimeToPlayingMs=5076 ms`；舆图范围扩为半径 122 并逐像素烘焙地形/水深，未做独立 A/B 分段归因，也未缓存或延迟烘焙。
 - 处理：记录为观察；04-B 若启停时间继续上升再做分段计时/缓存优化。
 
-### KI-31 — 历史 Phase 03-D 自动化脚本与当前快照/schema 不匹配
+### KI-31 — 历史阶段自动化脚本与当前快照/schema 不匹配
 
 - 严重度：低（仅历史入口）
-- 现象：`smoke:phase03d` / `regression:phase03d` / `perf:phase03d` 仍保留在 `package.json` 供追溯，但脚本断言旧快照 `phase03d-*` 与 `schemaVersion=5`，不再作为当前门禁；当前门禁为 `smoke`/`regression`/`perf`（04-A 脚本）。
-- 处理：不删除历史脚本与证据（证据只增不改）；文档与 CI 明确以 04-A 入口为准。
+- 现象：`smoke:phase03d` / `regression:phase03d` / `perf:phase03d` 仍保留供追溯（旧快照/schema v5）；`smoke:phase04a` / `perf:phase04a` 为 04-A 历史证据脚本；**`regression:phase04a`（以及 04-A 之前的回归）含旧假设 `enemies.length===3`、`camp.every(!alive)` 与 6 张配方卡，在 04-B 新增 6 个湿地敌人与第 7 张配方后不再通过**，旧脚本与旧证据未改动以遵守“证据只增不改”。
+- 处理：当前门禁切换为 04-B：`smoke`=`browser-phase04b-e2e.mjs`、`regression`=`browser-phase04b-regression.mjs`（旧敌断言限定 `group === 'old-camp'`、总敌数 9、配方卡 7；其余历史断言不变）、`perf`=`perf-phase04b.mjs after`；`package.json` 保留 `smoke:phase04a`/`regression:phase04a`/`perf:phase04a` 历史入口并在此说明其状态。
+
+### KI-32 — 04-B 距离剔除/LOD 边界未做真人观感评估（新增）
+
+- 严重度：低（性能优化副作用，需后续体验确认）
+- 现象：为守住 04-A/04-B 性能预算，`enemySystem.ts` 在距玩家 >55 m 时隐藏敌人视觉根节点、`npcSystem.ts` 在 >58 m 隐藏 NPC 视觉（逻辑/AI/ECS/交互照常）；`wetland-reeds` 关闭阴影投射；草叶 4→3、野花低面数化。idle 与湿地战斗截图未见过渡异常，但超过阈值的瞬间理论上可能出现轻微模型弹出（pop-in），且未做真人长时间观察。
+- 处理：如实记录；如后续试玩观感性受影响，可改为分级 LOD / 淡出而非硬切换，并同步复测性能预算。
 
 ### KI-03 — 无法验证底层模型路由（环境限制，长期）
 
@@ -93,7 +99,7 @@
 
 - 严重度：中（Phase 04 / Phase 06 处理）
 - 现象：仅验证 Windows Edge 159（无头 1600×900 / 1440×900 + 有头 1920×1080）与 ANGLE D3D11 / RTX 5060 Laptop；Firefox、Safari、移动端、低端核显与真实人工自由游玩未测。
-- 处理：有头性能已真实执行（03-D 与 04-A 均为 62 s 长跑；04-A 新增湿地 9 s 阶段与 1080p 截图）；跨浏览器/设备矩阵待后续阶段。
+- 处理：已真实执行有头性能（03-D/04-A 62 s、04-B 185 s 长跑 + 10 阶段）；跨浏览器/设备矩阵与真人试玩仍待后续阶段。
 
 ### KI-11 — GPU 帧时间与 GPU 显存无法通过浏览器可靠获取
 
@@ -117,8 +123,8 @@
 ### KI-12 — 战斗与成长/装备数值为基线版本，平衡与手感未经真实体验校准
 
 - 严重度：中（预期内，等待用户实机反馈）
-- 现象：2 类敌人（3 个实例）与 1 个营地；轻/重击冷却、体力消耗、软锁定、敌人 48 HP、±8% 伤害浮动、14% 暴击为设计基线；成长每级加成（探索 体力+2/移速+0.02，战斗 攻+1/生命+2，生活 生命+2 及 Lv.4/7/10 防御+1）与装备词缀（如逐风长剑攻击 +7）为保守初始配置，未经多轮试玩校准；无格挡/弹反/技能树。
-- 处理：数值全部集中在配置表（`proficiency.ts`、`items.ts`），后续按试玩反馈调参；Phase 04-B 若引入新敌人/强化需设平衡门槛单测。
+- 现象：04-B 现为 4 种敌人 / 9 个实例（旧营地 3 + 湿地游荡者 4 + 湿地哨兵 1 + 哨兵队长 1）与 2 个营地组；轻/重击冷却、体力消耗、软锁定、±8% 伤害浮动、14% 暴击为设计基线；成长每级加成 + 04-B 九条里程碑（Lv1–Lv10 累计表单测锁定，并有满级属性红线平衡测试）与装备强化 0–3、唯一护符渡灯坠；仍未经多轮真人试玩校准，无格挡/弹反/技能树。
+- 处理：数值全部集中在配置表（`proficiency.ts`、`items.ts`、`enemySystem.ts`），`tests/phase04b.test.ts` 已锁定 Lv1–Lv10 累计表、敌方数值/布点/重生、强化消耗与满级平衡红线；后续按试玩反馈调参。
 
 ### KI-13 — 自动存档/读档边界行为
 
@@ -130,7 +136,7 @@
 
 - 严重度：低（测试方法说明）
 - 现象：Phase 03-A 的 `teleportToCamp/teleportNearEnemy/damagePlayer/setPlayerHp/resetEnemies`；03-B 的 `teleportToNode/teleportToStation/resetResources/grantItem`；03-C 的 `teleport/teleportToNpc/grantItem/resetEnemies/setPlayerHp/saveNow`；03-D 的 `teleport/teleportToNpc/teleportToNode/grantItem/resetEnemies/setPlayerHp/saveNow/awardProficiency`，以及 perf 的 `setWorldTime/setTimeScale/teleportNearEnemy/teleportToNode` 用于布景/缩短赶路；核心动作（对话推进/选项点击、接取/交付、采集/制作/双击防护、装备/卸下/丢弃、真实 J 轻击伤害采样、战斗、休息、任务札记、刷新恢复、注入旧版/篡改存档后刷新迁移）均走真实键鼠/DOM。
-- 处理：已在 `TEST_REPORT.md` §3.2 披露；03-D 继续保持“布置用 QA、核心动作真实输入”。
+- 处理：已在 `TEST_REPORT.md` 披露；03-D/04-A/04-B 继续保持“布置/加速用 QA、核心动作真实输入”。04-B 新增 QA 辅助：`teleportToChest`（传送到箱前用于真实 E 开箱）、`setProficiencyLevel`（设定熟练度等级以测试 Lv.9 锁定/Lv.10 解锁重制）、`setCaptainRespawnRemaining`（仅用于 E2E 加速 120 s 重生倒计时；真实配置由单测锁定 120 s）。
 
 ### KI-15 — 性能资产管线中 GLB 适配器为未接线状态，`RiggedCharacterSystem.play()` 同名 once 动作不重播
 
@@ -141,7 +147,7 @@
 ### KI-09 — 单包体积与首屏加载（Phase 03-D 部分缓解）
 
 - 严重度：低（当前本地可用）
-- 现象：JS 已拆为 `three-vendor`（594.90 kB / Vite gzip 146.43 kB）与应用（263.25 kB / gzip 91.28 kB）两块，玩法更新不再重新下载引擎；合计 gzip（235.35 kB per perf JSON）较 03-C 单包（230.36 kB）略增约 1.5 kB。`sceneLoadMs` 03-D 有头实测 3.7–4.1 s（03-C 为 2144.5 ms，但采样脚本阶段/环境不同，不作直接对比），主因是着色器编译与 EffectComposer 首帧；未做加载分段与延后初始化。
+- 现象：04-B 产物 `three-vendor` 594.90 kB / gzip 144.84 kB、应用 309.41 kB / gzip 105.14 kB、CSS 35.45 kB / gzip 8.46 kB（JS 合计 904.32 kB / gzip 249.98 kB）；`sceneLoadMs` 有头实测 04-A 2296.8 ms → 04-B 2445.8 ms，`wallTimeToPlayingMs` 04-A 5076 ms → 04-B 6403 ms（单次采样、未做 A/B 归因）；主因仍是着色器编译、EffectComposer 首帧与 320×320 舆图烘焙；未做加载分段与延后初始化。
 - 处理：Phase 04 候选做首屏分段计时与进度条、延后非首帧可见系统初始化、画质档位；改动会涉及标题画面呈现，需先评估回归范围。
 
 ### KI-21 — 背包图标内联 SVG 渐变 ID 固定

@@ -87,6 +87,8 @@ export interface ItemDefinition {
   baseModifiers?: AttributeModifier[];
   /** Deterministic affix IDs from AFFIX_DEFINITIONS. */
   affixIds?: AffixId[];
+  /** Global unique equipment: at most one copy across backpack + equipment slots. */
+  unique?: boolean;
   /** Human-readable summary of total stats; verified against modifiers in unit tests. */
   statsLabel?: string;
 }
@@ -106,6 +108,119 @@ export interface RecipeDefinition {
   craftTimeMs: number;
   /** Recipe unlock condition. All recipes are available at the waystation workbench. */
   requiresStation: 'workbench';
+  /** Optional proficiency requirement; omitted means unlocked from the start. */
+  unlock?: { track: 'life'; level: number };
+}
+
+export const MAX_EQUIPMENT_UPGRADE_LEVEL = 3;
+
+export interface EquipmentUpgradeRule {
+  /** Target level reached by this transaction (1..3). */
+  level: number;
+  ingredients: RecipeIngredient[];
+  durationMs: number;
+}
+
+/** Per-level cumulative attribute bonuses (index = level - 1); never changes affixes. */
+export const EQUIPMENT_UPGRADE_BONUSES: Record<EquipmentSlot, readonly Partial<Record<AttributeKey, number>>[]> = {
+  weapon: [
+    { attack: 1 },
+    { attack: 2 },
+    { attack: 3 },
+  ],
+  charm: [
+    { defense: 1 },
+    { defense: 1, maxHp: 4 },
+    { defense: 3, maxHp: 4, maxStamina: 6 },
+  ],
+};
+
+export const EQUIPMENT_UPGRADE_RULES: readonly EquipmentUpgradeRule[] = [
+  {
+    level: 1,
+    ingredients: [
+      { itemId: 'star-ore', count: 1 },
+      { itemId: 'sunken-sand', count: 1 },
+    ],
+    durationMs: 620,
+  },
+  {
+    level: 2,
+    ingredients: [
+      { itemId: 'star-ore', count: 2 },
+      { itemId: 'sunken-sand', count: 2 },
+    ],
+    durationMs: 820,
+  },
+  {
+    level: 3,
+    ingredients: [
+      { itemId: 'star-ore', count: 3 },
+      { itemId: 'sunken-sand', count: 3 },
+      { itemId: 'lamp-oil', count: 1 },
+    ],
+    durationMs: 1100,
+  },
+];
+
+export type EquipmentUpgradeMap = Readonly<Record<string, number>>;
+
+/** Stable equipment-type key for upgrade records; independent of any per-copy instance ID. */
+export function getEquipmentTypeId(itemId: string): string | null {
+  const def = ITEM_INDEX.get(itemId);
+  if (!def || !def.equippable || !def.equipSlot) return null;
+  return `type:${def.id}`;
+}
+
+export function clampEquipmentUpgradeLevel(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return 0;
+  return Math.max(0, Math.min(MAX_EQUIPMENT_UPGRADE_LEVEL, Math.floor(value)));
+}
+
+export function getEquipmentUpgradeLevel(upgrades: EquipmentUpgradeMap | undefined, itemId: string): number {
+  const typeId = getEquipmentTypeId(itemId);
+  if (!typeId || !upgrades) return 0;
+  return clampEquipmentUpgradeLevel(upgrades[typeId]);
+}
+
+export function getEquipmentUpgradeRule(currentLevel: number): EquipmentUpgradeRule | null {
+  if (currentLevel < 0 || currentLevel >= MAX_EQUIPMENT_UPGRADE_LEVEL) return null;
+  return EQUIPMENT_UPGRADE_RULES.find((rule) => rule.level === Math.floor(currentLevel) + 1) ?? null;
+}
+
+export function getEquipmentUpgradeModifiers(itemId: string, level: number): AttributeModifier[] {
+  const def = ITEM_INDEX.get(itemId);
+  const safeLevel = clampEquipmentUpgradeLevel(level);
+  if (!def || !def.equipSlot || safeLevel <= 0) return [];
+  const bonuses = EQUIPMENT_UPGRADE_BONUSES[def.equipSlot][safeLevel - 1];
+  if (!bonuses) return [];
+  return (Object.entries(bonuses) as Array<[AttributeKey, number | undefined]>)
+    .filter((entry): entry is [AttributeKey, number] => entry[1] !== undefined && entry[1] !== 0)
+    .map(([stat, value]) => ({
+      id: `${def.id}-upgrade-${stat}`,
+      stat,
+      mode: 'flat' as const,
+      value,
+    }));
+}
+
+/** Base + affix + upgrade modifiers for one equipment type at `level`. */
+export function getEquipmentTotalModifiers(itemId: string, level: number): AttributeModifier[] {
+  const def = ITEM_INDEX.get(itemId);
+  if (!def || !def.equippable) return [];
+  return [...getItemModifiers(def), ...getEquipmentUpgradeModifiers(itemId, level)];
+}
+
+export function describeEquipmentStats(itemId: string, level: number): string {
+  const modifiers = getEquipmentTotalModifiers(itemId, level);
+  const text = describeModifiers(modifiers);
+  return text ? `装备：${text}` : '无属性变化';
+}
+
+export function isRecipeUnlocked(recipe: RecipeDefinition, lifeLevel: number): boolean {
+  if (!recipe.unlock) return true;
+  const safeLevel = Math.max(1, Math.floor(Number.isFinite(lifeLevel) ? lifeLevel : 1));
+  return safeLevel >= recipe.unlock.level;
 }
 
 export const ITEM_DEFINITIONS: readonly ItemDefinition[] = [
@@ -224,6 +339,26 @@ export const ITEM_DEFINITIONS: readonly ItemDefinition[] = [
     statsLabel: '装备：防御 +3 · 生命上限 +14 · 体力上限 +6',
   },
   {
+    id: 'ferry-charm',
+    name: '渡灯坠',
+    description: '古渡口守灯人的铜坠，灯芯早熄，铜面仍温。',
+    icon: 'charm',
+    category: 'equipment',
+    stackLimit: 1,
+    usable: false,
+    equippable: true,
+    craftable: true,
+    baseQuantity: 1,
+    equipSlot: 'charm',
+    unique: true,
+    baseModifiers: [
+      { id: 'ferry-charm-defense', stat: 'defense', mode: 'flat', value: 1 },
+      { id: 'ferry-charm-stamina', stat: 'maxStamina', mode: 'flat', value: 8 },
+    ],
+    affixIds: ['steadfast', 'swift'],
+    statsLabel: '装备：防御 +1 · 体力上限 +14 · 移动速度 +0.08',
+  },
+  {
     id: 'starlight-blade',
     name: '星辉短剑',
     description: '工坊里打出的第一把趁手短剑，星铁刃口在暮色中泛着淡青微光。攻击 +5。',
@@ -306,6 +441,20 @@ export const RECIPE_DEFINITIONS: readonly RecipeDefinition[] = [
     output: { itemId: 'frost-charm', count: 1 },
     craftTimeMs: 640,
     requiresStation: 'workbench',
+  },
+  {
+    id: 'recipe-ferry-charm',
+    name: '渡灯坠',
+    description: '以沉星砂温养旧铜、灯油续过残芯，再嵌一圈星铁。生活熟练度 Lv.10 解锁。',
+    ingredients: [
+      { itemId: 'sunken-sand', count: 3 },
+      { itemId: 'lamp-oil', count: 1 },
+      { itemId: 'star-ore', count: 2 },
+    ],
+    output: { itemId: 'ferry-charm', count: 1 },
+    craftTimeMs: 780,
+    requiresStation: 'workbench',
+    unlock: { track: 'life', level: 10 },
   },
   {
     id: 'recipe-starlight-blade',
@@ -394,6 +543,7 @@ export function isEquippableItem(itemId: string, slot: EquipmentSlot): boolean {
  */
 export function getEquipmentModifiers(
   equipment: Readonly<Partial<Record<EquipmentSlot, string | null>>>,
+  upgrades?: EquipmentUpgradeMap,
 ): AttributeModifier[] {
   const result: AttributeModifier[] = [];
   for (const slot of EQUIPMENT_SLOTS) {
@@ -402,6 +552,9 @@ export function getEquipmentModifiers(
     const def = ITEM_INDEX.get(itemId);
     if (def?.equippable && def.equipSlot === slot) {
       result.push(...getItemModifiers(def));
+      if (upgrades) {
+        result.push(...getEquipmentUpgradeModifiers(def.id, getEquipmentUpgradeLevel(upgrades, def.id)));
+      }
     }
   }
   return result;

@@ -1,0 +1,1412 @@
+{
+  "phase": "04-B",
+  "suite": "browser-phase04b-e2e",
+  "startedAt": "2026-12-29T13:02:22.851Z",
+  "finishedAt": "2026-12-29T13:03:30.398Z",
+  "environment": {
+    "browserVersion": "159.0.4402.78",
+    "executablePath": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+    "viewport": {
+      "width": 1600,
+      "height": 900
+    },
+    "deviceScaleFactor": 1,
+    "headless": true,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+  },
+  "summary": {
+    "total": 39,
+    "passed": 39,
+    "failed": 0,
+    "consoleErrors": 0
+  },
+  "checks": [
+    {
+      "name": "fresh session spawns 3 legacy + 6 wetland enemies with exact groups/kinds",
+      "passed": true,
+      "detail": [
+        {
+          "id": "marauder-1",
+          "kind": "marauder",
+          "group": "old-camp",
+          "x": -14.4,
+          "z": 16.4,
+          "hp": 48
+        },
+        {
+          "id": "marauder-2",
+          "kind": "marauder",
+          "group": "old-camp",
+          "x": -18.3,
+          "z": 12.3,
+          "hp": 48
+        },
+        {
+          "id": "sentinel-1",
+          "kind": "sentinel",
+          "group": "old-camp",
+          "x": -13.5,
+          "z": 12,
+          "hp": 40
+        },
+        {
+          "id": "mire-1",
+          "kind": "mire-marauder",
+          "group": "wetland-wild",
+          "x": 17,
+          "z": 90,
+          "hp": 54
+        },
+        {
+          "id": "mire-2",
+          "kind": "mire-marauder",
+          "group": "wetland-camp",
+          "x": -12.89,
+          "z": 102.56,
+          "hp": 54
+        },
+        {
+          "id": "mire-3",
+          "kind": "mire-marauder",
+          "group": "wetland-camp",
+          "x": -8.2,
+          "z": 104.6,
+          "hp": 54
+        },
+        {
+          "id": "sentinel-2",
+          "kind": "sentinel",
+          "group": "wetland-camp",
+          "x": -6,
+          "z": 101.2,
+          "hp": 40
+        },
+        {
+          "id": "captain-1",
+          "kind": "sentinel-captain",
+          "group": "captain",
+          "x": 34.14,
+          "z": 106.89,
+          "hp": 150
+        },
+        {
+          "id": "mire-4",
+          "kind": "mire-marauder",
+          "group": "tower-front",
+          "x": 30,
+          "z": 104,
+          "hp": 54
+        }
+      ]
+    },
+    {
+      "name": "fresh session has both wetland chests closed and empty upgrade ledger",
+      "passed": true,
+      "detail": {
+        "chests": [
+          {
+            "id": "chest:wetland-camp",
+            "key": "wetland-camp",
+            "name": "沉星营地旧箱",
+            "opened": false,
+            "x": -11.4,
+            "z": 102
+          },
+          {
+            "id": "chest:captain-cache",
+            "key": "captain-cache",
+            "name": "落星台灯匣",
+            "opened": false,
+            "x": 35.6,
+            "z": 104.4
+          }
+        ],
+        "upgrades": {}
+      }
+    },
+    {
+      "name": "workbench shows 强化 tab and owned gale-blade card",
+      "passed": true
+    },
+    {
+      "name": "enhancing gale-blade +1 consumes ore×1 + sand×1 and raises attack by 1",
+      "passed": true,
+      "detail": {
+        "upgrades": {
+          "type:gale-blade": 1
+        },
+        "attackBefore": 25,
+        "attackAfter": 26,
+        "ore": 5,
+        "sand": 5
+      }
+    },
+    {
+      "name": "wetland camp chest prompt is locked before camp clear",
+      "passed": true,
+      "detail": {
+        "kind": "chest",
+        "id": "chest:wetland-camp",
+        "text": "查看 · 沉星营地旧箱（未解锁）",
+        "distance": 1.5499999999999972
+      }
+    },
+    {
+      "name": "locked camp chest cannot be opened",
+      "passed": true
+    },
+    {
+      "name": "wild mire-1 defeated by real attacks",
+      "passed": true,
+      "detail": {
+        "hits": 2
+      }
+    },
+    {
+      "name": "first mire defeat grants one-time 25 XP outside daily cap and first daily sand",
+      "passed": true,
+      "detail": {
+        "combatXp": 25,
+        "daily": {
+          "day": 1,
+          "exploration": 0,
+          "combat": 0,
+          "life": 0
+        },
+        "claimed": [
+          "enemy:mire-marauder:first"
+        ],
+        "wetlandDaily": {
+          "day": 1,
+          "mireKills": 1,
+          "captainDay": 0
+        },
+        "sunkenSand": 6
+      }
+    },
+    {
+      "name": "mire-2 defeated by real attacks",
+      "passed": true,
+      "detail": {
+        "hits": 3
+      }
+    },
+    {
+      "name": "mire-3 defeated by real attacks",
+      "passed": true,
+      "detail": {
+        "hits": 2
+      }
+    },
+    {
+      "name": "sentinel-2 defeated by real attacks",
+      "passed": true,
+      "detail": {
+        "hits": 2
+      }
+    },
+    {
+      "name": "clearing the 3-enemy wetland camp sets camp flag and pays one-time +60 combat XP",
+      "passed": true,
+      "detail": {
+        "campCleared": true,
+        "daily": {
+          "day": 1,
+          "exploration": 0,
+          "combat": 16,
+          "life": 0
+        },
+        "combatXp": 126,
+        "claimed": [
+          "enemy:mire-marauder:first",
+          "enemy:sentinel-2",
+          "camp:wetland:cleared"
+        ],
+        "wetlandDaily": {
+          "day": 1,
+          "mireKills": 2,
+          "captainDay": 0
+        },
+        "sunkenSand": 7,
+        "captainAlive": true,
+        "mire4Alive": true
+      }
+    },
+    {
+      "name": "wetland daily drops cap mire sand at 2/day and keep repeat combat XP in the 48 bucket",
+      "passed": true,
+      "detail": {
+        "day": 1,
+        "mireKills": 2,
+        "captainDay": 0
+      }
+    },
+    {
+      "name": "cleared camp unlocks 沉星营地旧箱 prompt",
+      "passed": true,
+      "detail": {
+        "kind": "chest",
+        "id": "chest:wetland-camp",
+        "text": "开启 · 沉星营地旧箱",
+        "distance": 1.5499999999999972
+      }
+    },
+    {
+      "name": "camp chest grants star-ore×2, frostwood×2, sunken-sand×1, healing-potion×1 once",
+      "passed": true,
+      "detail": {
+        "openedChests": [
+          "wetland-camp"
+        ],
+        "starOreDelta": 2,
+        "frostwoodDelta": 2,
+        "sandDelta": 1,
+        "potionDelta": 1,
+        "feedback": null,
+        "chests": [
+          {
+            "id": "chest:wetland-camp",
+            "key": "wetland-camp",
+            "name": "沉星营地旧箱",
+            "opened": true,
+            "x": -11.4,
+            "z": 102
+          },
+          {
+            "id": "chest:captain-cache",
+            "key": "captain-cache",
+            "name": "落星台灯匣",
+            "opened": false,
+            "x": 35.6,
+            "z": 104.4
+          }
+        ]
+      }
+    },
+    {
+      "name": "camp chest cannot be reopened",
+      "passed": true
+    },
+    {
+      "name": "sentinel captain defeated by real attacks",
+      "passed": true,
+      "detail": {
+        "hits": 8
+      }
+    },
+    {
+      "name": "first captain defeat sets flag, pays one-time 60 XP and daily sand without aggroing mire-4",
+      "passed": true,
+      "detail": {
+        "captainDefeated": true,
+        "captain": {
+          "id": "captain-1",
+          "kind": "sentinel-captain",
+          "name": "哨兵队长",
+          "hp": 0,
+          "maxHp": 150,
+          "state": "dead",
+          "x": 34.18,
+          "y": 2.69,
+          "z": 106.71,
+          "yaw": 3.138,
+          "aggro": true,
+          "alive": false,
+          "homeX": 34.13769597008879,
+          "homeZ": 106.8894041937282,
+          "group": "captain",
+          "respawnRemaining": 119.64
+        },
+        "mire4Alive": true,
+        "combatXp": 186,
+        "daily": {
+          "day": 1,
+          "exploration": 0,
+          "combat": 16,
+          "life": 0
+        },
+        "wetlandDaily": {
+          "day": 1,
+          "mireKills": 2,
+          "captainDay": 1
+        },
+        "claimed": [
+          "enemy:sentinel-2",
+          "camp:wetland:cleared",
+          "enemy:sentinel-captain:first"
+        ]
+      }
+    },
+    {
+      "name": "captain respawns independently after countdown; camp enemies stay dead",
+      "passed": true,
+      "detail": {
+        "captain": {
+          "id": "captain-1",
+          "kind": "sentinel-captain",
+          "name": "哨兵队长",
+          "hp": 150,
+          "maxHp": 150,
+          "state": "alert",
+          "x": 34.14,
+          "y": 2.69,
+          "z": 106.89,
+          "yaw": -1.995,
+          "aggro": true,
+          "alive": true,
+          "homeX": 34.13769597008879,
+          "homeZ": 106.8894041937282,
+          "group": "captain",
+          "respawnRemaining": 0
+        },
+        "mire2": {
+          "id": "mire-2",
+          "kind": "mire-marauder",
+          "name": "湿地游荡者",
+          "hp": 0,
+          "maxHp": 54,
+          "state": "dead",
+          "x": -12.86,
+          "y": 1.45,
+          "z": 102.33,
+          "yaw": -3.145,
+          "aggro": true,
+          "alive": false,
+          "homeX": -12.886489126825886,
+          "homeZ": 102.55801767762595,
+          "group": "wetland-camp",
+          "respawnRemaining": 0
+        },
+        "mire3": {
+          "id": "mire-3",
+          "kind": "mire-marauder",
+          "name": "湿地游荡者",
+          "hp": 0,
+          "maxHp": 54,
+          "state": "dead",
+          "x": -11.2,
+          "y": 1.45,
+          "z": 103.41,
+          "yaw": 3.141,
+          "aggro": true,
+          "alive": false,
+          "homeX": -8.2,
+          "homeZ": 104.6,
+          "group": "wetland-camp",
+          "respawnRemaining": 0
+        }
+      }
+    },
+    {
+      "name": "respawned captain can be defeated again",
+      "passed": true,
+      "detail": {
+        "hits": 7
+      }
+    },
+    {
+      "name": "same-day captain repeat pays only bounded repeat XP (≤12 within 48 cap) and no second daily sand",
+      "passed": true,
+      "detail": {
+        "xpDelta": 12,
+        "dailyBefore": 16,
+        "dailyAfter": 28,
+        "sandDelta": 0,
+        "claimedCount": 5
+      }
+    },
+    {
+      "name": "captain cache prompt unlocks after captain first defeat",
+      "passed": true,
+      "detail": {
+        "kind": "chest",
+        "id": "chest:captain-cache",
+        "text": "开启 · 落星台灯匣",
+        "distance": 1.0489189281030826
+      }
+    },
+    {
+      "name": "captain cache grants unique ferry-charm×1, sunken-sand×2, lamp-oil×1 once",
+      "passed": true,
+      "detail": {
+        "openedChests": [
+          "wetland-camp",
+          "captain-cache"
+        ],
+        "ferryCount": 1,
+        "sandDelta": 2,
+        "oilDelta": 1,
+        "chests": [
+          {
+            "id": "chest:wetland-camp",
+            "key": "wetland-camp",
+            "name": "沉星营地旧箱",
+            "opened": true,
+            "x": -11.4,
+            "z": 102
+          },
+          {
+            "id": "chest:captain-cache",
+            "key": "captain-cache",
+            "name": "落星台灯匣",
+            "opened": true,
+            "x": 35.6,
+            "z": 104.4
+          }
+        ]
+      }
+    },
+    {
+      "name": "ferry-charm appears in enhancement list",
+      "passed": true
+    },
+    {
+      "name": "ferry-charm reaches +3 consuming exactly ore 1+2+3, sand 1+2+3, oil 1",
+      "passed": true,
+      "detail": {
+        "upgrades": {
+          "type:gale-blade": 1,
+          "type:ferry-charm": 3
+        },
+        "oreDelta": 6,
+        "sandDelta": 6,
+        "oilDelta": 1
+      }
+    },
+    {
+      "name": "equipped +3 ferry-charm applies exact +4 defense/+4 maxHp/+20 stamina/+0.08 move via derivation chain",
+      "passed": true,
+      "detail": {
+        "defenseBefore": 6,
+        "defenseAfter": 10,
+        "hpBefore": 124,
+        "hpAfter": 128,
+        "staminaBefore": 100,
+        "staminaAfter": 120,
+        "moveBefore": 4.38,
+        "moveAfter": 4.46,
+        "upgrades": {
+          "type:gale-blade": 1,
+          "type:ferry-charm": 3
+        }
+      }
+    },
+    {
+      "name": "ferry-charm can be lost while enhancement ledger retains +3 under stable type key",
+      "passed": true,
+      "detail": {
+        "dropped": true,
+        "upgrades": {
+          "type:gale-blade": 1,
+          "type:ferry-charm": 3
+        },
+        "attributes": {
+          "maxHp": 124,
+          "maxStamina": 100,
+          "attack": 28,
+          "defense": 6,
+          "critChance": 0.14,
+          "critMultiplier": 1.65,
+          "moveSpeed": 4.38,
+          "attackSpeed": 1
+        }
+      }
+    },
+    {
+      "name": "Life Lv.9 keeps ferry-charm recipe locked with Lv.10 requirement text",
+      "passed": true,
+      "detail": {
+        "text": "渡灯坠 制作耗时 0.78 秒 · 产出 ×1 以沉星砂温养旧铜、灯油续过残芯，再嵌一圈星铁。生活熟练度 Lv.10 解锁。 沉星砂 17 / 3 灯油 7 / 1 星铁矿石 12 / 2 生活熟练度 Lv.10 解锁（当前 Lv.9） 制作 · 渡灯坠",
+        "sand": 17
+      }
+    },
+    {
+      "name": "Life Lv.10 unlocks ferry-charm recipe craft button when ferry is lost",
+      "passed": true,
+      "detail": {
+        "life": {
+          "xp": 1170,
+          "level": 10
+        },
+        "text": "渡灯坠 制作耗时 0.78 秒 · 产出 ×1 以沉星砂温养旧铜、灯油续过残芯，再嵌一圈星铁。生活熟练度 Lv.10 解锁。 沉星砂 17 / 3 灯油 7 / 1 星铁矿石 12 / 2 制作 · 渡灯坠"
+      }
+    },
+    {
+      "name": "lost ferry-charm remakes exactly once with valid materials and keeps +3 upgrade level",
+      "passed": true,
+      "detail": {
+        "ferryCount": 1,
+        "upgrades": {
+          "type:gale-blade": 1,
+          "type:ferry-charm": 3
+        },
+        "craftsDelta": 1,
+        "sandDelta": 3,
+        "requirementText": "渡灯坠 制作耗时 0.78 秒 · 产出 ×1 以沉星砂温养旧铜、灯油续过残芯，再嵌一圈星铁。生活熟练度 Lv.10 解锁。 沉星砂 14 / 3 灯油 6 / 1 星铁矿石 10 / 2 「渡灯坠」全局唯一，已持有时无法再次制作 制作 · 渡灯坠"
+      }
+    },
+    {
+      "name": "remade ferry-charm equipped inherits +3 stats (+4 defense / +4 maxHp / +20 stamina)",
+      "passed": true,
+      "detail": {
+        "defenseDelta": 4,
+        "hpDelta": 4,
+        "staminaDelta": 20,
+        "upgrades": {
+          "type:gale-blade": 1,
+          "type:ferry-charm": 3
+        },
+        "equipment": {
+          "weapon": "gale-blade",
+          "charm": "ferry-charm"
+        }
+      }
+    },
+    {
+      "name": "manual save writes v6 save containing equipmentUpgrades and opened wetland chests",
+      "passed": true,
+      "detail": {
+        "schemaVersion": 6,
+        "upgrades": {
+          "type:gale-blade": 1,
+          "type:ferry-charm": 3
+        },
+        "opened": [
+          "wetland-camp",
+          "captain-cache"
+        ]
+      }
+    },
+    {
+      "name": "reload restores upgrades, ferry-charm equipment/+3 stats, wetland flags/chests and first-kill ledger",
+      "passed": true,
+      "detail": {
+        "upgrades": {
+          "type:gale-blade": 1,
+          "type:ferry-charm": 3
+        },
+        "wetland": {
+          "visited": true,
+          "loreRead": [],
+          "campCleared": true,
+          "captainDefeated": true,
+          "openedChests": [
+            "wetland-camp",
+            "captain-cache"
+          ],
+          "dailyDrops": {
+            "day": 1,
+            "mireKills": 2,
+            "captainDay": 1
+          }
+        },
+        "proficiency": {
+          "exploration": {
+            "xp": 25,
+            "level": 1
+          },
+          "combat": {
+            "xp": 198,
+            "level": 3
+          },
+          "life": {
+            "xp": 1170,
+            "level": 10
+          },
+          "claimedEvents": [
+            "landmark:square",
+            "enemy:mire-marauder:first",
+            "enemy:sentinel-2",
+            "camp:wetland:cleared",
+            "enemy:sentinel-captain:first"
+          ],
+          "daily": {
+            "day": 1,
+            "exploration": 0,
+            "combat": 28,
+            "life": 0
+          }
+        },
+        "attributes": {
+          "maxHp": 156,
+          "maxStamina": 120,
+          "attack": 28,
+          "defense": 13,
+          "critChance": 0.14,
+          "critMultiplier": 1.65,
+          "moveSpeed": 4.46,
+          "attackSpeed": 1
+        },
+        "equipment": {
+          "weapon": "gale-blade",
+          "charm": "ferry-charm"
+        },
+        "chests": [
+          {
+            "id": "chest:wetland-camp",
+            "key": "wetland-camp",
+            "name": "沉星营地旧箱",
+            "opened": true,
+            "x": -11.4,
+            "z": 102
+          },
+          {
+            "id": "chest:captain-cache",
+            "key": "captain-cache",
+            "name": "落星台灯匣",
+            "opened": true,
+            "x": 35.6,
+            "z": 104.4
+          }
+        ],
+        "claimedHasFirsts": {
+          "mire": true,
+          "captain": true,
+          "camp": true
+        }
+      }
+    },
+    {
+      "name": "reload keeps proficiency daily bucket, claimed first kill events and no duplicate reward",
+      "passed": true,
+      "detail": {
+        "combat": {
+          "xp": 198,
+          "level": 3
+        },
+        "daily": {
+          "day": 1,
+          "exploration": 0,
+          "combat": 28,
+          "life": 0
+        },
+        "drops": {
+          "day": 1,
+          "mireKills": 2,
+          "captainDay": 1
+        }
+      }
+    },
+    {
+      "name": "captain can be fought on the next world day",
+      "passed": true,
+      "detail": {
+        "hits": 7
+      }
+    },
+    {
+      "name": "cross-day resets daily cap and captain sand counter; first-kill XP not paid again",
+      "passed": true,
+      "detail": {
+        "dayBefore": 1,
+        "dayAfter": 2,
+        "gainedXp": 12,
+        "dailyAfter": {
+          "day": 2,
+          "exploration": 0,
+          "combat": 12,
+          "life": 0
+        },
+        "sandDelta": 1,
+        "wetlandDaily": {
+          "day": 2,
+          "mireKills": 0,
+          "captainDay": 2
+        },
+        "claimedCaptainFirstOnce": 1
+      }
+    },
+    {
+      "name": "04-A v6 save without equipmentUpgrades migrates with {} ledger and keeps gate/beacons/equipment",
+      "passed": true,
+      "detail": {
+        "upgrades": {},
+        "progress": {
+          "activatedBeacons": [
+            "grove",
+            "pool",
+            "ridge"
+          ],
+          "gateCompleted": true
+        },
+        "wetland": {
+          "visited": true,
+          "loreRead": [],
+          "campCleared": false,
+          "captainDefeated": false,
+          "openedChests": [],
+          "dailyDrops": {
+            "day": 1,
+            "mireKills": 0,
+            "captainDay": 0
+          }
+        },
+        "attributes": {
+          "maxHp": 162,
+          "maxStamina": 100,
+          "attack": 27,
+          "defense": 12,
+          "critChance": 0.14,
+          "critMultiplier": 1.65,
+          "moveSpeed": 4.38,
+          "attackSpeed": 1
+        },
+        "equipment": {
+          "weapon": "gale-blade",
+          "charm": "ward-charm"
+        },
+        "chests": [
+          {
+            "id": "chest:wetland-camp",
+            "key": "wetland-camp",
+            "name": "沉星营地旧箱",
+            "opened": false,
+            "x": -11.4,
+            "z": 102
+          },
+          {
+            "id": "chest:captain-cache",
+            "key": "captain-cache",
+            "name": "落星台灯匣",
+            "opened": false,
+            "x": 35.6,
+            "z": 104.4
+          }
+        ]
+      }
+    },
+    {
+      "name": "legacy v5 completed-gate save still migrates to v6 with empty upgrade ledger and intact gate/proficiency",
+      "passed": true,
+      "detail": {
+        "saveVersion": 6,
+        "progress": {
+          "activatedBeacons": [
+            "grove",
+            "pool",
+            "ridge"
+          ],
+          "gateCompleted": true
+        },
+        "upgrades": {},
+        "wetland": {
+          "visited": false,
+          "loreRead": [],
+          "campCleared": false,
+          "captainDefeated": false,
+          "openedChests": [],
+          "dailyDrops": {
+            "day": 0,
+            "mireKills": 0,
+            "captainDay": 0
+          }
+        },
+        "equipment": {
+          "weapon": "gale-blade",
+          "charm": "ward-charm"
+        },
+        "attributes": {
+          "maxHp": 138,
+          "maxStamina": 114,
+          "attack": 29,
+          "defense": 9,
+          "critChance": 0.14,
+          "critMultiplier": 1.65,
+          "moveSpeed": 4.46,
+          "attackSpeed": 1
+        },
+        "schema": 6
+      }
+    },
+    {
+      "name": "browser console had zero errors during Phase 04-B E2E",
+      "passed": true,
+      "detail": []
+    }
+  ],
+  "keySnapshots": {
+    "fresh": {
+      "enemies": [
+        {
+          "id": "marauder-1",
+          "kind": "marauder",
+          "group": "old-camp",
+          "x": -14.4,
+          "z": 16.4,
+          "hp": 48
+        },
+        {
+          "id": "marauder-2",
+          "kind": "marauder",
+          "group": "old-camp",
+          "x": -18.3,
+          "z": 12.3,
+          "hp": 48
+        },
+        {
+          "id": "sentinel-1",
+          "kind": "sentinel",
+          "group": "old-camp",
+          "x": -13.5,
+          "z": 12,
+          "hp": 40
+        },
+        {
+          "id": "mire-1",
+          "kind": "mire-marauder",
+          "group": "wetland-wild",
+          "x": 17,
+          "z": 90,
+          "hp": 54
+        },
+        {
+          "id": "mire-2",
+          "kind": "mire-marauder",
+          "group": "wetland-camp",
+          "x": -12.89,
+          "z": 102.56,
+          "hp": 54
+        },
+        {
+          "id": "mire-3",
+          "kind": "mire-marauder",
+          "group": "wetland-camp",
+          "x": -8.2,
+          "z": 104.6,
+          "hp": 54
+        },
+        {
+          "id": "sentinel-2",
+          "kind": "sentinel",
+          "group": "wetland-camp",
+          "x": -6,
+          "z": 101.2,
+          "hp": 40
+        },
+        {
+          "id": "captain-1",
+          "kind": "sentinel-captain",
+          "group": "captain",
+          "x": 34.14,
+          "z": 106.89,
+          "hp": 150
+        },
+        {
+          "id": "mire-4",
+          "kind": "mire-marauder",
+          "group": "tower-front",
+          "x": 30,
+          "z": 104,
+          "hp": 54
+        }
+      ],
+      "wetlandChests": [
+        {
+          "id": "chest:wetland-camp",
+          "key": "wetland-camp",
+          "name": "沉星营地旧箱",
+          "opened": false,
+          "x": -11.4,
+          "z": 102
+        },
+        {
+          "id": "chest:captain-cache",
+          "key": "captain-cache",
+          "name": "落星台灯匣",
+          "opened": false,
+          "x": 35.6,
+          "z": 104.4
+        }
+      ],
+      "equipmentUpgrades": {},
+      "attributes": {
+        "maxHp": 120,
+        "maxStamina": 100,
+        "attack": 18,
+        "defense": 6,
+        "critChance": 0.14,
+        "critMultiplier": 1.65,
+        "moveSpeed": 4.3,
+        "attackSpeed": 1
+      }
+    },
+    "weaponPlus1": {
+      "upgrades": {
+        "type:gale-blade": 1
+      },
+      "attackBefore": 25,
+      "attackAfter": 26,
+      "ore": 5,
+      "sand": 5
+    },
+    "afterMire1": {
+      "combatXp": 25,
+      "daily": {
+        "day": 1,
+        "exploration": 0,
+        "combat": 0,
+        "life": 0
+      },
+      "claimed": [
+        "enemy:mire-marauder:first"
+      ],
+      "wetlandDaily": {
+        "day": 1,
+        "mireKills": 1,
+        "captainDay": 0
+      },
+      "sunkenSand": 6
+    },
+    "campCleared": {
+      "campCleared": true,
+      "daily": {
+        "day": 1,
+        "exploration": 0,
+        "combat": 16,
+        "life": 0
+      },
+      "combatXp": 126,
+      "claimed": [
+        "enemy:mire-marauder:first",
+        "enemy:sentinel-2",
+        "camp:wetland:cleared"
+      ],
+      "wetlandDaily": {
+        "day": 1,
+        "mireKills": 2,
+        "captainDay": 0
+      },
+      "sunkenSand": 7,
+      "captainAlive": true,
+      "mire4Alive": true
+    },
+    "campChest": {
+      "openedChests": [
+        "wetland-camp"
+      ],
+      "starOreDelta": 2,
+      "frostwoodDelta": 2,
+      "sandDelta": 1,
+      "potionDelta": 1,
+      "feedback": null,
+      "chests": [
+        {
+          "id": "chest:wetland-camp",
+          "key": "wetland-camp",
+          "name": "沉星营地旧箱",
+          "opened": true,
+          "x": -11.4,
+          "z": 102
+        },
+        {
+          "id": "chest:captain-cache",
+          "key": "captain-cache",
+          "name": "落星台灯匣",
+          "opened": false,
+          "x": 35.6,
+          "z": 104.4
+        }
+      ]
+    },
+    "captainDead": {
+      "captainDefeated": true,
+      "captain": {
+        "id": "captain-1",
+        "kind": "sentinel-captain",
+        "name": "哨兵队长",
+        "hp": 0,
+        "maxHp": 150,
+        "state": "dead",
+        "x": 34.18,
+        "y": 2.69,
+        "z": 106.71,
+        "yaw": 3.138,
+        "aggro": true,
+        "alive": false,
+        "homeX": 34.13769597008879,
+        "homeZ": 106.8894041937282,
+        "group": "captain",
+        "respawnRemaining": 119.64
+      },
+      "mire4Alive": true,
+      "combatXp": 186,
+      "daily": {
+        "day": 1,
+        "exploration": 0,
+        "combat": 16,
+        "life": 0
+      },
+      "wetlandDaily": {
+        "day": 1,
+        "mireKills": 2,
+        "captainDay": 1
+      },
+      "claimed": [
+        "enemy:sentinel-2",
+        "camp:wetland:cleared",
+        "enemy:sentinel-captain:first"
+      ]
+    },
+    "captainRepeat": {
+      "xpDelta": 12,
+      "dailyBefore": 16,
+      "dailyAfter": 28,
+      "sandDelta": 0,
+      "claimedCount": 5
+    },
+    "captainCache": {
+      "openedChests": [
+        "wetland-camp",
+        "captain-cache"
+      ],
+      "ferryCount": 1,
+      "sandDelta": 2,
+      "oilDelta": 1,
+      "chests": [
+        {
+          "id": "chest:wetland-camp",
+          "key": "wetland-camp",
+          "name": "沉星营地旧箱",
+          "opened": true,
+          "x": -11.4,
+          "z": 102
+        },
+        {
+          "id": "chest:captain-cache",
+          "key": "captain-cache",
+          "name": "落星台灯匣",
+          "opened": true,
+          "x": 35.6,
+          "z": 104.4
+        }
+      ]
+    },
+    "charmPlus3": {
+      "upgrades": {
+        "type:gale-blade": 1,
+        "type:ferry-charm": 3
+      },
+      "oreDelta": 6,
+      "sandDelta": 6,
+      "oilDelta": 1
+    },
+    "charmEquipped": {
+      "defenseBefore": 6,
+      "defenseAfter": 10,
+      "hpBefore": 124,
+      "hpAfter": 128,
+      "staminaBefore": 100,
+      "staminaAfter": 120,
+      "moveBefore": 4.38,
+      "moveAfter": 4.46,
+      "upgrades": {
+        "type:gale-blade": 1,
+        "type:ferry-charm": 3
+      }
+    },
+    "remadeFerry": {
+      "ferryCount": 1,
+      "upgrades": {
+        "type:gale-blade": 1,
+        "type:ferry-charm": 3
+      },
+      "craftsDelta": 1,
+      "sandDelta": 3,
+      "requirementText": "渡灯坠 制作耗时 0.78 秒 · 产出 ×1 以沉星砂温养旧铜、灯油续过残芯，再嵌一圈星铁。生活熟练度 Lv.10 解锁。 沉星砂 14 / 3 灯油 6 / 1 星铁矿石 10 / 2 「渡灯坠」全局唯一，已持有时无法再次制作 制作 · 渡灯坠"
+    },
+    "remadeEquipped": {
+      "defenseDelta": 4,
+      "hpDelta": 4,
+      "staminaDelta": 20,
+      "upgrades": {
+        "type:gale-blade": 1,
+        "type:ferry-charm": 3
+      },
+      "equipment": {
+        "weapon": "gale-blade",
+        "charm": "ferry-charm"
+      }
+    },
+    "beforeReload": {
+      "save": {
+        "lastSavedAt": "2026-12-29T13:03:16.121Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true,
+        "schemaVersion": 6
+      },
+      "upgrades": {
+        "type:gale-blade": 1,
+        "type:ferry-charm": 3
+      },
+      "wetland": {
+        "visited": true,
+        "loreRead": [],
+        "campCleared": true,
+        "captainDefeated": true,
+        "openedChests": [
+          "wetland-camp",
+          "captain-cache"
+        ],
+        "dailyDrops": {
+          "day": 1,
+          "mireKills": 2,
+          "captainDay": 1
+        }
+      },
+      "proficiency": {
+        "exploration": {
+          "xp": 25,
+          "level": 1
+        },
+        "combat": {
+          "xp": 198,
+          "level": 3
+        },
+        "life": {
+          "xp": 1170,
+          "level": 10
+        },
+        "claimedEvents": [
+          "landmark:square",
+          "enemy:mire-marauder:first",
+          "enemy:sentinel-2",
+          "camp:wetland:cleared",
+          "enemy:sentinel-captain:first"
+        ],
+        "daily": {
+          "day": 1,
+          "exploration": 0,
+          "combat": 28,
+          "life": 0
+        }
+      },
+      "attributes": {
+        "maxHp": 156,
+        "maxStamina": 120,
+        "attack": 28,
+        "defense": 13,
+        "critChance": 0.14,
+        "critMultiplier": 1.65,
+        "moveSpeed": 4.46,
+        "attackSpeed": 1
+      },
+      "equipment": {
+        "weapon": "gale-blade",
+        "charm": "ferry-charm"
+      }
+    },
+    "afterReload": {
+      "upgrades": {
+        "type:gale-blade": 1,
+        "type:ferry-charm": 3
+      },
+      "wetland": {
+        "visited": true,
+        "loreRead": [],
+        "campCleared": true,
+        "captainDefeated": true,
+        "openedChests": [
+          "wetland-camp",
+          "captain-cache"
+        ],
+        "dailyDrops": {
+          "day": 1,
+          "mireKills": 2,
+          "captainDay": 1
+        }
+      },
+      "proficiency": {
+        "exploration": {
+          "xp": 25,
+          "level": 1
+        },
+        "combat": {
+          "xp": 198,
+          "level": 3
+        },
+        "life": {
+          "xp": 1170,
+          "level": 10
+        },
+        "claimedEvents": [
+          "landmark:square",
+          "enemy:mire-marauder:first",
+          "enemy:sentinel-2",
+          "camp:wetland:cleared",
+          "enemy:sentinel-captain:first"
+        ],
+        "daily": {
+          "day": 1,
+          "exploration": 0,
+          "combat": 28,
+          "life": 0
+        }
+      },
+      "attributes": {
+        "maxHp": 156,
+        "maxStamina": 120,
+        "attack": 28,
+        "defense": 13,
+        "critChance": 0.14,
+        "critMultiplier": 1.65,
+        "moveSpeed": 4.46,
+        "attackSpeed": 1
+      },
+      "equipment": {
+        "weapon": "gale-blade",
+        "charm": "ferry-charm"
+      },
+      "chests": [
+        {
+          "id": "chest:wetland-camp",
+          "key": "wetland-camp",
+          "name": "沉星营地旧箱",
+          "opened": true,
+          "x": -11.4,
+          "z": 102
+        },
+        {
+          "id": "chest:captain-cache",
+          "key": "captain-cache",
+          "name": "落星台灯匣",
+          "opened": true,
+          "x": 35.6,
+          "z": 104.4
+        }
+      ],
+      "claimedHasFirsts": {
+        "mire": true,
+        "captain": true,
+        "camp": true
+      }
+    },
+    "crossDay": {
+      "dayBefore": 1,
+      "dayAfter": 2,
+      "gainedXp": 12,
+      "dailyAfter": {
+        "day": 2,
+        "exploration": 0,
+        "combat": 12,
+        "life": 0
+      },
+      "sandDelta": 1,
+      "wetlandDaily": {
+        "day": 2,
+        "mireKills": 0,
+        "captainDay": 2
+      },
+      "claimedCaptainFirstOnce": 1
+    },
+    "oldV6": {
+      "upgrades": {},
+      "progress": {
+        "activatedBeacons": [
+          "grove",
+          "pool",
+          "ridge"
+        ],
+        "gateCompleted": true
+      },
+      "wetland": {
+        "visited": true,
+        "loreRead": [],
+        "campCleared": false,
+        "captainDefeated": false,
+        "openedChests": [],
+        "dailyDrops": {
+          "day": 1,
+          "mireKills": 0,
+          "captainDay": 0
+        }
+      },
+      "attributes": {
+        "maxHp": 162,
+        "maxStamina": 100,
+        "attack": 27,
+        "defense": 12,
+        "critChance": 0.14,
+        "critMultiplier": 1.65,
+        "moveSpeed": 4.38,
+        "attackSpeed": 1
+      },
+      "equipment": {
+        "weapon": "gale-blade",
+        "charm": "ward-charm"
+      },
+      "chests": [
+        {
+          "id": "chest:wetland-camp",
+          "key": "wetland-camp",
+          "name": "沉星营地旧箱",
+          "opened": false,
+          "x": -11.4,
+          "z": 102
+        },
+        {
+          "id": "chest:captain-cache",
+          "key": "captain-cache",
+          "name": "落星台灯匣",
+          "opened": false,
+          "x": 35.6,
+          "z": 104.4
+        }
+      ]
+    },
+    "v5Migrated": {
+      "saveVersion": 6,
+      "progress": {
+        "activatedBeacons": [
+          "grove",
+          "pool",
+          "ridge"
+        ],
+        "gateCompleted": true
+      },
+      "upgrades": {},
+      "wetland": {
+        "visited": false,
+        "loreRead": [],
+        "campCleared": false,
+        "captainDefeated": false,
+        "openedChests": [],
+        "dailyDrops": {
+          "day": 0,
+          "mireKills": 0,
+          "captainDay": 0
+        }
+      },
+      "equipment": {
+        "weapon": "gale-blade",
+        "charm": "ward-charm"
+      },
+      "attributes": {
+        "maxHp": 138,
+        "maxStamina": 114,
+        "attack": 29,
+        "defense": 9,
+        "critChance": 0.14,
+        "critMultiplier": 1.65,
+        "moveSpeed": 4.46,
+        "attackSpeed": 1
+      },
+      "schema": 6
+    }
+  },
+  "shots": [
+    "phase04b-e2e-workbench-enhance-tab.png",
+    "phase04b-e2e-camp-chest-open.png",
+    "phase04b-e2e-captain-defeated.png",
+    "phase04b-e2e-captain-cache-open.png",
+    "phase04b-e2e-ferry-charm-plus3.png",
+    "phase04b-e2e-ferry-charm-equipped.png",
+    "phase04b-e2e-ferry-recipe-locked.png",
+    "phase04b-e2e-ferry-remade-unique-blocked.png",
+    "phase04b-e2e-ferry-remade-equipped.png",
+    "phase04b-e2e-old-v6-migrated.png",
+    "phase04b-e2e-v5-migrated.png"
+  ],
+  "consoleErrors": []
+}

@@ -22,6 +22,7 @@ import { createMinimap } from './minimap';
 import {
   createUI,
   type AppMode,
+  type EnhancementView,
   type HudData,
   type InventorySlotView,
   type InventoryView,
@@ -81,24 +82,31 @@ import { createLifeStations } from './lifeStations';
 import {
   addItem,
   checkCraft,
+  checkEnhanceEquipment,
   cloneInventory,
   consumeFromSlot,
   countItem,
   countUsedSlots,
   craftItem,
   dropFromSlot,
+  enhanceEquipment,
   equipFromSlot,
   unequipSlot,
 } from './inventory';
 import {
   RECIPE_DEFINITIONS,
   describeEquipmentComparison,
+  describeEquipmentStats,
   getEquipmentModifiers,
+  getEquipmentUpgradeLevel,
+  getEquipmentUpgradeRule,
   getItemAffixes,
   getItemDefinition,
   getRecipeDefinition,
+  isRecipeUnlocked,
   STAT_LABELS,
   formatModifierValue,
+  EQUIPMENT_SLOTS,
   type EquipmentSlot,
   type ItemCategory,
   type RecipeDefinition,
@@ -106,6 +114,7 @@ import {
 import {
   DAILY_REPEAT_XP_CAP,
   LANDMARKS,
+  PROFICIENCY_LEVEL_THRESHOLDS,
   PROFICIENCY_TRACK_DEFINITIONS,
   awardProficiency,
   cloneProficiency,
@@ -114,6 +123,7 @@ import {
   getGatherDurationMultiplier,
   getProficiencyModifiers,
   getProficiencyViews,
+  getWadingSpeedMultiplier,
   type ProficiencyState,
   type ProficiencyTrack,
 } from './proficiency';
@@ -132,6 +142,16 @@ import {
   type EnemySystem,
   type PlayerDamageResult,
 } from './enemySystem';
+import { createWetlandChests } from './wetlandChests';
+import {
+  WETLAND_CHESTS,
+  applyWetlandDailyDrop,
+  canOpenWetlandChest,
+  describeWetlandRewards,
+  getWetlandChest,
+  getWetlandEnemyEventIds,
+  openWetlandChest,
+} from './wetlandDrops';
 import {
   GATE_BEACONS,
   activateBeacon,
@@ -175,7 +195,7 @@ import {
 } from './timeOfDay';
 
 interface DebugInteraction {
-  kind: 'beacon' | 'gate' | 'resource' | 'workbench' | 'rest' | 'npc';
+  kind: 'beacon' | 'gate' | 'resource' | 'workbench' | 'rest' | 'npc' | 'chest';
   id: string;
   text: string;
   distance: number;
@@ -200,6 +220,13 @@ interface RestChannelState {
 
 interface CraftingState {
   recipeId: string;
+  elapsed: number;
+  duration: number;
+}
+
+interface EnhancingState {
+  itemId: string;
+  targetLevel: number;
   elapsed: number;
   duration: number;
 }
@@ -334,8 +361,20 @@ interface DebugSnapshot {
     restProgress: number;
     craftingRecipeId: string | null;
     craftingProgress: number;
+    stationTab: 'craft' | 'enhance';
+    enhancingItemId: string | null;
+    enhancingProgress: number;
     feedback: string | null;
   };
+  equipmentUpgrades: Record<string, number>;
+  wetlandChests: Array<{
+    id: string;
+    key: string;
+    name: string;
+    opened: boolean;
+    x: number;
+    z: number;
+  }>;
   world: {
     nodes: ResourceNodeView[];
     stations: Array<{ id: string; kind: string; name: string; x: number; z: number }>;
@@ -348,6 +387,7 @@ interface DebugSnapshot {
     npcs: { talked: Record<string, number> };
     proficiency: ProficiencyState;
     wetland: SaveWetland;
+    equipmentUpgrades: Record<string, number>;
   };
   proficiency: ProficiencyState & {
     views: Array<{
@@ -417,6 +457,9 @@ interface EverworldDebugApi {
   teleportToNode(id: string): DebugSnapshot;
   teleportToStation(id: string): DebugSnapshot;
   teleportToNpc(id: string): DebugSnapshot;
+  teleportToChest(id: string): DebugSnapshot;
+  setProficiencyLevel(track: ProficiencyTrack, level: number): DebugSnapshot;
+  setCaptainRespawnRemaining(seconds: number): DebugSnapshot;
   resetResources(): DebugSnapshot;
   grantItem(itemId: string, count?: number): DebugSnapshot;
   awardProficiency(eventId: string): DebugSnapshot;
@@ -594,7 +637,9 @@ function boot(ui: ReturnType<typeof createUI>): void {
   let stationOpenId: string | null = null;
   let stationFeedback: LifeFeedback | null = null;
   let stationUiTimer = 0;
+  let stationTab: 'craft' | 'enhance' = 'craft';
   let craftingState: CraftingState | null = null;
+  let enhancingState: EnhancingState | null = null;
   let gatherState: GatherChannelState | null = null;
   let restState: RestChannelState | null = null;
   const CATEGORY_LABELS: Record<ItemCategory, string> = {
@@ -657,6 +702,11 @@ function boot(ui: ReturnType<typeof createUI>): void {
     gameStore.getState().combat.playerHp,
   );
 
+  const wetlandChests = createWetlandChests(
+    world.scene,
+    world.colliders,
+    gameStore.getState().wetland.openedChests,
+  );
   const enemySystem: EnemySystem = createEnemySystem(
     world.colliders,
     {
@@ -667,8 +717,8 @@ function boot(ui: ReturnType<typeof createUI>): void {
       onDefeated: (enemy) => {
         handleEnemyDefeated(enemy);
       },
-      onCampCleared: () => {
-        handleCampCleared();
+      onCampCleared: (group) => {
+        handleCampCleared(group);
       },
       onProjectileImpact: (_hit, dodged) => {
         if (dodged) showPlayerStatusText('闪避', 'dodge');
@@ -796,7 +846,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
   function getDerivedAttributes() {
     const state = gameStore.getState();
     return deriveAttributes(PLAYER_BASE_ATTRIBUTES, [
-      ...getEquipmentModifiers(state.inventory.equipment),
+      ...getEquipmentModifiers(state.inventory.equipment, state.equipmentUpgrades),
       ...getProficiencyModifiers(state.proficiency),
     ]);
   }
@@ -854,6 +904,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
           equipped: false,
           equipSlotLabel: '',
           comparisonText: '',
+          upgradeLabel: '',
         };
       }
       const def = getItemDefinition(slot.itemId);
@@ -865,6 +916,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
             .join(' · ')
         : '';
       const comparison = equipSlot ? describeEquipmentComparison(slot.itemId, inventory.equipment[equipSlot]) : null;
+      const upgradeLevel = state.equipmentUpgrades ? getEquipmentUpgradeLevel(state.equipmentUpgrades, slot.itemId) : 0;
       return {
         index,
         itemId: slot.itemId,
@@ -877,11 +929,12 @@ function boot(ui: ReturnType<typeof createUI>): void {
         selected: selectedSlotIndex === index,
         usable: def?.usable === true,
         equippable: def?.equippable === true,
-        statsLabel: def?.statsLabel ?? '',
+        statsLabel: def ? (def.equippable ? describeEquipmentStats(slot.itemId, upgradeLevel) : def.statsLabel ?? '') : '',
         affixesLabel: affixText,
         equipped,
         equipSlotLabel: equipSlot ? (equipSlot === 'weapon' ? '武器栏' : '护符栏') : '',
         comparisonText: comparison && !equipped ? comparison.text : '',
+        upgradeLabel: def?.equippable && upgradeLevel > 0 ? `强化 +${upgradeLevel}` : '',
       };
     });
     const selected = selectedSlotIndex !== null ? slots[selectedSlotIndex] ?? null : null;
@@ -891,15 +944,17 @@ function boot(ui: ReturnType<typeof createUI>): void {
       if (!equippedId) continue;
       const def = getItemDefinition(equippedId);
       if (!def) continue;
+      const upgradeLevel = getEquipmentUpgradeLevel(state.equipmentUpgrades, equippedId);
       equipment[slot] = {
         itemId: equippedId,
         name: def.name,
         description: def.description,
-        statsLabel: def.statsLabel ?? '',
+        statsLabel: describeEquipmentStats(equippedId, upgradeLevel),
         affixesLabel: getItemAffixes(def)
           .map((affix) => `${affix.name}（${STAT_LABELS[affix.stat].name} ${formatModifierValue(affix.stat, affix.value)}）`)
           .join(' · '),
         icon: def.icon,
+        upgradeLabel: upgradeLevel > 0 ? `强化 +${upgradeLevel}` : '',
       };
     }
     return {
@@ -945,16 +1000,115 @@ function boot(ui: ReturnType<typeof createUI>): void {
     if (check.reason === 'inventory-full') {
       return { text: '行囊已满，成品没有空位可放；材料未扣除。', tone: 'warn' };
     }
+    if (check.reason === 'already-owned') {
+      return {
+        text: `「${getItemDefinition(recipe.output.itemId)?.name ?? recipe.output.itemId}」全局唯一，已持有时无法再次制作；材料未扣除。`,
+        tone: 'warn',
+      };
+    }
     return { text: '当前无法制作这件物品。', tone: 'warn' };
+  }
+
+  function buildCraftRequirementText(
+    inventory: ReturnType<typeof cloneInventory>,
+    recipe: RecipeDefinition,
+    unlocked: boolean,
+    check: ReturnType<typeof checkCraft>,
+  ): string {
+    if (!unlocked) {
+      return `生活熟练度 Lv.${recipe.unlock?.level ?? 10} 解锁（当前 Lv.${trackLevel(gameStore.getState().proficiency, 'life')}）`;
+    }
+    if (!check.ok) {
+      if (check.reason === 'missing-materials') {
+        return describeCraftFailure(inventory, recipe).text;
+      }
+      if (check.reason === 'inventory-full') {
+        return '行囊已满，无法放入成品';
+      }
+      if (check.reason === 'already-owned') {
+        return `「${getItemDefinition(recipe.output.itemId)?.name ?? recipe.output.itemId}」全局唯一，已持有时无法再次制作`;
+      }
+      return '需要工作台';
+    }
+    return '';
+  }
+
+  function buildEnhancementViews(): EnhancementView[] {
+    const state = gameStore.getState();
+    const inventory = state.inventory;
+    const upgrades = state.equipmentUpgrades;
+    const ownedIds: string[] = [];
+    for (const slot of EQUIPMENT_SLOTS) {
+      const equippedId = inventory.equipment[slot];
+      if (equippedId && !ownedIds.includes(equippedId)) ownedIds.push(equippedId);
+    }
+    for (const stack of inventory.slots) {
+      if (!stack) continue;
+      const def = getItemDefinition(stack.itemId);
+      if (def?.equippable && !ownedIds.includes(stack.itemId)) ownedIds.push(stack.itemId);
+    }
+    return ownedIds.map((itemId) => {
+      const def = getItemDefinition(itemId);
+      const currentLevel = getEquipmentUpgradeLevel(upgrades, itemId);
+      const rule = getEquipmentUpgradeRule(currentLevel);
+      const check = checkEnhanceEquipment(inventory, upgrades, itemId);
+      const ingredients = (rule?.ingredients ?? []).map((ingredient) => {
+        const ingDef = getItemDefinition(ingredient.itemId);
+        const have = countItem(inventory, ingredient.itemId);
+        return {
+          itemId: ingredient.itemId,
+          name: ingDef?.name ?? ingredient.itemId,
+          icon: ingDef?.icon ?? 'ore',
+          have,
+          need: ingredient.count,
+          ok: have >= ingredient.count,
+        };
+      });
+      const enhancing = enhancingState?.itemId === itemId;
+      let requirementText = '';
+      if (check.reason === 'missing-materials') {
+        const parts = check.missing.map((entry) => {
+          const ingDef = getItemDefinition(entry.itemId);
+          return `${ingDef?.name ?? entry.itemId} 还差 ${entry.need - entry.have}`;
+        });
+        requirementText = `材料不足：${parts.join('、')}。`;
+      } else if (check.reason === 'max-upgrade') {
+        requirementText = '已达强化上限 +3。';
+      } else if (check.reason === 'not-owned') {
+        requirementText = '需要先拥有这件装备。';
+      }
+      return {
+        itemId,
+        name: def?.name ?? itemId,
+        icon: def?.icon ?? 'charm',
+        slotLabel: def?.equipSlot === 'weapon' ? '武器' : '护符',
+        currentLevel,
+        nextLevel: rule?.level ?? currentLevel,
+        maxLevel: rule === null,
+        equipped: EQUIPMENT_SLOTS.some((slot) => inventory.equipment[slot] === itemId),
+        currentStatsLabel: describeEquipmentStats(itemId, currentLevel),
+        nextStatsLabel: describeEquipmentStats(itemId, rule?.level ?? currentLevel),
+        durationMs: rule?.durationMs ?? 0,
+        ingredients,
+        canEnhance: check.ok && !enhancingState,
+        requirementText,
+        enhancing,
+        progress: enhancing && enhancingState
+          ? Math.min(1, enhancingState.elapsed / Math.max(0.01, enhancingState.duration))
+          : 0,
+      };
+    });
   }
 
   function buildStationView(): StationView {
     const state = gameStore.getState();
     const inventory = state.inventory;
     const stationDef = stationOpenId ? getStationDefinition(stationOpenId) : undefined;
+    const lifeLevel = trackLevel(state.proficiency, 'life');
     const recipes: RecipeView[] = RECIPE_DEFINITIONS.map((recipe) => {
       const outputDef = getItemDefinition(recipe.output.itemId);
       const check = checkCraft(inventory, recipe);
+      const unlocked = isRecipeUnlocked(recipe, lifeLevel);
       const ingredients = recipe.ingredients.map((ingredient) => {
         const def = getItemDefinition(ingredient.itemId);
         const have = countItem(inventory, ingredient.itemId);
@@ -968,16 +1122,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
         };
       });
       const crafting = craftingState?.recipeId === recipe.id;
-      let requirementText = '';
-      if (!check.ok) {
-        if (check.reason === 'missing-materials') {
-          requirementText = describeCraftFailure(inventory, recipe).text;
-        } else if (check.reason === 'inventory-full') {
-          requirementText = '行囊已满，无法放入成品';
-        } else {
-          requirementText = '需要工作台';
-        }
-      }
+      const requirementText = buildCraftRequirementText(inventory, recipe, unlocked, check);
       return {
         id: recipe.id,
         name: recipe.name,
@@ -987,12 +1132,13 @@ function boot(ui: ReturnType<typeof createUI>): void {
         outputCount: recipe.output.count,
         craftTimeMs: recipe.craftTimeMs,
         ingredients,
-        canCraft: check.ok,
+        canCraft: unlocked && check.ok,
         requirementText,
         crafting,
         progress: crafting && craftingState ? Math.min(1, craftingState.elapsed / Math.max(0.01, craftingState.duration)) : 0,
       };
     });
+    const isWorkbench = stationDef?.kind === 'workbench';
     return {
       id: stationDef?.id ?? 'workbench',
       kind: stationDef?.kind ?? 'workbench',
@@ -1000,10 +1146,12 @@ function boot(ui: ReturnType<typeof createUI>): void {
       title: stationDef?.name ?? '星岚工坊',
       subtitle: stationDef?.subtitle ?? '',
       description:
-        '星岚驿的老木台上摆着铁砧、玻璃试剂瓶与未卷起的图纸。把采集来的星辉草、沉霜木与星铁矿放上工作台，制作旅途中真正用得上的物品。',
+        '星岚驿的老木台上摆着铁砧、玻璃试剂瓶与未卷起的图纸。把采集来的星辉草、沉霜木与星铁矿放上工作台，制作旅途中真正用得上的物品；「强化」页签可用星铁矿石与沉星砂提升已有装备。',
+      tab: isWorkbench ? stationTab : 'craft',
       recipes,
+      enhancements: isWorkbench ? buildEnhancementViews() : [],
       feedback: stationFeedback ? { ...stationFeedback } : null,
-      busy: craftingState !== null,
+      busy: craftingState !== null || enhancingState !== null,
     };
   }
 
@@ -1037,6 +1185,8 @@ function boot(ui: ReturnType<typeof createUI>): void {
     ui.hideDialogue();
     ui.hideQuestLog();
     craftingState = null;
+    enhancingState = null;
+    stationTab = 'craft';
     stationFeedback = null;
     inventoryFeedback = null;
     selectedSlotIndex = null;
@@ -1082,7 +1232,8 @@ function boot(ui: ReturnType<typeof createUI>): void {
       playerCombat.phase === 'idle' &&
       !gatherState &&
       !restState &&
-      !craftingState
+      !craftingState &&
+      !enhancingState
     );
   }
 
@@ -1141,6 +1292,12 @@ function boot(ui: ReturnType<typeof createUI>): void {
         return '行囊已满，无法完成这次调整。';
       case 'empty-equipment':
         return '当前没有佩戴护符。';
+      case 'already-owned':
+        return '这件装备全局唯一，你已经持有一件，无法重复制作或获得。';
+      case 'max-upgrade':
+        return '这件装备已强化至 +3 上限。';
+      case 'not-owned':
+        return '需要先拥有这件装备才能强化。';
       case 'unknown-item':
         return '未知的物品。';
       default:
@@ -1318,8 +1475,13 @@ function boot(ui: ReturnType<typeof createUI>): void {
       return `发现地标「${LANDMARKS.find((landmark) => landmark.id === id)?.name ?? id}」`;
     }
     if (eventId.startsWith('beacon:')) return '信标重新回应';
+    if (eventId.startsWith('enemy:mire-marauder')) return '首次击败湿地游荡者';
+    if (eventId.startsWith('enemy:sentinel-captain')) return '首次击败哨兵队长';
     if (eventId.startsWith('enemy:')) return '首次击败敌人';
     if (eventId === 'camp:cleared') return '肃清星风营地';
+    if (eventId === 'camp:wetland:cleared') return '肃清沉星渡湿地营地';
+    if (eventId === 'combat:repeat-mire') return '再次击败湿地游荡者';
+    if (eventId === 'combat:repeat-captain') return '再次击败哨兵队长';
     if (eventId === 'gate:completed') return '星门重新贯通';
     if (eventId === 'quest:ember') return '完成委托「驿火重燃」';
     if (eventId === 'quest:highland') return '完成委托「高地驱扰」';
@@ -1375,6 +1537,8 @@ function boot(ui: ReturnType<typeof createUI>): void {
     syncOverlayMirrors();
     stationFeedback = null;
     craftingState = null;
+    enhancingState = null;
+    stationTab = 'craft';
     stationUiTimer = 0;
     input.setEnabled(false);
     input.clearTransient();
@@ -1391,10 +1555,17 @@ function boot(ui: ReturnType<typeof createUI>): void {
       refreshStationUI();
       return;
     }
+    if (enhancingState) {
+      stationFeedback = { text: '强化尚未完成，请稍候片刻。', tone: 'normal' };
+      refreshStationUI();
+      return;
+    }
     overlays.closeTop();
     syncOverlayMirrors();
     stationFeedback = null;
     craftingState = null;
+    enhancingState = null;
+    stationTab = 'craft';
     ui.hideStation();
     resumeAfterLifeOverlay();
   }
@@ -1696,10 +1867,20 @@ function boot(ui: ReturnType<typeof createUI>): void {
   }
 
   function beginCraft(recipeId: string): void {
-    if (stationOpenId !== 'workbench' || craftingState) return;
+    if (stationOpenId !== 'workbench' || craftingState || enhancingState) return;
+    stationTab = 'craft';
     const recipe = getRecipeDefinition(recipeId);
     if (!recipe) return;
     const state = gameStore.getState();
+    if (!isRecipeUnlocked(recipe, trackLevel(state.proficiency, 'life'))) {
+      stationFeedback = {
+        text: `「${recipe.name}」需要生活熟练度 Lv.${recipe.unlock?.level ?? 10} 解锁（当前 Lv.${trackLevel(state.proficiency, 'life')}）。`,
+        tone: 'warn',
+      };
+      audio.playDenied();
+      refreshStationUI();
+      return;
+    }
     const check = checkCraft(state.inventory, recipe);
     if (!check.ok) {
       stationFeedback = describeCraftFailure(state.inventory, recipe);
@@ -1749,28 +1930,100 @@ function boot(ui: ReturnType<typeof createUI>): void {
     void persistGame('制作完成', true);
   }
 
+  function beginEnhance(itemId: string): void {
+    if (stationOpenId !== 'workbench' || craftingState || enhancingState) return;
+    stationTab = 'enhance';
+    const state = gameStore.getState();
+    const check = checkEnhanceEquipment(state.inventory, state.equipmentUpgrades, itemId);
+    const def = getItemDefinition(itemId);
+    if (!check.ok) {
+      let text = '当前无法强化这件装备。';
+      if (check.reason === 'missing-materials') {
+        const parts = check.missing.map((entry) => {
+          const ingDef = getItemDefinition(entry.itemId);
+          return `${ingDef?.name ?? entry.itemId} 还差 ${entry.need - entry.have}`;
+        });
+        text = `材料不足：${parts.join('、')}；材料未扣除。`;
+      } else if (check.reason === 'max-upgrade') {
+        text = `${def?.name ?? '装备'}已强化至 +3 上限。`;
+      } else if (check.reason === 'not-owned') {
+        text = '需要先拥有这件装备才能强化。';
+      }
+      stationFeedback = { text, tone: 'warn' };
+      audio.playDenied();
+      refreshStationUI();
+      return;
+    }
+    const currentLevel = getEquipmentUpgradeLevel(state.equipmentUpgrades, itemId);
+    const rule = getEquipmentUpgradeRule(currentLevel);
+    if (!rule) return;
+    enhancingState = { itemId, targetLevel: rule.level, elapsed: 0, duration: rule.durationMs / 1000 };
+    stationFeedback = { text: `正在强化：${def?.name ?? itemId} → +${rule.level}…`, tone: 'normal' };
+    stationUiTimer = 1;
+    audio.playUiClick();
+    refreshStationUI();
+  }
+
+  function finishEnhance(itemId: string): void {
+    enhancingState = null;
+    const state = gameStore.getState();
+    const def = getItemDefinition(itemId);
+    const result = enhanceEquipment(state.inventory, state.equipmentUpgrades, itemId);
+    if (!result.ok) {
+      let text = '强化未完成，材料未扣除。';
+      if (result.reason === 'missing-materials') text = '材料不足，强化已取消。';
+      else if (result.reason === 'max-upgrade') text = '已达强化上限 +3。';
+      stationFeedback = { text, tone: 'warn' };
+      audio.playDenied();
+      refreshStationUI();
+      return;
+    }
+    commitState('enhance-complete', (current) => ({
+      ...current,
+      inventory: result.inventory,
+      equipmentUpgrades: result.upgrades,
+    }));
+    syncEquipmentStats(true);
+    stationFeedback = {
+      text: `强化完成：${def?.name ?? itemId} +${result.level}，新增属性已即时生效。`,
+      tone: 'good',
+    };
+    audio.playCraft();
+    ui.toast(`强化完成 · ${def?.name ?? itemId} +${result.level}`, describeEquipmentStats(itemId, result.level).replace(/^装备：/, ''), 'good');
+    hudTimer = 1;
+    updateHUDNow();
+    refreshInventoryUI();
+    refreshStationUI();
+    void persistGame('强化完成', true);
+  }
+
   function updateStationOverlay(dt: number): void {
     if (craftingState) craftingState.elapsed += dt;
-    const progress = craftingState ? Math.min(1, craftingState.elapsed / Math.max(0.01, craftingState.duration)) : 0;
+    if (enhancingState) enhancingState.elapsed += dt;
+    const activeElapsed = craftingState?.elapsed ?? enhancingState?.elapsed ?? 0;
+    const activeDuration = craftingState?.duration ?? enhancingState?.duration ?? 1;
+    const progress = craftingState || enhancingState ? Math.min(1, activeElapsed / Math.max(0.01, activeDuration)) : 0;
     character.group.position.copy(player.position);
     character.group.rotation.y = player.facingYaw;
     character.update(
       worldTime,
       dt,
       { speed: 0, verticalVelocity: 0, grounded: true, sprinting: false, moving: false },
-      craftingState ? { kind: 'craft', progress, comboIndex: 0 } : null,
+      craftingState || enhancingState ? { kind: 'craft', progress, comboIndex: 0 } : null,
       { weaponDrawn: false, lanternBoost: getLanternBoost() },
     );
     cameraController.update(dt, player.position, world.colliders);
     audio.update(worldTime, dt, { speed: 0, grounded: true, sprinting: false, wading: false });
-    if (craftingState) {
+    if (craftingState || enhancingState) {
       stationUiTimer += dt;
       if (stationUiTimer >= 0.07) {
         stationUiTimer = 0;
         refreshStationUI();
       }
-      if (craftingState.elapsed >= craftingState.duration) {
+      if (craftingState && craftingState.elapsed >= craftingState.duration) {
         finishCraft(craftingState.recipeId);
+      } else if (enhancingState && enhancingState.elapsed >= enhancingState.duration) {
+        finishEnhance(enhancingState.itemId);
       }
     }
   }
@@ -1782,6 +2035,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
       !gatherState &&
       !restState &&
       !craftingState &&
+      !enhancingState &&
       playerRespawnTimer <= 0 &&
       playerCombat.phase === 'idle'
     );
@@ -1979,29 +2233,84 @@ function boot(ui: ReturnType<typeof createUI>): void {
   }
 
   function handleEnemyDefeated(enemy: EnemySnapshot): void {
-    const alreadyDefeated = gameStore.getState().combat.defeatedEnemies.includes(enemy.id);
-    commitState('enemy-defeated', (state) => {
+    const isMire = enemy.kind === 'mire-marauder';
+    const isCaptain = enemy.kind === 'sentinel-captain';
+    if (!isMire && !isCaptain) {
+      const alreadyDefeated = gameStore.getState().combat.defeatedEnemies.includes(enemy.id);
+      commitState('enemy-defeated', (state) => {
+        const already = state.combat.defeatedEnemies.includes(enemy.id);
+        const defeatedEnemies = already
+          ? state.combat.defeatedEnemies
+          : [...state.combat.defeatedEnemies, enemy.id];
+        return {
+          ...state,
+          combat: {
+            ...state.combat,
+            defeatedEnemies,
+            enemiesDefeated: state.combat.enemiesDefeated + (already ? 0 : 1),
+          },
+        };
+      });
+      // First defeat per enemy ID pays one-time XP; repeat kills (after respawn)
+      // pay the bounded repeatable reward.
+      awardProficiencyEvent(alreadyDefeated ? 'combat:repeat-kill' : `enemy:${enemy.id}`);
+      audio.playEnemyDeath();
+      hudTimer = 1;
+      return;
+    }
+
+    const kind = isMire ? 'mire-marauder' : 'sentinel-captain';
+    const eventIds = getWetlandEnemyEventIds(kind);
+    const before = gameStore.getState();
+    // First-kill reward is determined by the persisted one-time event ledger,
+    // not by combat.defeatedEnemies (which clears on respawn / load edge cases).
+    const firstTime = !before.proficiency.claimedEvents.includes(eventIds.firstId);
+    const drop = applyWetlandDailyDrop(before.wetland, before.inventory, before.worldTime.day, kind);
+    const alreadyDefeated = before.combat.defeatedEnemies.includes(enemy.id);
+    commitState('wetland-enemy-defeated', (state) => {
       const already = state.combat.defeatedEnemies.includes(enemy.id);
-      const defeatedEnemies = already
-        ? state.combat.defeatedEnemies
-        : [...state.combat.defeatedEnemies, enemy.id];
       return {
         ...state,
         combat: {
           ...state.combat,
-          defeatedEnemies,
+          defeatedEnemies: already ? state.combat.defeatedEnemies : [...state.combat.defeatedEnemies, enemy.id],
           enemiesDefeated: state.combat.enemiesDefeated + (already ? 0 : 1),
+        },
+        inventory: drop.inventory,
+        wetland: {
+          ...drop.wetland,
+          captainDefeated: drop.wetland.captainDefeated || isCaptain,
         },
       };
     });
-    // First defeat per enemy ID pays one-time XP; repeat kills (after respawn)
-    // pay the bounded repeatable reward.
-    awardProficiencyEvent(alreadyDefeated ? 'combat:repeat-kill' : `enemy:${enemy.id}`);
+    awardProficiencyEvent(firstTime ? eventIds.firstId : eventIds.repeatId, true);
+    if (drop.grantedSunkenSand > 0) {
+      ui.toast('战利品 · 沉星砂', `${enemy.name} · 沉星砂 ×${drop.grantedSunkenSand} 已放入行囊`, 'good');
+    } else if (drop.inventoryFull) {
+      ui.toast('行囊已满', '沉星砂掉落未领取，腾出空位后再次击败仍可补领。', 'warn');
+    }
+    if (firstTime && isCaptain) {
+      ui.toast('哨兵队长已击败', '落星台灯匣已可开启（首次击败奖励已记录）。', 'good');
+      void persistGame('首次击败哨兵队长', true);
+    }
+    if (alreadyDefeated) hudTimer = 1;
     audio.playEnemyDeath();
     hudTimer = 1;
   }
 
-  function handleCampCleared(): void {
+  function handleCampCleared(group: 'old-camp' | 'wetland-camp' = 'old-camp'): void {
+    if (group === 'wetland-camp') {
+      commitState('wetland-camp-cleared', (state) => ({
+        ...state,
+        wetland: { ...state.wetland, campCleared: true },
+      }));
+      audio.playCampCleared();
+      ui.toast('湿地营地已肃清', '残哨散尽，沉星营地旧箱已可开启；营地敌人仍会在重置后重生。', 'good');
+      awardProficiencyEvent('camp:wetland:cleared', true);
+      hudTimer = 1;
+      void persistGame('湿地营地已肃清', true);
+      return;
+    }
     commitState('camp-cleared', (state) => ({
       ...state,
       world: { flags: { ...state.world.flags, campCleared: true } },
@@ -2162,6 +2471,22 @@ function boot(ui: ReturnType<typeof createUI>): void {
           kind: 'resource',
           id: node.id,
           text: `采集 · ${node.name}`,
+          distance,
+        };
+      }
+    }
+
+    for (const chest of WETLAND_CHESTS) {
+      const wetland = gameStore.getState().wetland;
+      if (wetland.openedChests.includes(chest.key)) continue;
+      const distance = Math.hypot(player.position.x - chest.x, player.position.z - chest.z);
+      if (distance <= 2.15 && distance < bestDistance) {
+        const access = canOpenWetlandChest(chest, wetland);
+        bestDistance = distance;
+        best = {
+          kind: 'chest',
+          id: chest.id,
+          text: access.allowed ? `开启 · ${chest.name}` : `查看 · ${chest.name}（未解锁）`,
           distance,
         };
       }
@@ -2336,7 +2661,9 @@ function boot(ui: ReturnType<typeof createUI>): void {
         openedChests: [...save.wetland.openedChests],
         dailyDrops: { ...save.wetland.dailyDrops },
       },
+      equipmentUpgrades: { ...save.equipmentUpgrades },
     }));
+    wetlandChests.update(0, save.wetland.openedChests);
     lastWorldPhase = getTimePhase(save.worldTime.minuteOfDay);
     refreshDayNightEnvironment();
     npcSystem.snapToSchedule(save.worldTime.minuteOfDay);
@@ -2350,7 +2677,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
     player.stamina = player.maxStamina;
     playerCombat.refillHp();
     playerCombat.setHp(save.combat.playerHp);
-    enemySystem.resetAll();
+    enemySystem.resetAll(true);
     enemySystem.restoreDefeated(save.combat.defeatedEnemies);
     syncQuestWorld(true);
     cameraController.setView(save.camera.yaw, save.camera.pitch);
@@ -2407,8 +2734,10 @@ function boot(ui: ReturnType<typeof createUI>): void {
         quests: createInitialQuests(),
         proficiency: createInitialProficiency(1),
         wetland: fresh.wetland,
+        equipmentUpgrades: {},
       };
     });
+    wetlandChests.update(0, []);
     questSyncAccumulator = 0;
     lastWorldPhase = getTimePhase(gameStore.getState().worldTime.minuteOfDay);
     refreshDayNightEnvironment();
@@ -2420,7 +2749,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
     syncEquipmentStats(false);
     player.stamina = player.maxStamina;
     playerCombat.refillHp();
-    enemySystem.resetAll();
+    enemySystem.resetAll(true);
     cameraController.setView(START_POSITION.yaw, 0.24);
     cameraController.setDistance(4.35);
     character.group.position.copy(player.position);
@@ -2577,7 +2906,53 @@ function boot(ui: ReturnType<typeof createUI>): void {
       case 'npc':
         openDialogue(activeInteraction.id as NpcId);
         break;
+      case 'chest':
+        handleOpenWetlandChest(activeInteraction.id);
+        break;
     }
+  }
+
+  function chestAccessMessage(reason: 'already-opened' | 'camp-not-cleared' | 'captain-not-defeated' | undefined): string {
+    if (reason === 'already-opened') return '这只旧箱已经开启过了。';
+    if (reason === 'camp-not-cleared') return '先肃清沉星渡湿地营地，旧箱才会松开锈扣。';
+    if (reason === 'captain-not-defeated') return '灯匣仍被哨兵余威锁着，需先击败哨兵队长。';
+    return '当前无法开启这只旧箱。';
+  }
+
+  function handleOpenWetlandChest(chestId: string): void {
+    const state = gameStore.getState();
+    const chest = getWetlandChest(chestId);
+    if (!chest) return;
+    const access = canOpenWetlandChest(chest, state.wetland);
+    if (!access.allowed) {
+      audio.playDenied();
+      ui.toast(chest.name, chestAccessMessage(access.reason), 'warn');
+      updateInteractionPrompt();
+      return;
+    }
+    const result = openWetlandChest(state.inventory, state.wetland, chestId);
+    if (!result.ok) {
+      audio.playDenied();
+      if (result.reason === 'inventory-full') {
+        ui.toast('行囊已满', `${chest.name}的奖励无法全部放下，奖励未领取、旧箱仍可再次开启。`, 'warn');
+      } else {
+        ui.toast(chest.name, chestAccessMessage(result.reason), 'warn');
+      }
+      return;
+    }
+    commitState('open-wetland-chest', (current) => ({
+      ...current,
+      inventory: result.inventory,
+      wetland: result.wetland,
+    }));
+    wetlandChests.update(worldTime, result.wetland.openedChests);
+    const skipped = result.skippedUnique.length > 0 ? '；已持有渡灯坠，灯匣未重复发放' : '';
+    ui.toast(`开启 · ${chest.name}`, `${describeWetlandRewards(result.granted)}${skipped}`, 'good');
+    audio.playCraft();
+    hudTimer = 1;
+    updateHUDNow();
+    updateInteractionPrompt();
+    void persistGame(`开启${chest.name}`, true);
   }
 
   function tickPlayingTimers(dt: number): void {
@@ -2774,7 +3149,16 @@ function boot(ui: ReturnType<typeof createUI>): void {
     const moveAllowed = combatFrame.phase !== 'dead';
     if (moveAllowed) {
       const moveColliders = world.colliders.concat(enemySystem.getEnemyColliders());
-      player.update(dt, axes, sprint, jump, cameraYaw, moveColliders, override);
+      player.update(
+        dt,
+        axes,
+        sprint,
+        jump,
+        cameraYaw,
+        moveColliders,
+        override,
+        getWadingSpeedMultiplier(gameStore.getState().proficiency),
+      );
     }
 
     const moved = Math.hypot(player.position.x - oldX, player.position.z - oldZ);
@@ -2803,6 +3187,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
       audio.playLand(Math.abs(previousVerticalVelocity));
     }
 
+    wetlandChests.update(worldTime, gameStore.getState().wetland.openedChests);
     enemySystem.update(dt, worldTime, {
       playerX: player.position.x,
       playerY: player.position.y,
@@ -2937,6 +3322,16 @@ function boot(ui: ReturnType<typeof createUI>): void {
     },
     onRecipeCraft(recipeId) {
       beginCraft(recipeId);
+    },
+    onStationTab(tab) {
+      if (stationOpenId !== 'workbench' || craftingState || enhancingState) return;
+      stationTab = tab;
+      stationFeedback = null;
+      audio.playUiClick();
+      refreshStationUI();
+    },
+    onEnhanceItem(itemId) {
+      beginEnhance(itemId);
     },
     onStationClose() {
       closeStation();
@@ -3273,8 +3668,22 @@ function boot(ui: ReturnType<typeof createUI>): void {
         craftingProgress: craftingState
           ? Math.min(1, craftingState.elapsed / Math.max(0.01, craftingState.duration))
           : 0,
+        stationTab,
+        enhancingItemId: enhancingState?.itemId ?? null,
+        enhancingProgress: enhancingState
+          ? Math.min(1, enhancingState.elapsed / Math.max(0.01, enhancingState.duration))
+          : 0,
         feedback: stationFeedback?.text ?? inventoryFeedback?.text ?? null,
       },
+      equipmentUpgrades: { ...state.equipmentUpgrades },
+      wetlandChests: WETLAND_CHESTS.map((chest) => ({
+        id: chest.id,
+        key: chest.key,
+        name: chest.name,
+        opened: state.wetland.openedChests.includes(chest.key),
+        x: chest.x,
+        z: chest.z,
+      })),
       world: {
         nodes: resourceSystem.getNodes(),
         stations: LIFE_STATIONS.map((station) => ({
@@ -3306,6 +3715,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
           openedChests: [...state.wetland.openedChests],
           dailyDrops: { ...state.wetland.dailyDrops },
         },
+        equipmentUpgrades: { ...state.equipmentUpgrades },
       },
       proficiency: {
         exploration: { ...state.proficiency.exploration },
@@ -3417,6 +3827,35 @@ function boot(ui: ReturnType<typeof createUI>): void {
       }
       return getSnapshot();
     },
+    teleportToChest(id: string) {
+      const chest = getWetlandChest(id);
+      if (mode === 'playing' && chest) {
+        resetQaView(chest.x, chest.z + 1.55, 0);
+      }
+      return getSnapshot();
+    },
+    setProficiencyLevel(track: ProficiencyTrack, level: number) {
+      const safeLevel = Math.max(1, Math.min(10, Math.floor(level)));
+      const targetXp = PROFICIENCY_LEVEL_THRESHOLDS[safeLevel - 1] ?? 0;
+      commitState('qa-proficiency-level', (state) => {
+        const next = cloneProficiency(state.proficiency);
+        if (targetXp > next[track].xp) {
+          next[track].xp = targetXp;
+          next[track].level = safeLevel;
+        }
+        return { ...state, proficiency: next };
+      });
+      syncEquipmentStats(true);
+      hudTimer = 1;
+      updateHUDNow();
+      if (inventoryOpen) refreshInventoryUI();
+      if (stationOpenId) refreshStationUI();
+      return getSnapshot();
+    },
+    setCaptainRespawnRemaining(seconds: number) {
+      enemySystem.setCaptainRespawnRemaining(seconds);
+      return getSnapshot();
+    },
     resetResources() {
       commitState('qa-reset-resources', (state) => ({
         ...state,
@@ -3443,7 +3882,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
       return getSnapshot();
     },
     resetEnemies() {
-      enemySystem.resetAll();
+      enemySystem.resetAll(true);
       commitState('qa-reset-enemies', (state) => ({
         ...state,
         combat: { ...state.combat, defeatedEnemies: [], enemiesDefeated: 0 },
@@ -3698,14 +4137,16 @@ function boot(ui: ReturnType<typeof createUI>): void {
           openedChests: [...loaded.wetland.openedChests],
           dailyDrops: { ...loaded.wetland.dailyDrops },
         },
+        equipmentUpgrades: { ...loaded.equipmentUpgrades },
       }));
+      wetlandChests.update(0, loaded.wetland.openedChests);
       lastWorldPhase = getTimePhase(loaded.worldTime.minuteOfDay);
       refreshDayNightEnvironment();
       npcSystem.snapToSchedule(loaded.worldTime.minuteOfDay);
       audio.setEnabled(loaded.settings.soundEnabled);
       updateSoundUI();
       syncWorldFromProgress(true);
-      enemySystem.resetAll();
+      enemySystem.resetAll(true);
       enemySystem.restoreDefeated(loaded.combat.defeatedEnemies);
       // Equipment from the loaded inventory determines max HP before HP is restored.
       syncEquipmentStats(false);

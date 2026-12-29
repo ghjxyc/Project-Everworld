@@ -396,6 +396,8 @@ export function createNpcSystem(
       idlePhaseClock += dt;
       for (const runtime of runtimes) {
         applyPose(runtime, minuteOfDay, false, simulationActive ? dt : 0);
+        // Distant NPC models are hidden (LOD); schedules and interaction logic keep running.
+        runtime.root.visible = Math.hypot(runtime.x - px, runtime.z - pz) <= 58;
         if (runtime.lanternMaterial) {
           runtime.lanternMaterial.emissiveIntensity = 0.7 + clamp(nightFactor, 0, 1) * 2.8;
         }

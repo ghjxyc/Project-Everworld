@@ -1,5 +1,74 @@
 # Test Report
 
+## Phase 04-B — 沉星渡湿地循环（v0.6.0，`SAVE_VERSION = 6`）
+
+- 测试对象：Project Everworld Phase 04-B — 湿地敌人变体与布点、确定性掉落与两只旧箱、每日战斗 XP/每日材料、工坊强化 0–3、渡灯坠唯一制作/装备与重制强化继承、熟练度里程碑与奖励、存档 v6 增量与兼容
+- 测试时间：2026-12-29（Asia/Shanghai）；证据 JSON 时间（UTC）：性能 `phase04b-perf-after.json` 12:54:19Z→12:58:46Z、E2E `phase04b-e2e.json` startedAt 13:02:22Z、回归 `phase04b-regression.json` startedAt 13:03:42Z；最终门禁见 §1
+- 测试环境：Windows 11；PowerShell 7.6.4；Node v22.23.2；npm 10.9.8；Microsoft Edge 159.0.4402.78；NVIDIA GeForce RTX 5060 Laptop GPU（ANGLE D3D11）/ 13th Gen Intel Core i9-13900HX / 15.7 GB RAM；工作目录 `E:\开放世界`
+- 开发分支：`feature/phase04b-wetland-loops`（基于 develop `9c874bf`；方案提交 `bf104f6`）
+- 原则：以下结果均为本机实际执行输出；未执行、不可得或不可靠的数据明确标注。历史 `phase02/03a/03b/03c/03d/04a-*` 证据文件未覆盖、未删除；04-B 新证据统一 `phase04b-*` 前缀。旧 `browser-phase04a-e2e.mjs`/`perf-phase04a.mjs` 脚本不改；旧 `browser-phase04a-regression.mjs` 因含 3 敌旧假设不再作为当前门禁（KI-31），由 04-B 回归替代。
+
+### 1. 最终验证结果（本地）
+
+| 步骤 | 命令 | 结果 | 实测证据 |
+| --- | --- | --- | --- |
+| ESLint | `npm run lint` | **PASS** | 0 错误、0 警告 |
+| TypeScript | `npm run typecheck` | **PASS** | `tsc --noEmit` 退出码 0 |
+| Vitest | `npm run test` | **PASS** | **20 个测试文件、224 / 224 通过**（04-A 19 / 205；新增 `tests/phase04b.test.ts` 19 项，更新 `tests/proficiency.test.ts` 旧 Lv10 期望） |
+| Vite build | `npm run build` | **PASS** | 构建成功；Node zlib 统计 `three-vendor` 594.90 kB / gzip 144.84 kB、应用 `index-*.js` 309.41 kB / gzip 105.14 kB、CSS 35.45 kB / gzip 8.46 kB；JS 合计 904.32 kB / gzip 249.98 kB |
+| Phase 04-B E2E | `npm run smoke`（`scripts/browser-phase04b-e2e.mjs`） | **PASS** | 无头 Edge 1600×900 **39 / 39** 通过，`consoleErrors=[]`；`docs/evidence/phase04b-e2e.json`；11 张 `phase04b-e2e-*.png` |
+| 全量回归 | `npm run regression`（`scripts/browser-phase04b-regression.mjs`） | **PASS** | 无头 Edge 1440×900 **173 / 173** 通过，`consoleErrors=[]`；`docs/evidence/phase04b-regression.json`；43 张 `phase04b-reg-*.png`；旧 `phase03b/03c/03d/04a-*` 脚本与证据未修改 |
+| 有头 1080p 性能采样 | `npm run perf`（`scripts/perf-phase04b.mjs after`） | **PASS** | 有头 GUI Edge 1920×1080、dpr 1、RTX 5060 Laptop；10 阶段（含 `wetlandCombat` 7 s、`workbenchEnhance` 4.5 s、`longRun` 185 s）；`budgetPassed=true`；`docs/evidence/phase04b-perf-after.json` + 11 张截图；`consoleErrors=[]`；`gpuFrameMs=null`、`gpuMemoryMb=null` |
+| 远程 CI / GitHub Pages | 推送与线上探针 | **见 §8 / `PHASE_04B_REPORT.md` §8** | 合并后回填运行编号与结果；探针 `scripts/pages-phase04b-live-probe.mjs` → `docs/evidence/phase04b-pages-live.json` |
+
+### 2. 单元测试（20 文件 / 224 项）
+
+| 文件 | 数量 | Phase 04-B 新增/变更覆盖 |
+| --- | ---: | --- |
+| `tests/phase04b.test.ts`（新增） | 19 | 渡灯坠基础+词缀合计与稳定类型键 `type:ferry-charm`；强化 0–3 累计加成/消耗/耗时；生活 Lv10 配方锁定；武器与护符强化原子扣料与单一属性链路；未拥有/缺料拒绝不扣料；背包/装备槽/制作/清洗五路径唯一；丢失后重制继承强化不依赖实例 ID；强化账本清洗（未知键丢弃、夹取 3、负数/缺字段处理）；湿地首次一次性 XP（不计每日 48）与重复 XP 受 48 上限；`beacon:wetland` 保留一次性 +50 且不在新里程碑事件表；三线 Lv1–Lv10 累计表精确锁定；里程碑规则解锁标记不影响 04-C；满级属性红线平衡；敌方数值/6 布点/分组/队长 120 s 重生；两箱确定性整包开箱/前置/满包原子拒绝；灯匣已持有渡灯坠跳过；每日材料掉落跨日/次数/满包重试；v6 `equipmentUpgrades` 持久化/04-A 缺字段补 `{}`/篡改清洗 |
+| `tests/proficiency.test.ts` | 15（改） | 保留原逐级加成并更新 Lv10 期望为叠加里程碑后的攻击 +10、生命 +46、体力 +24、移速 +0.28、暴击 +2%、防御 +5、采集 ×0.7708、里程碑等级 [4,7,7,10]；`beacon:wetland` 既有规则保持 |
+| 其余 18 文件 | 190 | 旧区地形/玩家/战斗/装备/任务/熟练度/NPC/渲染合批/湿地/存档迁移等全部通过，无行为回退 |
+
+### 3. 浏览器 E2E（39 / 39，无头 Edge 1600×900，`docs/evidence/phase04b-e2e.json`）
+
+覆盖真实键鼠/DOM 与存档链路：新开局 9 敌（旧营 3 + 湿地 6）；工坊「强化」页签真实点击将逐风长剑 +1（攻 25→26，扣星铁矿石×1+沉星砂×1，截图 `workbench-enhance-tab.png`）；营地旧箱前置锁→真实击杀 `mire-2/3 + sentinel-2` 清场→开箱（星铁矿石×2/沉霜木×2/沉星砂×1/药剂×1，`camp-chest-open.png`）；击杀 `captain-1` 首杀 +60 战斗 XP、独立 120 s 重生（E2E 通过 `setCaptainRespawnRemaining(0.8)` 加速并等待 `respawnRemaining===0` 后真实再击杀，同日重复 +12 XP 无砂，`captain-defeated.png`）；灯匣开箱得渡灯坠×1+沉星砂×2+灯油×1（`captain-cache-open.png`）；渡灯坠强化至 +3 累计消耗矿石6/沉星砂6/灯油1（`ferry-charm-plus3.png`）；装备 +3 渡灯坠后防御 6→10、生命上限 124→128、体力上限 100→120、移速 4.38→4.46（`ferry-charm-equipped.png`）；丢弃丢失后强化账本 `type:ferry-charm=3` 保留；生活 Lv9 配方锁定（`ferry-recipe-locked.png`）→ Lv10 解锁重制消耗沉星砂3 并继承 +3、已持有唯一拒绝且不耗材（`ferry-remade-unique-blocked.png`）→装备（`ferry-remade-equipped.png`）；保存/刷新恢复；跨日重置后队长再给 12 XP+沉星砂×1、`captainDay=day2`；04-A v6 无 `equipmentUpgrades` 旧档读取为 `{}` 且保留星门/信标/装备/熟练度（`old-v6-migrated.png`）；v5 旧档三信标 `gateCompleted:true` 迁移为 v6 且星门完成/装备/熟练度保留（`v5-migrated.png`，新战斗 Lv4 里程碑使攻击派生由 28→29，属预期设计）；`beacon:wetland` 仍一次性 +50；全程 `consoleErrors=[]`。
+
+### 4. 全量回归（173 / 173，无头 Edge 1440×900，`docs/evidence/phase04b-regression.json`）
+
+- 由 `scripts/browser-phase04a-regression.mjs` 复制适配为新文件 `browser-phase04b-regression.mjs`（旧脚本与旧证据未改）：证据前缀 `phase04b-reg-*`；旧敌存活/清场/读档/重生断言限定 `group === 'old-camp'`，并断言世界共 9 敌（3 旧营 + 6 湿地）；工坊配方卡 6→7（新增渡灯坠配方）；其余 Phase 02/03-A/B/C/D 主线断言保持不变。
+- 结果 173/173 通过，`consoleErrors=[]`；43 张 `phase04b-reg-*.png`，覆盖移动/跳跃/视角、三信标/星门、战斗/营地/死亡重生、采集/制作/使用/装备/休息/满包、3 NPC 对话与委托、昼夜、性能面板、v1–v5 迁移与损坏拒绝、刷新恢复。
+
+### 5. 有头性能采样与 185 s 长跑（`docs/evidence/phase04b-perf-after.json`）
+
+- 环境：Windows 11、可见 GUI Edge 159.0.4402.78、1920×1080、dpr 1、RTX 5060 Laptop（ANGLE D3D11），Playwright 驱动；`sceneLoadMs=2445.8`、`wallTimeToPlayingMs=6403`（单次采样，未做 A/B 归因）。
+- 阶段汇总（10 阶段）：`idleOverview` 836 calls / 673,486 tris；`exploration` 394 / 381,006；`wetlandTraversal` 282 / 299,134；`combat`（旧营）306 / 368,352；`wetlandCombat` **754 / 736,288**；`workbenchEnhance` 760 / 668,334；`lifeSimulation` 454 / 380,566；`dayNightCycle` 416 / 384,756；`npcDialogue` 250 / 362,978；`longRun` 185 s 794 / 741,404。全部阶段 fps 148.4–237.8（`frameMsAvg` 4.17–6.71；受 240 Hz vsync 量化与外部负载影响，不宣称提升）；`consoleErrors=[]`。
+- 预算验收：上限 Draw Calls 933 / Triangles 878,000；idle 836 / 673,486（通过，余量 97 / 204,514）；湿地战斗 754 / 736,288（通过，余量 179 / 141,712）；湿地遍历 282 / 299,134（通过）；`budgetPassed=true`。04-A 基线 idle 833 / 870,598、湿地遍历 216 / 338,266。
+- 首轮超预算与优化（如实）：初版首轮有头采样湿地战斗约 1,042 calls / 955,442 tris 超限（首轮 JSON 已被优化复跑覆盖，未保留）；随后实施敌人 >55 m 视觉剔除、NPC >58 m 视觉剔除、草叶 4→3、野花低面数、芦苇关闭投影 5 项优化并复测，结果为上表最终值。
+- 185 s Heap 长跑：90 个 2 s 样本；初始 45.50 MB、结束 34.82 MB、范围 27.13–52.73 MB；前半均值 41.29 → 后半 40.19 MB（**−1.10 MB**）；分窗均值 0–30 s 40.52、30–90 s 42.52、90–150 s 40.19、150–185 s 38.84 MB；119 s 42.71 MB（第2日黄昏战斗中）→149.7 s 31.83 MB（第3日夜晚）→180.5 s 44.81 MB（第3日黎明战斗中）→184.6 s 34.82 MB；记录 45 次相邻 ≥0.25 MB 回落（累计 391.73 MB、最大单次 22.98 MB）。无单调增长，但**不宣称无泄漏**；未执行 DevTools Heap Snapshot，原因定位仅基于时间线/GC 节奏（KI-27）。
+- `gpuFrameMs=null`（扩展不可得）、`gpuMemoryMb=null`（无可靠接口）；11 张截图 `phase04b-perf-after-{idle,explore,wetland,wetland-tower,combat,wetland-combat,workbench-enhance,life,daynight,dialogue,panel}.png`。
+
+### 6. 未能测量的指标（如实记录）
+
+| 项目 | 状态 | 原因 |
+| --- | --- | --- |
+| GPU 帧时间 / GPU 显存 | `null` | `EXT_disjoint_timer_query_webgl2` 不可得、WebGL 无可靠显存接口，未估算 |
+| 对象级 Heap 归因 / 直接 GC 事件 | 未测 | 仅采样 `performance.memory` 与相邻回落；需 DevTools Heap Snapshot/Allocation Timeline |
+| 低端 GPU/核显/Firefox/Safari/移动端 | 未测 | 仅本机 Windows 11 + Edge 159 + RTX 5060 Laptop 单硬件 |
+| 真人完整试玩 / LOD 弹出观感 | 未进行 | 全为自动化单测/E2E/回归/有头采样；距离剔除阈值观感未人工确认（KI-32） |
+| 首屏加载分段耗时 | 未细分 | 仅记录 `sceneLoadMs 2445.8 ms`、`wallTimeToPlayingMs 6403 ms` 单次值；未做 A/B 归因（KI-30） |
+| 04-C 内容 | 未实现 | 严守边界：未做 NPC 分支对话、日常委托、`lore:<id>`、环境叙事交互与 `daily`/`npcChoices` 字段 |
+
+### 7. 遗留问题与注意
+
+- 185 s 长跑 30–90 s 窗口均值较首窗短暂 +2.00 MB，末段回落且后半低于前半；未做对象级归因，保留 KI-27 观察项，不宣称无泄漏。
+- 性能优化副作用：敌人 >55 m / NPC >58 m 视觉硬切换、芦苇无阴影，理论可能有 LOD 弹出/阴影差异，未做真人评估（KI-32）。
+- 04-A 旧回归脚本 `browser-phase04a-regression.mjs` 断言 3 敌/6 配方，在 04-B 世界中不再通过，已由 `browser-phase04b-regression.mjs` 替代作为门禁（KI-31）；历史脚本与证据未修改。
+- v5 已完成星门旧档迁移后攻击派生由 28 变为 29，系战斗 Lv.4 里程碑 +1 攻叠加，已由 E2E 与单测锁定，非回退。
+- 湿地环境叙事交互、NPC 里程碑对话分支（探索 Lv7 / 生活 Lv7 解锁标记已在规则中）、2 条日常委托留 04-C。
+- 版本保持 `0.6.0` / 快照 `phase04a-wetland` / schema v6（Phase 04 全部完成后统一升 `0.7.0`）。
+
+---
+
 ## Phase 04-A — 沉星渡湿地（v0.6.0，`SAVE_VERSION = 6`）
 
 - 测试对象：Project Everworld Phase 04-A — 沉星渡湿地（地形/浅滩/水面、环境建筑、芦苇、古渡口、残塔、第四信标、3 个采集节点与沉星砂、舆图扩展、碰撞/统一水深/区域连通、存档 v6 基础切片）
