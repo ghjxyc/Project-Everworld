@@ -32,6 +32,7 @@
     "regression:phase03c": "node scripts/browser-phase03c-regression.mjs",
     "perf": "node scripts/perf-phase05.mjs after",
     "perf:phase05": "node scripts/perf-phase05.mjs after",
+    "perf:phase06": "node scripts/perf-phase06.mjs after",
     "perf:phase04c": "node scripts/perf-phase04c.mjs after",
     "perf:phase04b": "node scripts/perf-phase04b.mjs after",
     "perf:phase04a": "node scripts/perf-phase04a.mjs after",

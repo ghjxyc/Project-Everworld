@@ -79,8 +79,149 @@ export const ASSET_MANIFEST: AssetManifest = {
       license: 'Original work — Project Everworld (author-owned); generated in-repo, no third-party content.',
       notes: 'Phase 05-B reed clump geometry for the existing 680-instance wetland-reeds InstancedMesh.',
     },
-  ],
+    ],
 };
+
+/**
+ * Phase 06-A: single-flight GLB buffer prefetch cache.
+ *
+ * GLBs are still parsed per consumer (each mounted character/enemy needs its
+ * own scene graph), but network bytes are fetched once and shared. A prefetch
+ * started while the first frame compiles overlaps download with GPU/shader work
+ * without hiding the actual load: `loadRiggedGltf` still awaits the same
+ * fetch/parse and reports real durations.
+ */
+const GLTF_CACHE_MAX_ENTRIES = 16;
+const GLTF_CACHE_MAX_BYTES = 24 * 1024 * 1024;
+
+interface CachedGltfFetch {
+  controller: AbortController;
+  promise: Promise<ArrayBuffer>;
+  bytes: number;
+}
+
+const gltfBufferCache = new Map<string, CachedGltfFetch>();
+const assetPipelineStats = {
+  hits: 0,
+  misses: 0,
+  prefetches: 0,
+  evictions: 0,
+  loaderPreloaded: false,
+};
+
+function absoluteAssetKey(url: string): string {
+  try {
+    return new URL(url, window.location.href).href;
+  } catch {
+    return url;
+  }
+}
+
+function cachedBytesTotal(): number {
+  let total = 0;
+  for (const entry of gltfBufferCache.values()) total += entry.bytes;
+  return total;
+}
+
+function enforceGltfCacheLimits(keepKey: string): void {
+  while (
+    gltfBufferCache.size > GLTF_CACHE_MAX_ENTRIES ||
+    cachedBytesTotal() > GLTF_CACHE_MAX_BYTES
+  ) {
+    let victim: string | null = null;
+    for (const [key, entry] of gltfBufferCache) {
+      if (key === keepKey || entry.bytes === 0) continue;
+      victim = key;
+      break;
+    }
+    if (victim === null) break;
+    gltfBufferCache.delete(victim);
+    assetPipelineStats.evictions += 1;
+  }
+}
+
+function requestGltfBuffer(url: string): Promise<ArrayBuffer> {
+  const key = absoluteAssetKey(url);
+  const existing = gltfBufferCache.get(key);
+  if (existing) {
+    assetPipelineStats.hits += 1;
+    return existing.promise;
+  }
+  assetPipelineStats.misses += 1;
+  const controller = new AbortController();
+  const entry: CachedGltfFetch = {
+    controller,
+    bytes: 0,
+    promise: Promise.resolve(new ArrayBuffer(0)),
+  };
+  entry.promise = fetch(url, { signal: controller.signal, cache: 'default' })
+    .then((response) => {
+      if (!response.ok) throw new Error(`GLB request failed (${response.status}): ${url}`);
+      return response.arrayBuffer();
+    })
+    .then((buffer) => {
+      entry.bytes = buffer.byteLength;
+      enforceGltfCacheLimits(key);
+      return buffer;
+    })
+    .catch((error) => {
+      if (gltfBufferCache.get(key) === entry) gltfBufferCache.delete(key);
+      throw error;
+    });
+  gltfBufferCache.set(key, entry);
+  return entry.promise;
+}
+
+/** Starts downloading a GLB into the bounded in-memory buffer cache. */
+export function prefetchGltf(url: string): void {
+  const key = absoluteAssetKey(url);
+  if (gltfBufferCache.has(key)) return;
+  assetPipelineStats.prefetches += 1;
+  void requestGltfBuffer(url).catch(() => {
+    // Prefetch failures are intentionally silent; loadRiggedGltf reports the error.
+  });
+}
+
+/** Loads the dynamic GLTFLoader chunk in the background (stays out of the initial bundle). */
+export function preloadGltfLoader(): Promise<void> {
+  if (assetPipelineStats.loaderPreloaded) return Promise.resolve();
+  return import('three/addons/loaders/GLTFLoader.js')
+    .then(() => {
+      assetPipelineStats.loaderPreloaded = true;
+    })
+    .catch(() => {
+      // The next loadRiggedGltf call retries and surfaces any real error.
+    });
+}
+
+export function clearGltfBufferCache(): void {
+  for (const entry of gltfBufferCache.values()) entry.controller.abort();
+  gltfBufferCache.clear();
+}
+
+export function getAssetPipelineStats(): {
+  cachedBuffers: number;
+  cachedBytes: number;
+  hits: number;
+  misses: number;
+  prefetches: number;
+  evictions: number;
+  loaderPreloaded: boolean;
+  cacheMaxEntries: number;
+  cacheMaxBytes: number;
+} {
+  return {
+    cachedBuffers: gltfBufferCache.size,
+    cachedBytes: cachedBytesTotal(),
+    hits: assetPipelineStats.hits,
+    misses: assetPipelineStats.misses,
+    prefetches: assetPipelineStats.prefetches,
+    evictions: assetPipelineStats.evictions,
+    loaderPreloaded: assetPipelineStats.loaderPreloaded,
+    cacheMaxEntries: GLTF_CACHE_MAX_ENTRIES,
+    cacheMaxBytes: GLTF_CACHE_MAX_BYTES,
+  };
+}
 
 export interface RiggedAsset {
   scene: THREE.Group;
@@ -98,30 +239,30 @@ export interface GltfLoadOptions {
   cache?: RequestCache;
 }
 
-/**
- * Lazily loads a rigged GLB/GLTF asset and its animations. Kept out of the
- * main bundle through dynamic imports so procedural builds stay lean until a
- * real high-quality asset is actually added to the manifest.
- */
-export async function loadRiggedGltf(url: string, options: GltfLoadOptions = {}): Promise<RiggedAsset> {
-  const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
-  const loader = new GLTFLoader();
-  // fetch + parseAsync gives clean HTTP error propagation and supports a
-  // deterministic timeout so a missing/stalled asset falls back quickly.
-  // Phase 05-B GLBs are authored uncompressed, so no DRACO decoder is loaded.
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), options.timeoutMs ?? 15_000);
-  let gltf;
-  try {
-    const response = await fetch(url, { signal: controller.signal, cache: options.cache ?? 'default' });
-    if (!response.ok) throw new Error(`GLB request failed (${response.status}): ${url}`);
-    const buffer = await response.arrayBuffer();
-    if (buffer.byteLength < 20) throw new Error(`GLB too small (${buffer.byteLength} bytes): ${url}`);
-    const basePath = new URL('.', new URL(url, window.location.href)).href;
-    gltf = await loader.parseAsync(buffer, basePath);
-  } finally {
-    clearTimeout(timeout);
+function disposeMaterialTextures(material: THREE.Material, disposedTextures: Set<THREE.Texture>): void {
+  const record = material as unknown as Record<string, unknown>;
+  for (const key of [
+    'map', 'alphaMap', 'aoMap', 'bumpMap', 'displacementMap', 'emissiveMap',
+    'envMap', 'lightMap', 'metalnessMap', 'normalMap', 'roughnessMap',
+  ]) {
+    const value = record[key];
+    if (value instanceof THREE.Texture && !disposedTextures.has(value)) {
+      disposedTextures.add(value);
+      value.dispose();
+    }
   }
+}
+
+/**
+ * Phase 06-A: GLB parse via shared fetch buffer. The loader module is still
+ * dynamically imported so it stays out of the initial bundle; missing/error
+ * fetches propagate so callers can keep their procedural fallback.
+ */
+export async function parseGlbBuffer(buffer: ArrayBuffer, basePath: string, options: GltfLoadOptions = {}): Promise<RiggedAsset> {
+  const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+  if (buffer.byteLength < 20) throw new Error(`GLB too small (${buffer.byteLength} bytes): ${basePath}`);
+  const loader = new GLTFLoader();
+  const gltf = await loader.parseAsync(buffer, basePath);
   const scene = gltf.scene as THREE.Group;
   let meshCount = 0;
   let triangleCount = 0;
@@ -151,20 +292,57 @@ export async function loadRiggedGltf(url: string, options: GltfLoadOptions = {})
       mixer.stopAllAction();
       mixer.uncacheRoot(scene);
       const disposedMaterials = new Set<THREE.Material>();
+      const disposedTextures = new Set<THREE.Texture>();
       scene.traverse((node) => {
         const mesh = node as THREE.Mesh;
         if (!mesh.isMesh) return;
         mesh.geometry?.dispose();
         const material = mesh.material;
         if (Array.isArray(material)) {
-          material.forEach((item) => { if (!disposedMaterials.has(item)) { disposedMaterials.add(item); item.dispose(); } });
+          material.forEach((item) => {
+            if (!disposedMaterials.has(item)) {
+              disposedMaterials.add(item);
+              disposeMaterialTextures(item, disposedTextures);
+              item.dispose();
+            }
+          });
         } else if (material && !disposedMaterials.has(material)) {
           disposedMaterials.add(material);
+          disposeMaterialTextures(material, disposedTextures);
           material.dispose();
         }
       });
     },
   };
+}
+
+/**
+ * Lazily loads a rigged GLB/GLTF asset and its animations. Kept out of the
+ * main bundle through dynamic imports so procedural builds stay lean until a
+ * real high-quality asset is actually added to the manifest.
+ */
+export async function loadRiggedGltf(url: string, options: GltfLoadOptions = {}): Promise<RiggedAsset> {
+  const key = absoluteAssetKey(url);
+  const entry = gltfBufferCache.get(key) ?? null;
+  const timeoutMs = options.timeoutMs ?? 15_000;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      const cached = gltfBufferCache.get(key);
+      cached?.controller.abort();
+      if (cached) gltfBufferCache.delete(key);
+      reject(new Error(`GLB request timed out after ${timeoutMs} ms: ${url}`));
+    }, timeoutMs);
+  });
+  let buffer: ArrayBuffer;
+  try {
+    buffer = await Promise.race([requestGltfBuffer(url), timeout]);
+  } finally {
+    if (timer !== null) clearTimeout(timer);
+    void entry;
+  }
+  const basePath = new URL('.', new URL(url, window.location.href)).href;
+  return parseGlbBuffer(buffer, basePath, options);
 }
 
 export interface RiggedCharacterClipMap {

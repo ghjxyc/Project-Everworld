@@ -7,6 +7,40 @@
 
 ---
 
+## 0. 最新基准：Phase 06-A（v0.9.0 开发线 / 存档 v6，性能余量与加载优化）
+
+- 证据：`docs/evidence/phase06-perf-after.json`、`phase06-perf-run.log` 与 `phase06-perf-after-*.png`（脚本 `npm run perf:phase06`，13 阶段 + 185 s 湿地战斗长跑）。测试环境与 Phase 05 相同（Edge 159 有头 / 1920×1080 dpr 1 / ANGLE D3D11 RTX 5060 Laptop GPU）。
+- 预算门禁 **未修改数字**：`drawCalls ≤ 933`、`triangles ≤ 878,000`。Phase 06-A 额外记录 10% 三角面余量目标 `≤ 790,200`（878,000 × 0.9），`wetlandCombat`、`longRun`、`idleOverview`、`npcGathering` 全部通过。`passed=true / budgetPassed=true`、`consoleErrors=[]`。
+- 优化措施：
+  1. 乔木/花树/松树/野花几何减面（树合计约 35.1k tris，较 05 约 −50%）；野花单朵 54→42 tris。
+  2. 湿地芦苇近景阴影改用 **6 tris/clump 交叉卡片阴影代理**（`wetland-reeds-shadow` InstancedMesh，`colorWrite:false`，随滞回阈值显隐），芦苇本体 680 实例保持 98 tris/clump GLB 且不再投射原几何阴影；近景阴影 pass 由 66,640 → 4,080 tris。
+  3. GLB buffer 单飞预取缓存（上限 16 项 / 24 MiB，LRU 淘汰，失败不缓存），首帧与标题显示阶段并发预取旅者/石灯/芦苇；`parseGlbBuffer` 统一释放几何/材质/纹理；预加载 GLTFLoader 分包。
+  4. `PerfSummary` 新增 p50/p99/max 帧时间及 >16.67ms、>33.33ms 帧数/占比；QA 切换皮肤使用 `dispose:false`，修复重复挂载 `_cacheIndex` 页面错误。
+- 首屏：`firstFrameMs = 2881.4`、`sceneLoadMs = 2881.4`、`titleShownMs = 1376.8`（Phase 05 为 2807.7），在本地波动范围内；`renderer-init 431.7`、`terrain 178.1`、`nature 130.3`、`structures 33.4`、`PMREM 195.3`、`enemies 147.5`、`npcs 13.3`、`save 31.0`、`firstRender 1504.6`。曾尝试 `renderer.compileAsync` 预热，实测首帧劣化至 6.36 s（compile 1.64 s + first render 3.53 s），已回退并记录。GLB 加载：角色 `loadMs 224.8`、环境 `226.7`（预取缓存命中：`prefetches 3 / hits 3 / cachedBytes 688,832`），异步不阻塞标题与可操作。
+- **10% 余量目标**：`wetlandCombat` 680,848 tris（余量 197,152 / 22.5%）、`longRun` 688,924（余量 189,076 / 21.5%）、`idleOverview` 532,636（−116,880 vs 05）、`npcGathering` 290,284。Phase 05 `wetlandCombat` 853,696 / `longRun` 858,730 的历史余量不足问题已关闭（KI-36）。
+
+| 阶段 | fps | frameMsAvg | frameMsP50 | frameMsP95 | frameMsP99 | >16.67ms 占比 | Draw Calls | Triangles |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `idleOverview` | 233.2 | 4.17 | 4.2 | 4.3 | 4.5 | 0.0% | 742 | 532,636 |
+| `exploration` | 239.8 | 4.17 | 4.2 | 4.3 | 4.4 | 0.0% | 340 | 290,396 |
+| `wetlandTraversal` | 156.7 | 4.17 | 4.2 | 4.3 | 4.3 | 0.0% | 206 | 292,632 |
+| `combat` | 176.8 | 6.63 | 4.2 | 4.3 | 4.3 | 0.3% | 240 | 276,958 |
+| `wetlandCombat` | 209.3 | 4.77 | 4.2 | 4.3 | 8.3 | 0.2% | 627 | **680,848** |
+| `workbenchEnhance` | 197.6 | 4.76 | 4.2 | 4.3 | 8.4 | 0.5% | 666 | 527,484 |
+| `lifeSimulation` | 223.1 | 4.17 | 4.2 | 4.3 | 4.4 | 0.0% | 395 | 288,228 |
+| `dayNightCycle` | 231.3 | 4.72 | 4.2 | 4.3 | 4.3 | 0.2% | 358 | 293,950 |
+| `npcGathering`（新增） | 222.6 | 4.17 | 4.2 | 4.3 | 4.3 | 0.0% | 355 | 290,284 |
+| `assetSwitch`（新增） | 112.8 | 8.88 | 4.2 | 4.3 | 8.3 | 0.7% | 374 | 290,286 |
+| `npcDialogue` | 228.9 | 4.17 | 4.2 | 4.3 | 4.4 | 0.0% | 166 | 266,636 |
+| `lorePanel` | 221.4 | 4.17 | 4.2 | 4.3 | 4.3 | 0.0% | 530 | 672,562 |
+| `longRun`（185 s） | 239.0 | 4.23 | 4.2 | 4.3 | 8.3 | 0.0% | 687 | **688,924** |
+
+- 长跑（185 s）：Heap 48.30 → 31.69 MB；前后半均值 44.88 → 41.70 MB（**−3.18 MB**）；四段均值 44.53 / 45.39 / 41.65 / 41.58 MB；46 次 GC-like 回落共 377.64 MB。未观察到单调增长，但 GC 锯齿明显，不能据此宣称零泄漏。
+- `assetSwitch` 有一次 937.7 ms 的 QA 专用切换卡顿（仅切换皮肤模式时出现，正常游玩不触发；见 KI-38）。
+- 不可得项：`gpuFrameMs = null`（无 `EXT_disjoint_timer_query_webgl2`）、`gpuMemoryMb = null`；`deviceScaleFactor=1` 1920×1080；未测低端 GPU、核显、Firefox/Safari、移动端。帧率受 240 Hz vsync 量化影响，不宣称性能提升，只报告三角面余量与帧时间分布。
+
+---
+
 ## 0. 最新基准：Phase 05（v0.8.0 / 存档 v6，原创 GLB 资产 + 05-A 质量打磨）
 
 - 测试环境：Windows 11 / Edge 159.0.4402.78 有头 GUI / 1920×1080 dpr 1 / ANGLE D3D11（RTX 5060 Laptop GPU）/ Playwright 驱动；JSON `startedAt` 15:23:46Z、`timestamp` 15:28:17Z（UTC）。

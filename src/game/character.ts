@@ -52,8 +52,13 @@ export interface CharacterSystem {
     view?: CharacterViewState,
   ): void;
   getPosition(): THREE.Vector3;
-  /** Phase 05-B: attach a rigged GLB skin (pass null to restore procedural). */
-  attachSkin(skin: CharacterSkin | null): void;
+  /**
+   * Phase 05-B: attach a rigged GLB skin (pass null to restore procedural).
+   * Phase 06-A: pass `{ dispose: false }` when the caller keeps ownership of
+   * the handle (so a later re-attach reuses live AnimationActions instead of a
+   * disposed mixer). Defaults to true for direct callers.
+   */
+  attachSkin(skin: CharacterSkin | null, options?: { dispose?: boolean }): void;
   getSkinMode(): 'procedural' | 'external';
 }
 
@@ -749,10 +754,10 @@ export function createCharacter(): CharacterSystem {
     hiddenLanternChildren.clear();
   };
 
-  const detachExternalSkin = (): void => {
+  const detachExternalSkin = (dispose = true): void => {
     if (!externalSkin) return;
     group.remove(externalSkin.root);
-    externalSkin.dispose();
+    if (dispose) externalSkin.dispose();
     externalSkin = null;
     restoreProceduralVisibility();
   };
@@ -762,9 +767,9 @@ export function createCharacter(): CharacterSystem {
     getPosition() {
       return group.position;
     },
-    attachSkin(skin) {
+    attachSkin(skin, options) {
       if (skin === externalSkin) return;
-      detachExternalSkin();
+      detachExternalSkin(options?.dispose !== false);
       if (!skin) return;
       externalSkin = skin;
       group.add(skin.root);
