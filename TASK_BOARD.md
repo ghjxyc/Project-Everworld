@@ -1,7 +1,7 @@
 # Task Board
 
 - 更新时间：2026-12-29（Asia/Shanghai）
-- 当前阶段：**Phase 04-A — 沉星渡湿地**（`VERIFIED`，v0.6.0 / 存档 v6 / 快照 `phase04a-wetland`；已合并 develop/main 并部署 Pages，详见 `PHASE_04A_REPORT.md` §8）→ 等待用户确认 Phase 04-B 方案
+- 当前阶段：**Phase 04-B — 沉星渡湿地循环**（`VERIFIED` 本地；v0.6.0 / 存档 v6 / 快照 `phase04a-wetland`；远程 CI/Pages 核验与阶段报告见 `PHASE_04B_REPORT.md` §8）→ 等待用户确认后进入 Phase 04-C
 
 ## Phase 01
 
@@ -105,10 +105,20 @@
 | P04A-12 | 有头 1080p 性能采样：`scripts/perf-phase04a.mjs` 8 阶段 + 62 s 长跑；首轮三角面超限后优化芦苇并复测；idle 833 calls / 870,598 tris、wetland 216 / 338,266、Heap +5.64 MB 观察、GPU null | `VERIFIED`（结构指标） | `docs/evidence/phase04a-perf-after.json` + 9 张截图；`docs/PERFORMANCE.md` §8 |
 | P04A-13 | 文档同步：GDD §12、README、CHANGELOG、SAVE_SYSTEM、PERFORMANCE、TEST_REPORT、KNOWN_ISSUES、PROJECT_STATUS、TASK_BOARD、TECHNICAL_ARCHITECTURE、PROJECT_ROADMAP、PHASE_04A_REPORT、PHASE_04_REPORT | `VERIFIED`（本地） | 本仓库文档 |
 | P04A-14 | 代码审查、提交、feature 推送、合并 develop/main、远程 CI 与 GitHub Pages 线上核验 | `VERIFIED` | feature `caa06de`；develop `14b35a4`（CI #31 run `52511433084` success 54 s）；main `91f900a`（CI #32 run `52511636765` success 32 s；Deploy Pages #4 run `52511636812` success 49 s）；线上探针 `phase04a-pages-live.json` + 2 张截图 `passed=true` |
-| P04B | 04-B 具体实施方案与风险/建议（等待用户确认后再实施） | `PLANNED` | 见最终阶段报告与 `PHASE_04_REPORT.md` |
+| P04B-01 | 实施方案含用户两项正式决定与四项补充约束（每日战斗 XP、渡灯坠重制继承强化、性能预算、≥180 s Heap 长跑）；feature 分支提交 | `VERIFIED` | `PHASE_04B_PLAN.md`；`feature/phase04b-wetland-loops` 基于 develop `9c874bf` |
+| P04B-02 | 湿地敌人变体与布点：2 变体（湿地游荡者/哨兵队长）+ 6 新布点 + `wetland-camp` 三敌组 + 队长 120 s 独立重生 + 视觉复用低增量 | `VERIFIED` | `src/game/enemySystem.ts`；`tests/phase04b.test.ts` 敌方数值/布点/重生断言；E2E 实战击杀/重生 |
+| P04B-03 | 确定性掉落与两只旧箱：`chest:wetland-camp` / `chest:captain-cache`、整包原子校验、灯匣去重、每日沉星砂掉落与按日重置 | `VERIFIED` | `src/game/wetlandDrops.ts`、`wetlandChests.ts`；单测 + E2E 开箱/满包/跨日/已持有渡灯坠 |
+| P04B-04 | 工坊强化 0–3：世界/制作/强化页签与强化卡片、`equipmentUpgrades` 稳定类型键、消耗 1/2/3 矿石+砂（+3 灯油×1）、620/820/1100 ms、单一属性链路 | `VERIFIED` | `src/game/items.ts`、`inventory.ts`、`app.ts`、`ui.ts`；单测 + E2E +1/+3 与真实 UI |
+| P04B-05 | 渡灯坠唯一制作/装备与重制继承 + 生活 Lv10 解锁 + 背包/装备槽/制作/灯匣/清洗五路径唯一性 + 全球唯一 `ferry-charm` | `VERIFIED` | `items.ts`、`inventory.ts`、`wetlandDrops.ts`、`save.ts`；单测 5 路径 + E2E 丢失重制继承 +3 |
+| P04B-06 | 熟练度里程碑与奖励：保留既有逐级加成，叠加 9 条里程碑（Lv1–Lv10 累计表单测锁定与满级平衡红线）；每日战斗 XP 首次不计上限/重复共用 48/按日重置；`beacon:wetland` 保留 +50 | `VERIFIED` | `src/game/proficiency.ts`、`player.ts`、`app.ts`；`tests/phase04b.test.ts`、`proficiency.test.ts`；E2E 首杀/同日重复/跨日/读档 |
+| P04B-07 | 存档 v6 增量与兼容：`equipmentUpgrades` 新增与清洗、`wetland` 04-B 字段启用、04-A v6 缺字段补 `{}`、v5 旧档迁移（星门/装备/熟练度保持） | `VERIFIED` | `save.ts`、`state.ts`；`tests/phase04b.test.ts`、`save.test.ts`；E2E 04-A v6 与 v5 旧档迁移 |
+| P04B-08 | 性能预算与优化：idle 836 calls / 673,486 tris、湿地战斗 754 calls / 736,288 tris（上限 933 / 878,000）；敌人 >55 m、NPC >58 m 视觉剔除；草叶 4→3、野花低面数、芦苇不投影；185 s Heap 长跑前后半 −1.10 MB（45 次回落） | `VERIFIED`（单硬件有头） | `scripts/perf-phase04b.mjs`；`docs/evidence/phase04b-perf-after.json` + 11 张截图；`docs/PERFORMANCE.md` §0；首轮超限与优化如实记录 |
+| P04B-09 | 测试与证据：单元 20 文件/224 项、E2E `scripts/browser-phase04b-e2e.mjs` 39/39、回归 `scripts/browser-phase04b-regression.mjs` 173/173、E2E 控制台错误 0、旧脚本/证据未改 | `VERIFIED` | `docs/evidence/phase04b-e2e.json` + 11 张截图、`phase04b-regression.json` + 43 张截图；`TEST_REPORT.md` |
+| P04B-10 | 文档同步：GDD §13/版本适用说明、README、CHANGELOG、SAVE_SYSTEM、PERFORMANCE、KNOWN_ISSUES、TEST_REPORT、PROJECT_STATUS、TASK_BOARD、`PHASE_04B_REPORT.md`；`package.json` 门禁切到 04-B；`.github/workflows/pages.yml` 注释 224 单测 | `VERIFIED`（本地） | 本仓库文档与脚本 |
+| P04B-11 | 代码审查、feature 提交推送、合并 develop/main、CI 与 Deploy Pages、线上探针、收尾文档 | `VERIFIED`（待远程回填） | 详见 `PHASE_04B_REPORT.md` §8（合并/CI/Pages 结果在合并后回填） |
 
 ## 阻塞与待用户输入
 
-- Phase 04-A 已完成本地验证、代码审查、合并推送、远程 CI 与 GitHub Pages 线上核验，并向用户提交完整阶段报告与 04-B 实施方案。
-- **Phase 04-B 不得在用户确认前启动**：待用户确认 04-B 方案（敌人变体/确定性掉落/沉星砂强化 0–3/渡灯坠唯一/熟练度里程碑与奖励/存档增量/性能与验证边界）以及 `beacon:wetland` 是否沿用一次性 +50 探索 XP。
+- Phase 04-B 已完成本地开发、验证、文档与阶段报告；等待用户审核并确认 Phase 04-C 方案后再进入下一阶段。
+- Phase 04-C 不得提前启动：仅可提出方案与风险建议，不实现 NPC 分支/日常委托/环境叙事交互。
 - 其余仅在涉及重大方向变更、不可逆操作、权限授权、重大成本或必须由用户选择时再发起确认。

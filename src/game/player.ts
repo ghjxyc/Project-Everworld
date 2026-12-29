@@ -57,6 +57,8 @@ export interface PlayerController {
     cameraYaw: number,
     colliders: Collider[],
     override?: PlayerMoveOverride,
+    /** Extra wading multiplier from proficiency milestones, applied after the depth formula. */
+    wadingMultiplier?: number,
   ): void;
   spendStamina(amount: number): boolean;
   /** Phase 03-D: stamina ceiling follows derived attributes (growth/equipment). */
@@ -84,7 +86,7 @@ export function createPlayer(startX: number, startZ: number, startYaw: number): 
     exhausted: false,
     distanceTraveled: 0,
 
-    update(dt, axes, sprintHeld, jumpRequested, cameraYaw, colliders, override) {
+    update(dt, axes, sprintHeld, jumpRequested, cameraYaw, colliders, override, wadingMultiplier = 1) {
       const safeDt = Math.min(dt, 0.05);
       const speedScale = clamp(override?.speedScale ?? 1, 0, 1);
       const forced = override?.forcedVx !== undefined && override?.forcedVz !== undefined;
@@ -102,7 +104,7 @@ export function createPlayer(startX: number, startZ: number, startYaw: number): 
       if (inputMagnitude > 0.001 && !forced) moveDir.normalize();
 
       const depthAtCurrent = waterDepthAt(position.x, position.z);
-      const speedMultiplier = waterSpeedMultiplier(depthAtCurrent);
+      const speedMultiplier = waterSpeedMultiplier(depthAtCurrent) * (Number.isFinite(wadingMultiplier) ? wadingMultiplier : 1);
       const wantsSprint =
         !forced &&
         speedScale > 0.5 &&

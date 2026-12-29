@@ -7,6 +7,7 @@ import {
   createInventory,
   type InventoryState,
 } from './inventory';
+import { sanitizeEquipmentUpgrades } from './inventory';
 import {
   createSaveGame,
   createInitialLife,
@@ -51,6 +52,7 @@ export interface GameState {
   quests: SaveQuests;
   proficiency: ProficiencyState;
   wetland: SaveWetland;
+  equipmentUpgrades: Record<string, number>;
 }
 
 export function createInitialGameState(): GameState {
@@ -73,6 +75,7 @@ export function createInitialGameState(): GameState {
     quests: createInitialQuests(),
     proficiency: createInitialProficiency(),
     wetland: createInitialWetland(),
+    equipmentUpgrades: {},
   };
 }
 
@@ -108,6 +111,7 @@ export function createGameStateStore(initial?: SaveGame | null): Store<GameState
       openedChests: [...initial.wetland.openedChests],
       dailyDrops: { ...initial.wetland.dailyDrops },
     },
+    equipmentUpgrades: sanitizeEquipmentUpgrades(initial.equipmentUpgrades),
   });
 }
 
@@ -131,6 +135,7 @@ export function saveFromState(state: GameState, input: {
     quests: state.quests,
     proficiency: state.proficiency,
     wetland: state.wetland,
+    equipmentUpgrades: state.equipmentUpgrades,
     savedAt: input.savedAt,
   });
 }

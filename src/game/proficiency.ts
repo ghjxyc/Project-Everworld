@@ -50,29 +50,75 @@ export const PROFICIENCY_LEVEL_THRESHOLDS: readonly number[] = [
 export const PROFICIENCY_MAX_LEVEL = PROFICIENCY_LEVEL_THRESHOLDS.length;
 export const PROFICIENCY_MAX_XP = PROFICIENCY_LEVEL_THRESHOLDS[PROFICIENCY_MAX_LEVEL - 1]!;
 
+export type ProficiencyRuleRewardKind = 'wading-multiplier' | 'gather-multiplier' | 'unlock';
+
+export interface ProficiencyRuleReward {
+  /** Stable ID, e.g. `exploration-wading` or `life-unlock-recipe-ferry-charm`. */
+  id: string;
+  kind: ProficiencyRuleRewardKind;
+  /** Multiplier for rule kinds or 1 for unlocks. */
+  value: number;
+  /** Human-readable label for HUD/description. */
+  label: string;
+}
+
 export interface ProficiencyBonusRule {
   /** Flat attribute gain applied for every level above 1. */
   perLevel: Partial<Record<AttributeKey, number>>;
   /** Additional flat gains unlocked at specific levels. */
   milestones: Array<{ level: number; stat: AttributeKey; value: number }>;
+  /** Non-attribute milestones (water speed, gather speed, NPC/recipe unlocks). */
+  ruleRewards?: Array<{ level: number; reward: ProficiencyRuleReward }>;
 }
 
 /** Deliberately restrained: early levels are small, cap stays below a full weapon tier. */
 export const PROFICIENCY_BONUS_RULES: Record<ProficiencyTrack, ProficiencyBonusRule> = {
   exploration: {
     perLevel: { maxStamina: 2, moveSpeed: 0.02 },
-    milestones: [],
+    milestones: [
+      { level: 4, stat: 'maxStamina', value: 6 },
+      { level: 10, stat: 'moveSpeed', value: 0.1 },
+    ],
+    ruleRewards: [
+      {
+        level: 7,
+        reward: { id: 'exploration-wading', kind: 'wading-multiplier', value: 0.9, label: '涉水减速 ×0.90' },
+      },
+      {
+        level: 7,
+        reward: { id: 'unlock-npc-cenlan', kind: 'unlock', value: 1, label: '解锁岑岚「南边的旧渡」（04-C 接线）' },
+      },
+    ],
   },
   combat: {
     perLevel: { attack: 1, maxHp: 2 },
-    milestones: [],
+    milestones: [
+      { level: 4, stat: 'attack', value: 1 },
+      { level: 7, stat: 'critChance', value: 0.02 },
+      { level: 10, stat: 'defense', value: 2 },
+    ],
   },
   life: {
     perLevel: { maxHp: 2 },
     milestones: [
       { level: 4, stat: 'defense', value: 1 },
       { level: 7, stat: 'defense', value: 1 },
+      { level: 7, stat: 'maxHp', value: 10 },
       { level: 10, stat: 'defense', value: 1 },
+    ],
+    ruleRewards: [
+      {
+        level: 10,
+        reward: { id: 'life-gather-extra', kind: 'gather-multiplier', value: 0.94, label: '采集耗时额外 ×0.94' },
+      },
+      {
+        level: 7,
+        reward: { id: 'unlock-npc-wenyan', kind: 'unlock', value: 1, label: '解锁闻砚对话（04-C 接线）' },
+      },
+      {
+        level: 10,
+        reward: { id: 'unlock-recipe-ferry-charm', kind: 'unlock', value: 1, label: '工坊解锁渡灯坠配方' },
+      },
     ],
   },
 };
@@ -87,6 +133,9 @@ export interface ProficiencyEventRule {
 export const PROFICIENCY_ONCE_EVENTS: Record<string, ProficiencyEventRule> = {
   'gate:completed': { track: 'exploration', xp: 100, repeatable: false },
   'camp:cleared': { track: 'combat', xp: 60, repeatable: false },
+  'camp:wetland:cleared': { track: 'combat', xp: 60, repeatable: false },
+  'enemy:mire-marauder:first': { track: 'combat', xp: 25, repeatable: false },
+  'enemy:sentinel-captain:first': { track: 'combat', xp: 60, repeatable: false },
   'quest:ember': { track: 'life', xp: 50, repeatable: false },
   'quest:highland': { track: 'combat', xp: 80, repeatable: false },
   'quest:night': { track: 'exploration', xp: 70, repeatable: false },
@@ -96,6 +145,8 @@ export const PROFICIENCY_REPEAT_EVENTS: Record<string, ProficiencyEventRule> = {
   gather: { track: 'life', xp: 4, repeatable: true },
   craft: { track: 'life', xp: 12, repeatable: true },
   'combat:repeat-kill': { track: 'combat', xp: 8, repeatable: true },
+  'combat:repeat-mire': { track: 'combat', xp: 8, repeatable: true },
+  'combat:repeat-captain': { track: 'combat', xp: 12, repeatable: true },
 };
 
 export const PROFICIENCY_EVENT_XP = {
@@ -385,10 +436,43 @@ export function getProficiencyModifiers(state: ProficiencyState): AttributeModif
   return result;
 }
 
-/** Life proficiency shortens gather channels by 2% per level above 1 (max -18%). */
+/** Life proficiency shortens gather channels by 2% per level above 1 (max -18%),
+ * multiplied by the Life Lv.10 milestone ×0.94 → ×0.7708 at Lv.10. */
 export function getGatherDurationMultiplier(state: ProficiencyState): number {
   const level = getProficiencyLevelForXp(state.life.xp);
-  return Math.max(0.7, 1 - 0.02 * (level - 1));
+  const base = Math.max(0.7, 1 - 0.02 * (level - 1));
+  const extra = hasProficiencyRuleReward(state, 'life', 'life-gather-extra')
+    ? getProficiencyRuleReward('life', 'life-gather-extra')!.value
+    : 1;
+  return Math.round(base * extra * 10000) / 10000;
+}
+
+/** Exploration Lv.7 wading slow multiplier, applied after the continuous water-depth formula. */
+export function getWadingSpeedMultiplier(state: ProficiencyState): number {
+  return hasProficiencyRuleReward(state, 'exploration', 'exploration-wading')
+    ? getProficiencyRuleReward('exploration', 'exploration-wading')!.value
+    : 1;
+}
+
+export function getProficiencyRuleReward(track: ProficiencyTrack, rewardId: string): ProficiencyRuleReward | null {
+  const rules = PROFICIENCY_BONUS_RULES[track].ruleRewards ?? [];
+  for (const entry of rules) {
+    if (entry.reward.id === rewardId) return entry.reward;
+  }
+  return null;
+}
+
+export function hasProficiencyRuleReward(state: ProficiencyState, track: ProficiencyTrack, rewardId: string): boolean {
+  const entries = PROFICIENCY_BONUS_RULES[track].ruleRewards ?? [];
+  const level = getProficiencyLevelForXp(state[track].xp);
+  return entries.some((entry) => entry.reward.id === rewardId && level >= entry.level);
+}
+
+export function hasProficiencyUnlock(state: ProficiencyState, rewardId: string): boolean {
+  for (const track of PROFICIENCY_TRACKS) {
+    if (hasProficiencyRuleReward(state, track, rewardId)) return true;
+  }
+  return false;
 }
 
 export function getTrackLevel(state: ProficiencyState, track: ProficiencyTrack): number {
@@ -422,6 +506,9 @@ export function describeProficiencyBonuses(track: ProficiencyTrack, level: numbe
   const parts = (Object.entries(totals) as Array<[AttributeKey, number | undefined]>)
     .filter(([, value]) => value !== undefined && Math.round(value * 100) !== 0)
     .map(([stat, value]) => `${BONUS_STAT_NAMES[stat]} +${Math.round((value ?? 0) * 100) / 100}`);
+  for (const entry of rule.ruleRewards ?? []) {
+    if (level >= entry.level) parts.push(entry.reward.label);
+  }
   return parts.length > 0 ? parts.join(' · ') : '继续积累以解锁属性加成';
 }
 

@@ -89,6 +89,8 @@ export interface InventorySlotView {
   equipSlotLabel: string;
   /** Comparison against currently equipped item when equipment is selectable. */
   comparisonText: string;
+  /** Enhancement badge, e.g. "强化 +2"; empty when level 0 or non-equipment. */
+  upgradeLabel: string;
 }
 
 export interface EquippedCharmView {
@@ -98,6 +100,7 @@ export interface EquippedCharmView {
   statsLabel: string;
   affixesLabel: string;
   icon: ItemIconId;
+  upgradeLabel: string;
 }
 
 export interface InventoryView {
@@ -142,6 +145,25 @@ export interface RecipeView {
   progress: number;
 }
 
+export interface EnhancementView {
+  itemId: string;
+  name: string;
+  icon: ItemIconId;
+  slotLabel: string;
+  currentLevel: number;
+  nextLevel: number;
+  maxLevel: boolean;
+  equipped: boolean;
+  currentStatsLabel: string;
+  nextStatsLabel: string;
+  durationMs: number;
+  ingredients: RecipeIngredientView[];
+  canEnhance: boolean;
+  requirementText: string;
+  enhancing: boolean;
+  progress: number;
+}
+
 export interface StationView {
   id: string;
   kind: 'workbench' | 'rest';
@@ -149,7 +171,10 @@ export interface StationView {
   title: string;
   subtitle: string;
   description: string;
+  /** Active workbench tab; rest stations only use 'craft'. */
+  tab: 'craft' | 'enhance';
   recipes: RecipeView[];
+  enhancements: EnhancementView[];
   feedback: { text: string; tone: 'normal' | 'good' | 'warn' } | null;
   busy: boolean;
 }
@@ -192,6 +217,8 @@ export interface UIHooks {
   onInventoryDrop(): void;
   onInventoryClose(): void;
   onRecipeCraft(recipeId: string): void;
+  onStationTab(tab: 'craft' | 'enhance'): void;
+  onEnhanceItem(itemId: string): void;
   onStationClose(): void;
   onToggleQuestLog(): void;
   onQuestLogClose(): void;
@@ -375,6 +402,10 @@ export function createUI(): UISystem {
   const stationSubtitle = requireElement<HTMLDivElement>('station-subtitle');
   const stationDescription = requireElement<HTMLParagraphElement>('station-description');
   const stationRecipes = requireElement<HTMLDivElement>('station-recipes');
+  const stationEnhancements = requireElement<HTMLDivElement>('station-enhancements');
+  const stationTabCraft = requireElement<HTMLButtonElement>('station-tab-craft');
+  const stationTabEnhance = requireElement<HTMLButtonElement>('station-tab-enhance');
+  const stationTabs = requireElement<HTMLDivElement>('station-tabs');
   const stationFeedback = requireElement<HTMLDivElement>('station-feedback');
   const btnStationClose = requireElement<HTMLButtonElement>('btn-station-close');
   const btnHudQuestLog = requireElement<HTMLButtonElement>('btn-hud-quest-log');
@@ -500,7 +531,7 @@ export function createUI(): UISystem {
         button.setAttribute('aria-label', `已装备 ${item.name}，点击卸下`);
         iconElement.innerHTML = ICON_SVGS[item.icon] ?? '';
         nameElement.textContent = item.name;
-        statsElement.textContent = `${item.statsLabel} · 点击卸下`;
+        statsElement.textContent = `${item.upgradeLabel ? `${item.upgradeLabel} · ` : ''}${item.statsLabel} · 点击卸下`;
         button.disabled = false;
       } else {
         button.classList.add('empty');
@@ -541,6 +572,12 @@ export function createUI(): UISystem {
         stats.className = 'item-detail-stats';
         stats.textContent = selected.statsLabel;
         inventoryDetail.append(stats);
+      }
+      if (selected.upgradeLabel) {
+        const upgrade = document.createElement('div');
+        upgrade.className = 'item-detail-upgrade';
+        upgrade.textContent = `${selected.upgradeLabel} · 当前合计属性：${selected.statsLabel.replace(/^装备：/, '')}`;
+        inventoryDetail.append(upgrade);
       }
       if (selected.affixesLabel) {
         const affixes = document.createElement('div');
@@ -592,11 +629,104 @@ export function createUI(): UISystem {
     inventoryFeedback.textContent = view.feedback?.text ?? '';
   }
 
+  function renderEnhancementView(view: StationView): void {
+    stationEnhancements.replaceChildren();
+    if (view.enhancements.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'station-enhance-empty';
+      empty.textContent = '行囊与装备栏里还没有可强化的装备。先去制作一把武器或一枚护符吧。';
+      stationEnhancements.append(empty);
+      return;
+    }
+    for (const item of view.enhancements) {
+      const card = document.createElement('div');
+      card.className = `recipe-card enhance-card${item.enhancing ? ' crafting' : item.canEnhance ? ' craftable' : ' blocked'}`;
+      card.dataset.itemId = item.itemId;
+      const head = document.createElement('div');
+      head.className = 'recipe-head';
+      const icon = document.createElement('span');
+      icon.className = 'item-icon';
+      icon.innerHTML = ICON_SVGS[item.icon] ?? '';
+      const titleWrap = document.createElement('div');
+      const name = document.createElement('div');
+      name.className = 'recipe-name';
+      name.textContent = `${item.name}${item.equipped ? '（已装备）' : ''}`;
+      const time = document.createElement('div');
+      time.className = 'recipe-time';
+      time.textContent = `${item.slotLabel} · 当前强化 +${item.currentLevel}${item.maxLevel ? ' · 已满级' : ` → +${item.nextLevel} · 耗时 ${(item.durationMs / 1000).toFixed(2)} 秒`}`;
+      titleWrap.append(name, time);
+      head.append(icon, titleWrap);
+      card.append(head);
+
+      const stats = document.createElement('div');
+      stats.className = 'enhance-stats';
+      stats.textContent = `当前：${item.currentStatsLabel.replace(/^装备：/, '')}${item.maxLevel ? '' : ` · 下一级：${item.nextStatsLabel.replace(/^装备：/, '')}`}`;
+      card.append(stats);
+
+      const ingredients = document.createElement('div');
+      ingredients.className = 'recipe-ingredients';
+      for (const ingredient of item.ingredients) {
+        const row = document.createElement('div');
+        row.className = `ingredient-row${ingredient.ok ? '' : ' missing'}`;
+        row.dataset.itemId = ingredient.itemId;
+        const label = document.createElement('span');
+        label.className = 'ingredient-name';
+        const ingIcon = document.createElement('span');
+        ingIcon.className = 'item-icon';
+        ingIcon.innerHTML = ICON_SVGS[ingredient.icon] ?? '';
+        const ingText = document.createElement('span');
+        ingText.textContent = ingredient.name;
+        label.append(ingIcon, ingText);
+        const count = document.createElement('span');
+        count.className = 'ingredient-count';
+        count.textContent = `${ingredient.have} / ${ingredient.need}`;
+        row.append(label, count);
+        ingredients.append(row);
+      }
+      card.append(ingredients);
+
+      if (item.enhancing) {
+        const progress = document.createElement('div');
+        progress.className = 'recipe-progress';
+        const fill = document.createElement('i');
+        fill.style.width = `${Math.round(item.progress * 100)}%`;
+        progress.append(fill);
+        card.append(progress);
+      }
+      if (item.requirementText) {
+        const requirement = document.createElement('div');
+        requirement.className = 'recipe-requirement';
+        requirement.textContent = item.requirementText;
+        card.append(requirement);
+      }
+      const enhanceButton = document.createElement('button');
+      enhanceButton.type = 'button';
+      enhanceButton.className = 'btn btn-primary recipe-btn enhance-btn';
+      enhanceButton.dataset.itemId = item.itemId;
+      enhanceButton.disabled = item.enhancing || view.busy || !item.canEnhance;
+      enhanceButton.textContent = item.enhancing
+        ? `强化中 ${Math.round(item.progress * 100)}%`
+        : item.maxLevel
+          ? '已达强化上限 +3'
+          : `强化至 +${item.nextLevel}`;
+      card.append(enhanceButton);
+      stationEnhancements.append(card);
+    }
+  }
+
   function renderStationView(view: StationView): void {
     stationKicker.textContent = view.kicker;
     stationTitle.textContent = view.title;
     stationSubtitle.textContent = view.subtitle;
     stationDescription.textContent = view.description;
+    const showTabs = view.kind === 'workbench';
+    stationTabs.classList.toggle('hidden', !showTabs);
+    stationTabCraft.classList.toggle('active', view.tab === 'craft');
+    stationTabEnhance.classList.toggle('active', view.tab === 'enhance');
+    stationTabCraft.setAttribute('aria-selected', String(view.tab === 'craft'));
+    stationTabEnhance.setAttribute('aria-selected', String(view.tab === 'enhance'));
+    stationRecipes.classList.toggle('hidden', showTabs && view.tab !== 'craft');
+    stationEnhancements.classList.toggle('hidden', !showTabs || view.tab !== 'enhance');
     stationRecipes.replaceChildren();
     for (const recipe of view.recipes) {
       const card = document.createElement('div');
@@ -672,6 +802,7 @@ export function createUI(): UISystem {
       card.append(craftButton);
       stationRecipes.append(card);
     }
+    renderEnhancementView(view);
     stationFeedback.className = `station-feedback${view.feedback ? ` ${view.feedback.tone}` : ''}`;
     stationFeedback.textContent = view.feedback?.text ?? '';
   }
@@ -801,6 +932,14 @@ export function createUI(): UISystem {
         const recipeId = target.dataset.recipeId;
         if (recipeId) hooks?.onRecipeCraft(recipeId);
       });
+      stationEnhancements.addEventListener('click', (event) => {
+        const target = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('.enhance-btn') : null;
+        if (!target || target.disabled) return;
+        const itemId = target.dataset.itemId;
+        if (itemId) hooks?.onEnhanceItem(itemId);
+      });
+      stationTabCraft.addEventListener('click', () => hooks?.onStationTab('craft'));
+      stationTabEnhance.addEventListener('click', () => hooks?.onStationTab('enhance'));
       btnHudQuestLog.addEventListener('click', () => hooks?.onToggleQuestLog());
       btnQuestLogClose.addEventListener('click', () => hooks?.onQuestLogClose());
       dialogueCard.addEventListener('click', (event) => {

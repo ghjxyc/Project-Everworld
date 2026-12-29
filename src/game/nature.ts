@@ -141,7 +141,7 @@ function createGrassGeometry(): THREE.BufferGeometry {
   const positions: number[] = [];
   const colors: number[] = [];
   const indices: number[] = [];
-  const bladeAngles = [0, Math.PI / 3, (Math.PI * 2) / 3, Math.PI / 6];
+  const bladeAngles = [0, Math.PI / 3, (Math.PI * 2) / 3];
 
   for (const angle of bladeAngles) {
     const cos = Math.cos(angle);
@@ -166,19 +166,19 @@ function createGrassGeometry(): THREE.BufferGeometry {
 
 function createFlowerGeometry(petalColor: string, centerColor: string): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [];
-  const stem = new THREE.CylinderGeometry(0.012, 0.018, 0.34, 5);
+  const stem = new THREE.CylinderGeometry(0.012, 0.018, 0.34, 3, 1, true);
   stem.translate(0, 0.17, 0);
   parts.push(colorize(stem, makeColor('#496c46'), 0.7, 1.05));
 
   for (let i = 0; i < 5; i += 1) {
     const angle = (i / 5) * Math.PI * 2;
-    const petal = new THREE.SphereGeometry(0.075, 6, 4);
+    const petal = new THREE.SphereGeometry(0.075, 4, 2);
     petal.scale(1.15, 0.28, 0.62);
     petal.translate(Math.cos(angle) * 0.085, 0.36, Math.sin(angle) * 0.085);
     parts.push(colorize(petal, makeColor(petalColor), 0.86, 1.1));
   }
 
-  const center = new THREE.SphereGeometry(0.05, 6, 4);
+  const center = new THREE.SphereGeometry(0.05, 4, 2);
   center.translate(0, 0.37, 0);
   parts.push(colorize(center, makeColor(centerColor), 0.85, 1.1));
   return mergeParts(parts);
@@ -543,7 +543,8 @@ export function createNature(scene: THREE.Scene, colliders: Collider[]): NatureS
     wetlandReeds.setMatrixAt(index, dummy.matrix);
   });
   wetlandReeds.instanceMatrix.needsUpdate = true;
-  wetlandReeds.castShadow = true;
+  // Reeds are thin vertical blades; skipping their shadow pass saves ~30k shadow triangles while keeping density.
+  wetlandReeds.castShadow = false;
   wetlandReeds.receiveShadow = false;
   wetlandReeds.name = 'wetland-reeds';
   scene.add(wetlandReeds);
