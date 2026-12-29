@@ -12,11 +12,22 @@ import {
   OBSERVATORY,
   PATHS,
   PAVILION,
+  PLAYABLE_RADIUS,
   START_POSITION,
   WATER_LEVEL,
+  WETLAND_BOUNDS,
+  WETLAND_DECKS,
+  WETLAND_SPOTS,
   WORLD_RADIUS,
   type Point2,
 } from './config';
+
+/** Unified water rules shared by movement, collision, visuals and minimap. */
+export const MAX_WADE_DEPTH = 0.88;
+export const WADE_START_DEPTH = 0.06;
+export const SPRINT_MAX_DEPTH = 0.35;
+export const WADE_SPEED_DEPTH_REF = 0.95;
+export const WADE_SPEED_PENALTY = 0.58;
 
 const flatten = (
   height: number,
@@ -33,6 +44,54 @@ const flatten = (
   return lerp(height, target, weight);
 };
 
+/** Smooth 0→1 influence of the southern wetland basin (for height and palette). */
+export function wetlandMaskAt(x: number, z: number): number {
+  const zIn = smoothstep(58, 66, z) * (1 - smoothstep(120, 130, z));
+  const xIn = 1 - smoothstep(46, 56, Math.abs(x));
+  return zIn * xIn;
+}
+
+function wetlandHeightAt(x: number, z: number): number {
+  // Low, soft mud flats so the water table naturally forms shallow ponds.
+  let height =
+    0.38 +
+    fbm2D(x * 0.06 + 11.7, z * 0.06 - 4.2, 3) * 0.5 +
+    fbm2D(x * 0.17 - 7.3, z * 0.17 + 3.1, 2) * 0.14;
+
+  // Central shallow basin (沉星潭), the reed/west shallows and connecting falls.
+  height = flatten(height, x, z, WETLAND_SPOTS.pool.x, WETLAND_SPOTS.pool.z, 14.2, -0.34, 8.0);
+  height = flatten(height, x, z, WETLAND_SPOTS.reeds.x, WETLAND_SPOTS.reeds.z, 6.4, -0.26, 5.0);
+  height = flatten(height, x, z, WETLAND_SPOTS.westPool.x, WETLAND_SPOTS.westPool.z, 7.0, -0.16, 4.5);
+  height = flatten(height, x, z, -22, 95, 5.5, -0.24, 4.5);
+  height = flatten(height, x, z, 24, 99, 4.5, -0.22, 4.0);
+  height = flatten(height, x, z, 0, 110, 5.5, -0.28, 5.0);
+  height = flatten(height, x, z, 30, 72, 4.5, -0.24, 4.0);
+  height = flatten(height, x, z, -35, 72, 4.5, -0.24, 4.0);
+  height = flatten(height, x, z, -15.5, 90.5, 3.2, -0.32, 3.5);
+
+  // Impassable deep pools (awash below -1.03 m => depth > MAX_WADE_DEPTH).
+  // Placed off the main trails so they divide the basin without blocking routes.
+  height = flatten(height, x, z, -7, 83, 4.0, -1.75, 3.5);
+  height = flatten(height, x, z, 10, 80.5, 3.6, -1.6, 3.2);
+  height = flatten(height, x, z, 11, 113, 3.8, -1.7, 3.4);
+  height = flatten(height, x, z, 28, 116, 3.8, -1.65, 3.4);
+  height = flatten(height, x, z, -31, 110, 4.0, -1.65, 3.4);
+  height = flatten(height, x, z, -43, 79, 3.8, -1.6, 3.4);
+  height = flatten(height, x, z, 42, 92, 3.8, -1.6, 3.4);
+
+  // Walkable pads for landmarks, structures and resource nodes.
+  height = flatten(height, x, z, WETLAND_SPOTS.entry.x, WETLAND_SPOTS.entry.z, 4.2, 1.25, 4.5);
+  height = flatten(height, x, z, WETLAND_SPOTS.ferry.x, WETLAND_SPOTS.ferry.z, 3.6, 1.2, 3.8);
+  height = flatten(height, x, z, WETLAND_DECKS[1]!.ax, WETLAND_DECKS[1]!.az, 1.7, 0.38, 2.0);
+  height = flatten(height, x, z, WETLAND_DECKS[1]!.bx, WETLAND_DECKS[1]!.bz, 1.8, 0.38, 2.0);
+  height = flatten(height, x, z, WETLAND_SPOTS.camp.x, WETLAND_SPOTS.camp.z, 5.8, 1.45, 5.0);
+  height = flatten(height, x, z, WETLAND_SPOTS.tower.x, WETLAND_SPOTS.tower.z, 6.8, 2.55, 5.0);
+  height = flatten(height, x, z, WETLAND_SPOTS.westPool.x, WETLAND_SPOTS.westPool.z, 2.5, 0.25, 2.2);
+  height = flatten(height, x, z, 18, 91, 1.7, 0.16, 1.8);
+  height = flatten(height, x, z, 26, 99, 2.2, 0.22, 2.0);
+  return height;
+}
+
 export function terrainHeightAt(x: number, z: number): number {
   const radius = Math.hypot(x, z);
 
@@ -46,7 +105,19 @@ export function terrainHeightAt(x: number, z: number): number {
   height += gaussian(x, z, -26, 40, 11) * 1.8;
   height -= gaussian(x, z, -38, -16, 12) * 4.15;
   height += gaussian(x, z, -42, -18, 3.2) * 2.7;
-  height += smoothstep(54, 74, radius) * 6.2;
+
+  // Outer rim: keep the legacy ring, but open a smooth southern gap into the wetland.
+  const ridge = smoothstep(54, 74, radius) * 6.2;
+  const entryGap =
+    (1 - smoothstep(8, 16, Math.abs(x))) *
+    smoothstep(50, 58, z) *
+    (1 - smoothstep(76, 90, z));
+  height += ridge * (1 - entryGap);
+
+  const wetlandMask = wetlandMaskAt(x, z);
+  if (wetlandMask > 0) {
+    height = lerp(height, wetlandHeightAt(x, z), wetlandMask);
+  }
 
   height = flatten(height, x, z, START_POSITION.x, START_POSITION.z, 7.5, 2.15, 3.4);
   height = flatten(height, x, z, PAVILION.x, PAVILION.z, 4.0, 2.3, 2.6);
@@ -56,6 +127,8 @@ export function terrainHeightAt(x: number, z: number): number {
   for (const beacon of BEACONS) {
     if (beacon.id === 'pool') {
       height = flatten(height, x, z, beacon.x, beacon.z, 3.9, 0.72, 2.3);
+    } else if (beacon.id === 'wetland') {
+      height = flatten(height, x, z, beacon.x, beacon.z, 4.8, 2.5, 3.2);
     } else {
       height = flatten(height, x, z, beacon.x, beacon.z, 6.2, beacon.id === 'ridge' ? 4.2 : 2.45, 3.4);
     }
@@ -85,6 +158,23 @@ export function bridgeHeightAt(x: number, z: number): number | null {
 
   if (distance > BRIDGE.width / 2) return null;
   return BRIDGE.deckY;
+}
+
+/** Absolute deck height for the legacy bridge plus the wetland pier and boardwalk. */
+export function deckHeightAt(x: number, z: number): number | null {
+  let best: number | null = bridgeHeightAt(x, z);
+  for (const deck of WETLAND_DECKS) {
+    const abx = deck.bx - deck.ax;
+    const abz = deck.bz - deck.az;
+    const lengthSq = abx * abx + abz * abz;
+    const t = ((x - deck.ax) * abx + (z - deck.az) * abz) / lengthSq;
+    if (t < 0 || t > 1) continue;
+    const px = deck.ax + abx * t;
+    const pz = deck.az + abz * t;
+    if (Math.hypot(x - px, z - pz) > deck.width / 2) continue;
+    best = best === null ? deck.deckY : Math.max(best, deck.deckY);
+  }
+  return best;
 }
 
 export function structureOffsetAt(x: number, z: number): number {
@@ -129,17 +219,37 @@ export function structureOffsetAt(x: number, z: number): number {
     }
   }
 
+  // Wetland entrance stone landing (flush with the flattened pad).
+  const entryDx = Math.abs(x - WETLAND_SPOTS.entry.x);
+  const entryDz = Math.abs(z - WETLAND_SPOTS.entry.z);
+  if (entryDx <= 1.9 && entryDz <= 2.5) {
+    offset = Math.max(offset, entryDz <= 1.7 ? 0.12 : 0.06);
+  }
+
+  // Lost tower raised stone floor.
+  if (Math.hypot(x - WETLAND_SPOTS.tower.x, z - WETLAND_SPOTS.tower.z) <= 3.05) {
+    offset = Math.max(offset, 0.18);
+  }
+
   return offset;
 }
 
 export function walkableHeightAt(x: number, z: number): number {
   const terrain = terrainHeightAt(x, z) + structureOffsetAt(x, z);
-  const bridge = bridgeHeightAt(x, z);
-  return bridge === null ? terrain : Math.max(terrain, bridge);
+  const deck = deckHeightAt(x, z);
+  return deck === null ? terrain : Math.max(terrain, deck);
 }
 
 export function waterDepthAt(x: number, z: number): number {
   return Math.max(0, WATER_LEVEL - walkableHeightAt(x, z));
+}
+
+export function waterSpeedMultiplier(depth: number): number {
+  return 1 - clamp(depth / WADE_SPEED_DEPTH_REF, 0, 1) * WADE_SPEED_PENALTY;
+}
+
+export function isDeepWater(x: number, z: number): boolean {
+  return waterDepthAt(x, z) > MAX_WADE_DEPTH;
 }
 
 export function distanceToSegment(
@@ -187,6 +297,8 @@ const PATH_EARTH: Rgb = [0.62, 0.54, 0.4];
 const SHORE_SAND: Rgb = [0.59, 0.52, 0.38];
 const ROCK: Rgb = [0.42, 0.41, 0.37];
 const POND_BED: Rgb = [0.2, 0.27, 0.24];
+const MARSH_GREEN: Rgb = [0.22, 0.31, 0.23];
+const MARSH_BED: Rgb = [0.16, 0.24, 0.23];
 
 export function terrainColorAt(x: number, z: number, height: number, slope: number): Rgb {
   const variation = fbm2D(x * 0.09 + 3.7, z * 0.09 - 8.1, 3) * 0.5 + 0.5;
@@ -194,16 +306,26 @@ export function terrainColorAt(x: number, z: number, height: number, slope: numb
 
   let color = mixRgb(GRASS_COOL, GRASS_WARM, clamp(variation * 0.85 + fine * 0.2, 0, 1));
 
-  const dryWeight = smoothstep(2.9, 5.2, height) * 0.65;
+  const marsh = wetlandMaskAt(x, z);
+  if (marsh > 0) {
+    const marshColor = mixRgb(
+      MARSH_GREEN,
+      [0.36, 0.4, 0.26],
+      clamp(variation * 0.7 + fine * 0.3, 0, 1),
+    );
+    color = mixRgb(color, marshColor, marsh * 0.72);
+  }
+
+  const dryWeight = smoothstep(2.9, 5.2, height) * 0.65 * (1 - marsh * 0.8);
   color = mixRgb(color, DRY_GOLD, dryWeight);
 
   if (height < 0.42) {
     const shoreWeight = 1 - smoothstep(0.02, 0.46, height);
-    color = mixRgb(color, SHORE_SAND, shoreWeight * 0.9);
+    color = mixRgb(color, SHORE_SAND, shoreWeight * (marsh > 0.5 ? 0.8 : 0.9));
   }
 
   if (height < WATER_LEVEL - 0.08) {
-    color = mixRgb(color, POND_BED, 0.72);
+    color = mixRgb(color, marsh > 0.5 ? MARSH_BED : POND_BED, 0.76);
   }
 
   const rockWeight = smoothstep(0.52, 0.92, slope);
@@ -212,12 +334,83 @@ export function terrainColorAt(x: number, z: number, height: number, slope: numb
   const pathDistance = distanceToPath(x, z);
   const pathNoise = (fine - 0.5) * 0.65;
   const pathWeight = 1 - smoothstep(1.5 + pathNoise, 3.1 + pathNoise, pathDistance);
-  color = mixRgb(color, PATH_EARTH, pathWeight * 0.86);
+  color = mixRgb(color, PATH_EARTH, pathWeight * (marsh > 0.5 ? 0.55 : 0.86));
 
   const grain = 0.94 + fine * 0.1;
   return [clamp(color[0] * grain, 0, 1), clamp(color[1] * grain, 0, 1), clamp(color[2] * grain, 0, 1)];
 }
 
+/** Walkable bounds = legacy circle ∪ entrance corridor ∪ wetland rectangle. */
+export function isInPlayableRegion(x: number, z: number, margin = 0): boolean {
+  if (Math.hypot(x, z) <= PLAYABLE_RADIUS - margin + 1e-9) return true;
+  if (
+    x >= WETLAND_BOUNDS.corridorMinX + margin &&
+    x <= WETLAND_BOUNDS.corridorMaxX - margin &&
+    z >= WETLAND_BOUNDS.corridorMinZ + margin &&
+    z <= WETLAND_BOUNDS.corridorMaxZ - margin
+  ) {
+    return true;
+  }
+  return (
+    x >= WETLAND_BOUNDS.minX + margin &&
+    x <= WETLAND_BOUNDS.maxX - margin &&
+    z >= WETLAND_BOUNDS.minZ + margin &&
+    z <= WETLAND_BOUNDS.maxZ - margin
+  );
+}
+
+interface RegionProjection {
+  x: number;
+  z: number;
+  distanceSq: number;
+}
+
+/** Projects a point back onto the nearest point of the unified playable region. */
+export function clampToPlayableRegion(
+  x: number,
+  z: number,
+  margin = 0,
+): { x: number; z: number; clamped: boolean } {
+  if (isInPlayableRegion(x, z, margin)) return { x, z, clamped: false };
+
+  const candidates: RegionProjection[] = [];
+  const circleRadius = Math.max(0, PLAYABLE_RADIUS - margin);
+  const radialDistance = Math.hypot(x, z);
+  if (radialDistance > 1e-6) {
+    const scale = Math.min(1, circleRadius / radialDistance);
+    const px = x * scale;
+    const pz = z * scale;
+    candidates.push({ x: px, z: pz, distanceSq: (px - x) ** 2 + (pz - z) ** 2 });
+  } else {
+    candidates.push({ x: 0, z: 0, distanceSq: 0 });
+  }
+
+  const rects = [
+    {
+      minX: WETLAND_BOUNDS.corridorMinX + margin,
+      maxX: WETLAND_BOUNDS.corridorMaxX - margin,
+      minZ: WETLAND_BOUNDS.corridorMinZ + margin,
+      maxZ: WETLAND_BOUNDS.corridorMaxZ - margin,
+    },
+    {
+      minX: WETLAND_BOUNDS.minX + margin,
+      maxX: WETLAND_BOUNDS.maxX - margin,
+      minZ: WETLAND_BOUNDS.minZ + margin,
+      maxZ: WETLAND_BOUNDS.maxZ - margin,
+    },
+  ];
+  for (const rect of rects) {
+    if (rect.minX > rect.maxX || rect.minZ > rect.maxZ) continue;
+    const px = clamp(x, rect.minX, rect.maxX);
+    const pz = clamp(z, rect.minZ, rect.maxZ);
+    candidates.push({ x: px, z: pz, distanceSq: (px - x) ** 2 + (pz - z) ** 2 });
+  }
+
+  candidates.sort((a, b) => a.distanceSq - b.distanceSq);
+  const best = candidates[0]!;
+  return { x: best.x, z: best.z, clamped: true };
+}
+
 export function isWithinWorld(x: number, z: number, margin = 0): boolean {
-  return Math.hypot(x, z) <= WORLD_RADIUS - margin;
+  return Math.hypot(x, z) <= WORLD_RADIUS - margin || isInPlayableRegion(x, z, margin);
 }

@@ -1,6 +1,7 @@
 import { clamp } from '../core/math';
 import { PLAYER_BASE_ATTRIBUTES } from '../core/combat';
-import { BEACONS, START_POSITION } from './config';
+import { BEACONS, GATE_BEACON_COUNT, GATE_BEACON_IDS, PLAYER_RADIUS, START_POSITION } from './config';
+import { clampToPlayableRegion } from './terrain';
 import type { GameProgress } from './progression';
 import {
   cloneInventory,
@@ -38,8 +39,71 @@ export function createInitialNpcs(): SaveNpcs {
   return { talked: {} };
 }
 
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 export const SAVE_KEY = 'slot-1';
+
+/**
+ * Wetland slice (Phase 04, save v6). 04-A only writes `visited` at runtime;
+ * the remaining fields are sanitised scaffolding enabled by 04-B/04-C.
+ */
+export interface SaveWetland {
+  visited: boolean;
+  loreRead: string[];
+  campCleared: boolean;
+  captainDefeated: boolean;
+  openedChests: string[];
+  dailyDrops: { day: number; mireKills: number; captainDay: number };
+}
+
+export function createInitialWetland(): SaveWetland {
+  return {
+    visited: false,
+    loreRead: [],
+    campCleared: false,
+    captainDefeated: false,
+    openedChests: [],
+    dailyDrops: { day: 0, mireKills: 0, captainDay: 0 },
+  };
+}
+
+const WETLAND_LORE_IDS: readonly string[] = [];
+const WETLAND_CHEST_IDS: readonly string[] = ['wetland-camp', 'captain-cache'];
+
+function sanitizeStringList(value: unknown, whitelist: readonly string[], limit: number): string[] {
+  if (!Array.isArray(value)) return [];
+  const allowed = new Set(whitelist);
+  const result: string[] = [];
+  for (const entry of value) {
+    if (typeof entry === 'string' && allowed.has(entry) && !result.includes(entry)) {
+      result.push(entry);
+      if (result.length >= limit) break;
+    }
+  }
+  return result;
+}
+
+export function sanitizeWetland(value: unknown, currentDay = 0): SaveWetland {
+  const result = createInitialWetland();
+  if (!value || typeof value !== 'object') return result;
+  const raw = value as Record<string, unknown>;
+  result.visited = raw.visited === true;
+  result.loreRead = sanitizeStringList(raw.loreRead, WETLAND_LORE_IDS, 32);
+  result.campCleared = raw.campCleared === true;
+  result.captainDefeated = raw.captainDefeated === true;
+  result.openedChests = sanitizeStringList(raw.openedChests, WETLAND_CHEST_IDS, 16);
+  if (raw.dailyDrops && typeof raw.dailyDrops === 'object') {
+    const drops = raw.dailyDrops as Record<string, unknown>;
+    const day = isFiniteNumber(drops.day) ? clamp(Math.floor(drops.day), 0, 999_999) : 0;
+    if (day === currentDay && day > 0) {
+      result.dailyDrops = {
+        day,
+        mireKills: isFiniteNumber(drops.mireKills) ? clamp(Math.floor(drops.mireKills), 0, 9999) : 0,
+        captainDay: isFiniteNumber(drops.captainDay) ? clamp(Math.floor(drops.captainDay), 0, 999_999) : 0,
+      };
+    }
+  }
+  return result;
+}
 
 export interface SaveCombat {
   playerHp: number;
@@ -94,6 +158,7 @@ export interface SaveGame {
   npcs: SaveNpcs;
   quests: SaveQuests;
   proficiency: ProficiencyState;
+  wetland: SaveWetland;
 }
 
 const isFiniteNumber = (value: unknown): value is number =>
@@ -229,6 +294,7 @@ export function createSaveGame(input: {
   npcs?: SaveNpcs;
   quests?: SaveQuests;
   proficiency?: ProficiencyState;
+  wetland?: SaveWetland;
   savedAt?: string;
 }): SaveGame {
   return {
@@ -263,6 +329,16 @@ export function createSaveGame(input: {
     proficiency: input.proficiency
       ? cloneProficiency(input.proficiency)
       : createInitialProficiency(),
+    wetland: input.wetland
+      ? {
+          visited: input.wetland.visited === true,
+          loreRead: [...input.wetland.loreRead],
+          campCleared: input.wetland.campCleared === true,
+          captainDefeated: input.wetland.captainDefeated === true,
+          openedChests: [...input.wetland.openedChests],
+          dailyDrops: { ...input.wetland.dailyDrops },
+        }
+      : createInitialWetland(),
   };
 }
 
@@ -288,15 +364,22 @@ function parseCommon(raw: Record<string, unknown>, now: number): SaveGame | null
   const activatedBeacons = Array.isArray(progress.activatedBeacons)
     ? [...new Set(progress.activatedBeacons.filter((id): id is string => typeof id === 'string' && validIds.has(id)))]
     : [];
+  const rawVersion = isFiniteNumber(raw.version) ? raw.version : 0;
+  const gateActivatedCount = activatedBeacons.filter((id) =>
+    (GATE_BEACON_IDS as readonly string[]).includes(id),
+  ).length;
   const worldTime = sanitizeWorldTime(raw.worldTime);
+  const rawX = clamp(player.x, -74, 74);
+  const rawZ = clamp(player.z, -70, 122);
+  const projected = clampToPlayableRegion(rawX, rawZ, PLAYER_RADIUS);
 
   return {
     version: SAVE_VERSION,
     savedAt: typeof raw.savedAt === 'string' ? raw.savedAt : new Date(0).toISOString(),
     player: {
-      x: clamp(player.x, -70, 70),
+      x: projected.x,
       y: isFiniteNumber(player.y) ? clamp(player.y, -10, 30) : 2,
-      z: clamp(player.z, -70, 70),
+      z: projected.z,
       yaw: isFiniteNumber(player.yaw) ? player.yaw : START_POSITION.yaw,
     },
     camera: {
@@ -305,7 +388,12 @@ function parseCommon(raw: Record<string, unknown>, now: number): SaveGame | null
     },
     progress: {
       activatedBeacons,
-      gateCompleted: progress.gateCompleted === true && activatedBeacons.length === BEACONS.length,
+      // Gate completion ignores the fourth wetland beacon. Legacy saves
+      // (v1–v5) that already had gateCompleted true are never downgraded;
+      // current saves must still have all three gate beacons active.
+      gateCompleted:
+        progress.gateCompleted === true &&
+        (gateActivatedCount === GATE_BEACON_COUNT || rawVersion <= 5),
     },
     stats: {
       playTime: isFiniteNumber(stats.playTime) ? Math.max(0, stats.playTime) : 0,
@@ -324,19 +412,28 @@ function parseCommon(raw: Record<string, unknown>, now: number): SaveGame | null
     npcs: sanitizeNpcs(raw.npcs),
     quests: sanitizeQuests(raw.quests),
     proficiency: sanitizeProficiency(raw.proficiency, worldTime.day),
+    wetland: sanitizeWetland(raw.wetland, worldTime.day),
   };
 }
 
 /**
  * Full migration chain: v1 -> v2 (combat/world slices) -> v3 (inventory/life)
  * -> v4 (world clock, NPC and quest slices) -> v5 (proficiency growth slice,
- * weapon equipment slot and deterministic affixes). Each version runs through
- * the same sanitizer, filling defaults for slices absent in older saves.
+ * weapon equipment slot and deterministic affixes) -> v6 (wetland slice and
+ * four-beacon progress compatibility). Each version runs through the same
+ * sanitizer, filling defaults for slices absent in older saves.
  */
 export function parseSaveGame(raw: unknown, now = Date.now()): SaveGame | null {
   if (!raw || typeof raw !== 'object') return null;
   const value = raw as Record<string, unknown>;
-  if (value.version === 1 || value.version === 2 || value.version === 3 || value.version === 4 || value.version === SAVE_VERSION) {
+  if (
+    value.version === 1 ||
+    value.version === 2 ||
+    value.version === 3 ||
+    value.version === 4 ||
+    value.version === 5 ||
+    value.version === SAVE_VERSION
+  ) {
     return parseCommon(value, now);
   }
   return null;

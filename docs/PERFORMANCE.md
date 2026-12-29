@@ -1,4 +1,4 @@
-# 性能基准与优化记录（Performance）— Phase 03-D（v0.6.0）
+# 性能基准与优化记录（Performance）— Phase 03-D（v0.6.0）与 Phase 04-A（湿地扩展）
 
 > 本文记录 **真实有头浏览器采样** 的基准、逐项优化、优化前后对比、未优化原因与后续建议。
 > 证据：`docs/evidence/phase03d-perf-baseline.json`、`phase03d-perf-after.json`、`phase03d-perf-after-run2.json`，以及 `phase03d-perf-{baseline,after,after-run2}-*.png`（各 7 张）与 `phase03d-probe-*.json/.png`。
@@ -174,3 +174,32 @@ node scripts/probe-phase03d.mjs opt1-batch   # 快速单点：Draw Calls 拆解 
 2. **画质档位**：低/中/高档（阴影贴图分辨率、Bloom 开关、像素比上限、粒子数量），默认可按 GPU 探测选择；为低端设备提供可验证路径。
 3. **更可信的帧时间测量**：连续 ≥3 轮取中位数 + 记录电源/外负载备注；保留 `fpsConsistency` 核对。
 4. **新区域合批预算**：04-A 湿地的新结构必须走 `bakeStaticGroup`，并让 `perf-phase04` 的湿地阶段 Draw Calls 不超过 03-D after 的同一视角值 +15%。
+---
+
+## 8. Phase 04-A（沉星渡湿地，v0.6.0 / 存档 v6）实测补充
+
+**脚本与证据**：`scripts/perf-phase04a.mjs after`（有头 GUI Edge 1920×1080，dpr 1，8 阶段：idleOverview 5 s / exploration 6 s / **wetlandTraversal 9 s** / combat 7 s / lifeSimulation 12 s / dayNightCycle 9 s / npcDialogue 10 s / longRun 62 s）。输出 `docs/evidence/phase04a-perf-after.json` + 9 张 `phase04a-perf-after-*.png`（新增 `wetland.png`、`wetland-tower.png`）。环境：Windows 11、Edge 159.0.4402.78、NVIDIA GeForce RTX 5060 Laptop GPU（ANGLE D3D11）、1920×1080、非 headless。
+
+| 阶段 | fps | frameMsAvg | p95 | cpuFrameMsAvg | renderMsAvg | Draw Calls | Triangles | Heap |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| idleOverview（默认视角） | 225.0 | 4.54 | 8.3 | 3.33 | 3.06 | **833** | **870,598** | 28.48 MB |
+| exploration | 237.0 | 4.17 | 4.3 | 1.59 | 1.36 | 410 | 496,336 | 24.90 MB |
+| **wetlandTraversal（湿地）** | **229.6** | **4.17** | **4.3** | **1.07** | **0.87** | **216** | **338,266** | **29.61 MB** |
+| combat | 224.7 | 4.87 | 4.3 | 1.36 | 1.15 | 333 | 486,502 | 25.05 MB |
+| lifeSimulation | 221.0 | 4.17 | 4.3 | 1.63 | 1.45 | 472 | 493,582 | 25.28 MB |
+| dayNightCycle | 231.8 | 4.69 | 4.3 | 1.53 | 1.35 | 414 | 498,188 | 30.11 MB |
+| npcDialogue | 231.2 | 4.17 | 4.3 | 1.18 | 0.98 | 279 | 478,042 | 24.29 MB |
+| longRun（62 s） | 240.0 | 4.17 | 4.3 | 1.55 | 1.35 | 399 | 489,328 | 35.66 MB |
+
+**与大纲预算对比**（03-D after 默认视角基线 Draw Calls 811 / Triangles 763,728；大纲上限 +15%：≤933 / ≤878,000）：
+
+| 指标 | 03-D after | 04-A 首轮 | 04-A 优化后（最终证据） | 上限 | 结果 |
+|---|---:|---:|---:|---:|---|
+| 默认视角 Draw Calls | 811 | 833 | **833** | 933 | 通过（+2.7%） |
+| 默认视角 Triangles（含阴影/多通道） | 763,728 | 938,598（超限） | **870,598** | 878,000 | 通过（+14.0%） |
+| 湿地阶段 Draw Calls / Triangles | — | — | **216 / 338,266** | 933 / 878,000 | 通过 |
+
+- **首轮超限与优化**：首轮 `wetland-reeds` 720 簇 × 136 三角形/簇 ≈ 97,920 可见三角形，使默认视角达 938,598（超 60,598）。将芦苇合并几何改为开口 4 边茎/穗 + 2 片交叉叶面（约 44 三角形/簇）并把簇数调为 680 后，默认视角降至 870,598，回到预算内；湿地结构与芦苇/莎草全部走 `bakeStaticGroup` 与 2 个 `InstancedMesh`。证据以最终 `phase04a-perf-after.json` 为准（首轮数值仅作为优化记录，未保留为独立 JSON）。
+- **Bundle（Node zlib 统计）**：`three-vendor` 594.90 kB / gzip 144.84 kB + 应用 284.94 kB / gzip 98.08 kB + CSS 34.69 kB / gzip 8.31 kB（应用较 03-D +21.69 kB / +7.57 kB gz，来自湿地地形、建筑、芦苇、舆图与存档 v6）。`sceneLoadMs = 2296.8 ms`，`wallTimeToPlayingMs = 5076 ms`（受 320×320 舆图背景逐像素烘焙影响，仍在本机 ~5 s 内；未做分段加载优化）。
+- **长跑 62 s Heap**：30 个样本，前后半均值 26.82 → 32.46 MB，差 **+5.64 MB**，范围 22.85–46.06 MB；时间线为明显锯齿（多次回落到 22–27 MB，43 s 与 61.7 s 出现 40.74 / 46.06 MB 峰值），未见单调持续增长，但大于 03-D 的 +0.23~+1.46 MB；**不宣称无泄漏**，列为遗留观察项，后续 04-B 继续用同一脚本与更长时长（≥3 分钟）复核。
+- **未测量/不可得**：`gpuFrameMs = null`（`EXT_disjoint_timer_query_webgl2` 不可用）、`gpuMemoryMb = null`（WebGL 无可靠显存接口）；未做低端 GPU/核显/Firefox/Safari/移动端验证；fps 受本机 240 Hz vsync 量化与外部负载影响，不宣称帧率提升。

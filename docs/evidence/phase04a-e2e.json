@@ -1,0 +1,840 @@
+{
+  "timestamp": "2026-12-29T11:14:54.616Z",
+  "startedAt": "2026-12-29T11:14:08.422Z",
+  "passed": true,
+  "fatal": null,
+  "total": 26,
+  "passedCount": 26,
+  "failed": [],
+  "checks": [
+    {
+      "name": "snapshot version is phase04a-wetland",
+      "passed": true,
+      "detail": "phase04a-wetland"
+    },
+    {
+      "name": "fresh game starts with gate/beacon progress empty and wetland not visited",
+      "passed": true,
+      "detail": {
+        "progress": {
+          "activatedBeacons": [],
+          "gateCompleted": false
+        },
+        "wetland": {
+          "visited": false,
+          "loreRead": [],
+          "campCleared": false,
+          "captainDefeated": false,
+          "openedChests": [],
+          "dailyDrops": {
+            "day": 0,
+            "mireKills": 0,
+            "captainDay": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "HUD objective still shows the 3-beacon gate objective (0 / 3)",
+      "passed": true,
+      "detail": "唤醒星辉信标（0 / 3）"
+    },
+    {
+      "name": "real W-key walking crosses the old south slope and entrance corridor into the wetland",
+      "passed": true,
+      "detail": {
+        "from": {
+          "x": 0,
+          "z": 54
+        },
+        "to": {
+          "x": 0,
+          "z": 69.23
+        },
+        "y": 1.37,
+        "wetlandVisited": true,
+        "wading": false
+      }
+    },
+    {
+      "name": "first entry into wetland sets wetland.visited = true at runtime",
+      "passed": true,
+      "detail": {
+        "visited": true,
+        "loreRead": [],
+        "campCleared": false,
+        "captainDefeated": false,
+        "openedChests": [],
+        "dailyDrops": {
+          "day": 0,
+          "mireKills": 0,
+          "captainDay": 0
+        }
+      }
+    },
+    {
+      "name": "walking the reed boardwalk keeps the player on the dry raised deck (no wading)",
+      "passed": true,
+      "detail": {
+        "from": {
+          "x": 12.2,
+          "z": 91,
+          "y": 0.42
+        },
+        "to": {
+          "x": 17.83,
+          "z": 94.04,
+          "y": 0.42
+        },
+        "wading": false
+      }
+    },
+    {
+      "name": "walking into the shallow pool sets wading=true and lowers movement speed",
+      "passed": true,
+      "detail": {
+        "position": {
+          "x": 2,
+          "z": 92.02,
+          "y": -0.34
+        },
+        "wading": true,
+        "speed": 3.8
+      }
+    },
+    {
+      "name": "deep pool blocks walking before the player reaches its centre (no crossing deep water)",
+      "passed": true,
+      "detail": {
+        "position": {
+          "x": 10,
+          "z": 75.52,
+          "y": -1.03
+        },
+        "wading": true,
+        "speed": 0
+      }
+    },
+    {
+      "name": "teleport to wetland beacon shows its interaction prompt",
+      "passed": true,
+      "detail": {
+        "kind": "beacon",
+        "id": "wetland",
+        "text": "唤醒 · 落星台信标",
+        "distance": 2.950000000000003
+      }
+    },
+    {
+      "name": "activating the fourth beacon lights it without changing gate progress (still 0 / 3, gate closed)",
+      "passed": true,
+      "detail": {
+        "progress": {
+          "activatedBeacons": [
+            "wetland"
+          ],
+          "gateCompleted": false
+        },
+        "structures": {
+          "beacons": {
+            "grove": 0,
+            "pool": 0,
+            "ridge": 0,
+            "wetland": 0.9292441457288454
+          },
+          "gateAwake": 0,
+          "gateUnlock": 0,
+          "gateComplete": 0,
+          "gateReject": 0
+        },
+        "objectiveTitle": "唤醒星辉信标（0 / 3）",
+        "toasts": [
+          "探索熟练度提升 · Lv.2 体力上限 +2 · 移动速度 +0.02",
+          "信标已唤醒 · 落星台信标 落星台的信标重新亮起。它不属于星门的三重共鸣，只是沉星渡自己的光。"
+        ]
+      }
+    },
+    {
+      "name": "fourth beacon keeps the HUD objective on the 3-beacon gate objective",
+      "passed": true,
+      "detail": {
+        "objectiveTitle": "唤醒星辉信标（0 / 3）",
+        "toasts": [
+          "探索熟练度提升 · Lv.2 体力上限 +2 · 移动速度 +0.02",
+          "信标已唤醒 · 落星台信标 落星台的信标重新亮起。它不属于星门的三重共鸣，只是沉星渡自己的光。"
+        ]
+      }
+    },
+    {
+      "name": "wetland herb node (herb-4) is interactable at 芦苇星辉草",
+      "passed": true,
+      "detail": {
+        "kind": "resource",
+        "id": "herb-4",
+        "text": "采集 · 芦苇星辉草",
+        "distance": 1.9000000000000057
+      }
+    },
+    {
+      "name": "gathering herb-4 yields 1 星辉草 and counts toward life XP",
+      "passed": true,
+      "detail": {
+        "grass": 1,
+        "life": {
+          "xp": 4,
+          "level": 1
+        },
+        "totalGathered": 1
+      }
+    },
+    {
+      "name": "wetland ore node (ore-3) is interactable at 浅滩沉星砂",
+      "passed": true,
+      "detail": {
+        "kind": "resource",
+        "id": "ore-3",
+        "text": "采集 · 浅滩沉星砂",
+        "distance": 1.9000000000000057
+      }
+    },
+    {
+      "name": "gathering ore-3 yields the new material 沉星砂 and persists in the bag",
+      "passed": true,
+      "detail": {
+        "sunkenSand": 1,
+        "grass": 1,
+        "totalGathered": 2,
+        "life": {
+          "xp": 8,
+          "level": 1
+        },
+        "inventory": [
+          {
+            "itemId": "starlight-grass",
+            "count": 1
+          },
+          {
+            "itemId": "sunken-sand",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "manual save writes wetland-aware schema version 6",
+      "passed": true,
+      "detail": {
+        "lastSavedAt": "2026-12-29T11:14:36.792Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true,
+        "schemaVersion": 6
+      }
+    },
+    {
+      "name": "title recognizes v6 save and offers continue",
+      "passed": true,
+      "detail": {
+        "lastSavedAt": "2026-12-29T11:14:36.792Z",
+        "backend": null,
+        "hasCachedSave": true,
+        "schemaVersion": 6
+      }
+    },
+    {
+      "name": "reload keeps wetland.visited, fourth beacon activation, wetland gathered items and totalGathered",
+      "passed": true,
+      "detail": {
+        "save": {
+          "lastSavedAt": "2026-12-29T11:14:36.792Z",
+          "backend": null,
+          "hasCachedSave": true,
+          "schemaVersion": 6
+        },
+        "progress": {
+          "activatedBeacons": [
+            "wetland"
+          ],
+          "gateCompleted": false
+        },
+        "wetland": {
+          "visited": true,
+          "loreRead": [],
+          "campCleared": false,
+          "captainDefeated": false,
+          "openedChests": [],
+          "dailyDrops": {
+            "day": 0,
+            "mireKills": 0,
+            "captainDay": 0
+          }
+        },
+        "sunkenSand": 1,
+        "grass": 1,
+        "structures": {
+          "beacons": {
+            "grove": 0,
+            "pool": 0,
+            "ridge": 0,
+            "wetland": 1
+          },
+          "gateAwake": 0,
+          "gateUnlock": 0,
+          "gateComplete": 0,
+          "gateReject": 0
+        },
+        "totalGathered": 2,
+        "position": {
+          "x": 26,
+          "z": 100.9
+        }
+      }
+    },
+    {
+      "name": "reload restores the player inside the wetland region (no fallback to start)",
+      "passed": true,
+      "detail": {
+        "before": {
+          "x": 26,
+          "z": 100.9
+        },
+        "after": {
+          "x": 26,
+          "z": 100.9
+        }
+      }
+    },
+    {
+      "name": "old v5 completed-gate save migrates to v6 and keeps gateCompleted + all three gate beacons",
+      "passed": true,
+      "detail": {
+        "save": {
+          "lastSavedAt": "2026-12-29T11:14:41.069Z",
+          "backend": null,
+          "hasCachedSave": true,
+          "schemaVersion": 6
+        },
+        "progress": {
+          "activatedBeacons": [
+            "grove",
+            "pool",
+            "ridge"
+          ],
+          "gateCompleted": true
+        }
+      }
+    },
+    {
+      "name": "migrated old save keeps gate awake, wetland beacon untouched and HUD objective 星门已苏醒",
+      "passed": true,
+      "detail": {
+        "structures": {
+          "beacons": {
+            "grove": 1,
+            "pool": 1,
+            "ridge": 1,
+            "wetland": 0
+          },
+          "gateAwake": 1,
+          "gateUnlock": 1,
+          "gateComplete": 1,
+          "gateReject": 0
+        },
+        "wetland": {
+          "visited": false,
+          "loreRead": [],
+          "campCleared": false,
+          "captainDefeated": false,
+          "openedChests": [],
+          "dailyDrops": {
+            "day": 0,
+            "mireKills": 0,
+            "captainDay": 0
+          }
+        },
+        "objectiveTitle": "星门已苏醒"
+      }
+    },
+    {
+      "name": "migrated old save keeps inventory/equipment/proficiency/attributes and old spawn position",
+      "passed": true,
+      "detail": {
+        "attributes": {
+          "maxHp": 138,
+          "maxStamina": 108,
+          "attack": 28,
+          "defense": 9,
+          "critChance": 0.14,
+          "critMultiplier": 1.65,
+          "moveSpeed": 4.46,
+          "attackSpeed": 1
+        },
+        "proficiency": {
+          "exploration": {
+            "xp": 375,
+            "level": 5
+          },
+          "combat": {
+            "xp": 215,
+            "level": 4
+          },
+          "life": {
+            "xp": 70,
+            "level": 2
+          },
+          "claimedEvents": [
+            "beacon:grove",
+            "beacon:pool",
+            "beacon:ridge",
+            "gate:completed",
+            "landmark:square",
+            "quest:ember",
+            "quest:highland",
+            "camp:cleared"
+          ],
+          "daily": {
+            "day": 4,
+            "exploration": 0,
+            "combat": 48,
+            "life": 24
+          }
+        },
+        "position": {
+          "x": 4,
+          "z": 12
+        }
+      }
+    },
+    {
+      "name": "old save can still talk to the keeper after v5 → v6 migration",
+      "passed": true,
+      "detail": {
+        "open": true,
+        "npcId": "keeper",
+        "nodeId": "start",
+        "lineIndex": 0,
+        "text": "驿火与星岚驿都记着你的名字，旅人。愿星火常明。",
+        "isLastLine": false,
+        "choices": []
+      }
+    },
+    {
+      "name": "lighting the fourth beacon on a completed-gate save keeps gateCompleted true and 3/3 HUD",
+      "passed": true,
+      "detail": {
+        "progress": {
+          "activatedBeacons": [
+            "grove",
+            "pool",
+            "ridge",
+            "wetland"
+          ],
+          "gateCompleted": true
+        },
+        "objectiveTitle": "星门已苏醒"
+      }
+    },
+    {
+      "name": "tampered v6 save is sanitized: unknown beacon/chest/lore dropped, booleans coerced, gate requires 3 gate beacons",
+      "passed": true,
+      "detail": {
+        "progress": {
+          "activatedBeacons": [
+            "grove",
+            "wetland"
+          ],
+          "gateCompleted": false
+        },
+        "wetland": {
+          "visited": false,
+          "loreRead": [],
+          "campCleared": false,
+          "captainDefeated": false,
+          "openedChests": [
+            "wetland-camp",
+            "captain-cache"
+          ],
+          "dailyDrops": {
+            "day": 2,
+            "mireKills": 999,
+            "captainDay": 2
+          }
+        },
+        "save": {
+          "lastSavedAt": "2026-12-29T11:14:41.069Z",
+          "backend": null,
+          "hasCachedSave": true,
+          "schemaVersion": 6
+        }
+      }
+    },
+    {
+      "name": "no browser console or page errors during Phase 04-A E2E",
+      "passed": true,
+      "detail": []
+    }
+  ],
+  "keySnapshots": {
+    "initial": {
+      "version": "phase04a-wetland",
+      "save": {
+        "lastSavedAt": "2026-12-29T11:14:13.001Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true,
+        "schemaVersion": 6
+      },
+      "wetland": {
+        "visited": false,
+        "loreRead": [],
+        "campCleared": false,
+        "captainDefeated": false,
+        "openedChests": [],
+        "dailyDrops": {
+          "day": 0,
+          "mireKills": 0,
+          "captainDay": 0
+        }
+      },
+      "progress": {
+        "activatedBeacons": [],
+        "gateCompleted": false
+      },
+      "render": {
+        "calls": 833,
+        "triangles": 870598
+      }
+    },
+    "entryWalk": {
+      "from": {
+        "x": 0,
+        "z": 54
+      },
+      "to": {
+        "x": 0,
+        "z": 69.23
+      },
+      "y": 1.37,
+      "wetlandVisited": true,
+      "wading": false
+    },
+    "boardwalk": {
+      "from": {
+        "x": 12.2,
+        "z": 91,
+        "y": 0.42
+      },
+      "to": {
+        "x": 17.83,
+        "z": 94.04,
+        "y": 0.42
+      },
+      "wading": false
+    },
+    "shallowWade": {
+      "position": {
+        "x": 2,
+        "z": 92.02,
+        "y": -0.34
+      },
+      "wading": true,
+      "speed": 3.8
+    },
+    "deepBlocked": {
+      "position": {
+        "x": 10,
+        "z": 75.52,
+        "y": -1.03
+      },
+      "wading": true,
+      "speed": 0
+    },
+    "wetlandBeacon": {
+      "progress": {
+        "activatedBeacons": [
+          "wetland"
+        ],
+        "gateCompleted": false
+      },
+      "structures": {
+        "beacons": {
+          "grove": 0,
+          "pool": 0,
+          "ridge": 0,
+          "wetland": 0.9292441457288454
+        },
+        "gateAwake": 0,
+        "gateUnlock": 0,
+        "gateComplete": 0,
+        "gateReject": 0
+      },
+      "objectiveTitle": "唤醒星辉信标（0 / 3）",
+      "toasts": [
+        "探索熟练度提升 · Lv.2 体力上限 +2 · 移动速度 +0.02",
+        "信标已唤醒 · 落星台信标 落星台的信标重新亮起。它不属于星门的三重共鸣，只是沉星渡自己的光。"
+      ]
+    },
+    "gather": {
+      "sunkenSand": 1,
+      "grass": 1,
+      "totalGathered": 2,
+      "life": {
+        "xp": 8,
+        "level": 1
+      },
+      "inventory": [
+        {
+          "itemId": "starlight-grass",
+          "count": 1
+        },
+        {
+          "itemId": "sunken-sand",
+          "count": 1
+        }
+      ]
+    },
+    "beforeReload": {
+      "save": {
+        "lastSavedAt": "2026-12-29T11:14:36.792Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true,
+        "schemaVersion": 6
+      },
+      "progress": {
+        "activatedBeacons": [
+          "wetland"
+        ],
+        "gateCompleted": false
+      },
+      "wetland": {
+        "visited": true,
+        "loreRead": [],
+        "campCleared": false,
+        "captainDefeated": false,
+        "openedChests": [],
+        "dailyDrops": {
+          "day": 0,
+          "mireKills": 0,
+          "captainDay": 0
+        }
+      },
+      "sunkenSand": 1,
+      "grass": 1,
+      "structures": {
+        "beacons": {
+          "grove": 0,
+          "pool": 0,
+          "ridge": 0,
+          "wetland": 0.9999999974787728
+        },
+        "gateAwake": 0,
+        "gateUnlock": 0,
+        "gateComplete": 0,
+        "gateReject": 0
+      },
+      "totalGathered": 2
+    },
+    "afterReload": {
+      "save": {
+        "lastSavedAt": "2026-12-29T11:14:36.792Z",
+        "backend": null,
+        "hasCachedSave": true,
+        "schemaVersion": 6
+      },
+      "progress": {
+        "activatedBeacons": [
+          "wetland"
+        ],
+        "gateCompleted": false
+      },
+      "wetland": {
+        "visited": true,
+        "loreRead": [],
+        "campCleared": false,
+        "captainDefeated": false,
+        "openedChests": [],
+        "dailyDrops": {
+          "day": 0,
+          "mireKills": 0,
+          "captainDay": 0
+        }
+      },
+      "sunkenSand": 1,
+      "grass": 1,
+      "structures": {
+        "beacons": {
+          "grove": 0,
+          "pool": 0,
+          "ridge": 0,
+          "wetland": 1
+        },
+        "gateAwake": 0,
+        "gateUnlock": 0,
+        "gateComplete": 0,
+        "gateReject": 0
+      },
+      "totalGathered": 2,
+      "position": {
+        "x": 26,
+        "z": 100.9
+      }
+    },
+    "v5Migrated": {
+      "titleSave": {
+        "lastSavedAt": "2026-12-29T11:14:41.069Z",
+        "backend": null,
+        "hasCachedSave": true,
+        "schemaVersion": 6
+      },
+      "progress": {
+        "activatedBeacons": [
+          "grove",
+          "pool",
+          "ridge"
+        ],
+        "gateCompleted": true
+      },
+      "wetland": {
+        "visited": false,
+        "loreRead": [],
+        "campCleared": false,
+        "captainDefeated": false,
+        "openedChests": [],
+        "dailyDrops": {
+          "day": 0,
+          "mireKills": 0,
+          "captainDay": 0
+        }
+      },
+      "structures": {
+        "beacons": {
+          "grove": 1,
+          "pool": 1,
+          "ridge": 1,
+          "wetland": 0
+        },
+        "gateAwake": 1,
+        "gateUnlock": 1,
+        "gateComplete": 1,
+        "gateReject": 0
+      },
+      "objectiveTitle": "星门已苏醒",
+      "attributes": {
+        "maxHp": 138,
+        "maxStamina": 108,
+        "attack": 28,
+        "defense": 9,
+        "critChance": 0.14,
+        "critMultiplier": 1.65,
+        "moveSpeed": 4.46,
+        "attackSpeed": 1
+      },
+      "position": {
+        "x": 4,
+        "z": 12
+      },
+      "inventory": [
+        {
+          "itemId": "gale-blade",
+          "count": 1
+        },
+        {
+          "itemId": "ward-charm",
+          "count": 1
+        }
+      ],
+      "proficiency": {
+        "exploration": {
+          "xp": 375,
+          "level": 5
+        },
+        "combat": {
+          "xp": 215,
+          "level": 4
+        },
+        "life": {
+          "xp": 70,
+          "level": 2
+        },
+        "claimedEvents": [
+          "beacon:grove",
+          "beacon:pool",
+          "beacon:ridge",
+          "gate:completed",
+          "landmark:square",
+          "quest:ember",
+          "quest:highland",
+          "camp:cleared"
+        ],
+        "daily": {
+          "day": 4,
+          "exploration": 0,
+          "combat": 48,
+          "life": 24
+        }
+      }
+    },
+    "tamperedV6": {
+      "progress": {
+        "activatedBeacons": [
+          "grove",
+          "wetland"
+        ],
+        "gateCompleted": false
+      },
+      "wetland": {
+        "visited": false,
+        "loreRead": [],
+        "campCleared": false,
+        "captainDefeated": false,
+        "openedChests": [
+          "wetland-camp",
+          "captain-cache"
+        ],
+        "dailyDrops": {
+          "day": 2,
+          "mireKills": 999,
+          "captainDay": 2
+        }
+      },
+      "save": {
+        "lastSavedAt": "2026-12-29T11:14:41.069Z",
+        "backend": null,
+        "hasCachedSave": true,
+        "schemaVersion": 6
+      }
+    }
+  },
+  "consoleErrors": [],
+  "shots": [
+    "phase04a-e2e-initial.png",
+    "phase04a-e2e-wetland-entry.png",
+    "phase04a-e2e-boardwalk.png",
+    "phase04a-e2e-shallow-wade.png",
+    "phase04a-e2e-deep-blocked.png",
+    "phase04a-e2e-wetland-beacon-approach.png",
+    "phase04a-e2e-wetland-beacon-active.png",
+    "phase04a-e2e-wetland-gather.png",
+    "phase04a-e2e-title-v6.png",
+    "phase04a-e2e-reloaded.png",
+    "phase04a-e2e-title-v5.png",
+    "phase04a-e2e-v5-migrated.png",
+    "phase04a-e2e-v6-sanitized.png"
+  ],
+  "evidence": {
+    "json": "docs/evidence/phase04a-e2e.json",
+    "screenshots": [
+      "docs/evidence/phase04a-e2e-initial.png",
+      "docs/evidence/phase04a-e2e-wetland-entry.png",
+      "docs/evidence/phase04a-e2e-boardwalk.png",
+      "docs/evidence/phase04a-e2e-shallow-wade.png",
+      "docs/evidence/phase04a-e2e-deep-blocked.png",
+      "docs/evidence/phase04a-e2e-wetland-beacon-approach.png",
+      "docs/evidence/phase04a-e2e-wetland-beacon-active.png",
+      "docs/evidence/phase04a-e2e-wetland-gather.png",
+      "docs/evidence/phase04a-e2e-title-v6.png",
+      "docs/evidence/phase04a-e2e-reloaded.png",
+      "docs/evidence/phase04a-e2e-title-v5.png",
+      "docs/evidence/phase04a-e2e-v5-migrated.png",
+      "docs/evidence/phase04a-e2e-v6-sanitized.png"
+    ]
+  }
+}

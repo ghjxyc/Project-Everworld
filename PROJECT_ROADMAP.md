@@ -12,8 +12,8 @@
 | --- | --- | --- | --- |
 | Phase 01 | Environment Audit & Project Initialization | `VERIFIED` | 环境审计、工程骨架、文档、CI、GitHub 初始化 |
 | Phase 02 | Core Vertical Slice | `VERIFIED` | 星岚驿核心闭环：控制/相机/场景/碰撞/交互/存档/UI/音效/真实浏览器验证 |
-| Phase 03 | Core Gameplay（03-A 角色/动画/战斗 → 03-B 生活模拟 → 03-C NPC/任务/昼夜 → 03-D 整合/成长/存档/性能） | `IN_PROGRESS`（03-A、03-B `VERIFIED`；03-C `PLANNED`） | 战斗、物品、敌人、任务、NPC、成长与生活模拟首层闭环；统一架构、画质与性能长期规范 |
-| Phase 04 | Launch World | `PLANNED` | 按首发规模 B 建设完整区域：大型城市、多生态、遗迹、地下城、完整任务线 |
+| Phase 03 | Core Gameplay（03-A 角色/动画/战斗 → 03-B 生活模拟 → 03-C NPC/任务/昼夜 → 03-D 整合/成长/存档/性能） | `VERIFIED`（03-A/03-B/03-C/03-D 全部完成） | 战斗、物品、敌人、任务、NPC、成长与生活模拟首层闭环；统一架构、画质与性能长期规范 |
+| Phase 04 | Content Depth First（04-0 Pages → 04-A 湿地 → 04-B 敌人/掉落/强化/里程碑 → 04-C 叙事/日常 → 04-D 发布） | `IN_PROGRESS`（04-0/大纲/04-A `VERIFIED` 本地；04-B/04-C `PLANNED`） | 内容纵深与单区域扩展验证（沉星渡湿地），存档 v6，版本目标 v0.7.0 |
 | Phase 05 | Visual & Content Polish | `PLANNED` | 模型、材质、光照、动画、音效、UI、特效全面提质 |
 | Phase 06 | QA & Optimization | `PLANNED` | 兼容性、性能、内存、长时运行、回归与可达性 |
 | Phase 07 | Release | `PLANNED` | 生产构建、GitHub Pages 部署、在线验证、发布说明 |
@@ -197,12 +197,31 @@
 - 有头浏览器真实渲染性能采样：记录 draw calls、三角面、CPU/渲染/帧间隔均值与 P95、GPU 帧时间（可得时）、JS Heap 长时变化、场景加载耗时；GPU 显存明确标记不可得。
 - 保持控制台 0 错误、`npm run verify` 退出码 0、截图与 JSON 证据齐全。
 
-## Phase 04 — Content Depth First（`PLANNED`，详细方案见 `PHASE_04_PLAN.md`）
+## Phase 04 — Content Depth First（`IN_PROGRESS`，用户确认方案 A，大纲见 `PHASE_04_OUTLINE.md`）
 
-原路线图把 Phase 04 称为 Launch World（大型城市/多生态/地下城完整区域）。基于 v0.6.0 真实状态复盘，**建议先做内容纵深与可玩闭环（v0.7.0，存档 v6）**，而不是直接跳到完整区域量产：
-- 推荐方案 A：04-0 GitHub Pages 在线试玩入口（需用户确认开启 Pages）→ 04-A 第二小区域「沉星渡湿地」扩展与现有舆图/罗盘扩展 → 04-B 敌人变体、确定性掉落表与工坊强化、熟练度里程碑解锁 → 04-C 叙事分支/环境叙事、2 条日常委托与存档 v6 → 04-D 全量验收与发布 + 人工试玩清单。
-- 备选方案 B（在线可分发与触控/手柄适配）与方案 C（沙盒深化：制作链、营地建设、天气季节、以物易物）的收益/风险/工作量/依赖、AI 自主 vs 需用户确认事项与可直接交给下一轮 AI 的完整指令见 `PHASE_04_PLAN.md`。
+原路线图把 Phase 04 称为 Launch World（大型城市/多生态/地下城完整区域）。基于 v0.6.0 真实状态复盘，**先做内容纵深与可玩闭环（v0.7.0，存档 v6）**，而不是直接跳到完整区域量产：
+- 方案 A：04-0 GitHub Pages 在线试玩入口 → 04-A 第二小区域「沉星渡湿地」 → 04-B 敌人变体、确定性掉落表与工坊强化、渡灯坠、熟练度里程碑奖励 → 04-C 叙事分支/环境叙事、2 条日常委托 → 04-D 全量验收与发布 + 人工试玩清单。
+- 备选方案 B（在线可分发与触控/手柄适配）与方案 C（沙盒深化）保留为后续候选，详见 `PHASE_04_PLAN.md`。
 - 大型城市、多生态区域、地下城、完整主线/支线仍为长期目标（Phase 05+），需在 04 验证单区域扩展管线后再扩大规模。
+
+### Phase 04-0 — GitHub Pages 在线试玩（`VERIFIED`）
+
+- Pages 已上线 `https://ghjxyc.github.io/Project-Everworld/`；`pages.yml` 在 main push/manual 运行 `npm run ci` 后部署 dist；旧构建线上探针证据 `docs/evidence/phase04-pages-live.json` 与 2 张截图（`phase04-pages-live-*`）。
+
+### Phase 04 大纲修订（`VERIFIED`）
+
+- `PHASE_04_OUTLINE.md` 升为 v0.7.0-r1，纳入用户确认的五项修订：旧档 `gateCompleted` 不降级（v1–v5 原 true 保留）、保留 `proficiency.ts` 现有逐级加成并叠加 04-B 里程碑（§4 Lv1–Lv10 累计表与属性平衡复核）、渡灯坠全局唯一（丢失后生活 Lv10 配方 `recipe-ferry-charm` 重制）、统一水深计算/碰撞/涉水速度/舆图表现、GDD 版本适用说明同步。
+- 提交：`feature/phase04-outline-revision` `c799ae4` → `develop` `4751768` → `main` `3b9b49f`。
+
+### Phase 04-A — 沉星渡湿地（`VERIFIED` 本地；v0.6.0 / 存档 v6 / 快照 `phase04a-wetland`）
+
+**已完成交付：**
+1. 配置与关卡：`WETLAND_BOUNDS/SPOTS/DECKS`、6 条湿地路径、第四信标 `wetland`（独立于星门）、`GATE_BEACON_IDS/COUNT=3`。
+2. 地形/水深/碰撞：湿地高度场（中心浅潭、浅滩、7 深水坑、POI/采集台地）、统一 `waterDepthAt/isDeepWater/waterSpeedMultiplier`、`deckHeightAt`、`structureOffsetAt`、联合可行走区域与边界投影、玩家连续减速/禁冲刺/0.88 m 深水阻挡。
+3. 场景：176×216 地形 + 南移远山、`sunken-wetland-water` 水面、`createWetlandStructures` 9 个合批网格（牌坊/古渡口/沉船/石碑/灯柱/航簿/栈道/营地/落星台残塔/木桩）、`wetland-reeds` 680 簇与 `wetland-sedge` 3600 簇 InstancedMesh。
+4. 玩法基础：采集节点 `herb-4/ore-3/ore-4` 与材料 `sunken-sand`、扩展舆图（半径 122、水深着色、新地标、目标方向箭头）、第四信标独立激活、存档 v6 基础切片与 v1–v6 兼容。
+5. 验证：Vitest 19 文件 205 项；E2E 26/26；全量回归 173/173；有头 1080p 8 阶段（idle 833 calls / 870,598 tris，上限 933/878,000；wetland 216 / 338,266；Heap +5.64 MB 观察；GPU null）；证据 `phase04a-*`。
+6. 未包含（留 04-B/04-C）：敌人变体/掉落、沉星砂强化 0–3、渡灯坠唯一制作/装备、熟练度里程碑奖励、NPC 分支对话、2 条日常委托、5 处环境叙事交互。
 
 ## Phase 05 — Visual & Content Polish（`PLANNED`）
 
@@ -225,3 +244,4 @@ GitHub Pages 生产部署、在线地址实测、隐私/许可清单（`THIRD_PA
 - 2026-12-29：Phase 03-B（背包、采集、制作与生活模拟）完成：物品/背包/装备、三类 7 节点采集与重生、工作台三配方链、药剂/灯油/护符接入属性与战斗、驿火休息与自动存档、存档 v3 与 v2→v3 迁移；71 单元测试（+30）、173/173 无头 E2E、有头 1080p 5 阶段采样；版本升至 `0.4.0`；提出 Phase 03-C C1–C5 建议计划。
 - 2026-12-29：Phase 03-C（任务、NPC、昼夜与世界模拟）完成并验证：世界时钟与存档 v4、连续昼夜环境与夜间灯火、统一 overlay 栈、3 位日程 NPC 与对话、3 条任务链与任务札记/追踪；142 单元测试（+71）、73/73 专用 E2E、173/173 历史回归、有头 1080p 6 阶段采样（221–240 fps、sceneLoad 2144.5 ms、GPU timer/显存 null）；版本升至 `0.5.0`；提出 Phase 03-D 建议计划（D1–D5）。
 - 2026-12-29：Phase 03-D（成长系统、装备扩展、存档整合与性能优化）本地完成：三线熟练度 Lv.1–10、双槽装备与确定性词缀（6 装备 + 6 配方）、存档 v5（v1–v4 连续迁移 + 清洗）、静态刚体合批（idle Draw Calls 1166→811、阴影投射体 339→204、可见三角面不变）、vendor/app 分包、62 s 有头长跑；18 文件 186 单测、88/88 专用 E2E、173/173 历史回归、三份有头性能证据；版本升至 `0.6.0`；重写 Phase 04 启动建议（`PHASE_04_PLAN.md`：内容纵深 / 在线可分发 / 沙盒深化三方案，推荐内容纵深）。
+- 2026-12-29：04-0 GitHub Pages 上线并完成旧构建线上探针；用户确认方案 A 与 Phase 04 大纲五项修订，`PHASE_04_OUTLINE.md` 升 v0.7.0-r1（`c799ae4` → develop `4751768` → main `3b9b49f`）；Phase 04-A 沉星渡湿地完成本地验证：地形/统一水深/联合边界、水面、9 网格环境建筑、680+3600 簇芦苇、古渡口/残塔/第四信标、3 采集节点与沉星砂、扩展舆图、存档 v6（兼容 v1–v5）、19 文件 205 单测、E2E 26/26、回归 173/173、有头 8 阶段（idle 833 calls / 870,598 tris、wetland 216 / 338,266、Heap +5.64 MB 观察）；版本保持 `0.6.0`，待 04-B/04-C 完成后升 `0.7.0`。

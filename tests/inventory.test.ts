@@ -73,11 +73,11 @@ describe('item definitions', () => {
     }
   });
 
-  it('covers all three gatherable resources with world nodes and valid item yields', () => {
+  it('covers all gatherable resources with world nodes and valid item yields', () => {
     const kinds = new Set(RESOURCE_NODES.map((node) => node.kind));
     expect(kinds).toEqual(new Set(['herb', 'ore', 'wood']));
     const yieldedItems = new Set(RESOURCE_NODES.map((node) => node.itemId));
-    expect(yieldedItems).toEqual(new Set(['starlight-grass', 'star-ore', 'frostwood']));
+    expect(yieldedItems).toEqual(new Set(['starlight-grass', 'star-ore', 'frostwood', 'sunken-sand']));
     for (const node of RESOURCE_NODES) {
       expect(node.yieldCount).toBeGreaterThanOrEqual(1);
       expect(node.gatherTime).toBeGreaterThan(0.5);

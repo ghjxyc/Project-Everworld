@@ -2,29 +2,32 @@
 
 浏览器首发的原创 3D 开放世界游戏：**3D 开放世界动作 RPG + 生活模拟 + 沙盒冒险**。原创东西方融合幻想世界，第三人称越肩视角，TypeScript + Three.js + WebGL。
 
-> **当前状态：Phase 03-D — 成长系统、装备扩展、存档整合与性能优化（v0.6.0）已完成并验证；在 03-C 全部玩法基础上新增三条熟练度成长线（探索/战斗/生活，Lv.1–10）、双槽装备（武器 + 护符，确定性词缀，6 件装备 + 6 张配方）、存档 v5（兼容 v1–v4 连续迁移与清洗），并完成真实有头采样的性能优化（默认视角 Draw Calls 1166→811、阴影投射体 339→204、JS 拆为 vendor + 应用两块、62 s 长跑无内存增长）。**
+> **当前状态：Phase 04-A — 沉星渡湿地（v0.6.0，存档 v6）已完成并验证；在 03-D 完整玩法基础上新增第二小区域「沉星渡湿地」的地形/浅滩/水面、古渡口/沉星营地/落星台残塔/第四座独立信标、湿地芦苇与莎草、3 个采集节点与新材料「沉星砂」、扩展舆图与目标方向箭头、统一水深/联合可玩区域与存档 v6 基础切片（兼容 v1–v5 迁移并保留旧档星门完成状态）。04-B（敌人变体与确定性掉落、装备强化、熟练度里程碑）与 04-C（NPC 分支、日常委托、环境叙事交互）尚未开始，详见 `PHASE_04_OUTLINE.md` 与 `PHASE_04A_REPORT.md`。**
 
 - 公开仓库：<https://github.com/ghjxyc/Project-Everworld>
 - 远程 CI：<https://github.com/ghjxyc/Project-Everworld/actions>
 - 在线游玩（GitHub Pages）：<https://ghjxyc.github.io/Project-Everworld/>（Phase 04-0 已启用，随 `main` 更新自动部署；线上存档与本地存档互不影响）
 
-> **Phase 04 进展**：方案 A「内容纵深」已确认并启动——04-0 在线试玩入口已上线；04-A/B/C 待 `PHASE_04_OUTLINE.md`（沉星渡湿地、敌人掉落、强化、叙事分支与存档 v6 大纲）用户确认后开工。
+> **Phase 04 进展**：方案 A「内容纵深」与五项修订已确认并写入 `PHASE_04_OUTLINE.md`（v0.7.0-r1），GDD 版本适用说明已同步；04-0 在线试玩入口已上线；**04-A 完成**；04-B/04-C 待阶段报告与 04-B 方案经用户确认后进入。
 
 ## 当前阶段
 
-- 阶段：**Phase 03-D — 成长系统、装备扩展、存档整合与性能优化**（已进入 D5 验收与发布）
-- 版本：`0.6.0` ｜ 存档：`SAVE_VERSION = 5` ｜ 快照版本：`phase03d-growth-equipment`
+- 阶段：**Phase 04-A — 沉星渡湿地**（本地 `VERIFIED`；已按 feature → develop → main 流程合并并核验 CI/Pages）
+- 版本：`0.6.0` ｜ 存档：`SAVE_VERSION = 6` ｜ 快照版本：`phase04a-wetland`
 - 核心内容：
-  - **成长（D1）**：`proficiency` 数据切片——探索（信标 +50 / 地标 +25 / 星门 +100 / 夜巡 +70）、战斗（首次击败 +25 / 营地 +60 / 高地 +80 / 重复击杀 +8 每日至多 48）、生活（采集 +4 每日至多 60 / 制作 +12 / 驿火重燃 +50）；Lv.1–10 阈值 `[0,50,120,210,320,450,600,770,960,1170]`；探索每级 体力上限 +2、移速 +0.02；战斗每级 攻击 +1、生命上限 +2；生活每级 生命上限 +2、Lv.4/7/10 各 防御 +1，采集读条随生活等级缩短至 Lv.10 的 0.82×；HUD 左下三条熟练度进度条 + 升级 toast/音效；一次性事件记入 `claimedEvents` 幂等，重复事件受每日上限约束；全部加成进入 `getDerivedAttributes()` 统一派生，体力上限真实作用于玩家控制器（`PlayerController.maxStamina`）。
-  - **装备（D2）**：`equipment = { weapon, charm }` 双槽；确定性词缀 5 种（锋锐 攻 +2、生息 生命 +6、守御 防御 +1、沉稳 体力 +6、轻灵 移速 +0.08）；新增逐风长剑（攻击 +7，锋锐+轻灵）、星辉短剑（攻击 +5，锋锐）、霜纹护符（防御 +3 / 生命 +14 / 体力 +6）及 3 张新配方；基础护符保持 防御 +3 / 生命 +10；装备详情显示属性、词缀、当前状态与替换对比；武器真实改变战斗伤害，护符真实改变防御/生命/体力上限。
-  - **存档 v5（D3）**：持久化 `proficiency` 与双槽装备；v1/v2/v3/v4 → v5 走同一条 `parseCommon + sanitize*` 管线连续补齐；非法熟练度/超界等级/未知装备/非法词缀/重复事件/越界每日计数/损坏任务状态被清洗，结构损坏或非法 JSON 安全拒绝并回到新开局入口。
-  - **性能（D4）**：`src/game/renderBatch.ts` 静态刚体合批（亭/桥/观星台塔身/石灯/信标底座/星门石构 + 敌人与 NPC 刚体部件 + 主角部件，动态/透明件排除）；`three-vendor` 与应用代码分块；有头 Edge 1080p 七阶段基准（含 62 s 长跑覆盖黄昏→夜晚→黎明→白昼与 UI 开关）：默认视角 Draw Calls 1166→811（−30.4%）、阴影投射体 339→204（−39.8%）、网格 551→387、几何体 543→379、默认视角可见三角面 339,506 不变；JS 产物 vendor 594.90 kB/144.84 kB gz + 应用 263.25 kB/90.51 kB gz；`sceneLoadMs` 3.7–4.1 s；62 s 长跑 Heap 锯齿无持续增长；GPU 帧时间/显存恒为 `null`（接口不可得）；fps 受本机 240 Hz vsync 量化与外负载影响波动大，不宣称提升。
-  - **保持（03-C 全部）**：世界时钟与连续昼夜、3 位日程 NPC 与四段对话、三条委托链（驿火重燃 → 高地驱扰 → 夜巡星岚）与星岚札记、三连击/重击/翻滚战斗与星风营地、7 采集节点 / 12 格行囊 / 工坊制作、驿火休憩、Canvas 舆图、Web Audio 程序化音效（以上均经 173 项历史回归验证）。
-- 实测（本机真实执行，详见 `TEST_REPORT.md` 与 `PHASE_03D_REPORT.md`）：
-  - `npm run ci`：ESLint 0 错误、`tsc --noEmit` 0、Vitest **18 文件 / 186 测试**通过、Vite 生产构建成功（2 JS chunk：three-vendor 594.90 kB / gzip 144.84 kB + 应用 263.25 kB / gzip 90.51 kB，CSS 34.69 kB / gzip 8.31 kB）
-  - `npm run smoke`（Phase 03-D E2E）：无头 Edge、1600×900 **88/88** 通过，控制台错误 0；`docs/evidence/phase03d-e2e.json` 与 12 张 `phase03d-e2e-*.png`
-  - `npm run regression`（历史 02/03-A/B/C 全量回归适配版）：无头 Edge **173/173** 通过；`docs/evidence/phase03d-regression.json` 与 `phase03d-reg-*.png`；旧 `phase03b-*`、`phase03c-*` 证据未修改
-  - `npm run perf`：有头 Edge 159.0.4402.78、1920×1080、RTX 5060 Laptop（ANGLE D3D11）三份证据 `phase03d-perf-baseline/after/after-run2.json` 均通过；GPU 帧时间/显存 `null`
+  - **区域与地形（04-A）**：湿地 `WETLAND_BOUNDS`（x∈[-48,48]、z∈[64,120]）与入口走廊、旧区平滑衔接；统一 `waterDepthAt(x,z) = max(0, WATER_LEVEL - walkableHeightAt)` 为涉水（>0.06）、禁冲刺（≥0.35）、深水阻挡（>0.88）与舆图着色唯一来源；连续减速公式，甲板/栈桥水深恒为 0；可行走区域为旧圆 ∪ 走廊 ∪ 湿地矩形，越界按最近合法点投影。
+  - **场景与植被（04-A）**：`createWetlandStructures` 静态合批 9 网格：入口石阶/矮墙/半塌牌坊、古渡口石铺/栈桥/搁浅沉船/石碑/旧灯柱/半截航簿、芦苇荡栈道、沉星营地棚屋/火塘/箱桶/晾架/残旗杆、落星台空心残塔（可进入，塔内铭牌与日志讲台，外部落石）、西侧苇塘木桩；`wetland-reeds` 680 簇与 `wetland-sedge` 3600 簇 InstancedMesh；`sunken-wetland-water` 独立水面复用着色的波光/共享 uniform。
+  - **第四信标与星门隔离（04-A）**：`BEACONS` 4 座；`GATE_BEACON_IDS = ['grove','pool','ridge']`；`beacon:wetland` 独立激活（沿用既有探索 XP 事件 +50，不新增里程碑）且不改变星门 `0/3 → 回星门 → 星门已苏醒` 目标链与 HUD 进度。
+  - **采集与物品（04-A）**：`herb-4` 芦苇星辉草（星辉草 ×1 / 16 s）、`ore-3` 浅滩沉星砂、`ore-4` 西塘沉星砂（沉星砂 ×1 / 24 s）；新增材料「沉星砂」`sunken-sand`（堆叠 20）；采集/重生/存档清洗复用既有系统；强化与配方留 04-B。
+  - **舆图（04-A）**：世界中心 (0,26)、半径 122；新增古渡口/残塔/营地/入口石阶地标；水域着色复用同一 `waterDepthAt`/`MAX_WADE_DEPTH`；N 指北保持，外圈新增目标方向小箭头（只指向星门目标）。
+  - **存档 v6（04-A）**：`SAVE_VERSION = 6`，新增 `wetland` 基础切片（04-A 运行时仅写 `visited`，其余为清洗好的后续脚手架）；`parseSaveGame` 接受 v1–v6；旧档 `gateCompleted` 保留不降级（v1–v5 保留，v6 当前档按三座星门信标校验）；玩家坐标范围扩为 x∈[-74,74]、z∈[-70,122] 后经统一区域投影清洗。
+  - **保持（03-D 全部）**：三线熟练度 Lv.1–10 逐级加成未改动、双槽装备与确定性词缀、6 配方、三条任务链、3 位 NPC、昼夜、战斗与生活循环、v1–v6 单管线迁移。
+  - **明确未做（04-B/04-C）**：敌人变体与确定性掉落、装备强化 0–3、渡灯坠唯一护符、熟练度里程碑奖励、NPC 分支与状态问候、2 条日常委托、5 处环境叙事阅读交互。
+- 实测（本机真实执行，详见 `PHASE_04A_REPORT.md`、`TEST_REPORT.md`、`docs/PERFORMANCE.md`）：
+  - `npm run ci`：ESLint 0 错误、`tsc --noEmit` 0、Vitest **19 文件 / 205 测试**通过、Vite 生产构建成功（three-vendor 594.90 kB + 应用 284.94 kB + CSS 34.69 kB）
+  - `npm run smoke`（Phase 04-A E2E，`scripts/browser-phase04a-e2e.mjs`）：无头 Edge 1600×900 **26/26** 通过，控制台错误 0；`docs/evidence/phase04a-e2e.json` 与 13 张 `phase04a-e2e-*.png`
+  - `npm run regression`（`scripts/browser-phase04a-regression.mjs`）：无头 Edge 1440×900 **173/173** 通过（唯一适配：资源节点数 7→10）；`docs/evidence/phase04a-regression.json` + `phase04a-reg-*.png`；旧 `phase03b/03c/03d-*` 脚本与证据未改动
+  - `npm run perf`（有头 GUI Edge 1920×1080，8 阶段含 9 s 湿地阶段与 62 s 长跑）：默认视角 Draw Calls **833**（上限 933）、Triangles **870,598**（上限 878,000）；湿地阶段 216 calls / 338,266 tris；`gpuFrameMs`/`gpuMemoryMb = null`；62 s Heap 前后半均值差 +5.64 MB（锯齿、无单调增长但列为遗留观察项）
   - 重要声明：无头 E2E 只验证功能链路；性能只代表上述单台有头设备，**不外推到低端机/其他浏览器/移动端**；本阶段没有真人完整试玩记录（见 `KNOWN_ISSUES.md`）
 
 ## 快速开始
@@ -32,9 +35,9 @@
 ```powershell
 npm install
 npm run dev         # 本地开发预览
-npm run verify      # lint + typecheck + test + build + Phase 03-D 无头 E2E
-npm run regression  # Phase 02/03-A/03-B/03-C 历史回归（173 项）
-npm run perf        # 有头 GUI Edge 1080p 7 阶段性能采样（含 62 s 长跑，约 2 分钟，会弹出浏览器窗口）
+npm run verify      # lint + typecheck + test + build + Phase 04-A 无头 E2E
+npm run regression  # Phase 02/03-A/B/C/D 全量回归（173 项）
+npm run perf        # 有头 GUI Edge 1080p 8 阶段性能采样（含湿地 + 62 s 长跑，约 2 分钟，会弹出浏览器窗口）
 ```
 
 单独使用：
@@ -45,14 +48,16 @@ npm run typecheck
 npm run test
 npm run build
 npm run preview
-npm run smoke       # Phase 03-D E2E（88 项）
-npm run regression  # 历史回归（173 项）
+npm run smoke       # Phase 04-A E2E（26 项）
+npm run regression  # 全量回归（173 项）
 npm run perf        # 有头性能采样（label=after）
+npm run smoke:phase03d    # 旧 Phase 03-D E2E（历史脚本，断言旧快照/存档 v5，保留不删）
+npm run regression:phase03d # 旧 Phase 03-D 回归（历史脚本）
 npm run perf:baseline   # 有头性能采样（label=baseline，旧构建基线对照用）
 npm run perf:probe      # 快速 Draw Calls 探针（probe-phase03d.mjs）
 ```
 
-## 玩法（当前 Phase 03-D）
+## 玩法（当前 Phase 04-A）
 
 - **移动**：WASD / 方向键；**Shift** 疾行；**Space** 跳跃；**鼠标** 转动越肩视角（点击画面锁定指针）；**滚轮** 缩放；**E** 交互/对话推进；**Esc / P** 暂停。
 - **战斗**：**鼠标左键 / J** 轻击（横斩 → 回锋 → 星坠）；**鼠标右键 / K** 重击（断星重斩）；**F** 翻滚闪避（无敌帧，消耗体力）；**F3** 开关性能面板。
@@ -71,7 +76,8 @@ npm run perf:probe      # 快速 Draw Calls 探针（probe-phase03d.mjs）
   - 逐风长剑：攻击 +7、移动速度 +0.08；星辉短剑：攻击 +5。
 - **休息**：在驿火（起始广场东南侧）按 **E** 进入 1.25 秒休憩，完成后生命/体力回满到**派生上限**、`restCount+1`、时间推进 2 游戏小时、反馈/自动存档。
 - **目标与遭遇**：唤醒三座星辉信标（东林、镜池、高坡）后触碰北侧星门完成；西南高地营地有 2 名苔铠游荡者 + 1 名星辉哨兵，击败后触发“营地已肃清”（用于高地驱扰委托）。
-- **存档**：自动存档（信标/星门/营地清场/采集/制作/使用/装备/休息/任务接取与交付/暂停/返回标题/每 20 秒等）+ 暂停面板手动存档；刷新页面后点击“继续旅程”恢复位置、镜头、信标/星门、战斗、背包、双槽装备、采集耗尽/重生、灯油、世界时钟、任务/巡查/奖励、NPC 对话计数、熟练度（三线 XP/等级/一次性事件/每日计数）；存档 v5，兼容迁移 v1/v2/v3/v4，损坏存档安全回退新开局。
+- **沉星渡湿地（04-A）**：从旧区南坡入口石阶沿通道下行进入湿地；浅滩可涉水（移速随水深连续下降、0.35 m 以上禁冲刺），水深超过 0.88 m 的深水与地形自然阻挡；可走芦苇荡栈道与古渡口栈桥，探索古渡口、沉星营地、落星台空心残塔与第四座独立信标「落星台信标」；新增 3 个采集节点：芦苇星辉草（星辉草 ×1）与两处沉星砂矿点（新材料「沉星砂」）；舆图范围覆盖湿地并标出古渡口/残塔/营地/入口，外圈目标箭头只指向星门目标。
+- **存档**：自动存档（信标/星门/营地清场/采集/制作/使用/装备/休息/任务接取与交付/暂停/返回标题/每 20 秒等）+ 暂停面板手动存档；刷新页面后点击“继续旅程”恢复位置、镜头、信标/星门、战斗、背包、双槽装备、采集耗尽/重生、灯油、世界时钟、任务/巡查/奖励、NPC 对话计数、熟练度与湿地基础状态；存档 v6，兼容迁移 v1/v2/v3/v4/v5（旧档已完成星门状态保留），损坏存档安全回退新开局。
 
 ## 正式设计约束（已确认）
 

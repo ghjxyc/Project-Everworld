@@ -146,6 +146,18 @@ export const ITEM_DEFINITIONS: readonly ItemDefinition[] = [
     baseQuantity: 2,
   },
   {
+    id: 'sunken-sand',
+    name: '沉星砂',
+    description: '沉星渡浅滩特有的细砂，暗处泛着极淡的青光。用于工坊强化与后续的特殊配方。',
+    icon: 'ore',
+    category: 'material',
+    stackLimit: 20,
+    usable: false,
+    equippable: false,
+    craftable: false,
+    baseQuantity: 1,
+  },
+  {
     id: 'healing-potion',
     name: '基础恢复药剂',
     description: '星辉草与星铁催化的清苦药剂。饮用后立刻恢复 45 点生命。',

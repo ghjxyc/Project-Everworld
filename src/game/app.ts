@@ -6,8 +6,10 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import {
   ASTRAL_GATE,
   BEACONS,
+  GATE_BEACON_COUNT,
   PLAYABLE_RADIUS,
   START_POSITION,
+  WETLAND_BOUNDS,
 } from './config';
 import { createWorld } from './world';
 import { createThirdPersonCamera } from './camera';
@@ -131,6 +133,7 @@ import {
   type PlayerDamageResult,
 } from './enemySystem';
 import {
+  GATE_BEACONS,
   activateBeacon,
   areAllBeaconsActivated,
   completeGate,
@@ -143,6 +146,7 @@ import {
 import {
   parseSaveGame,
   type SaveGame,
+  type SaveWetland,
 } from './save';
 import {
   addPlayStats,
@@ -343,6 +347,7 @@ interface DebugSnapshot {
     quests: SaveQuests;
     npcs: { talked: Record<string, number> };
     proficiency: ProficiencyState;
+    wetland: SaveWetland;
   };
   proficiency: ProficiencyState & {
     views: Array<{
@@ -2093,7 +2098,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
         objectiveX = ASTRAL_GATE.x;
         objectiveZ = ASTRAL_GATE.z;
       } else {
-        const nextBeacon = BEACONS.find((beacon) => !progress.activatedBeacons.includes(beacon.id));
+        const nextBeacon = GATE_BEACONS.find((beacon) => !progress.activatedBeacons.includes(beacon.id));
         if (nextBeacon) {
           objectiveX = nextBeacon.x;
           objectiveZ = nextBeacon.z;
@@ -2136,7 +2141,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
     if (!progress.gateCompleted) {
       const distance = Math.hypot(player.position.x - ASTRAL_GATE.x, player.position.z - ASTRAL_GATE.z);
       if (distance <= ASTRAL_GATE.interactRadius && distance < bestDistance) {
-        const remaining = BEACONS.length - getActivatedBeaconCount(progress);
+        const remaining = GATE_BEACON_COUNT - getActivatedBeaconCount(progress);
         best = {
           kind: 'gate',
           id: ASTRAL_GATE.id,
@@ -2273,10 +2278,10 @@ function boot(ui: ReturnType<typeof createUI>): void {
   }
 
   function buildTitleSummary(save: SaveGame): string {
-    const count = save.progress.activatedBeacons.length;
+    const count = getActivatedBeaconCount(save.progress);
     const gateText = save.progress.gateCompleted ? ' · 星门已苏醒' : '';
     const clock = formatWorldClock(save.worldTime);
-    return `第 ${save.worldTime.day} 日 ${clock.time} ${clock.phaseLabel} · ${count} / ${BEACONS.length} 座信标${gateText} · 行程 ${Math.round(save.stats.distanceTraveled)} m · 存档 ${formatSavedAtLabel(save.savedAt)}`;
+    return `第 ${save.worldTime.day} 日 ${clock.time} ${clock.phaseLabel} · ${count} / ${GATE_BEACON_COUNT} 座信标${gateText} · 行程 ${Math.round(save.stats.distanceTraveled)} m · 存档 ${formatSavedAtLabel(save.savedAt)}`;
   }
 
   function refreshTitleAfterReturn(): void {
@@ -2323,6 +2328,14 @@ function boot(ui: ReturnType<typeof createUI>): void {
       npcs: { talked: { ...save.npcs.talked } },
       quests: cloneQuests(save.quests),
       proficiency: cloneProficiency(save.proficiency),
+      wetland: {
+        visited: save.wetland.visited,
+        loreRead: [...save.wetland.loreRead],
+        campCleared: save.wetland.campCleared,
+        captainDefeated: save.wetland.captainDefeated,
+        openedChests: [...save.wetland.openedChests],
+        dailyDrops: { ...save.wetland.dailyDrops },
+      },
     }));
     lastWorldPhase = getTimePhase(save.worldTime.minuteOfDay);
     refreshDayNightEnvironment();
@@ -2393,6 +2406,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
         npcs: { talked: {} },
         quests: createInitialQuests(),
         proficiency: createInitialProficiency(1),
+        wetland: fresh.wetland,
       };
     });
     questSyncAccumulator = 0;
@@ -2499,7 +2513,13 @@ function boot(ui: ReturnType<typeof createUI>): void {
     audio.playBeaconChime(beacon.order);
     const count = getActivatedBeaconCount(progress);
     const objective = getObjective(progress);
-    if (count === BEACONS.length) {
+    if (beaconId === 'wetland') {
+      ui.toast(
+        `信标已唤醒 · ${beacon.name}`,
+        '落星台的信标重新亮起。它不属于星门的三重共鸣，只是沉星渡自己的光。',
+        'good',
+      );
+    } else if (count === GATE_BEACON_COUNT) {
       ui.toast(`信标已唤醒 · ${beacon.name}`, '三座信标已经共鸣。回到北侧星门，让星辉重归环心。', 'good');
     } else {
       ui.toast(`信标已唤醒 · ${beacon.name}`, objective.detail, 'good');
@@ -2513,8 +2533,8 @@ function boot(ui: ReturnType<typeof createUI>): void {
   function handleGateInteract(): void {
     if (progress.gateCompleted) return;
     const activated = getActivatedBeaconCount(progress);
-    if (activated < BEACONS.length) {
-      const remaining = BEACONS.length - activated;
+    if (activated < GATE_BEACON_COUNT) {
+      const remaining = GATE_BEACON_COUNT - activated;
       world.structures.triggerGateReject();
       audio.playGateReject(remaining);
       ui.toast('星门尚未回应', `还需要唤醒 ${remaining} 座星辉信标，环心才会重新亮起。`, 'warn');
@@ -2759,6 +2779,21 @@ function boot(ui: ReturnType<typeof createUI>): void {
 
     const moved = Math.hypot(player.position.x - oldX, player.position.z - oldZ);
     addPlayStats(gameStore, dt, moved);
+    if (!gameStore.getState().wetland.visited) {
+      const px = player.position.x;
+      const pz = player.position.z;
+      if (
+        px >= WETLAND_BOUNDS.minX &&
+        px <= WETLAND_BOUNDS.maxX &&
+        pz >= WETLAND_BOUNDS.minZ &&
+        pz <= WETLAND_BOUNDS.maxZ
+      ) {
+        commitState('wetland-visited', (state) => ({
+          ...state,
+          wetland: { ...state.wetland, visited: true },
+        }));
+      }
+    }
     const nextStats = gameStore.getState().stats;
     stats.playTime = nextStats.playTime;
     stats.distanceTraveled = nextStats.distanceTraveled;
@@ -3084,7 +3119,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
     const lanternRemainingMs = Math.max(0, state.life.lanternOilUntil - now);
     const inventory = state.inventory;
     return {
-      version: 'phase03d-growth-equipment',
+      version: 'phase04a-wetland',
       mode: state.mode,
       player: {
         x: player.position.x,
@@ -3262,6 +3297,14 @@ function boot(ui: ReturnType<typeof createUI>): void {
           life: { ...state.proficiency.life },
           claimedEvents: [...state.proficiency.claimedEvents],
           daily: { ...state.proficiency.daily },
+        },
+        wetland: {
+          visited: state.wetland.visited,
+          loreRead: [...state.wetland.loreRead],
+          campCleared: state.wetland.campCleared,
+          captainDefeated: state.wetland.captainDefeated,
+          openedChests: [...state.wetland.openedChests],
+          dailyDrops: { ...state.wetland.dailyDrops },
         },
       },
       proficiency: {
@@ -3647,6 +3690,14 @@ function boot(ui: ReturnType<typeof createUI>): void {
         npcs: { talked: { ...loaded.npcs.talked } },
         quests: cloneQuests(loaded.quests),
         proficiency: cloneProficiency(loaded.proficiency),
+        wetland: {
+          visited: loaded.wetland.visited,
+          loreRead: [...loaded.wetland.loreRead],
+          campCleared: loaded.wetland.campCleared,
+          captainDefeated: loaded.wetland.captainDefeated,
+          openedChests: [...loaded.wetland.openedChests],
+          dailyDrops: { ...loaded.wetland.dailyDrops },
+        },
       }));
       lastWorldPhase = getTimePhase(loaded.worldTime.minuteOfDay);
       refreshDayNightEnvironment();

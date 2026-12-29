@@ -1,4 +1,4 @@
-import { BEACONS, type BeaconDefinition } from './config';
+import { BEACONS, GATE_BEACON_COUNT, GATE_BEACON_IDS, type BeaconDefinition } from './config';
 
 export interface GameProgress {
   activatedBeacons: string[];
@@ -12,6 +12,11 @@ export interface ObjectiveView {
   complete: boolean;
 }
 
+/** The three original beacons that power the Astral Gate. */
+export const GATE_BEACONS: readonly BeaconDefinition[] = BEACONS.filter((beacon) =>
+  (GATE_BEACON_IDS as readonly string[]).includes(beacon.id),
+);
+
 export const createInitialProgress = (): GameProgress => ({
   activatedBeacons: [],
   gateCompleted: false,
@@ -23,11 +28,12 @@ export const getBeaconById = (id: string): BeaconDefinition | undefined =>
 export const isBeaconActivated = (progress: GameProgress, id: string): boolean =>
   progress.activatedBeacons.includes(id);
 
+/** Count of activated gate beacons (the fourth wetland beacon is tracked separately). */
 export const getActivatedBeaconCount = (progress: GameProgress): number =>
-  BEACONS.filter((beacon) => progress.activatedBeacons.includes(beacon.id)).length;
+  GATE_BEACONS.filter((beacon) => progress.activatedBeacons.includes(beacon.id)).length;
 
 export const areAllBeaconsActivated = (progress: GameProgress): boolean =>
-  getActivatedBeaconCount(progress) === BEACONS.length;
+  getActivatedBeaconCount(progress) === GATE_BEACON_COUNT;
 
 export function activateBeacon(
   progress: GameProgress,
@@ -61,7 +67,7 @@ export function completeGate(
 
 export function getObjective(progress: GameProgress): ObjectiveView {
   const count = getActivatedBeaconCount(progress);
-  const total = BEACONS.length;
+  const total = GATE_BEACON_COUNT;
 
   if (progress.gateCompleted) {
     return {
@@ -81,7 +87,7 @@ export function getObjective(progress: GameProgress): ObjectiveView {
     };
   }
 
-  const nextBeacon = BEACONS.find((beacon) => !progress.activatedBeacons.includes(beacon.id));
+  const nextBeacon = GATE_BEACONS.find((beacon) => !progress.activatedBeacons.includes(beacon.id));
   return {
     title: `唤醒星辉信标（${count} / ${total}）`,
     detail: nextBeacon ? nextBeacon.hint : '继续探索星岚驿。',
@@ -90,6 +96,7 @@ export function getObjective(progress: GameProgress): ObjectiveView {
   };
 }
 
+/** Nearest unactivated beacon among the three gate beacons only. */
 export function getNearestUnactivatedBeacon(
   progress: GameProgress,
   x: number,
@@ -98,7 +105,7 @@ export function getNearestUnactivatedBeacon(
   let nearest: BeaconDefinition | undefined;
   let nearestDistance = Number.POSITIVE_INFINITY;
 
-  for (const beacon of BEACONS) {
+  for (const beacon of GATE_BEACONS) {
     if (progress.activatedBeacons.includes(beacon.id)) continue;
     const distance = Math.hypot(x - beacon.x, z - beacon.z);
     if (distance < nearestDistance) {
