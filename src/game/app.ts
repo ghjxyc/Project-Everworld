@@ -379,6 +379,29 @@ interface DebugSnapshot {
   fps: number;
 }
 
+interface RenderBreakdownGroup {
+  name: string;
+  meshes: number;
+  visibleMeshes: number;
+  instancedMeshes: number;
+  instances: number;
+  shadowCasters: number;
+  visibleTriangles: number;
+}
+
+interface RenderBreakdown {
+  groups: RenderBreakdownGroup[];
+  totals: {
+    meshes: number;
+    visibleMeshes: number;
+    shadowCasters: number;
+    visibleTriangles: number;
+    materials: number;
+    geometries: number;
+    textures: number;
+  };
+}
+
 interface EverworldDebugApi {
   getSnapshot(): DebugSnapshot;
   teleport(x: number, z: number, yaw?: number): DebugSnapshot;
@@ -399,6 +422,7 @@ interface EverworldDebugApi {
   setTimeScale(scale: number): DebugSnapshot;
   advanceGameMinutes(minutes: number): DebugSnapshot;
   getPerf(): PerfSummary;
+  getRenderBreakdown(): RenderBreakdown;
   resetPerf(keepHeap?: boolean): PerfSummary;
   skipIntro(): DebugSnapshot;
   saveNow(): Promise<DebugSnapshot>;
@@ -2965,6 +2989,86 @@ function boot(ui: ReturnType<typeof createUI>): void {
   });
 
   // Debug / QA API (read, teleport, save; interaction itself is exercised through real key input).
+  function getRenderBreakdown(): RenderBreakdown {
+    const groups: RenderBreakdownGroup[] = [];
+    const materialIds = new Set<string>();
+    const geometryIds = new Set<string>();
+    const textureIds = new Set<string>();
+    const total = { meshes: 0, visibleMeshes: 0, shadowCasters: 0, visibleTriangles: 0 };
+    const collectTextures = (material: THREE.Material): void => {
+      for (const value of Object.values(material)) {
+        if (value && typeof value === 'object' && (value as THREE.Texture).isTexture) {
+          textureIds.add((value as THREE.Texture).uuid);
+        }
+      }
+    };
+    const children = world.scene.children;
+    children.forEach((rootChild, index) => {
+      const group: RenderBreakdownGroup = {
+        name:
+          rootChild === character.group
+            ? 'character'
+            : rootChild === enemySystem.group
+              ? 'enemySystem'
+              : rootChild.name || `${rootChild.type}#${index}`,
+        meshes: 0,
+        visibleMeshes: 0,
+        instancedMeshes: 0,
+        instances: 0,
+        shadowCasters: 0,
+        visibleTriangles: 0,
+      };
+      const walk = (object: THREE.Object3D, parentVisible: boolean): void => {
+        const visible = parentVisible && object.visible;
+        const mesh = object as THREE.Mesh;
+        if (mesh.isMesh) {
+          group.meshes += 1;
+          total.meshes += 1;
+          const instanced = (mesh as THREE.InstancedMesh).isInstancedMesh === true;
+          const count = instanced ? (mesh as THREE.InstancedMesh).count : 1;
+          if (instanced) {
+            group.instancedMeshes += 1;
+            group.instances += count;
+          }
+          const geometry = mesh.geometry;
+          const triangles = geometry
+            ? Math.floor((geometry.index ? geometry.index.count : (geometry.getAttribute('position')?.count ?? 0)) / 3) * count
+            : 0;
+          if (visible) {
+            group.visibleMeshes += 1;
+            group.visibleTriangles += triangles;
+            total.visibleMeshes += 1;
+            total.visibleTriangles += triangles;
+          }
+          if (mesh.castShadow) {
+            group.shadowCasters += 1;
+            total.shadowCasters += 1;
+          }
+          if (geometry) geometryIds.add(geometry.uuid);
+          const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+          for (const material of materials) {
+            if (!material) continue;
+            materialIds.add(material.uuid);
+            collectTextures(material);
+          }
+        }
+        for (const child of object.children) walk(child, visible);
+      };
+      walk(rootChild, true);
+      groups.push(group);
+    });
+    groups.sort((a, b) => b.visibleMeshes - a.visibleMeshes || b.meshes - a.meshes);
+    return {
+      groups,
+      totals: {
+        ...total,
+        materials: materialIds.size,
+        geometries: geometryIds.size,
+        textures: textureIds.size,
+      },
+    };
+  }
+
   function getSnapshot(): DebugSnapshot {
     const camera = cameraController.camera;
     const info = renderer.info;
@@ -3349,6 +3453,9 @@ function boot(ui: ReturnType<typeof createUI>): void {
     },
     getPerf() {
       return perf.getSummary();
+    },
+    getRenderBreakdown() {
+      return getRenderBreakdown();
     },
     resetPerf(keepHeap = false) {
       perf.resetSamples({ keepHeap });
