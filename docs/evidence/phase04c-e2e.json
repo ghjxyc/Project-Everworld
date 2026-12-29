@@ -1,0 +1,1700 @@
+{
+  "phase": "04-C",
+  "suite": "browser-phase04c-e2e",
+  "startedAt": "2026-12-29T14:09:28.152Z",
+  "finishedAt": "2026-12-29T14:10:45.093Z",
+  "environment": {
+    "browserVersion": "159.0.4402.78",
+    "executablePath": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+    "viewport": {
+      "width": 1600,
+      "height": 900
+    },
+    "deviceScaleFactor": 1,
+    "headless": true,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+  },
+  "summary": {
+    "total": 64,
+    "passed": 64,
+    "failed": 0,
+    "consoleErrors": 0
+  },
+  "checks": [
+    {
+      "name": "fresh save exposes five lore entries, empty daily/npcChoices and unlit ferry lamp",
+      "passed": true,
+      "detail": {
+        "version": "phase04c-wetland",
+        "day": 1,
+        "daily": {
+          "day": 1,
+          "accepted": {
+            "ferryLamp": false,
+            "shallowSample": false
+          },
+          "lit": {
+            "ferryLamp": false
+          },
+          "completed": {
+            "ferryLamp": false,
+            "shallowSample": false
+          }
+        },
+        "dailyStatus": {
+          "ferryLamp": "locked",
+          "shallowSample": "locked"
+        },
+        "npcChoices": {},
+        "loreEntries": [
+          [
+            "lore-ferry-stone",
+            "渡口石碑"
+          ],
+          [
+            "lore-ferry-log",
+            "半截航簿"
+          ],
+          [
+            "lore-tower-plate",
+            "观测塔铭牌"
+          ],
+          [
+            "lore-tower-page",
+            "观测日志残页"
+          ],
+          [
+            "lore-reed-post",
+            "旧灯柱刻字"
+          ]
+        ],
+        "ferryLamp": {
+          "lit": false,
+          "glowVisible": false,
+          "x": -24.2,
+          "z": 87.6
+        },
+        "minimapObjective": {
+          "source": "gate-beacon",
+          "targetId": "ridge",
+          "x": -26,
+          "z": 40
+        },
+        "oil": 0
+      }
+    },
+    {
+      "name": "fresh minimap objective falls back to a legacy gate beacon (never wetland)",
+      "passed": true,
+      "detail": {
+        "source": "gate-beacon",
+        "targetId": "ridge",
+        "x": -26,
+        "z": 40
+      }
+    },
+    {
+      "name": "entering Sunken Ferry Wetland marks landmark:wetland once (+25 exploration XP)",
+      "passed": true,
+      "detail": {
+        "xpBeforeWetland": 25,
+        "player": {
+          "x": 0,
+          "y": 0.7323271895348162,
+          "z": 74,
+          "yaw": 0,
+          "speed": 0,
+          "stamina": 102,
+          "exhausted": false,
+          "grounded": true,
+          "verticalVelocity": 0,
+          "wading": false
+        },
+        "claimed": [
+          "landmark:square",
+          "landmark:wetland"
+        ],
+        "exploration": {
+          "xp": 50,
+          "level": 2
+        }
+      }
+    },
+    {
+      "name": "staying in wetland does not repeat landmark:wetland reward",
+      "passed": true,
+      "detail": {
+        "before": 50,
+        "after": 50
+      }
+    },
+    {
+      "name": "ancient-ferry landmark discovered once (+25 exploration XP)",
+      "passed": true,
+      "detail": {
+        "exploration": {
+          "xp": 75,
+          "level": 2
+        },
+        "xpBeforeFerry": 50,
+        "xpAtFerry": 75,
+        "xpLater": 75
+      }
+    },
+    {
+      "name": "lost-tower landmark discovered once (+25 exploration XP)",
+      "passed": true,
+      "detail": {
+        "exploration": {
+          "xp": 100,
+          "level": 2
+        },
+        "xpBeforeTower": 75,
+        "xpAtTower": 100,
+        "xpLater": 100
+      }
+    },
+    {
+      "name": "lore lore-ferry-stone opens via unified HUD-matched E target, shows styled panel and awards +15 once",
+      "passed": true,
+      "detail": {
+        "interactionOk": true,
+        "hud": {
+          "text": "细看 · 渡口石碑",
+          "visible": true
+        },
+        "panel": {
+          "panelKind": "lore",
+          "loreId": "lore-ferry-stone",
+          "title": "渡口石碑",
+          "role": "地方志 · 沉星渡湿地",
+          "text": "沉星渡。潮落可涉，潮起候灯。夜行者勿问对岸，只看脚下石阶。",
+          "hint": "E / 空格 / 点击 合上",
+          "choicesHidden": true,
+          "cardLore": true
+        },
+        "xpBefore": 100,
+        "xpAfter": 115,
+        "lore": {
+          "open": true,
+          "id": "lore-ferry-stone",
+          "title": "渡口石碑",
+          "category": "地方志"
+        },
+        "loreRead": [
+          "lore-ferry-stone"
+        ]
+      }
+    },
+    {
+      "name": "lore lore-ferry-stone re-read is idempotent (no second XP/event, panel closes cleanly)",
+      "passed": true,
+      "detail": {
+        "xpAfter": 115,
+        "xpReopened": 115,
+        "loreRead": [
+          "lore-ferry-stone"
+        ]
+      }
+    },
+    {
+      "name": "lore lore-ferry-log opens via unified HUD-matched E target, shows styled panel and awards +15 once",
+      "passed": true,
+      "detail": {
+        "interactionOk": true,
+        "hud": {
+          "text": "细看 · 半截航簿",
+          "visible": true
+        },
+        "panel": {
+          "panelKind": "lore",
+          "loreId": "lore-ferry-log",
+          "title": "半截航簿",
+          "role": "航行日志 · 沉星渡湿地",
+          "text": "第三十七日，雾。渡船未归。塔上灯自暮时亮至丑时，无人换芯。",
+          "hint": "E / 空格 / 点击 合上",
+          "choicesHidden": true,
+          "cardLore": true
+        },
+        "xpBefore": 115,
+        "xpAfter": 130,
+        "lore": {
+          "open": true,
+          "id": "lore-ferry-log",
+          "title": "半截航簿",
+          "category": "航行日志"
+        },
+        "loreRead": [
+          "lore-ferry-stone",
+          "lore-ferry-log"
+        ]
+      }
+    },
+    {
+      "name": "lore lore-ferry-log re-read is idempotent (no second XP/event, panel closes cleanly)",
+      "passed": true,
+      "detail": {
+        "xpAfter": 130,
+        "xpReopened": 130,
+        "loreRead": [
+          "lore-ferry-stone",
+          "lore-ferry-log"
+        ]
+      }
+    },
+    {
+      "name": "lore lore-tower-plate opens via unified HUD-matched E target, shows styled panel and awards +15 once",
+      "passed": true,
+      "detail": {
+        "interactionOk": true,
+        "hud": {
+          "text": "细看 · 观测塔铭牌",
+          "visible": true
+        },
+        "panel": {
+          "panelKind": "lore",
+          "loreId": "lore-tower-plate",
+          "title": "观测塔铭牌",
+          "role": "地方志 · 沉星渡湿地",
+          "text": "落星台，观测旧渡潮位与雾信。塔高三丈，今存其半。",
+          "hint": "E / 空格 / 点击 合上",
+          "choicesHidden": true,
+          "cardLore": true
+        },
+        "xpBefore": 130,
+        "xpAfter": 145,
+        "lore": {
+          "open": true,
+          "id": "lore-tower-plate",
+          "title": "观测塔铭牌",
+          "category": "地方志"
+        },
+        "loreRead": [
+          "lore-ferry-stone",
+          "lore-ferry-log",
+          "lore-tower-plate"
+        ]
+      }
+    },
+    {
+      "name": "lore lore-tower-plate re-read is idempotent (no second XP/event, panel closes cleanly)",
+      "passed": true,
+      "detail": {
+        "xpAfter": 145,
+        "xpReopened": 145,
+        "loreRead": [
+          "lore-ferry-stone",
+          "lore-ferry-log",
+          "lore-tower-plate"
+        ]
+      }
+    },
+    {
+      "name": "lore lore-tower-page opens via unified HUD-matched E target, shows styled panel and awards +15 once",
+      "passed": true,
+      "detail": {
+        "interactionOk": true,
+        "hud": {
+          "text": "细看 · 观测日志残页",
+          "visible": true
+        },
+        "panel": {
+          "panelKind": "lore",
+          "loreId": "lore-tower-page",
+          "title": "观测日志残页",
+          "role": "观测记录 · 沉星渡湿地",
+          "text": "今夜潮位较昨低一指。雾自南来，灯须添油。苇荡有声，或为水鸟。记此，候明日换班。",
+          "hint": "E / 空格 / 点击 合上",
+          "choicesHidden": true,
+          "cardLore": true
+        },
+        "xpBefore": 145,
+        "xpAfter": 160,
+        "lore": {
+          "open": true,
+          "id": "lore-tower-page",
+          "title": "观测日志残页",
+          "category": "观测记录"
+        },
+        "loreRead": [
+          "lore-ferry-stone",
+          "lore-ferry-log",
+          "lore-tower-plate",
+          "lore-tower-page"
+        ]
+      }
+    },
+    {
+      "name": "lore lore-tower-page re-read is idempotent (no second XP/event, panel closes cleanly)",
+      "passed": true,
+      "detail": {
+        "xpAfter": 160,
+        "xpReopened": 160,
+        "loreRead": [
+          "lore-ferry-stone",
+          "lore-ferry-log",
+          "lore-tower-plate",
+          "lore-tower-page"
+        ]
+      }
+    },
+    {
+      "name": "lore lore-reed-post opens via unified HUD-matched E target, shows styled panel and awards +15 once",
+      "passed": true,
+      "detail": {
+        "interactionOk": true,
+        "hud": {
+          "text": "细看 · 旧灯柱刻字",
+          "visible": true
+        },
+        "panel": {
+          "panelKind": "lore",
+          "loreId": "lore-reed-post",
+          "title": "旧灯柱刻字",
+          "role": "民间刻字 · 沉星渡湿地",
+          "text": "灯在，路在。灯灭，等天亮再走。",
+          "hint": "E / 空格 / 点击 合上",
+          "choicesHidden": true,
+          "cardLore": true
+        },
+        "xpBefore": 160,
+        "xpAfter": 175,
+        "lore": {
+          "open": true,
+          "id": "lore-reed-post",
+          "title": "旧灯柱刻字",
+          "category": "民间刻字"
+        },
+        "loreRead": [
+          "lore-ferry-stone",
+          "lore-ferry-log",
+          "lore-tower-plate",
+          "lore-tower-page",
+          "lore-reed-post"
+        ]
+      }
+    },
+    {
+      "name": "lore lore-reed-post re-read is idempotent (no second XP/event, panel closes cleanly)",
+      "passed": true,
+      "detail": {
+        "xpAfter": 175,
+        "xpReopened": 175,
+        "loreRead": [
+          "lore-ferry-stone",
+          "lore-ferry-log",
+          "lore-tower-plate",
+          "lore-tower-page",
+          "lore-reed-post"
+        ]
+      }
+    },
+    {
+      "name": "revisiting ancient-ferry and lost-tower after lore reads awards no extra landmark XP",
+      "passed": true,
+      "detail": {
+        "xpBeforeRevisit": 175,
+        "xpAfter": 175,
+        "landmarks": [
+          "landmark:square",
+          "landmark:wetland",
+          "landmark:ancient-ferry",
+          "landmark:lost-tower"
+        ]
+      }
+    },
+    {
+      "name": "keeper offers ferry-lamp daily after wetland visit; branch topic locked before ember completion",
+      "passed": true,
+      "detail": [
+        "接下委托 · 驿火重燃",
+        "我先四处看看",
+        "委托 · 渡口换灯"
+      ]
+    },
+    {
+      "name": "accepting ferry-lamp daily records accepted state without consuming items",
+      "passed": true,
+      "detail": {
+        "daily": {
+          "day": 1,
+          "accepted": {
+            "ferryLamp": true,
+            "shallowSample": false
+          },
+          "lit": {
+            "ferryLamp": false
+          },
+          "completed": {
+            "ferryLamp": false,
+            "shallowSample": false
+          }
+        },
+        "status": {
+          "ferryLamp": "accepted",
+          "shallowSample": "available"
+        }
+      }
+    },
+    {
+      "name": "minimap objective tracks accepted ferry-lamp daily to the old lamp post",
+      "passed": true,
+      "detail": {
+        "source": "daily",
+        "dailyId": "ferry-lamp",
+        "targetId": "ferry-lamp-post",
+        "x": -24.2,
+        "z": 87.6
+      }
+    },
+    {
+      "name": "lamp post uses ferry-lamp interaction with HUD prompt matching snapshot",
+      "passed": true,
+      "detail": {
+        "interaction": {
+          "kind": "ferry-lamp",
+          "id": "ferry-lamp-post",
+          "x": -24.2,
+          "z": 87.6,
+          "radius": 1.5,
+          "distance": 1.1499999999999986,
+          "text": "添灯 · 渡口旧灯柱（灯油 ×1）",
+          "priority": 30,
+          "tied": false
+        },
+        "hud": {
+          "text": "添灯 · 渡口旧灯柱（灯油 ×1）",
+          "visible": true
+        }
+      }
+    },
+    {
+      "name": "lighting the ferry lamp without lamp oil is rejected (no lit flag, no fake fuel)",
+      "passed": true,
+      "detail": {
+        "daily": {
+          "day": 1,
+          "accepted": {
+            "ferryLamp": true,
+            "shallowSample": false
+          },
+          "lit": {
+            "ferryLamp": false
+          },
+          "completed": {
+            "ferryLamp": false,
+            "shallowSample": false
+          }
+        },
+        "ferryLamp": {
+          "lit": false,
+          "glowVisible": false,
+          "x": -24.2,
+          "z": 87.6
+        },
+        "status": {
+          "ferryLamp": "accepted",
+          "shallowSample": "available"
+        }
+      }
+    },
+    {
+      "name": "granted lamp-oil is present before lighting",
+      "passed": true,
+      "detail": {
+        "oil": 1
+      }
+    },
+    {
+      "name": "lighting consumes exactly one lamp oil, sets daily lit and lights the lamp sprite",
+      "passed": true,
+      "detail": {
+        "daily": {
+          "day": 1,
+          "accepted": {
+            "ferryLamp": true,
+            "shallowSample": false
+          },
+          "lit": {
+            "ferryLamp": true
+          },
+          "completed": {
+            "ferryLamp": false,
+            "shallowSample": false
+          }
+        },
+        "oil": 0,
+        "status": {
+          "ferryLamp": "ready",
+          "shallowSample": "available"
+        },
+        "ferryLamp": {
+          "lit": true,
+          "glowVisible": true,
+          "x": -24.2,
+          "z": 87.6
+        }
+      }
+    },
+    {
+      "name": "interacting with an already-lit lamp keeps state and does not consume extra lamp oil",
+      "passed": true,
+      "detail": {
+        "oil": 1,
+        "daily": {
+          "day": 1,
+          "accepted": {
+            "ferryLamp": true,
+            "shallowSample": false
+          },
+          "lit": {
+            "ferryLamp": true
+          },
+          "completed": {
+            "ferryLamp": false,
+            "shallowSample": false
+          }
+        }
+      }
+    },
+    {
+      "name": "minimap objective switches to keeper after lamp lighting",
+      "passed": true,
+      "detail": {
+        "source": "daily",
+        "dailyId": "ferry-lamp",
+        "targetId": "keeper",
+        "x": 4.35,
+        "z": 31.85
+      }
+    },
+    {
+      "name": "keeper offers turn-in only after lamp is lit",
+      "passed": true,
+      "detail": [
+        "接下委托 · 驿火重燃",
+        "我先四处看看",
+        "交付 · 渡口换灯"
+      ]
+    },
+    {
+      "name": "ferry-lamp turn-in awards +1 healing potion and +25 life XP bypassing daily cap, marks completed",
+      "passed": true,
+      "detail": {
+        "daily": {
+          "day": 1,
+          "accepted": {
+            "ferryLamp": true,
+            "shallowSample": false
+          },
+          "lit": {
+            "ferryLamp": true
+          },
+          "completed": {
+            "ferryLamp": true,
+            "shallowSample": false
+          }
+        },
+        "lifeXpBefore": 0,
+        "lifeXpAfter": 25,
+        "dailyLife": 0,
+        "potionDelta": 1,
+        "dialogue": []
+      }
+    },
+    {
+      "name": "same-day repeat talk with keeper no longer offers ferry-lamp accept/turn-in",
+      "passed": true,
+      "detail": [
+        "接下委托 · 驿火重燃",
+        "我先四处看看"
+      ]
+    },
+    {
+      "name": "completed ferry lamp is no longer an E-key target and repeat E changes nothing",
+      "passed": true,
+      "detail": {
+        "interaction": null,
+        "daily": {
+          "day": 1,
+          "accepted": {
+            "ferryLamp": true,
+            "shallowSample": false
+          },
+          "lit": {
+            "ferryLamp": true
+          },
+          "completed": {
+            "ferryLamp": true,
+            "shallowSample": false
+          }
+        }
+      }
+    },
+    {
+      "name": "artisan offers shallow-sample daily after wetland visit",
+      "passed": true,
+      "detail": [
+        "询问配方",
+        "只是看看",
+        "委托 · 浅滩取样"
+      ]
+    },
+    {
+      "name": "accepting shallow-sample daily records accepted state and ready turn-in status",
+      "passed": true,
+      "detail": {
+        "daily": {
+          "day": 1,
+          "accepted": {
+            "ferryLamp": true,
+            "shallowSample": true
+          },
+          "lit": {
+            "ferryLamp": true
+          },
+          "completed": {
+            "ferryLamp": true,
+            "shallowSample": false
+          }
+        },
+        "status": {
+          "ferryLamp": "completed",
+          "shallowSample": "ready"
+        }
+      }
+    },
+    {
+      "name": "with ferry-lamp done, minimap objective prioritizes accepted shallow-sample at artisan",
+      "passed": true,
+      "detail": {
+        "source": "daily",
+        "dailyId": "shallow-sample",
+        "targetId": "artisan",
+        "x": -2.6,
+        "z": 34.35
+      }
+    },
+    {
+      "name": "artisan exposes turn-in option for accepted shallow-sample",
+      "passed": true,
+      "detail": [
+        "询问配方",
+        "只是看看",
+        "交付 · 浅滩取样（沉星砂 ×1 · 星辉草 ×3）"
+      ]
+    },
+    {
+      "name": "shallow-sample turn-in with insufficient materials fails atomically (no completion, no reward, no materials lost)",
+      "passed": true,
+      "detail": {
+        "daily": {
+          "day": 1,
+          "accepted": {
+            "ferryLamp": true,
+            "shallowSample": true
+          },
+          "lit": {
+            "ferryLamp": true
+          },
+          "completed": {
+            "ferryLamp": true,
+            "shallowSample": false
+          }
+        },
+        "lifeXp": 25,
+        "choices": [
+          "询问配方",
+          "只是看看",
+          "交付 · 浅滩取样（沉星砂 ×1 · 星辉草 ×3）"
+        ]
+      }
+    },
+    {
+      "name": "shallow-sample turn-in rejects partial materials (1 sand + 2 grass) without consuming them",
+      "passed": true,
+      "detail": {
+        "daily": {
+          "day": 1,
+          "accepted": {
+            "ferryLamp": true,
+            "shallowSample": true
+          },
+          "lit": {
+            "ferryLamp": true
+          },
+          "completed": {
+            "ferryLamp": true,
+            "shallowSample": false
+          }
+        },
+        "grass": 2,
+        "oil": 1
+      }
+    },
+    {
+      "name": "shallow-sample materials prepared exactly (1 sand, 3 grass, 1 oil)",
+      "passed": true,
+      "detail": {
+        "sand": 1,
+        "grass": 3,
+        "oil": 1
+      }
+    },
+    {
+      "name": "shallow-sample turn-in consumes 1 sand + 3 grass, grants 1 lamp oil and +25 life XP, marks completed",
+      "passed": true,
+      "detail": {
+        "daily": {
+          "day": 1,
+          "accepted": {
+            "ferryLamp": true,
+            "shallowSample": true
+          },
+          "lit": {
+            "ferryLamp": true
+          },
+          "completed": {
+            "ferryLamp": true,
+            "shallowSample": true
+          }
+        },
+        "sand": 0,
+        "grass": 0,
+        "oil": 2,
+        "lifeXpBefore": 25,
+        "lifeXpAfter": 50,
+        "dailyLife": 0,
+        "potion": 1
+      }
+    },
+    {
+      "name": "when both dailies are complete the minimap objective falls back to a legacy gate beacon",
+      "passed": true,
+      "detail": {
+        "source": "gate-beacon",
+        "targetId": "ridge",
+        "x": -26,
+        "z": 40
+      }
+    },
+    {
+      "name": "both-complete greeting appears for artisan and repeat talk has no daily reward options",
+      "passed": true,
+      "detail": {
+        "text": "砂备齐了，灯油也换过了，今天炉边清闲。",
+        "choices": [
+          "询问配方",
+          "只是看看"
+        ]
+      }
+    },
+    {
+      "name": "manual save writes schema v6 with daily, npcChoices and wetland.loreRead persisted",
+      "passed": true,
+      "detail": {
+        "version": 6,
+        "daily": {
+          "day": 1,
+          "accepted": {
+            "ferryLamp": true,
+            "shallowSample": true
+          },
+          "lit": {
+            "ferryLamp": true
+          },
+          "completed": {
+            "ferryLamp": true,
+            "shallowSample": true
+          }
+        },
+        "npcChoices": {},
+        "loreRead": [
+          "lore-ferry-stone",
+          "lore-ferry-log",
+          "lore-tower-plate",
+          "lore-tower-page",
+          "lore-reed-post"
+        ],
+        "hasVersion7": false
+      }
+    },
+    {
+      "name": "reload restores daily completion, loreRead, landmark/lore ledger, XP and lit lamp sprite",
+      "passed": true,
+      "detail": {
+        "daily": {
+          "day": 1,
+          "accepted": {
+            "ferryLamp": true,
+            "shallowSample": true
+          },
+          "lit": {
+            "ferryLamp": true
+          },
+          "completed": {
+            "ferryLamp": true,
+            "shallowSample": true
+          }
+        },
+        "dailyStatus": {
+          "ferryLamp": "completed",
+          "shallowSample": "completed"
+        },
+        "loreRead": [
+          "lore-ferry-stone",
+          "lore-ferry-log",
+          "lore-tower-plate",
+          "lore-tower-page",
+          "lore-reed-post"
+        ],
+        "claimed": [
+          "landmark:square",
+          "landmark:wetland",
+          "landmark:ancient-ferry",
+          "landmark:lost-tower",
+          "lore:lore-ferry-stone",
+          "lore:lore-ferry-log",
+          "lore:lore-tower-plate",
+          "lore:lore-tower-page",
+          "lore:lore-reed-post"
+        ],
+        "lifeXp": 50,
+        "explorationXp": 175,
+        "ferryLamp": {
+          "lit": true,
+          "glowVisible": true,
+          "x": -24.2,
+          "z": 87.6
+        },
+        "minimapObjective": {
+          "source": "gate-beacon",
+          "targetId": "ridge",
+          "x": -26,
+          "z": 40
+        },
+        "version": "phase04c-wetland"
+      }
+    },
+    {
+      "name": "after reload, re-reading lore and reopening keeper produces no duplicate XP or daily options",
+      "passed": true,
+      "detail": {
+        "exploration": 175,
+        "life": 50,
+        "choices": [
+          "接下委托 · 驿火重燃",
+          "我先四处看看"
+        ]
+      }
+    },
+    {
+      "name": "cross-day resets daily accepted/lit/completed and darkens the lamp, without clearing lore/landmarks",
+      "passed": true,
+      "detail": {
+        "day": 2,
+        "daily": {
+          "day": 2,
+          "accepted": {
+            "ferryLamp": false,
+            "shallowSample": false
+          },
+          "lit": {
+            "ferryLamp": false
+          },
+          "completed": {
+            "ferryLamp": false,
+            "shallowSample": false
+          }
+        },
+        "dailyStatus": {
+          "ferryLamp": "available",
+          "shallowSample": "available"
+        },
+        "ferryLamp": {
+          "lit": false,
+          "glowVisible": false,
+          "x": -24.2,
+          "z": 87.6
+        },
+        "loreRead": [
+          "lore-ferry-stone",
+          "lore-ferry-log",
+          "lore-tower-plate",
+          "lore-tower-page",
+          "lore-reed-post"
+        ],
+        "claimed": 9
+      }
+    },
+    {
+      "name": "new day allows accepting and lighting the ferry-lamp daily again with real oil consumption",
+      "passed": true,
+      "detail": {
+        "oilBefore": 2,
+        "day2Lit": {
+          "day": 2,
+          "accepted": {
+            "ferryLamp": true,
+            "shallowSample": false
+          },
+          "lit": {
+            "ferryLamp": true
+          },
+          "completed": {
+            "ferryLamp": false,
+            "shallowSample": false
+          }
+        },
+        "ferryLamp": {
+          "lit": true,
+          "glowVisible": true,
+          "x": -24.2,
+          "z": 87.6
+        }
+      }
+    },
+    {
+      "name": "Lv.7 tracks and injected completed quests make branch + milestone options available",
+      "passed": true,
+      "detail": {
+        "levels": {
+          "e": 7,
+          "l": 7,
+          "c": 7
+        }
+      }
+    },
+    {
+      "name": "keeper shows branch topic and Lv.7 milestone options",
+      "passed": true,
+      "detail": [
+        "告辞",
+        "话题 · 南边的旧渡",
+        "让我去看看落星台。",
+        "委托 · 渡口换灯"
+      ]
+    },
+    {
+      "name": "keeper branch choice stores visit and shows acknowledgement",
+      "passed": true,
+      "detail": {
+        "node": {
+          "open": true,
+          "npcId": "keeper",
+          "nodeId": "p04c-branch-keeper",
+          "lineIndex": 1,
+          "text": "你打算怎么走？",
+          "isLastLine": true,
+          "choices": [
+            "先守好驿火",
+            "我去看看旧渡"
+          ]
+        },
+        "after": {
+          "open": true,
+          "npcId": "keeper",
+          "nodeId": "p04c-branch-keeper-visit",
+          "lineIndex": 0,
+          "text": "石阶湿，踩稳。渡口红柱上那盏灯，早没人添油了。",
+          "isLastLine": true,
+          "choices": []
+        },
+        "choices": {
+          "keeper:ferry": "visit"
+        }
+      }
+    },
+    {
+      "name": "keeper greeting prioritizes branch choice and keeps gameplay options available",
+      "passed": true,
+      "detail": {
+        "text": "石阶湿，踩稳。渡口红柱上那盏灯，早没人添油了。",
+        "choices": [
+          "告辞",
+          "让我去看看落星台。",
+          "委托 · 渡口换灯"
+        ]
+      }
+    },
+    {
+      "name": "keeper Lv.7 milestone reply and +20 exploration one-time reward",
+      "passed": true,
+      "detail": {
+        "xpBefore": 600,
+        "xpAfter": 620,
+        "claimed": true
+      }
+    },
+    {
+      "name": "keeper milestone option disappears after claim; repeated talk does not re-award",
+      "passed": true,
+      "detail": {
+        "choices": [
+          "告辞",
+          "委托 · 渡口换灯"
+        ],
+        "xp": 620
+      }
+    },
+    {
+      "name": "artisan shows branch topic and Lv.7 milestone options",
+      "passed": true,
+      "detail": [
+        "询问配方",
+        "只是看看",
+        "话题 · 工坊的新料",
+        "沉星砂怎么磨",
+        "委托 · 浅滩取样"
+      ]
+    },
+    {
+      "name": "artisan branch choice stores enhance and shows acknowledgement",
+      "passed": true,
+      "detail": {
+        "node": "想听哪一句？",
+        "after": "沉星砂吃火，别贪快。急了，刃口会裂。",
+        "choices": {
+          "keeper:ferry": "visit",
+          "artisan:material": "enhance"
+        }
+      }
+    },
+    {
+      "name": "artisan greeting prioritizes branch choice",
+      "passed": true,
+      "detail": {
+        "text": "沉星砂吃火，别贪快。急了，刃口会裂。",
+        "choices": [
+          "询问配方",
+          "只是看看",
+          "沉星砂怎么磨",
+          "委托 · 浅滩取样"
+        ]
+      }
+    },
+    {
+      "name": "artisan Lv.7 milestone reply and +20 life one-time reward",
+      "passed": true,
+      "detail": {
+        "xpBefore": 600,
+        "xpAfter": 620
+      }
+    },
+    {
+      "name": "ranger shows branch topic and Lv.7 milestone options",
+      "passed": true,
+      "detail": [
+        "告辞",
+        "话题 · 湿地的灯",
+        "落星台那个队长"
+      ]
+    },
+    {
+      "name": "ranger branch choice stores night and shows acknowledgement",
+      "passed": true,
+      "detail": {
+        "node": "你打算什么时候去？",
+        "after": "夜里浅滩反光，看不清深浅。提灯，别信水面。"
+      }
+    },
+    {
+      "name": "ranger greeting prioritizes branch choice",
+      "passed": true,
+      "detail": {
+        "text": "夜里浅滩反光，看不清深浅。提灯，别信水面。",
+        "choices": [
+          "告辞",
+          "落星台那个队长"
+        ]
+      }
+    },
+    {
+      "name": "ranger Lv.7 milestone reply and +20 combat one-time reward",
+      "passed": true,
+      "detail": {
+        "xpBefore": 600,
+        "xpAfter": 620
+      }
+    },
+    {
+      "name": "reload preserves all three NPC branch choices and milestone claims",
+      "passed": true,
+      "detail": {
+        "npcChoices": {
+          "keeper:ferry": "visit",
+          "artisan:material": "enhance",
+          "ranger:lamp": "night"
+        },
+        "levels": {
+          "e": 7,
+          "l": 7,
+          "c": 7
+        },
+        "milestones": [
+          "npc:keeper:ferry-lore",
+          "npc:artisan:sand-lore",
+          "npc:ranger:captain-lore"
+        ],
+        "xp": {
+          "e": 620,
+          "l": 620,
+          "c": 620
+        }
+      }
+    },
+    {
+      "name": "after reload ranger keeps branch greeting and hides claimed milestone",
+      "passed": true,
+      "detail": {
+        "text": "夜里浅滩反光，看不清深浅。提灯，别信水面。",
+        "choices": [
+          "告辞"
+        ]
+      }
+    },
+    {
+      "name": "legacy 04-B v6 save without daily/npcChoices migrates with defaults and preserves gate completion",
+      "passed": true,
+      "detail": {
+        "saveVersion": 6,
+        "progress": {
+          "activatedBeacons": [
+            "grove",
+            "pool",
+            "ridge"
+          ],
+          "gateCompleted": true
+        },
+        "daily": {
+          "day": 2,
+          "accepted": {
+            "ferryLamp": false,
+            "shallowSample": false
+          },
+          "lit": {
+            "ferryLamp": false
+          },
+          "completed": {
+            "ferryLamp": false,
+            "shallowSample": false
+          }
+        },
+        "npcChoices": {},
+        "loreRead": [],
+        "minimapObjective": {
+          "source": "none",
+          "x": null,
+          "z": null
+        }
+      }
+    },
+    {
+      "name": "legacy v5 completed-gate save migrates to v6 with daily/npcChoices defaults and intact gate/proficiency",
+      "passed": true,
+      "detail": {
+        "saveVersion": 6,
+        "progress": {
+          "activatedBeacons": [
+            "grove",
+            "pool",
+            "ridge"
+          ],
+          "gateCompleted": true
+        },
+        "daily": {
+          "day": 4,
+          "accepted": {
+            "ferryLamp": false,
+            "shallowSample": false
+          },
+          "lit": {
+            "ferryLamp": false
+          },
+          "completed": {
+            "ferryLamp": false,
+            "shallowSample": false
+          }
+        },
+        "npcChoices": {},
+        "loreRead": [],
+        "explorationLevel": 5
+      }
+    },
+    {
+      "name": "browser console had zero errors during Phase 04-C E2E",
+      "passed": true,
+      "detail": []
+    }
+  ],
+  "keySnapshots": {
+    "fresh": {
+      "version": "phase04c-wetland",
+      "day": 1,
+      "daily": {
+        "day": 1,
+        "accepted": {
+          "ferryLamp": false,
+          "shallowSample": false
+        },
+        "lit": {
+          "ferryLamp": false
+        },
+        "completed": {
+          "ferryLamp": false,
+          "shallowSample": false
+        }
+      },
+      "dailyStatus": {
+        "ferryLamp": "locked",
+        "shallowSample": "locked"
+      },
+      "npcChoices": {},
+      "loreEntries": [
+        [
+          "lore-ferry-stone",
+          "渡口石碑"
+        ],
+        [
+          "lore-ferry-log",
+          "半截航簿"
+        ],
+        [
+          "lore-tower-plate",
+          "观测塔铭牌"
+        ],
+        [
+          "lore-tower-page",
+          "观测日志残页"
+        ],
+        [
+          "lore-reed-post",
+          "旧灯柱刻字"
+        ]
+      ],
+      "ferryLamp": {
+        "lit": false,
+        "glowVisible": false,
+        "x": -24.2,
+        "z": 87.6
+      },
+      "minimapObjective": {
+        "source": "gate-beacon",
+        "targetId": "ridge",
+        "x": -26,
+        "z": 40
+      },
+      "oil": 0
+    },
+    "wetlandEntry": {
+      "xpBeforeWetland": 25,
+      "player": {
+        "x": 0,
+        "y": 0.7323271895348162,
+        "z": 74,
+        "yaw": 0,
+        "speed": 0,
+        "stamina": 102,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "claimed": [
+        "landmark:square",
+        "landmark:wetland"
+      ],
+      "exploration": {
+        "xp": 50,
+        "level": 2
+      }
+    },
+    "lore": {
+      "xp": 175,
+      "entries": [
+        {
+          "id": "lore-ferry-stone",
+          "xp": 115,
+          "panel": {
+            "panelKind": "lore",
+            "loreId": "lore-ferry-stone",
+            "title": "渡口石碑",
+            "role": "地方志 · 沉星渡湿地",
+            "text": "沉星渡。潮落可涉，潮起候灯。夜行者勿问对岸，只看脚下石阶。",
+            "hint": "E / 空格 / 点击 合上",
+            "choicesHidden": true,
+            "cardLore": true
+          }
+        },
+        {
+          "id": "lore-ferry-log",
+          "xp": 130,
+          "panel": {
+            "panelKind": "lore",
+            "loreId": "lore-ferry-log",
+            "title": "半截航簿",
+            "role": "航行日志 · 沉星渡湿地",
+            "text": "第三十七日，雾。渡船未归。塔上灯自暮时亮至丑时，无人换芯。",
+            "hint": "E / 空格 / 点击 合上",
+            "choicesHidden": true,
+            "cardLore": true
+          }
+        },
+        {
+          "id": "lore-tower-plate",
+          "xp": 145,
+          "panel": {
+            "panelKind": "lore",
+            "loreId": "lore-tower-plate",
+            "title": "观测塔铭牌",
+            "role": "地方志 · 沉星渡湿地",
+            "text": "落星台，观测旧渡潮位与雾信。塔高三丈，今存其半。",
+            "hint": "E / 空格 / 点击 合上",
+            "choicesHidden": true,
+            "cardLore": true
+          }
+        },
+        {
+          "id": "lore-tower-page",
+          "xp": 160,
+          "panel": {
+            "panelKind": "lore",
+            "loreId": "lore-tower-page",
+            "title": "观测日志残页",
+            "role": "观测记录 · 沉星渡湿地",
+            "text": "今夜潮位较昨低一指。雾自南来，灯须添油。苇荡有声，或为水鸟。记此，候明日换班。",
+            "hint": "E / 空格 / 点击 合上",
+            "choicesHidden": true,
+            "cardLore": true
+          }
+        },
+        {
+          "id": "lore-reed-post",
+          "xp": 175,
+          "panel": {
+            "panelKind": "lore",
+            "loreId": "lore-reed-post",
+            "title": "旧灯柱刻字",
+            "role": "民间刻字 · 沉星渡湿地",
+            "text": "灯在，路在。灯灭，等天亮再走。",
+            "hint": "E / 空格 / 点击 合上",
+            "choicesHidden": true,
+            "cardLore": true
+          }
+        }
+      ]
+    },
+    "landmarks": {
+      "all": [
+        "landmark:square",
+        "landmark:wetland",
+        "landmark:ancient-ferry",
+        "landmark:lost-tower"
+      ],
+      "exploration": {
+        "xp": 175,
+        "level": 3
+      }
+    },
+    "keeperFreshChoices": [
+      "接下委托 · 驿火重燃",
+      "我先四处看看",
+      "委托 · 渡口换灯"
+    ],
+    "ferryTurnIn": {
+      "daily": {
+        "day": 1,
+        "accepted": {
+          "ferryLamp": true,
+          "shallowSample": false
+        },
+        "lit": {
+          "ferryLamp": true
+        },
+        "completed": {
+          "ferryLamp": true,
+          "shallowSample": false
+        }
+      },
+      "lifeXpBefore": 0,
+      "lifeXpAfter": 25,
+      "dailyLife": 0,
+      "potionDelta": 1,
+      "dialogue": []
+    },
+    "shallowTurnIn": {
+      "daily": {
+        "day": 1,
+        "accepted": {
+          "ferryLamp": true,
+          "shallowSample": true
+        },
+        "lit": {
+          "ferryLamp": true
+        },
+        "completed": {
+          "ferryLamp": true,
+          "shallowSample": true
+        }
+      },
+      "sand": 0,
+      "grass": 0,
+      "oil": 2,
+      "lifeXpBefore": 25,
+      "lifeXpAfter": 50,
+      "dailyLife": 0,
+      "potion": 1
+    },
+    "dailyAllGreeting": {
+      "text": "砂备齐了，灯油也换过了，今天炉边清闲。",
+      "choices": [
+        "询问配方",
+        "只是看看"
+      ]
+    },
+    "savedRaw": {
+      "version": 6,
+      "daily": {
+        "day": 1,
+        "accepted": {
+          "ferryLamp": true,
+          "shallowSample": true
+        },
+        "lit": {
+          "ferryLamp": true
+        },
+        "completed": {
+          "ferryLamp": true,
+          "shallowSample": true
+        }
+      },
+      "npcChoices": {},
+      "loreRead": [
+        "lore-ferry-stone",
+        "lore-ferry-log",
+        "lore-tower-plate",
+        "lore-tower-page",
+        "lore-reed-post"
+      ],
+      "hasVersion7": false
+    },
+    "afterReload": {
+      "daily": {
+        "day": 1,
+        "accepted": {
+          "ferryLamp": true,
+          "shallowSample": true
+        },
+        "lit": {
+          "ferryLamp": true
+        },
+        "completed": {
+          "ferryLamp": true,
+          "shallowSample": true
+        }
+      },
+      "dailyStatus": {
+        "ferryLamp": "completed",
+        "shallowSample": "completed"
+      },
+      "loreRead": [
+        "lore-ferry-stone",
+        "lore-ferry-log",
+        "lore-tower-plate",
+        "lore-tower-page",
+        "lore-reed-post"
+      ],
+      "claimed": [
+        "landmark:square",
+        "landmark:wetland",
+        "landmark:ancient-ferry",
+        "landmark:lost-tower",
+        "lore:lore-ferry-stone",
+        "lore:lore-ferry-log",
+        "lore:lore-tower-plate",
+        "lore:lore-tower-page",
+        "lore:lore-reed-post"
+      ],
+      "lifeXp": 50,
+      "explorationXp": 175,
+      "ferryLamp": {
+        "lit": true,
+        "glowVisible": true,
+        "x": -24.2,
+        "z": 87.6
+      },
+      "minimapObjective": {
+        "source": "gate-beacon",
+        "targetId": "ridge",
+        "x": -26,
+        "z": 40
+      },
+      "version": "phase04c-wetland"
+    },
+    "crossDay": {
+      "day": 2,
+      "daily": {
+        "day": 2,
+        "accepted": {
+          "ferryLamp": false,
+          "shallowSample": false
+        },
+        "lit": {
+          "ferryLamp": false
+        },
+        "completed": {
+          "ferryLamp": false,
+          "shallowSample": false
+        }
+      },
+      "dailyStatus": {
+        "ferryLamp": "available",
+        "shallowSample": "available"
+      },
+      "ferryLamp": {
+        "lit": false,
+        "glowVisible": false,
+        "x": -24.2,
+        "z": 87.6
+      },
+      "loreRead": [
+        "lore-ferry-stone",
+        "lore-ferry-log",
+        "lore-tower-plate",
+        "lore-tower-page",
+        "lore-reed-post"
+      ],
+      "claimed": 9
+    },
+    "keeperBranchChoices": [
+      "告辞",
+      "话题 · 南边的旧渡",
+      "让我去看看落星台。",
+      "委托 · 渡口换灯"
+    ],
+    "keeperBranchGreeting": {
+      "text": "石阶湿，踩稳。渡口红柱上那盏灯，早没人添油了。",
+      "choices": [
+        "告辞",
+        "让我去看看落星台。",
+        "委托 · 渡口换灯"
+      ]
+    },
+    "artisanBranchGreeting": {
+      "text": "沉星砂吃火，别贪快。急了，刃口会裂。",
+      "choices": [
+        "询问配方",
+        "只是看看",
+        "沉星砂怎么磨",
+        "委托 · 浅滩取样"
+      ]
+    },
+    "rangerChoices": [
+      "告辞",
+      "话题 · 湿地的灯",
+      "落星台那个队长"
+    ],
+    "rangerBranchGreeting": {
+      "text": "夜里浅滩反光，看不清深浅。提灯，别信水面。",
+      "choices": [
+        "告辞",
+        "落星台那个队长"
+      ]
+    },
+    "branchReload": {
+      "npcChoices": {
+        "keeper:ferry": "visit",
+        "artisan:material": "enhance",
+        "ranger:lamp": "night"
+      },
+      "levels": {
+        "e": 7,
+        "l": 7,
+        "c": 7
+      },
+      "milestones": [
+        "npc:keeper:ferry-lore",
+        "npc:artisan:sand-lore",
+        "npc:ranger:captain-lore"
+      ],
+      "xp": {
+        "e": 620,
+        "l": 620,
+        "c": 620
+      }
+    },
+    "legacyV6": {
+      "saveVersion": 6,
+      "progress": {
+        "activatedBeacons": [
+          "grove",
+          "pool",
+          "ridge"
+        ],
+        "gateCompleted": true
+      },
+      "daily": {
+        "day": 2,
+        "accepted": {
+          "ferryLamp": false,
+          "shallowSample": false
+        },
+        "lit": {
+          "ferryLamp": false
+        },
+        "completed": {
+          "ferryLamp": false,
+          "shallowSample": false
+        }
+      },
+      "npcChoices": {},
+      "loreRead": [],
+      "minimapObjective": {
+        "source": "none",
+        "x": null,
+        "z": null
+      }
+    },
+    "v5Migrated": {
+      "saveVersion": 6,
+      "progress": {
+        "activatedBeacons": [
+          "grove",
+          "pool",
+          "ridge"
+        ],
+        "gateCompleted": true
+      },
+      "daily": {
+        "day": 4,
+        "accepted": {
+          "ferryLamp": false,
+          "shallowSample": false
+        },
+        "lit": {
+          "ferryLamp": false
+        },
+        "completed": {
+          "ferryLamp": false,
+          "shallowSample": false
+        }
+      },
+      "npcChoices": {},
+      "loreRead": [],
+      "explorationLevel": 5
+    }
+  },
+  "shots": [
+    "phase04c-e2e-lore-ferry-stone.png",
+    "phase04c-e2e-lore-tower-page.png",
+    "phase04c-e2e-ferry-lamp-lit.png",
+    "phase04c-e2e-ferry-turnin.png",
+    "phase04c-e2e-daily-complete-greeting.png",
+    "phase04c-e2e-cross-day-lamp-dark.png",
+    "phase04c-e2e-legacy-v6-migrated.png",
+    "phase04c-e2e-v5-migrated.png"
+  ],
+  "consoleErrors": []
+}

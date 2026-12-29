@@ -86,7 +86,7 @@ export const PROFICIENCY_BONUS_RULES: Record<ProficiencyTrack, ProficiencyBonusR
       },
       {
         level: 7,
-        reward: { id: 'unlock-npc-cenlan', kind: 'unlock', value: 1, label: '解锁岑岚「南边的旧渡」（04-C 接线）' },
+        reward: { id: 'unlock-npc-cenlan', kind: 'unlock', value: 1, label: '解锁岑岚「南边的旧渡」' },
       },
     ],
   },
@@ -113,7 +113,7 @@ export const PROFICIENCY_BONUS_RULES: Record<ProficiencyTrack, ProficiencyBonusR
       },
       {
         level: 7,
-        reward: { id: 'unlock-npc-wenyan', kind: 'unlock', value: 1, label: '解锁闻砚对话（04-C 接线）' },
+        reward: { id: 'unlock-npc-wenyan', kind: 'unlock', value: 1, label: '解锁闻砚「沉星砂怎么磨」' },
       },
       {
         level: 10,
@@ -139,6 +139,16 @@ export const PROFICIENCY_ONCE_EVENTS: Record<string, ProficiencyEventRule> = {
   'quest:ember': { track: 'life', xp: 50, repeatable: false },
   'quest:highland': { track: 'combat', xp: 80, repeatable: false },
   'quest:night': { track: 'exploration', xp: 70, repeatable: false },
+  // Phase 04-C: five environmental lore entries (once each, +15 exploration).
+  'lore:lore-ferry-stone': { track: 'exploration', xp: 15, repeatable: false },
+  'lore:lore-ferry-log': { track: 'exploration', xp: 15, repeatable: false },
+  'lore:lore-tower-plate': { track: 'exploration', xp: 15, repeatable: false },
+  'lore:lore-tower-page': { track: 'exploration', xp: 15, repeatable: false },
+  'lore:lore-reed-post': { track: 'exploration', xp: 15, repeatable: false },
+  // Phase 04-C: three NPC Lv.7 milestone topics (once each).
+  'npc:keeper:ferry-lore': { track: 'exploration', xp: 20, repeatable: false },
+  'npc:artisan:sand-lore': { track: 'life', xp: 20, repeatable: false },
+  'npc:ranger:captain-lore': { track: 'combat', xp: 20, repeatable: false },
 };
 
 export const PROFICIENCY_REPEAT_EVENTS: Record<string, ProficiencyEventRule> = {
@@ -181,6 +191,10 @@ export const LANDMARKS: readonly LandmarkDefinition[] = [
   { id: 'gate', name: '北侧星门', x: 0, z: -34, radius: 12 },
   { id: 'observatory', name: '观星台', x: 47, z: -25, radius: 11 },
   { id: 'ridge', name: '残垣台', x: -26, z: 40, radius: 12 },
+  // Phase 04-C: three wetland discovery landmarks (one-time +25 exploration each).
+  { id: 'wetland', name: '沉星渡湿地', x: 2, z: 90, radius: 26 },
+  { id: 'ancient-ferry', name: '古渡口', x: -22, z: 86, radius: 8 },
+  { id: 'lost-tower', name: '落星台', x: 34, z: 108, radius: 9 },
 ] as const;
 
 export interface ProficiencyTrackState {
@@ -357,6 +371,48 @@ export function awardProficiency(
   const awarded = Math.min(event.xp, room, dailyRoom);
   working.daily[event.track] = dailyUsed + awarded;
   return finishAward(state, working, event, awarded, awarded < event.xp, true);
+}
+
+export interface DirectProficiencyGrantResult {
+  state: ProficiencyState;
+  changed: boolean;
+  awarded: number;
+  levelUps: ProficiencyTrack[];
+}
+
+/**
+ * Grants fixed XP directly to a track, bypassing the daily repeat cap and
+ * claimed-event table. Used only by transactional daily commissions whose
+ * idempotency is owned by `daily.completed` (same-day repeat is rejected
+ * before this is called, and the completed flag + XP commit atomically).
+ */
+export function grantDirectProficiencyXp(
+  state: ProficiencyState,
+  track: ProficiencyTrack,
+  amount: number,
+  currentDay: number,
+): DirectProficiencyGrantResult {
+  if (!Number.isFinite(amount) || amount <= 0) {
+    return { state, changed: false, awarded: 0, levelUps: [] };
+  }
+  const day = Math.max(1, Math.floor(Number.isFinite(currentDay) ? currentDay : state.daily.day));
+  const working = cloneProficiency(state);
+  let changed = false;
+  if (working.daily.day !== day) {
+    working.daily = { day, exploration: 0, combat: 0, life: 0 };
+    changed = true;
+  }
+  const trackState = working[track];
+  const room = Math.max(0, PROFICIENCY_MAX_XP - trackState.xp);
+  const awarded = Math.min(Math.floor(amount), room);
+  if (awarded <= 0) {
+    return { state: changed ? working : state, changed, awarded: 0, levelUps: [] };
+  }
+  const previousLevel = trackState.level;
+  trackState.xp = Math.min(PROFICIENCY_MAX_XP, trackState.xp + awarded);
+  trackState.level = getProficiencyLevelForXp(trackState.xp);
+  const levelUps: ProficiencyTrack[] = trackState.level > previousLevel ? [track] : [];
+  return { state: working, changed: true, awarded, levelUps };
 }
 
 function finishAward(
