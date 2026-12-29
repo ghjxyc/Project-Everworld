@@ -1,5 +1,37 @@
 # Changelog
 
+## [Unreleased · 0.6.0-phase04b] — 2026-12-29
+
+### Added
+
+- **湿地敌人变体与布点（Phase 04-B 模块 1）**：`enemySystem.ts` 扩展 `EnemyKind` 为 `marauder / sentinel / mire-marauder / sentinel-captain` 与 `EnemyGroup` 5 组；新布点 `mire-1`(17,90)、`mire-2`(营地，避让箱体约 -12.89,102.56)、`mire-3`(-8.2,104.6)、`sentinel-2`(-6,101.2)、`mire-4`(30,104)、`captain-1`(34,106)；游荡者 54 HP/12 攻/5 防/近战（首杀 25 XP、重复 8 XP），哨兵队长 150 HP/15 攻/8 防/远程/120 s 独立重生（首杀 60 XP、重复 12 XP）；湿地营地三敌组清场触发 `camp:wetland:cleared` 与 `wetland.campCleared`；旧营地 `old-camp` 3 敌数值/位置/行为不变；新增 `captainDay` 每日首胜记录；新敌人视觉复用既有骨骼/几何/材质（配色、缩放、少量共享几何挂件），并加入 >55 m 距离视觉剔除与死亡后隐藏（AI/ECS 照常模拟）。
+- **确定性掉落与两只旧箱（模块 2）**：新增 `wetlandDrops.ts`（`canOpenWetlandChest`/`openWetlandChest`/`applyWetlandDailyDrop`/`getWetlandEnemyEventIds`）与 `wetlandChests.ts`（营地旧箱、落星台灯匣程序化低模、开合动画、静态合批 exclude lid）；`chest:wetland-camp` 需先清场（星铁矿石×2、沉霜木×2、沉星砂×1、基础恢复药剂×1），`chest:captain-cache` 需先击败队长（渡灯坠×1（已持有则跳过并发其余奖励）、沉星砂×2、灯油×1）；整包原子校验，满包不丢不重复；游荡者每世界日前 2 次、队长每日首胜各沉星砂×1，按 `worldTime.day` 重置，满包不推进计数。
+- **工坊强化 0–3（模块 3）**：`items.ts` 新增 `EQUIPMENT_UPGRADE_BONUSES`（武器 +1/+2/+3 攻击；护符累计防御/生命上限/体力上限）、`EQUIPMENT_UPGRADE_RULES`（+1/+2/+3 消耗 1/2/3 星铁矿石+沉星砂，+3 另耗灯油×1；620/820/1100 ms）、`getEquipmentTypeId`（稳定键 `type:<itemId>`）与 `getEquipmentModifiers(equipment, upgrades)`；`inventory.ts` 新增 `checkEnhanceEquipment`/`enhanceEquipment` 原子强化与 `already-owned`/`max-upgrade`/`not-owned` 原因；星岚工坊新增「强化」页签与强化卡片，背包/装备槽显示强化徽标。
+- **渡灯坠唯一制作/装备与重制（模块 4）**：`items.ts` 新增 `ferry-charm`（唯一护符：未强化 防御+1/体力上限+14/移速+0.08，+3 总计 防御+4/生命上限+4/体力上限+20/移速+0.08；描述「古渡口守灯人的铜坠，灯芯早熄，铜面仍温。」）与 `recipe-ferry-charm`（生活 Lv.10 解锁；沉星砂×3、灯油×1、星铁矿石×2；780 ms）；`inventory.ts` 新增 `hasUniqueItem`、背包/装备槽/制作唯一性校验、`sanitizeInventory` 唯一去重（保留已装备或第一件）与 `sanitizeEquipmentUpgrades`；重制后继承 `type:ferry-charm` 强化等级，不依赖实例 ID；制作、灯匣均防重复且不耗材。
+- **熟练度里程碑与奖励（模块 5）**：`proficiency.ts` 保留既有逐级加成，叠加 9 条里程碑（探索 Lv4 体力+6、Lv7 涉水×0.90+解锁「南边的旧渡」标记、Lv10 移速+0.10；战斗 Lv4 攻+1、Lv7 暴击+2%、Lv10 防+2；生活 Lv4 防+1、Lv7 生命+10+解锁闻砚话题标记、Lv10 采集额外×0.94 即总 ×0.7708+解锁渡灯坠配方）；新增 `camp:wetland:cleared` +60、`enemy:mire-marauder:first` +25、`enemy:sentinel-captain:first` +60、`combat:repeat-mire` +8、`combat:repeat-captain` +12；首次一次性奖励不计每日 48 战斗上限，重复奖励共用上限并按 `worldTime.day` 重置；新增 `getWadingSpeedMultiplier`/`getGatherDurationMultiplier`；**`beacon:wetland` 保留既有一次性 +50 探索 XP，未并入新里程碑事件表**。
+- **存档 v6 增量与兼容（模块 6）**：保持 `SAVE_VERSION = 6` 与快照 `phase04a-wetland`；`state.ts`/`save.ts` 新增 `equipmentUpgrades`（04-A v6 缺字段读取为 `{}`，未知键丢弃、等级夹取 0–3）；启用 `wetland.campCleared/captainDefeated/openedChests/dailyDrops` 清洗；v1–v5 迁移链与星门完成旧档不降级语义保持；第四信标独立处理。
+- **测试、脚本与证据**：新增 `tests/phase04b.test.ts`（19 项）；新增 `scripts/browser-phase04b-e2e.mjs`（39 项，`phase04b-e2e.json` + 11 张截图）、`scripts/browser-phase04b-regression.mjs`（173 项，`phase04b-regression.json` + 43 张截图）、`scripts/perf-phase04b.mjs`（有头 1080p 10 阶段 + 185 s 长跑，`phase04b-perf-after.json` + 11 张截图）、`scripts/pages-phase04b-live-probe.mjs`；旧脚本与证据未改。
+
+### Changed
+
+- `package.json` scripts：`smoke`/`regression`/`perf` 切到 04-B 脚本，新增 `smoke:phase04b`/`regression:phase04b`/`perf:phase04b`/`pages:probe:phase04b`，保留 04-A 及更早历史入口；版本保持 `0.6.0`（Phase 04 全部完成时统一升 `0.7.0`）。
+- `app.ts`/`ui.ts`/`index.html`/`style.css`：工坊制作/强化双页签、强化卡片与徽标、箱体交互、首次/重复 XP 与每日掉落结算、湿地营地清场、生活 Lv10 配方锁定/唯一提示、涉水倍率传入玩家控制器、debug API（`teleportToChest`/`setProficiencyLevel`/`setCaptainRespawnRemaining`）与快照扩展（`equipmentUpgrades`/`wetlandChests`/`stationTab`/`enhancing`）。
+- 性能优化（为守住 04-A 预算）：`enemySystem.ts` >55 m 视觉剔除+死亡隐藏；`npcSystem.ts` >58 m 视觉剔除；`nature.ts` 草叶 4→3、野花低面数化、`wetland-reeds.castShadow=false`（不改玩法与设计方向）。
+- 文档同步：`GAME_DESIGN_DOCUMENT.md` 头部版本适用说明更新为 Phase 04-B 并新增 §13 Phase 04-B 已实现内容；`README.md`、`docs/SAVE_SYSTEM.md`、`docs/PERFORMANCE.md` §0、`KNOWN_ISSUES.md`、`TEST_REPORT.md`、`PROJECT_STATUS.md`、`TASK_BOARD.md`、`CHANGELOG.md`、`PHASE_04B_REPORT.md` 同步；`.github/workflows/pages.yml` 注释更新为 224 项单测（CI 命令 `npm run ci` 本身无需变更）。
+
+### Verified
+
+- 本机：`npm run lint` 0 错误 0 警告；`npm run typecheck` 0；Vitest **20 文件 / 224 项**通过；Vite 构建成功（Node zlib：vendor 594.90 kB / gz 144.84 + 应用 309.41 / gz 105.14 + CSS 35.45 / gz 8.46；JS 合计 904.32 / gz 249.98）。
+- Phase 04-B E2E（无头 Edge 1600×900）：**39/39** 通过，`consoleErrors=[]`；覆盖新敌/强化/营地清场/两箱/队长重生/每日与跨日/渡灯坠 +3/丢失重制继承/唯一拒绝/04-A v6 旧档/v5 旧档迁移/刷新恢复/`beacon:wetland` +50 保持。
+- 全量回归（无头 Edge 1440×900）：**173/173** 通过，`consoleErrors=[]`。
+- 有头性能（GUI Edge 159.0.4402.78、1920×1080、dpr 1、RTX 5060 Laptop ANGLE D3D11）：`budgetPassed=true`；idleOverview **836 calls / 673,486 tris**、wetlandCombat **754 / 736,288**、wetlandTraversal 282 / 299,134（上限 933 / 878,000）；185 s 长跑 90 样本 Heap 初始 45.50→结束 34.82 MB，前半 41.29→后半 40.19 MB（−1.10 MB），45 次 ≥0.25 MB 回落（最大 22.98 MB），无单调增长但不宣称无泄漏；`gpuFrameMs/gpuMemoryMb=null`。
+- 远程 CI / GitHub Pages 与线上探针结果见 `PHASE_04B_REPORT.md` §8（合并后回填）。
+
+### Not Included
+
+- 04-C：NPC 分支对话与状态问候（含 Lv7 里程碑话题接入）、2 条日常委托、5 处环境叙事 `E` 阅读交互与 `lore:<id>` 经验、`daily`/`npcChoices` 等存档字段。
+- 低端 GPU/核显/Firefox/Safari/移动端实机验证；真实 GPU 帧时间/显存；DevTools Heap 对象级归因；真人完整试玩。
+
 ## [Unreleased · 0.6.0-phase04a] — 2026-12-29
 
 ### Added

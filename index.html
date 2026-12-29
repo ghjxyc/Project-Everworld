@@ -274,7 +274,12 @@
           </div>
           <div class="modal-divider"></div>
           <p id="station-description" class="station-copy"></p>
+          <div id="station-tabs" class="station-tabs hidden" role="tablist" aria-label="工坊功能">
+            <button id="station-tab-craft" class="station-tab active" type="button" role="tab" aria-selected="true">制作</button>
+            <button id="station-tab-enhance" class="station-tab" type="button" role="tab" aria-selected="false">强化</button>
+          </div>
           <div id="station-recipes" class="recipe-list" aria-live="polite"></div>
+          <div id="station-enhancements" class="recipe-list station-enhancements hidden" aria-live="polite"></div>
           <div id="station-feedback" class="station-feedback" aria-live="polite"></div>
         </div>
       </section>

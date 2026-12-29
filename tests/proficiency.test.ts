@@ -58,15 +58,18 @@ describe('proficiency configuration', () => {
       daily: { day: 1, exploration: 0, combat: 0, life: 0 },
     };
     const attrs = deriveAttributes(PLAYER_BASE_ATTRIBUTES, getProficiencyModifiers(capped));
-    // Combat L10: attack +9, maxHp +18. Exploration L10: maxStamina +18, moveSpeed +0.18.
-    // Life L10: maxHp +18, defense +3 (milestones at 4/7/10).
-    expect(attrs.attack).toBeCloseTo(PLAYER_BASE_ATTRIBUTES.attack + 9, 5);
-    expect(attrs.maxHp).toBe(PLAYER_BASE_ATTRIBUTES.maxHp + 18 + 18);
-    expect(attrs.maxStamina).toBeCloseTo(PLAYER_BASE_ATTRIBUTES.maxStamina + 18, 5);
-    expect(attrs.defense).toBeCloseTo(PLAYER_BASE_ATTRIBUTES.defense + 3, 5);
+    // Combat L10: attack +9+1(milestone L4)=+10, maxHp +18, crit +2%, defense +2(L10).
+    // Exploration L10: maxStamina +18+6(L4)=+24, moveSpeed +0.18+0.10(L10)=+0.28.
+    // Life L10: maxHp +18+10(L7)=+28, defense +3 (milestones at 4/7/10).
+    expect(attrs.attack).toBeCloseTo(PLAYER_BASE_ATTRIBUTES.attack + 10, 5);
+    expect(attrs.maxHp).toBe(PLAYER_BASE_ATTRIBUTES.maxHp + 18 + 28);
+    expect(attrs.maxStamina).toBeCloseTo(PLAYER_BASE_ATTRIBUTES.maxStamina + 24, 5);
+    expect(attrs.moveSpeed).toBeCloseTo(PLAYER_BASE_ATTRIBUTES.moveSpeed + 0.28, 5);
+    expect(attrs.critChance).toBeCloseTo(PLAYER_BASE_ATTRIBUTES.critChance + 0.02, 5);
+    expect(attrs.defense).toBeCloseTo(PLAYER_BASE_ATTRIBUTES.defense + 3 + 2, 5);
     expect(attrs.attack).toBeLessThanOrEqual(PLAYER_BASE_ATTRIBUTES.attack * 1.6);
     expect(attrs.maxHp).toBeLessThanOrEqual(PLAYER_BASE_ATTRIBUTES.maxHp * 1.4);
-    expect(PROFICIENCY_BONUS_RULES.life.milestones.map((entry) => entry.level)).toEqual([4, 7, 10]);
+    expect(PROFICIENCY_BONUS_RULES.life.milestones.map((entry) => entry.level)).toEqual([4, 7, 7, 10]);
   });
 });
 
@@ -230,7 +233,7 @@ describe('proficiency awards and idempotency', () => {
     expect(lifeAttrs.defense).toBe(PLAYER_BASE_ATTRIBUTES.defense + 1);
     expect(describeProficiencyBonuses('life', 5)).toContain('生命上限 +8');
     expect(describeProficiencyBonuses('life', 5)).toContain('防御 +1');
-    expect(getGatherDurationMultiplier({ ...lifeLevel5, life: { xp: PROFICIENCY_MAX_XP, level: 10 } })).toBeCloseTo(0.82, 5);
+    expect(getGatherDurationMultiplier({ ...lifeLevel5, life: { xp: PROFICIENCY_MAX_XP, level: 10 } })).toBeCloseTo(0.7708, 5);
   });
 
   it('builds HUD views with bounded progress for every track', () => {

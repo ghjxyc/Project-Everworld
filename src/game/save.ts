@@ -6,6 +6,7 @@ import type { GameProgress } from './progression';
 import {
   cloneInventory,
   createInventory,
+  sanitizeEquipmentUpgrades,
   sanitizeInventory,
   type InventoryState,
 } from './inventory';
@@ -98,7 +99,7 @@ export function sanitizeWetland(value: unknown, currentDay = 0): SaveWetland {
       result.dailyDrops = {
         day,
         mireKills: isFiniteNumber(drops.mireKills) ? clamp(Math.floor(drops.mireKills), 0, 9999) : 0,
-        captainDay: isFiniteNumber(drops.captainDay) ? clamp(Math.floor(drops.captainDay), 0, 999_999) : 0,
+        captainDay: isFiniteNumber(drops.captainDay) ? clamp(Math.floor(drops.captainDay), 0, day) : 0,
       };
     }
   }
@@ -159,6 +160,12 @@ export interface SaveGame {
   quests: SaveQuests;
   proficiency: ProficiencyState;
   wetland: SaveWetland;
+  /** Per equipment-type upgrade levels keyed by `getEquipmentTypeId()` (0–3 omitted when 0). */
+  equipmentUpgrades: Record<string, number>;
+}
+
+export function createInitialEquipmentUpgrades(): Record<string, number> {
+  return {};
 }
 
 const isFiniteNumber = (value: unknown): value is number =>
@@ -295,6 +302,7 @@ export function createSaveGame(input: {
   quests?: SaveQuests;
   proficiency?: ProficiencyState;
   wetland?: SaveWetland;
+  equipmentUpgrades?: Record<string, number>;
   savedAt?: string;
 }): SaveGame {
   return {
@@ -339,6 +347,9 @@ export function createSaveGame(input: {
           dailyDrops: { ...input.wetland.dailyDrops },
         }
       : createInitialWetland(),
+    equipmentUpgrades: input.equipmentUpgrades
+      ? sanitizeEquipmentUpgrades(input.equipmentUpgrades)
+      : createInitialEquipmentUpgrades(),
   };
 }
 
@@ -413,6 +424,7 @@ function parseCommon(raw: Record<string, unknown>, now: number): SaveGame | null
     quests: sanitizeQuests(raw.quests),
     proficiency: sanitizeProficiency(raw.proficiency, worldTime.day),
     wetland: sanitizeWetland(raw.wetland, worldTime.day),
+    equipmentUpgrades: sanitizeEquipmentUpgrades(raw.equipmentUpgrades),
   };
 }
 

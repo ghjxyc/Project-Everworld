@@ -1,19 +1,19 @@
 import * as THREE from 'three';
 import { EcsWorld } from '../core/ecs';
 import { clamp, damp, dampAngle, lerp } from '../core/math';
-import { resolveCircleMovement, type Collider } from '../core/collision';
+import { resolveCircleMovementInBounds, type Collider } from '../core/collision';
 import {
   calculateDamage,
   isInsideAttackArc,
   type AttackSpec,
   type Attributes,
 } from '../core/combat';
-import { PLAYABLE_RADIUS } from './config';
-import { walkableHeightAt, waterDepthAt } from './terrain';
+import { isInPlayableRegion, clampToPlayableRegion, walkableHeightAt, waterDepthAt } from './terrain';
 import { createGlowTexture } from './textures';
 import { bakeStaticGroup } from './renderBatch';
 
-export type EnemyKind = 'marauder' | 'sentinel';
+export type EnemyKind = 'marauder' | 'sentinel' | 'mire-marauder' | 'sentinel-captain';
+export type EnemyGroup = 'old-camp' | 'wetland-camp' | 'wetland-wild' | 'tower-front' | 'captain';
 export type EnemyAIState =
   | 'idle'
   | 'patrol'
@@ -40,6 +40,8 @@ export interface EnemySnapshot {
   alive: boolean;
   homeX: number;
   homeZ: number;
+  group?: EnemyGroup;
+  respawnRemaining?: number;
 }
 
 export interface PlayerHitInfo {
@@ -74,7 +76,7 @@ export interface EnemyUpdateContext {
 export interface EnemySystemEvents {
   onAlert?: (enemy: EnemySnapshot) => void;
   onDefeated?: (enemy: EnemySnapshot) => void;
-  onCampCleared?: () => void;
+  onCampCleared?: (group: 'old-camp' | 'wetland-camp') => void;
   onProjectileImpact?: (hit: boolean, dodged: boolean) => void;
 }
 
@@ -92,9 +94,13 @@ export interface EnemySystem {
   getHudTarget(x: number, z: number): EnemySnapshot | null;
   getEnemyColliders(): Collider[];
   restoreDefeated(ids: readonly string[]): void;
-  resetAll(): void;
+  /** QA-only: shortens the captain's remaining respawn countdown for E2E timing. */
+  setCaptainRespawnRemaining(seconds: number): void;
+  /** Resets camp enemies; captain only resets when `includeCaptain` is true (default false). */
+  resetAll(includeCaptain?: boolean): void;
   getAliveCount(): number;
   isCampCleared(): boolean;
+  isWetlandCampCleared(): boolean;
   getEcsEntityCount(): number;
   getProjectileCount(): number;
 }
@@ -116,6 +122,10 @@ interface EnemyDefinition {
   attackCooldown: number;
   damage: number;
   patrolRadius: number;
+  /** Drives melee vs ranged decision branches; never infer from kind strings. */
+  attackStyle: 'melee' | 'ranged';
+  /** Optional independent respawn window in seconds (captain only). */
+  respawnSeconds?: number;
 }
 
 const DEFINITIONS: Record<EnemyKind, EnemyDefinition> = {
@@ -136,6 +146,7 @@ const DEFINITIONS: Record<EnemyKind, EnemyDefinition> = {
     attackCooldown: 1.35,
     damage: 11,
     patrolRadius: 2.2,
+    attackStyle: 'melee',
   },
   sentinel: {
     kind: 'sentinel',
@@ -154,21 +165,85 @@ const DEFINITIONS: Record<EnemyKind, EnemyDefinition> = {
     attackCooldown: 2.3,
     damage: 9,
     patrolRadius: 1.5,
+    attackStyle: 'ranged',
+  },
+  'mire-marauder': {
+    kind: 'mire-marauder',
+    name: '湿地游荡者',
+    maxHp: 54,
+    attack: 12,
+    defense: 5,
+    speed: 2.55,
+    radius: 0.55,
+    aggroRange: 6.4,
+    leashRange: 14,
+    attackRange: 2.05,
+    attackArc: 1.7,
+    windupTime: 0.72,
+    recoverTime: 0.95,
+    attackCooldown: 1.5,
+    damage: 12,
+    patrolRadius: 2.6,
+    attackStyle: 'melee',
+  },
+  'sentinel-captain': {
+    kind: 'sentinel-captain',
+    name: '哨兵队长',
+    maxHp: 150,
+    attack: 15,
+    defense: 8,
+    speed: 1.95,
+    radius: 0.68,
+    aggroRange: 10.5,
+    leashRange: 18,
+    attackRange: 10.0,
+    attackArc: 1.2,
+    windupTime: 1.05,
+    recoverTime: 1.05,
+    attackCooldown: 2.0,
+    damage: 15,
+    patrolRadius: 0.6,
+    attackStyle: 'ranged',
+    respawnSeconds: 120,
   },
 };
 
 export const CAMP_CENTER = { x: -16, z: 15 } as const;
+export const WETLAND_CAMP_CENTER = { x: -10.5, z: 102.5 } as const;
+export const CAPTAIN_RESPAWN_SECONDS = 120;
 
-const SPAWN_PLAN: readonly { id: string; kind: EnemyKind; x: number; z: number }[] = [
-  { id: 'marauder-1', kind: 'marauder', x: -14.4, z: 16.4 },
-  { id: 'marauder-2', kind: 'marauder', x: -18.3, z: 12.3 },
-  { id: 'sentinel-1', kind: 'sentinel', x: -13.5, z: 12.0 },
+export const ENEMY_SPAWN_PLAN: readonly {
+  id: string;
+  kind: EnemyKind;
+  group: EnemyGroup;
+  x: number;
+  z: number;
+}[] = [
+  // Phase 03 legacy Xingfeng camp (unchanged numbers/positions/behaviour).
+  { id: 'marauder-1', kind: 'marauder', group: 'old-camp', x: -14.4, z: 16.4 },
+  { id: 'marauder-2', kind: 'marauder', group: 'old-camp', x: -18.3, z: 12.3 },
+  { id: 'sentinel-1', kind: 'sentinel', group: 'old-camp', x: -13.5, z: 12.0 },
+  // Phase 04-B wetland placements.
+  { id: 'mire-1', kind: 'mire-marauder', group: 'wetland-wild', x: 17, z: 90 },
+  { id: 'mire-2', kind: 'mire-marauder', group: 'wetland-camp', x: -12.5, z: 100.8 },
+  { id: 'mire-3', kind: 'mire-marauder', group: 'wetland-camp', x: -8.2, z: 104.6 },
+  { id: 'sentinel-2', kind: 'sentinel', group: 'wetland-camp', x: -6, z: 101.2 },
+  { id: 'captain-1', kind: 'sentinel-captain', group: 'captain', x: 34, z: 106 },
+  { id: 'mire-4', kind: 'mire-marauder', group: 'tower-front', x: 30, z: 104 },
 ];
+
+export function getEnemyDefinition(kind: EnemyKind): Readonly<EnemyDefinition> {
+  return DEFINITIONS[kind];
+}
 
 interface EnemyEntity {
   id: string;
+  kind: EnemyKind;
+  group: EnemyGroup;
   def: EnemyDefinition;
   entityId: number;
+  /** Remaining captain respawn window; 0 when not applicable/alive. */
+  respawnTimer: number;
   x: number;
   z: number;
   y: number;
@@ -232,14 +307,16 @@ interface Projectile {
   owner: EnemySnapshot;
 }
 
-function createMarauderVisual(): EnemyVisual {
+function createMarauderVisual(variant: 'default' | 'mire' = 'default'): EnemyVisual {
+  const mire = variant === 'mire';
   const root = new THREE.Group();
-  root.name = 'marauder';
+  root.name = mire ? 'mire-marauder' : 'marauder';
+  if (mire) root.scale.setScalar(0.9);
 
-  const cloakMat = new THREE.MeshStandardMaterial({ color: '#3d4a35', roughness: 0.92, metalness: 0.02 });
-  const leatherMat = new THREE.MeshStandardMaterial({ color: '#463126', roughness: 0.8 });
-  const armorMat = new THREE.MeshStandardMaterial({ color: '#6f6553', roughness: 0.52, metalness: 0.55 });
-  const boneMat = new THREE.MeshStandardMaterial({ color: '#d2bc93', roughness: 0.75 });
+  const cloakMat = new THREE.MeshStandardMaterial({ color: mire ? '#36503f' : '#3d4a35', roughness: 0.92, metalness: 0.02 });
+  const leatherMat = new THREE.MeshStandardMaterial({ color: mire ? '#3f4a36' : '#463126', roughness: 0.8 });
+  const armorMat = new THREE.MeshStandardMaterial({ color: mire ? '#56755c' : '#6f6553', roughness: 0.52, metalness: 0.55 });
+  const boneMat = new THREE.MeshStandardMaterial({ color: mire ? '#b6c79a' : '#d2bc93', roughness: 0.75 });
   const darkMat = new THREE.MeshStandardMaterial({ color: '#191c1b', roughness: 0.85 });
   const bladeMat = new THREE.MeshStandardMaterial({
     color: '#9aa1a0',
@@ -323,6 +400,22 @@ function createMarauderVisual(): EnemyVisual {
   const padR = new THREE.Mesh(padGeo, armorMat);
   padR.scale.set(1.1, 0.8, 1.1);
   shoulderR.add(padR);
+  if (mire) {
+    // Shared-geometry reed plumes: two small cones per shoulder, no new textures.
+    const plumeGeo = new THREE.ConeGeometry(0.045, 0.44, 5);
+    for (const side of [-1, 1]) {
+      const plume = new THREE.Mesh(plumeGeo, boneMat);
+      plume.position.set(side * 0.05, 0.24, 0.02);
+      plume.rotation.z = side * 0.28;
+      plume.rotation.x = -0.18;
+      (side < 0 ? shoulderL : shoulderR).add(plume);
+      const seed = new THREE.Mesh(plumeGeo, armorMat);
+      seed.position.set(side * 0.12, 0.16, -0.03);
+      seed.rotation.z = side * 0.42;
+      seed.scale.set(0.72, 0.7, 0.72);
+      (side < 0 ? shoulderL : shoulderR).add(seed);
+    }
+  }
 
   const upperArmGeo = new THREE.CapsuleGeometry(0.075, 0.2, 4, 8);
   const armL = new THREE.Mesh(upperArmGeo, leatherMat);
@@ -455,17 +548,19 @@ function createMarauderVisual(): EnemyVisual {
   };
 }
 
-function createSentinelVisual(): EnemyVisual {
+function createSentinelVisual(variant: 'default' | 'captain' = 'default'): EnemyVisual {
+  const captain = variant === 'captain';
   const root = new THREE.Group();
-  root.name = 'sentinel';
+  root.name = captain ? 'sentinel-captain' : 'sentinel';
+  if (captain) root.scale.setScalar(1.22);
   const hover = new THREE.Group();
   root.add(hover);
 
-  const brassMat = new THREE.MeshStandardMaterial({ color: '#a6834e', roughness: 0.35, metalness: 0.85 });
-  const darkMetalMat = new THREE.MeshStandardMaterial({ color: '#37454a', roughness: 0.45, metalness: 0.8 });
+  const brassMat = new THREE.MeshStandardMaterial({ color: captain ? '#7a5a36' : '#a6834e', roughness: 0.35, metalness: 0.85 });
+  const darkMetalMat = new THREE.MeshStandardMaterial({ color: captain ? '#4a3428' : '#37454a', roughness: 0.45, metalness: 0.8 });
   const crystalMat = new THREE.MeshStandardMaterial({
-    color: '#7fe5dd',
-    emissive: '#39c9bf',
+    color: captain ? '#ffd08a' : '#7fe5dd',
+    emissive: captain ? '#ff9c4a' : '#39c9bf',
     emissiveIntensity: 1.7,
     roughness: 0.16,
     metalness: 0.2,
@@ -506,9 +601,23 @@ function createSentinelVisual(): EnemyVisual {
   halo.position.y = 0.1;
   hover.add(halo);
 
+  if (captain) {
+    // Shoulder lantern and a tattered helmet crest: low-poly shared primitives only.
+    const shoulderLamp = new THREE.Mesh(new THREE.SphereGeometry(0.095, 8, 6), crystalMat);
+    shoulderLamp.position.set(0.46, 0.26, 0.06);
+    hover.add(shoulderLamp);
+    const lampHousing = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.135, 0.12, 8), brassMat);
+    lampHousing.position.set(0.46, 0.18, 0.06);
+    hover.add(lampHousing);
+    const crest = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.44, 5), darkMetalMat);
+    crest.position.set(0, 0.46, 0.02);
+    crest.rotation.x = 0.28;
+    hover.add(crest);
+  }
+
   const glowMat = new THREE.SpriteMaterial({
     map: createGlowTexture(),
-    color: '#7ff0e2',
+    color: captain ? '#ffd08a' : '#7ff0e2',
     transparent: true,
     opacity: 0.55,
     depthWrite: false,
@@ -678,10 +787,11 @@ export function createEnemySystem(
     roughness: 0.15,
   });
   const projectileGlowTexture = createGlowTexture();
-  let campClearedNotified = false;
+  let oldCampClearedNotified = false;
+  let wetlandCampClearedNotified = false;
 
   function isSpotFree(x: number, z: number, radius: number): boolean {
-    if (Math.hypot(x, z) > PLAYABLE_RADIUS - radius - 1) return false;
+    if (!isInPlayableRegion(x, z, radius + 1)) return false;
     if (waterDepthAt(x, z) > 0.25) return false;
     for (const collider of colliders) {
       if (collider.kind === 'circle') {
@@ -725,6 +835,8 @@ export function createEnemySystem(
       alive: enemy.state !== 'dead',
       homeX: enemy.homeX,
       homeZ: enemy.homeZ,
+      group: enemy.group,
+      respawnRemaining: enemy.respawnTimer > 0 ? Number(enemy.respawnTimer.toFixed(2)) : 0,
     };
   }
 
@@ -740,10 +852,17 @@ export function createEnemySystem(
     }
   }
 
-  function buildEnemy(plan: { id: string; kind: EnemyKind; x: number; z: number }): void {
+  function buildEnemy(plan: { id: string; kind: EnemyKind; group: EnemyGroup; x: number; z: number }): void {
     const def = DEFINITIONS[plan.kind];
     const spot = findFreeSpot(plan.x, plan.z, def.radius);
-    const visual = plan.kind === 'marauder' ? createMarauderVisual() : createSentinelVisual();
+    const visual =
+      plan.kind === 'marauder'
+        ? createMarauderVisual()
+        : plan.kind === 'mire-marauder'
+          ? createMarauderVisual('mire')
+          : plan.kind === 'sentinel-captain'
+            ? createSentinelVisual('captain')
+            : createSentinelVisual();
     const root = visual.root;
     root.position.set(spot.x, walkableHeightAt(spot.x, spot.z), spot.z);
     group.add(root);
@@ -764,8 +883,11 @@ export function createEnemySystem(
 
     const enemy: EnemyEntity = {
       id: plan.id,
+      kind: plan.kind,
+      group: plan.group,
       def,
       entityId,
+      respawnTimer: 0,
       x: spot.x,
       z: spot.z,
       y: root.position.y,
@@ -798,14 +920,66 @@ export function createEnemySystem(
     enemies.push(enemy);
   }
 
-  for (const plan of SPAWN_PLAN) buildEnemy(plan);
+  for (const plan of ENEMY_SPAWN_PLAN) buildEnemy(plan);
   if (initialDefeated.length > 0) restoreDefeated(initialDefeated);
+
+  function respawnEnemy(entity: EnemyEntity): void {
+    const def = entity.def;
+    entity.hp = def.maxHp;
+    entity.state = 'idle';
+    entity.stateTime = 0;
+    entity.attackCooldown = 0.7 + Math.random() * 0.6;
+    entity.attackTimer = 0;
+    entity.staggerDuration = 0.25;
+    entity.alertFired = false;
+    entity.hasFiredStrike = false;
+    entity.x = entity.homeX;
+    entity.z = entity.homeZ;
+    entity.y = walkableHeightAt(entity.homeX, entity.homeZ);
+    entity.yaw = 0;
+    entity.aggro = false;
+    entity.hitFlash = 0;
+    entity.charge = 0;
+    entity.stride = Math.random() * Math.PI * 2;
+    entity.moveBlend = 0;
+    entity.waitTimer = 0.8 + Math.random() * 1.8;
+    entity.patrolIndex = 0;
+    entity.knockVx = 0;
+    entity.knockVz = 0;
+    entity.deadTimer = 0;
+    entity.respawnTimer = 0;
+    entity.root.visible = true;
+    entity.root.rotation.set(0, 0, 0);
+    entity.root.position.set(entity.x, entity.y, entity.z);
+    ecs.addComponent(entity.entityId, 'transform', { x: entity.x, y: entity.y, z: entity.z, yaw: 0 });
+    ecs.addComponent(entity.entityId, 'health', { hp: entity.hp, maxHp: def.maxHp });
+    ecs.addComponent(entity.entityId, 'ai', { state: entity.state, homeX: entity.homeX, homeZ: entity.homeZ });
+    entity.visual.update({
+      time: 0,
+      dt: 0.016,
+      moveBlend: 0,
+      stride: 0,
+      state: 'idle',
+      stateTime: 0,
+      windupTime: def.windupTime,
+      staggerDuration: entity.staggerDuration,
+      charge: 0,
+      hitFlash: 0,
+      deadTimer: 0,
+    });
+  }
+
+  function resetEnemyEntity(entity: EnemyEntity): void {
+    respawnEnemy(entity);
+  }
 
   function updateEnemy(entity: EnemyEntity, dt: number, time: number, context: EnemyUpdateContext): void {
     const def = entity.def;
     const dxPlayer = context.playerX - entity.x;
     const dzPlayer = context.playerZ - entity.z;
     const distPlayer = Math.hypot(dxPlayer, dzPlayer);
+    // Distance-cull far enemy visuals (Phase 04-B perf budget); gameplay AI/ECS stays fully simulated.
+    entity.root.visible = distPlayer <= 55 && (entity.state !== 'dead' || entity.deadTimer < 0.9);
     const distHome = Math.hypot(entity.x - entity.homeX, entity.z - entity.homeZ);
     entity.stateTime += dt;
     entity.attackCooldown = Math.max(0, entity.attackCooldown - dt);
@@ -814,6 +988,14 @@ export function createEnemySystem(
     if (entity.state === 'dead') {
       entity.deadTimer += dt;
       entity.charge = 0;
+      // Captain-only independent respawn; camp enemies revive via resetAll().
+      if (def.respawnSeconds && entity.respawnTimer > 0) {
+        entity.respawnTimer = Math.max(0, entity.respawnTimer - dt);
+        if (entity.respawnTimer <= 0) {
+          respawnEnemy(entity);
+          return;
+        }
+      }
       entity.moveBlend = damp(entity.moveBlend, 0, 8, dt);
       entity.visual.update({
         time,
@@ -888,7 +1070,7 @@ export function createEnemySystem(
           break;
         }
         desiredYaw = towardPlayerYaw;
-        if (def.kind === 'marauder') {
+        if (def.attackStyle === 'melee') {
           if (distPlayer > 1.72) {
             moveX = (dxPlayer / distPlayer) * def.speed;
             moveZ = (dzPlayer / distPlayer) * def.speed;
@@ -913,7 +1095,7 @@ export function createEnemySystem(
             moveZ = (dxPlayer / distPlayer) * def.speed * 0.3 * side;
           }
         }
-        if (entity.state === 'chase' && entity.attackCooldown > 0 && def.kind === 'marauder' && distPlayer < 2.6) {
+        if (entity.attackCooldown > 0 && def.attackStyle === 'melee' && distPlayer < 2.6) {
           const side = 1;
           moveX = (-dzPlayer / Math.max(distPlayer, 0.01)) * def.speed * 0.25 * side;
           moveZ = (dxPlayer / Math.max(distPlayer, 0.01)) * def.speed * 0.25 * side;
@@ -928,7 +1110,7 @@ export function createEnemySystem(
         }
         entity.charge = clamp(entity.stateTime / def.windupTime, 0, 1);
         if (entity.stateTime >= def.windupTime) {
-          if (def.kind === 'marauder') {
+          if (def.attackStyle === 'melee') {
             const verticalGap = Math.abs(context.playerY - entity.y);
             if (distPlayer <= def.attackRange + 0.55 && verticalGap < 1.45) {
               context.hitPlayer(def.damage, entity.x, entity.z, snapshot(entity));
@@ -1018,7 +1200,10 @@ export function createEnemySystem(
         vx = 0;
         vz = 0;
       }
-      const resolved = resolveCircleMovement(entity.x, entity.z, vx * dt, vz * dt, def.radius, context.colliders, PLAYABLE_RADIUS);
+      const resolved = resolveCircleMovementInBounds(entity.x, entity.z, vx * dt, vz * dt, def.radius, context.colliders, (x, z, radius) => {
+        const projected = clampToPlayableRegion(x, z, radius);
+        return { x: projected.x, z: projected.z, collided: projected.clamped };
+      });
       entity.x = resolved.x;
       entity.z = resolved.z;
       entity.y = walkableHeightAt(entity.x, entity.z);
@@ -1029,7 +1214,7 @@ export function createEnemySystem(
     }
     const velocity = moveLength > 0.001 ? 1 : 0;
     entity.moveBlend = damp(entity.moveBlend, velocity, 7, dt);
-    if (velocity > 0) entity.stride += dt * (def.kind === 'marauder' ? 8.2 : 4.2);
+    if (velocity > 0) entity.stride += dt * (def.attackStyle === 'melee' ? 8.2 : 4.2);
     if (entity.state === 'windup' && entity.stateTime < 0.012) entity.hasFiredStrike = false;
 
     ecs.addComponent(entity.entityId, 'transform', { x: entity.x, y: entity.y, z: entity.z, yaw: entity.yaw });
@@ -1127,56 +1312,22 @@ export function createEnemySystem(
     projectiles.splice(index, 1);
   }
 
-  function resetAll(): void {
+  function resetAll(includeCaptain = false): void {
     for (const enemy of enemies) {
-      enemy.hp = enemy.def.maxHp;
-      enemy.state = 'idle';
-      enemy.stateTime = 0;
-      enemy.attackCooldown = 0.7 + Math.random() * 0.6;
-      enemy.attackTimer = 0;
-      enemy.staggerDuration = 0.25;
-      enemy.alertFired = false;
-      enemy.hasFiredStrike = false;
-      enemy.x = enemy.homeX;
-      enemy.z = enemy.homeZ;
-      enemy.y = walkableHeightAt(enemy.homeX, enemy.homeZ);
-      enemy.yaw = 0;
-      enemy.aggro = false;
-      enemy.hitFlash = 0;
-      enemy.charge = 0;
-      enemy.stride = Math.random() * Math.PI * 2;
-      enemy.moveBlend = 0;
-      enemy.waitTimer = 0.8 + Math.random() * 1.8;
-      enemy.patrolIndex = 0;
-      enemy.knockVx = 0;
-      enemy.knockVz = 0;
-      enemy.deadTimer = 0;
-      enemy.root.visible = true;
-      enemy.root.rotation.set(0, 0, 0);
-      enemy.root.position.set(enemy.x, enemy.y, enemy.z);
-      ecs.addComponent(enemy.entityId, 'transform', { x: enemy.x, y: enemy.y, z: enemy.z, yaw: 0 });
-      ecs.addComponent(enemy.entityId, 'health', { hp: enemy.hp, maxHp: enemy.def.maxHp });
-      enemy.visual.update({
-        time: 0,
-        dt: 0.016,
-        moveBlend: 0,
-        stride: 0,
-        state: 'idle',
-        stateTime: 0,
-        windupTime: enemy.def.windupTime,
-        staggerDuration: enemy.staggerDuration,
-        charge: 0,
-        hitFlash: 0,
-        deadTimer: 0,
-      });
+      if (enemy.group === 'captain' && !includeCaptain) continue;
+      resetEnemyEntity(enemy);
     }
     for (let i = projectiles.length - 1; i >= 0; i -= 1) removeProjectile(i);
-    campClearedNotified = false;
+    oldCampClearedNotified = false;
+    wetlandCampClearedNotified = false;
   }
 
   function restoreDefeated(ids: readonly string[]): void {
     const defeated = new Set(ids);
     for (const enemy of enemies) {
+      // Respawnable captain is never persisted as permanently dead; its
+      // 120 s window is runtime state and the first-kill flag lives in wetland.
+      if (enemy.group === 'captain') continue;
       if (!defeated.has(enemy.id)) continue;
       enemy.hp = 0;
       enemy.state = 'dead';
@@ -1185,20 +1336,31 @@ export function createEnemySystem(
       enemy.root.visible = false;
       ecs.addComponent(enemy.entityId, 'health', { hp: 0, maxHp: enemy.def.maxHp });
     }
-    if (ids.length >= enemies.length) campClearedNotified = true;
+    oldCampClearedNotified = areGroupMembersDead('old-camp');
+    wetlandCampClearedNotified = areGroupMembersDead('wetland-camp');
+  }
+
+  function areGroupMembersDead(group: EnemyGroup): boolean {
+    const members = enemies.filter((enemy) => enemy.group === group);
+    return members.length > 0 && members.every((enemy) => enemy.state === 'dead');
   }
 
   function getAliveCount(): number {
     let count = 0;
-    for (const enemy of enemies) if (enemy.state !== 'dead') count += 1;
+    for (const enemy of enemies) {
+      if (enemy.group === 'old-camp' && enemy.state !== 'dead') count += 1;
+    }
     return count;
   }
 
   function notifyCampClearedIfNeeded(): void {
-    if (campClearedNotified) return;
-    if (getAliveCount() === 0) {
-      campClearedNotified = true;
-      events.onCampCleared?.();
+    if (!oldCampClearedNotified && areGroupMembersDead('old-camp')) {
+      oldCampClearedNotified = true;
+      events.onCampCleared?.('old-camp');
+    }
+    if (!wetlandCampClearedNotified && areGroupMembersDead('wetland-camp')) {
+      wetlandCampClearedNotified = true;
+      events.onCampCleared?.('wetland-camp');
     }
   }
 
@@ -1250,6 +1412,7 @@ export function createEnemySystem(
           enemy.state = 'dead';
           enemy.stateTime = 0;
           enemy.deadTimer = 0;
+          enemy.respawnTimer = enemy.def.respawnSeconds ?? 0;
           events.onDefeated?.(snapshot(enemy));
           notifyCampClearedIfNeeded();
         } else {
@@ -1315,10 +1478,20 @@ export function createEnemySystem(
     restoreDefeated(ids) {
       restoreDefeated(ids);
     },
+    setCaptainRespawnRemaining(seconds) {
+      for (const enemy of enemies) {
+        if (enemy.group === 'captain' && enemy.state === 'dead') {
+          enemy.respawnTimer = Math.max(0, Number.isFinite(seconds) ? seconds : 0);
+        }
+      }
+    },
     resetAll,
     getAliveCount,
     isCampCleared() {
-      return campClearedNotified || getAliveCount() === 0;
+      return oldCampClearedNotified || areGroupMembersDead('old-camp');
+    },
+    isWetlandCampCleared() {
+      return wetlandCampClearedNotified || areGroupMembersDead('wetland-camp');
     },
     getEcsEntityCount() {
       return ecs.getEntityCount();
