@@ -1,10 +1,10 @@
 # Test Report
 
 - 测试对象：Project Everworld Phase 03-C — NPC、任务、昼夜与世界模拟（v0.5.0）
-- 测试时间：2026-12-29 15:30–16:10（Asia/Shanghai；Phase 03-C E2E 最终运行 15:38:30–15:39:26；历史回归重跑 15:48:38–15:50:52；有头 perf 采样 15:44:03–15:45:24）
+- 测试时间：2026-12-29 15:30–16:10（Asia/Shanghai；Phase 03-C E2E 最终运行 15:38:30–15:39:26；历史回归重跑 15:48:38–15:50:52；有头 perf 采样 15:44:03–15:45:24；feature push 15:56、develop/main 合并推送 15:56–15:57；远程 CI 核验 15:57–16:06）
 - 测试环境：Windows；PowerShell 7.6.4；Node v22.23.2；npm 10.9.8；Microsoft Edge 159.0.4402.78；NVIDIA GeForce RTX 5060 Laptop GPU / 13th Gen Intel Core i9-13900HX / 15.7 GB RAM（JS Heap 上限 4192 MB）
 - 工作目录：`E:\开放世界`
-- 开发分支：`feature/phase03c-world-simulation`（基于 `develop` `d4d599a`；开发提交 `82c6d5c`、`296b6f7`、`d60376c`、`44cf512`，C5 整合与文档提交见 `git log`）；合并与 Actions 哈希见 §7 与 `PROJECT_STATUS.md`
+- 开发分支：`feature/phase03c-world-simulation`（基于 `develop` `d4d599a`；开发提交 `82c6d5c`、`296b6f7`、`d60376c`、`44cf512`、C5 `9f37901`）；合并与 Actions 哈希见 §7 与 `PROJECT_STATUS.md`
 - 原则：以下结果均为本机实际执行输出；未执行、不可得或不可靠的数据明确标注。历史 Phase 01/02/03-A/03-B 证据文件未覆盖、未删除（`git status` 对 `phase03b-*` 零修改）。
 
 ## 1. 最终验证结果
@@ -169,13 +169,15 @@
 - 仓库：`ghjxyc/Project-Everworld`（Public，id `1516072932`）。
 - 历史：Phase 02/03-A/03-B 的 Actions 均成功（详见历史记录与 `PROJECT_STATUS.md`）。
 - Phase 03-C：开发分支 `feature/phase03c-world-simulation`（基于 `develop` `d4d599a`）：
-  - 开发提交：`82c6d5c`（C1 世界时间核心与存档 v4）→ `296b6f7`（C2 昼夜环境）→ `d60376c`（C3 overlay/NPC/对话）→ `44cf512`（C4 任务链/奖励/札记）→ C5 整合提交（测试修复、脚本/证据、版本 0.5.0、文档）。
-  - 合并推送：`--no-ff` 合并入 `develop` → `main`；最终哈希与 Actions run 见本节下方「最终核验」（待执行后按实际结果补记，不伪造）。
-- 敏感信息：提交前执行 `git diff --cached --check` 与密钥模式扫描（`sk-*`、`ghp_*`、`github_pat_*`、`AKIA*`、`PRIVATE KEY`），未发现匹配；未提交 `.env`、令牌、密码或本机凭证。
+  - 开发提交：`82c6d5c`（C1 世界时间核心与存档 v4）→ `296b6f7`（C2 昼夜环境）→ `d60376c`（C3 overlay/NPC/对话）→ `44cf512`（C4 任务链/奖励/札记）→ `9f37901`（C5 验证修复、脚本/证据、版本 0.5.0、文档；90 files changed，+14455/-366）。feature 分支已推送到 `origin/feature/phase03c-world-simulation`（工作流仅监听 `push`/`pull_request` 到 main/develop，feature push 不单独触发 run）。
+  - `feature/phase03c-world-simulation` → `develop`：`--no-ff` 合并提交 **`74c9671`** 并推送；GitHub Actions **CI #15**（run id `52477101787`，event `push`，branch `develop`，sha `74c9671`）→ **completed / success**（attempt 1；耗时约 30 s）。
+  - `develop` → `main`：`--no-ff` 合并提交 **`d07a68e`** 并推送；GitHub Actions **CI #16**（run id `52477133175`，event `push`，branch `main`，sha `d07a68e`）→ **completed / success（run_attempt 2）**。说明：attempt 1 在 GitHub 托管 runner 上 `Checkout` 步骤停滞约 8 分钟，经 GitHub API 取消后重跑（`rerun`）；attempt 2 中 Setup job / Checkout / Set up Node.js / Install dependencies / Lint, type-check, test, and build / Post setup / Post checkout / Complete 全部 success，运行时间 2026-12-29 08:05:07–08:05:27 UTC（16:05:07–16:05:27 CST）。该次停滞发生在远程 runner 基础设施阶段，非代码/依赖失败，本地与 develop 同一代码已通过。
+  - 收尾：本次纯文档提交记录远程哈希与 Actions 结果并推送 `main`，触发 CI #17（仅文档变更，不修改代码/证据/脚本）；其结果在最终阶段回复中按实际核验说明。
+- 敏感信息：提交前执行 `git diff --cached --check`（修正 `package.json`/`package-lock.json` 末尾多余空行后清零）与密钥模式扫描（`ghp_*`、`github_pat_*`、`sk-*`、`AKIA*`、`PRIVATE KEY`），`NO_SECRET_MATCHES`；未提交 `.env`、令牌、密码或本机凭证。
 
 ### 最终核验
 
-- 本地质量门：`npm run ci` 退出码 0（ESLint 0 / tsc 0 / Vitest 14 文件 142 通过 / Vite 构建成功）；`npm run smoke` 73/73 通过（consoleErrors 0）；`npm run regression` 173/173 通过（consoleErrors 0）；`npm run perf` 6 阶段通过（consoleErrors 0）。
-- Git 状态：`feature/phase03c-world-simulation`、`develop`、`main` 与 `origin/*` 同步（待合并后核验并记录实际 SHA）；历史 `phase03b-*` 及更早证据在 `git status` 中无修改/删除，仅新增 `phase03c-*`。
-- GitHub Actions：待合并后核验并记录实际 run 编号/结论。
+- 本地质量门：`npm run ci` 退出码 0（ESLint 0 / tsc 0 / Vitest 14 文件 142 通过 / Vite 构建 58 modules、JS 838.12 kB gzip 230.36 kB）；`npm run smoke` 73/73 通过（consoleErrors 0）；`npm run regression` 173/173 通过（consoleErrors 0）；`npm run perf` 6 阶段通过（consoleErrors 0，`headless=false`，GPU timer/显存 `null`）。
+- Git 状态：`feature/phase03c-world-simulation` = `9f37901`、`develop` = `74c9671`、`main` = `d07a68e`，推送后与 `origin/*` 一致；历史 `phase03b-*` 及更早证据在 `git status` 中无修改/删除，仅新增 `phase03c-*`（67 张 PNG + 3 份 JSON）。
+- GitHub Actions：#15（develop `74c9671`）success；#16（main `d07a68e`，attempt 2）success；收尾纯文档提交触发的 #17 以最终回复实际核验为准。
 - 已知待办：`idleOverview` Draw Calls 1180、单 chunk 838.12 kB、`sceneLoadMs` 2144.5 ms、GPU 帧时间/显存 `null`、长时采样仅 30 s、程序化美术未替换——详见 `KNOWN_ISSUES.md` 与阶段汇报。

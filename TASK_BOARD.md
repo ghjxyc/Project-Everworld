@@ -1,7 +1,7 @@
 # Task Board
 
-- 更新时间：2026-12-29 16:05（Asia/Shanghai）
-- 当前阶段：Phase 03-C — NPC、任务、昼夜与世界模拟（`VERIFIED`，v0.5.0）→ Phase 03-D 规划
+- 更新时间：2026-12-29 16:06（Asia/Shanghai）
+- 当前阶段：Phase 03-C — NPC、任务、昼夜与世界模拟（`VERIFIED`，v0.5.0，已合并 main）→ Phase 03-D 规划
 
 ## Phase 01
 
@@ -67,7 +67,7 @@
 | P03C-03 | 统一 overlay 栈 + 3 位日程 NPC + 对话系统（共享 ECS、动态碰撞、夜间提灯、动态对话/接取/交付、`npcs.talked`） | `VERIFIED` | `overlay.ts`、`npcData.ts`、`npcSystem.ts`、`dialogues.ts`、`app.ts`、`ui.ts`；`tests/overlay.test.ts` 5、`npcData.test.ts` 9、`dialogue.test.ts` 12；E2E 互斥/对话/日程/失败回滚 |
 | P03C-04 | 三条任务链（驿火重燃/高地驱扰/夜巡星岚）：纯状态机、前置解锁、真实采集/制作/战斗/休息/巡查联动、原子交付与幂等奖励、HUD 追踪与 L 星岚札记、5 Hz 世界投影 | `VERIFIED` | `quests.ts`、`app.ts`、`dialogues.ts`、`enemySystem.ts`；`tests/quests.test.ts` 20 项；E2E 完整三任务链 + 双击/满包交付防护 + 刷新恢复 |
 | P03C-05 | 系统整合：`handlePlayerAttackHit` 改用派生属性、共享 ECS 扩至 15 实体、`syncQuestWorld` 存档前强制同步、完成夜巡清洗修复 | `VERIFIED` | `app.ts`、`quests.ts`、`enemySystem.ts`；全套单测/回归/E2E 通过 |
-| P03C-06 | 测试/性能/文档/合并收尾：≥20 新单测（实际 +71）、专用 E2E 73/73、历史回归 173/173、有头 1080p 6 阶段采样、版本 0.5.0、全套文档、Git 提交推送合并与 Actions 核验 | `VERIFIED`（本地验证完成；Git 合并/Actions 见 `TEST_REPORT.md` §7 与 `PROJECT_STATUS.md`） | `phase03c-smoke.json`、`phase03c-regression.json`、`phase03c-perf-headed.json`、`phase03c-*.png`；旧 `phase03b-*` 未改动 |
+| P03C-06 | 测试/性能/文档/合并收尾：≥20 新单测（实际 +71）、专用 E2E 73/73、历史回归 173/173、有头 1080p 6 阶段采样、版本 0.5.0、全套文档、Git 提交推送合并与 Actions 核验 | `VERIFIED` | `phase03c-smoke.json`、`phase03c-regression.json`、`phase03c-perf-headed.json`、`phase03c-*.png`（67 张）；旧 `phase03b-*` 未改动；develop 合并 `74c9671`（CI #15 success）、main 合并 `d07a68e`（CI #16 attempt 2 success） |
 
 ## Phase 03-D（`PLANNED`，建议计划）
 

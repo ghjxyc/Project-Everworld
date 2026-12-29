@@ -1,8 +1,8 @@
 # Project Status
 
-- 更新时间：2026-12-29 16:05（Asia/Shanghai）
+- 更新时间：2026-12-29 16:06（Asia/Shanghai）
 - 当前阶段：**Phase 03-C — NPC、任务、昼夜与世界模拟**
-- 阶段状态：**VERIFIED（本地完整验证；feature 提交推送、develop/main 合并与远程 Actions 见下方 GitHub 状态，收尾以实际核验为准）**
+- 阶段状态：**VERIFIED（本地完整验证 + 已推送 GitHub、合并 develop/main，远程 CI 成功；待最终文档收尾提交按实际复核）**
 - 当前版本：`0.5.0`
 - 可玩状态：**是**。`npm run dev` / `npm run preview` 可在浏览器游玩星岚驿完整垂直切片：探索/信标/星门、第三人称战斗与营地、采集/背包/制作/使用/休息生活循环、世界时钟与昼夜环境、三位日程 NPC 与对话、三条委托链与任务札记、v4 存档（兼容 v1/v2/v3 迁移）。
 
@@ -23,7 +23,7 @@
 | Phase 03-C 专用 E2E（无头 Edge） | `VERIFIED` | `scripts/browser-phase03c-e2e.mjs` **73/73** 通过，控制台错误 0；`docs/evidence/phase03c-smoke.json`；18 张 `phase03c-*.png` |
 | 历史回归（无头 Edge） | `VERIFIED` | `scripts/browser-phase03c-regression.mjs` **173/173** 通过（Phase 01/02/03-A/03-B 全量）；`docs/evidence/phase03c-regression.json`；43 张 `phase03c-reg-*.png`（含 20 张 `phase03c-reg-legacy-*.png`）；旧 `phase03b-*` 证据零修改 |
 | 有头真实性能采样 | `VERIFIED` | `scripts/perf-phase03c.mjs` 可见 Edge 1920×1080 6 阶段（含 worldSimulation 与 30 s 跨时段 longRun）；`docs/evidence/phase03c-perf-headed.json`；6 张有头截图；GPU timer/显存 `null` 如实标注 |
-| 远程 CI / 分支合并 | 见下方 GitHub 状态 | feature 已提交推送；develop/main 合并与 Actions 以收尾核验为准，不伪造 |
+| 远程 CI / 分支合并 | `VERIFIED` | feature 已推送；`develop` 合并 `74c9671` → Actions #15 success；`main` 合并 `d07a68e` → Actions #16（attempt 2）success；详见下方 |
 
 ## 关键实测数据
 
@@ -64,15 +64,20 @@
 
 - 账户：`ghjxyc`；仓库：`ghjxyc/Project-Everworld`（Public，repo id `1516072932`）
 - 基线：Phase 03-B `develop d4d599a`、`main` 见 `git log`（v0.4.0 收尾提交）；历史合并 `develop 0f9d38c`（CI #11 success）、`main bc938be`（CI #12 success）
-- Phase 03-C 分支：`feature/phase03c-world-simulation`
-- Phase 03-C 开发提交（2026-12-29）：
+- Phase 03-C 分支：`feature/phase03c-world-simulation`（已推送，upstream 同步 `9f37901`）
+- Phase 03-C 提交（2026-12-29）：
   - `82c6d5c` `feat(phase03c): C1 world time core and save v4 migration`
   - `296b6f7` `feat(phase03c): C2 day-night environment driven by world clock`
   - `d60376c` `feat(03c): unified overlay stack, scheduled NPCs and dialogue foundation`
   - `44cf512` `feat(phase03c): C4 quest chains, rewards, patrol tracking and HUD journal integration`
-  - C5 整合提交（本轮）：修复完成夜巡后 `patrolSites` 清洗、满包交付失败回滚、E2E 边界与回归脚本证据前缀、版本 0.5.0、脚本接线、新增 `perf-phase03c.mjs`、文档与全部 `phase03c-*` 证据；提交哈希见 `git log` / 最终汇报。
-- 合并与远程：开发完成后按 `feature/phase03c-world-simulation → develop → main` 执行 `--no-ff` 合并、推送并核验 GitHub Actions 与远程 SHA；最终核验结果在收尾 commit 中记录于 `TEST_REPORT.md` §7 与最终阶段汇报（未执行前不写成已成功）。
-- 敏感信息：新增代码/脚本/文档未包含 API Key、密码、令牌或个人凭证；提交前将执行空白/密钥模式扫描。
+  - `9f37901` `feat(phase03c): C5 verification, headed perf, evidence and v0.5 docs`（90 files changed，含 67 张 `phase03c-*.png`、3 份 JSON、新脚本、版本 0.5.0、全套文档）
+- 合并与远程核验（2026-12-29 15:56–16:06 CST）：
+  - `feature/phase03c-world-simulation` → `develop`：合并提交 `74c9671`（`--no-ff`），推送 `origin/develop`；GitHub Actions **CI #15**（run `52477101787`，push，sha `74c9671`）**completed / success**。
+  - `develop` → `main`：合并提交 `d07a68e`（`--no-ff`），推送 `origin/main`；GitHub Actions **CI #16**（run `52477133175`，push，sha `d07a68e`）**completed / success（run_attempt 2）**。说明：attempt 1 的 `Checkout` 步骤在 GitHub 托管 runner 上停滞约 8 分钟未推进，经 GitHub API 取消并重跑，attempt 2 完整通过（Setup job / Checkout / Setup Node / Install / Lint-typecheck-test-build 全 success，08:05:07–08:05:27 UTC）；并非代码失败。
+  - 工作流触发范围为 `push: [main, develop]` 与 `pull_request: [main, develop]`，因此 feature 分支推送本身不产生 Actions run；合并后 develop/main 各触发一次并成功。
+  - 本地分支状态：`main` 与 `origin/main`、`develop` 与 `origin/develop` 同步；旧证据 `phase03b-*` 等在合并中无修改/删除。
+  - 收尾文档提交（本次）：更新上述远程核验记录，随后推送 `main` 并复核该纯文档提交触发的最终 CI run（结果见最终汇报；不改变代码/证据）。
+- 敏感信息：新增代码/脚本/文档未包含 API Key、密码、令牌或个人凭证；提交前已执行 `git diff --cached --check` 与密钥模式扫描，未发现匹配；未提交 `.env`、令牌、密码或本机凭证。
 
 ## 已锁定的项目约束
 
