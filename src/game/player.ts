@@ -1,0 +1,248 @@
+import * as THREE from 'three';
+import { clamp, damp, dampAngle } from '../core/math';
+import { resolveCircleMovement, type Collider } from '../core/collision';
+import { PLAYER_RADIUS, PLAYABLE_RADIUS } from './config';
+import type { CharacterMotionState } from './character';
+import { walkableHeightAt, waterDepthAt } from './terrain';
+
+const WALK_SPEED = 4.3;
+const SPRINT_SPEED = 7.4;
+const GRAVITY = 18.5;
+const JUMP_SPEED = 6.3;
+const STEP_HEIGHT = 0.52;
+const SNAP_DOWN = 0.46;
+const MAX_WADE_DEPTH = 0.88;
+const STAMINA_MAX = 100;
+
+export interface PlayerController {
+  position: THREE.Vector3;
+  facingYaw: number;
+  verticalVelocity: number;
+  grounded: boolean;
+  speed: number;
+  sprinting: boolean;
+  moving: boolean;
+  wading: boolean;
+  stamina: number;
+  exhausted: boolean;
+  distanceTraveled: number;
+  update(
+    dt: number,
+    axes: { x: number; z: number },
+    sprintHeld: boolean,
+    jumpRequested: boolean,
+    cameraYaw: number,
+    colliders: Collider[],
+  ): void;
+  teleport(x: number, z: number, yaw?: number): void;
+  placeAt(x: number, z: number, yaw: number): void;
+  getMotionState(): CharacterMotionState;
+}
+
+export function createPlayer(startX: number, startZ: number, startYaw: number): PlayerController {
+  const position = new THREE.Vector3(startX, walkableHeightAt(startX, startZ), startZ);
+  const moveDir = new THREE.Vector3();
+
+  const controller: PlayerController = {
+    position,
+    facingYaw: startYaw,
+    verticalVelocity: 0,
+    grounded: true,
+    speed: 0,
+    sprinting: false,
+    moving: false,
+    wading: false,
+    stamina: STAMINA_MAX,
+    exhausted: false,
+    distanceTraveled: 0,
+
+    update(dt, axes, sprintHeld, jumpRequested, cameraYaw, colliders) {
+      const safeDt = Math.min(dt, 0.05);
+      const forwardX = -Math.sin(cameraYaw);
+      const forwardZ = -Math.cos(cameraYaw);
+      const rightX = Math.cos(cameraYaw);
+      const rightZ = -Math.sin(cameraYaw);
+
+      moveDir.set(
+        forwardX * axes.z + rightX * axes.x,
+        0,
+        forwardZ * axes.z + rightZ * axes.x,
+      );
+      const inputMagnitude = Math.min(1, moveDir.length());
+      if (inputMagnitude > 0.001) moveDir.normalize();
+
+      const depthAtCurrent = waterDepthAt(position.x, position.z);
+      const speedMultiplier = 1 - clamp(depthAtCurrent / 0.95, 0, 1) * 0.58;
+      const wantsSprint =
+        sprintHeld &&
+        inputMagnitude > 0.1 &&
+        !controller.exhausted &&
+        controller.stamina > 0.5 &&
+        depthAtCurrent < 0.35;
+      const targetSpeed = (wantsSprint ? SPRINT_SPEED : WALK_SPEED) * inputMagnitude * speedMultiplier;
+
+      const acceleration = inputMagnitude > 0.01 ? 14 : 18;
+      const targetVx = moveDir.x * targetSpeed;
+      const targetVz = moveDir.z * targetSpeed;
+      const velocityX = damp(horizontalVelocity.x, targetVx, acceleration, safeDt);
+      const velocityZ = damp(horizontalVelocity.z, targetVz, acceleration, safeDt);
+      horizontalVelocity.set(velocityX, 0, velocityZ);
+
+      const oldX = position.x;
+      const oldZ = position.z;
+      const oldY = position.y;
+
+      const result = resolveCircleMovement(
+        oldX,
+        oldZ,
+        velocityX * safeDt,
+        velocityZ * safeDt,
+        PLAYER_RADIUS,
+        colliders,
+        PLAYABLE_RADIUS,
+      );
+      let nextX = result.x;
+      let nextZ = result.z;
+
+      if (waterDepthAt(nextX, nextZ) > MAX_WADE_DEPTH) {
+        const xOnly = resolveCircleMovement(
+          oldX,
+          oldZ,
+          velocityX * safeDt,
+          0,
+          PLAYER_RADIUS,
+          colliders,
+          PLAYABLE_RADIUS,
+        );
+        const zOnly = resolveCircleMovement(
+          oldX,
+          oldZ,
+          0,
+          velocityZ * safeDt,
+          PLAYER_RADIUS,
+          colliders,
+          PLAYABLE_RADIUS,
+        );
+        if (waterDepthAt(xOnly.x, xOnly.z) <= MAX_WADE_DEPTH) {
+          nextX = xOnly.x;
+          nextZ = xOnly.z;
+        } else if (waterDepthAt(zOnly.x, zOnly.z) <= MAX_WADE_DEPTH) {
+          nextX = zOnly.x;
+          nextZ = zOnly.z;
+        } else {
+          nextX = oldX;
+          nextZ = oldZ;
+        }
+        horizontalVelocity.x *= 0.35;
+        horizontalVelocity.z *= 0.35;
+      }
+
+      let candidateGround = walkableHeightAt(nextX, nextZ);
+
+      if (controller.grounded) {
+        if (candidateGround - oldY > STEP_HEIGHT) {
+          // Too steep to step up: hold position unless moving away.
+          nextX = oldX;
+          nextZ = oldZ;
+          candidateGround = walkableHeightAt(oldX, oldZ);
+          horizontalVelocity.x *= 0.25;
+          horizontalVelocity.z *= 0.25;
+        }
+      } else if (candidateGround > oldY + 0.22) {
+        nextX = oldX;
+        nextZ = oldZ;
+        candidateGround = walkableHeightAt(oldX, oldZ);
+      }
+
+      position.x = nextX;
+      position.z = nextZ;
+
+      if (controller.grounded) {
+        if (candidateGround >= oldY - SNAP_DOWN) {
+          position.y = candidateGround;
+        } else {
+          controller.grounded = false;
+          controller.verticalVelocity = 0;
+        }
+      }
+
+      if (jumpRequested && controller.grounded) {
+        controller.grounded = false;
+        controller.verticalVelocity = JUMP_SPEED;
+        position.y += controller.verticalVelocity * safeDt;
+      }
+
+      if (!controller.grounded) {
+        controller.verticalVelocity -= GRAVITY * safeDt;
+        position.y += controller.verticalVelocity * safeDt;
+        if (controller.verticalVelocity <= 0 && position.y <= candidateGround) {
+          position.y = candidateGround;
+          controller.verticalVelocity = 0;
+          controller.grounded = true;
+        }
+      } else {
+        controller.verticalVelocity = 0;
+      }
+
+      const movedX = position.x - oldX;
+      const movedZ = position.z - oldZ;
+      const movedDistance = Math.hypot(movedX, movedZ);
+      const actualSpeed = safeDt > 0 ? movedDistance / safeDt : 0;
+      controller.speed = damp(controller.speed, actualSpeed, 16, safeDt);
+      controller.distanceTraveled += movedDistance;
+      controller.moving = actualSpeed > 0.25 || inputMagnitude > 0.1;
+      controller.sprinting = wantsSprint && actualSpeed > WALK_SPEED + 0.5;
+      controller.wading = waterDepthAt(position.x, position.z) > 0.06;
+
+      if (controller.sprinting) {
+        controller.stamina = Math.max(0, controller.stamina - 17 * safeDt);
+      } else {
+        controller.stamina = Math.min(STAMINA_MAX, controller.stamina + 12.5 * safeDt);
+      }
+      if (controller.stamina <= 0.2) controller.exhausted = true;
+      if (controller.exhausted && controller.stamina >= 26) controller.exhausted = false;
+
+      if (inputMagnitude > 0.08 && controller.moving) {
+        const desiredYaw = Math.atan2(-moveDir.x, -moveDir.z);
+        const turnRate = controller.sprinting ? 14 : 12;
+        controller.facingYaw = dampAngle(controller.facingYaw, desiredYaw, turnRate, safeDt);
+      }
+    },
+
+    teleport(x, z, yaw) {
+      position.x = x;
+      position.z = z;
+      position.y = walkableHeightAt(x, z);
+      horizontalVelocity.set(0, 0, 0);
+      controller.verticalVelocity = 0;
+      controller.grounded = true;
+      controller.speed = 0;
+      controller.sprinting = false;
+      controller.moving = false;
+      if (yaw !== undefined) controller.facingYaw = yaw;
+    },
+
+    placeAt(x, z, yaw) {
+      position.x = x;
+      position.z = z;
+      position.y = walkableHeightAt(x, z);
+      horizontalVelocity.set(0, 0, 0);
+      controller.verticalVelocity = 0;
+      controller.grounded = true;
+      controller.facingYaw = yaw;
+    },
+
+    getMotionState() {
+      return {
+        speed: controller.speed,
+        verticalVelocity: controller.verticalVelocity,
+        grounded: controller.grounded,
+        sprinting: controller.sprinting,
+        moving: controller.moving,
+      };
+    },
+  };
+
+  const horizontalVelocity = new THREE.Vector3();
+  return controller;
+}
