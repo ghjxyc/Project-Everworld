@@ -1,5 +1,37 @@
 # Changelog
 
+## [0.7.0-phase04c] — 2026-12-29（Phase 04 收尾）
+
+### Added
+
+- **统一最近目标 E 键交互（Phase 04-C 模块 1）**：新增 `src/game/interactables.ts`（`resolveInteractionTarget`/`compareInteractionCandidates`）：按交互半径过滤 → 最近距离 → 0.05 m 并列桶内按 `priority` → `id` 码点稳定排序；优先级：信标/星门 10、NPC/工坊/休憩 20、叙事物件/旧灯柱 30、宝箱 40、采集点 50。`app.ts` 中所有湿地交互候选、HUD 提示与 `E` 执行共用同一解析结果，同一时刻只允许一个当前目标；相邻的叙事物件、灯柱、宝箱、采集点、NPC 不会误交互。
+- **5 处环境叙事阅读（模块 2）**：新增 `src/game/wetlandStory.ts` 的 `WETLAND_LORE_ENTRIES`/`readWetlandLore`/`sanitizeLoreRead` 与 `proficiency.ts` 的 `lore:<id>` 一次性 +15 探索 XP（`lore-ferry-stone` 古渡口石碑、`lore-ferry-log` 半截航簿、`lore-tower-plate` 残塔铭牌、`lore-tower-page` 观测塔日志页、`lore-reed-post` 旧灯柱刻字）；`ui.ts`/`overlay.ts` 新增 `panelKind='lore'`/`loreId` 与 `.is-lore` 暖纸色面板（标题、分类·沉星渡湿地、正文、`E / 空格 / 点击 合上`），首次阅读写入 `wetland.loreRead` 并发放 +15 探索 XP，重读、刷新、读档、跨日均幂等；文本采地方志/航行日志/观测记录/民间刻字口吻，不揭示星门/镜界/终极真相；经实施校准把残塔铭牌/日志页调整到塔基碰撞体外可交互坐标（记录于 `PHASE_04C_PLAN.md` 第五节）。
+- **3 处湿地地标发现（模块 3）**：`LANDMARKS` 新增 `wetland`（2,90,r26）、`ancient-ferry`（-22,86,r8）、`lost-tower`（34,108,r9）；首次发现各经既有 `landmark:<id>` 事件一次性 +25 探索 XP，与 04-A/B 地标共用 `claimedEvents` 幂等账本。
+- **NPC 状态化问候与分支话题（模块 4）**：`dialogues.ts` 新增 `decorateWithPhase04C`/可选对话上下文：岑岚 `keeper:ferry`（guard / visit）、闻砚 `artisan:material`（steady / enhance）、云朔 `ranger:lamp`（day / night）各 1 个分支话题，选项存 `npcChoices`，再次交谈状态化问候前置显示但不移除任何玩法选项（主线/委托/强化/日常仍可见）、不锁定任何内容、不改既有主线任务流程与状态机；探索/生活/战斗 Lv.7 分别解锁岑岚「让我去看看落星台。」、闻砚「沉星砂怎么磨」、云朔「落星台那个队长」一次性 +20 对应熟练度（`npc:keeper:ferry-lore` / `npc:artisan:sand-lore` / `npc:ranger:captain-lore`），领奖后选项隐藏、重复对话不重复发放。
+- **2 条日常委托与跨日重置（模块 5）**：`wetlandStory.ts` 新增 `daily` 状态机与原子事务；岑岚「渡口换灯」接取后在古渡口红柱灯柱按 `E` 真实消耗灯油×1 并点亮（`wetlandLamp.ts` 128px CanvasTexture + Sprite 加色光点，不新增实时点光源），回岑岚交付得基础恢复药剂×1 + 生活熟练度 +25（`DAILY_XP_REWARD=25`，直发不占每日桶）；闻砚「浅滩取样」交付真实消耗沉星砂×1 + 星辉草×3，得灯油×1 + 生活 +25；材料不足/部分材料整笔失败不扣料不完成；完成标记与奖励原子发放；同日重复交付无选项，按 `worldTime.day` 重置接取/添灯/完成并熄灭旧灯，覆盖刷新、退出、读档与跨日。
+- **舆图目标箭头联动（模块 6）**：`resolveMinimapObjective` 优先指向当前追踪日常委托的目标（渡口换灯→灯柱/交付点，浅滩取样→交付点），无日常时回退最近未激活星门信标，皆无时 `source='none'`；`app.ts`/`minimap.ts` 接入并写入快照 `minimapObjective`。
+- **存档 v6 增量（模块 7）**：保持 `SAVE_VERSION = 6`（不升 v7），新增 `daily`（`day/accepted/lit/completed`）、`npcChoices`、`wetland.loreRead` 及白名单清洗；04-A/04-B v6 缺字段读取为默认值，v1–v5 迁移链与旧档 `gateCompleted` 不降级，第四信标独立；快照版本 `phase04c-wetland`、应用版本 `0.7.0`。
+- **测试、脚本与证据**：新增 `tests/phase04c.test.ts`（20 项，合计 21 文件 / 244 项）；新增 `scripts/browser-phase04c-e2e.mjs`（64 项，`phase04c-e2e.json` + 8 张截图）、`scripts/browser-phase04c-regression.mjs`（173 项，`phase04c-regression.json` + 43 张截图）、`scripts/perf-phase04c.mjs`（11 阶段含 `lorePanel` 与 185 s 长跑，`phase04c-perf-after.json` + 11 张截图）、`scripts/pages-phase04c-live-probe.mjs`；旧 `phase02/03a/03b/03c/03d/04a/04b-*` 脚本与证据未改。
+
+### Changed
+
+- `package.json` scripts：`smoke`/`regression`/`perf`/`pages:probe` 切到 04-C 脚本并新增 `:phase04c` 别名，保留 04-B/04-A/03-D 历史入口；版本 `0.6.0 → 0.7.0`（`package-lock.json` 同步）。
+- `app.ts`/`ui.ts`/`overlay.ts`/`style.css`：统一交互候选、lore 面板、日常 handlers 与对话 action、灯柱光点、0.2 s 周期 `daily` 同步、舆图目标、快照新字段与 `phase04c-wetland`、QA API（`teleportToLore`/`teleportToFerryLamp`）、加载/reset/刷新同步。
+- 文档同步：`GAME_DESIGN_DOCUMENT.md` 版本适用说明与 §14、`docs/SAVE_SYSTEM.md`、`PHASE_04C_PLAN.md`（实施校准记录）、`README.md`、`docs/PERFORMANCE.md` §0、`TEST_REPORT.md`、`KNOWN_ISSUES.md`、`PROJECT_STATUS.md`、`TASK_BOARD.md`、`PHASE_04C_REPORT.md`、`PHASE_04_REPORT.md`；`.github/workflows/pages.yml` 注释更新为 244 单测（`npm run ci` 本身无需变更）。
+
+### Verified
+
+- 本机：`npm run ci` 退出 0 —— ESLint 0 错误 0 警告、`tsc --noEmit` 0、Vitest **21 文件 / 244 项**通过、Vite 构建成功（Node zlib：vendor 594.90 kB / gz 144.84 + app 334.13 / gz 112.58 + CSS 35.82 / gz 8.55；JS 合计 929.03 kB / gz 257.43）。
+- Phase 04-C E2E（无头 Edge 1600×900，14:09:28Z→14:10:45Z）：**64/64** 通过，`consoleErrors=[]`；覆盖 5 lore、3 地标、双日常事务与拒绝、统一交互 HUD 一致性、NPC 分支/问候/Lv.7 +20、刷新恢复、跨日、04-B v6 与 v5 旧档迁移。
+- 全量回归（无头 Edge 1440×900，startedAt 14:00:41Z）：**173/173** 通过，`consoleErrors=[]`。
+- 有头性能（GUI Edge 159.0.4402.78、1920×1080、dpr 1、RTX 5060 Laptop ANGLE D3D11，14:03:36Z→14:08:06Z）：`passed=true`/`budgetPassed=true`；idleOverview **836 calls / 673,486 tris**、wetlandCombat **776 / 737,892**、wetlandTraversal **282 / 299,134**（上限 933 / 878,000）；`lorePanel` 637 / 726,028；185 s 长跑 90 样本初始 35.10 → 结束 36.02 MB，范围 26.74–53.04 MB，前半 40.17 → 后半 **40.74 MB（+0.57）**，最后 30 s 均值 41.21 MB，49 次 ≥0.25 MB 回落（累计 332.73 MB、最大 18.40 MB）；未见持续单调累积但**不宣称无内存泄漏**；`gpuFrameMs/gpuMemoryMb=null`。
+- 远程 CI / GitHub Pages：feature `031f7d2`；develop 合并 `4972bcd` CI #39 run `52538511734` success（14:12:21Z→14:13:22Z）；main 合并 `5a1aa1d`（见 `PHASE_04C_REPORT.md` §8 与 `PHASE_04_REPORT.md` 最终回填）；线上探针见对应章节。
+
+### Not Included
+
+- Phase 05 及之后内容；未改 04-B 数值、渡灯坠唯一性/强化继承、主线任务流程/状态机；`beacon:wetland` 保持一次性 +50 不入新事件表。
+- 低端 GPU/核显/Firefox/Safari/移动端实机验证；真实 GPU 帧时间/显存；DevTools Heap 对象级归因；真人完整试玩。
+
 ## [Unreleased · 0.6.0-phase04b] — 2026-12-29
 
 ### Added
