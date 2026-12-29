@@ -1,6 +1,6 @@
 # Technical Architecture
 
-- 状态：Phase 03-A Baseline（`VERIFIED`，v0.3.0）
+- 状态：Phase 03-B Baseline（`VERIFIED`，v0.4.0）
 - 更新时间：2026-12-29
 - 产品约束：PC 浏览器优先、键鼠优先、TypeScript + Three.js + WebGL、单人优先预留联机扩展；静态托管优先兼容 GitHub Pages（`base: './'`）。
 
@@ -9,18 +9,19 @@
 | 领域 | 当前决策 | 状态 | 说明 |
 | --- | --- | --- | --- |
 | 语言 | TypeScript 6，`strict` | `VERIFIED` | `tsc --noEmit` 通过 |
-| 构建 | Vite 8.4.6 | `VERIFIED` | 生产构建 342 ms；单 JS chunk 674.23 kB（gzip 176.15 kB），分包列入优化 |
+| 构建 | Vite 8.4.6 | `VERIFIED` | 生产构建通过（约 1.1 s）；单 JS chunk 789.23 kB（gzip 214.36 kB），分包列入 03-D 优化 |
 | 3D 渲染 | Three.js 0.188.0 + WebGL2 | `VERIFIED` | 无头与有头 Edge ANGLE D3D11 实测；`EffectComposer` + `RenderPass` + `UnrealBloomPass(0.34, 0.55, 0.68)` + `OutputPass`；ACES Filmic，曝光 1.06，sRGB 输出，`PCFShadowMap` 2048 阴影；PMREM 程序化暮色 `scene.environment`（强度 0.42） |
-| 物理 | 自写 2D 圆/AABB 碰撞 + 地形高度场 | `VERIFIED` | 静态圆形/箱形碰撞体 136 个（含营地石碑/旗杆/篝火/木箱）；敌人动态圆形碰撞每帧与玩家碰撞合并；2 次迭代推出与滑移；世界边界夹紧；台阶/涉水/深水阻挡内置在玩家控制器 |
-| 状态 | `core/store.ts` 单一状态源 + 轻量 ECS | `VERIFIED` | `GameState{mode,progress,stats,settings,combat,world}`；`app.ts` 经 `commitState` 提交并镜像 legacy 变量；敌人实体/组件/系统在 `enemySystem.ts` 的 `EcsWorld` 中更新 |
-| 战斗 | 纯逻辑公式 + 阶段机控制器 + 弧判定 | `VERIFIED` | `core/combat.ts`、`game/playerCombat.ts`；属性派生/减伤/暴击/弧内目标排序；`playerCombat` 阶段 idle/attack/dodge/hurt/dead |
-| 性能监控 | `core/perf.ts` + `scripts/perf-sample.mjs` | `VERIFIED` | 滚动窗口（≤600 帧）均值/P95、渲染统计、JS Heap 趋势、场景加载耗时；有头 1080p 采样见 `phase03a-perf-headed.json`；GPU timer/显存不可得时为 `null` |
-| 存档 | IndexedDB（主）+ localStorage（回退） | `VERIFIED` | `everworld-save` / store `saves` / key `slot-1`；**存档 v2**：新增 `combat{playerHp,maxHp,defeatedEnemies,enemiesDefeated}`、`world{flags}`；`migrateSaveGame` 支持 v1→v2 并清洗字段 |
-| 音频 | Web Audio API 程序化合成 | `VERIFIED` | 在 Phase 02 音景上新增挥砍（轻/重）、命中（普通/暴击）、受击、闪避、敌人警觉/死亡、投射物、营地清肃音效 |
-| UI | 原生 DOM/CSS + Canvas2D 小地图 | `VERIFIED` | 新增血条/低血警示、敌人条与状态、浮动伤害数字层、F3 性能面板；暂停面板显示击败数 |
-| 单元测试 | Vitest 5.1.2 | `VERIFIED` | 7 files / 41 tests（新增 `core.test.ts` 12、`playerCombat.test.ts` 7；`save.test.ts` 6 覆盖 v2 与 v1 迁移） |
-| 浏览器端到端 | Playwright Core 1.66.1 + 本机 Edge | `VERIFIED` | 90 项断言（Phase 02 回归 62 + Phase 03-A 28）；1440×900 无头；真实键盘/鼠标/IndexedDB/WebGL2 |
-| 有头性能采样 | Playwright Core + 有头 Edge | `VERIFIED` | `npm run perf`：1920×1080、dpr 1、可见窗口、4 个阶段，约 50 s |
+| 物理 | 自写 2D 圆/AABB 碰撞 + 地形高度场 | `VERIFIED` | 静态碰撞体 146 个（03-A 136 + 7 资源节点圆 + 工坊工作台箱/侧桶 + 休息点火塘圆）；敌人动态圆形碰撞每帧与玩家碰撞合并；2 次迭代推出与滑移；世界边界夹紧；台阶/涉水/深水阻挡内置在玩家控制器 |
+| 状态 | `core/store.ts` 单一状态源 + 共享轻量 ECS | `VERIFIED` | `GameState{mode,progress,stats,settings,combat,world,inventory,life}`；`app.ts` 经 `commitState` 提交并镜像 legacy 变量；**单一共享 `EcsWorld`**：3 敌人 + 7 资源节点 + 2 生活站点 = 12 实体（`enemySystem` 接受 `sharedEcs`，节点/站点通过 `transform`、`resource`、`station` 组件接入） |
+| 战斗 | 纯逻辑公式 + 阶段机控制器 + 属性派生 | `VERIFIED` | `core/combat.ts`、`game/playerCombat.ts`；护符修正经 `deriveAttributes` 派生并同步 `setMaxHp`；`applyPlayerDamage` 用 `mitigateDamage(raw, attrs.defense)` 减伤后进入 `takeDamage` |
+| 物品/生活 | 物品定义 + 事务式背包/制作 + 生活数据 | `VERIFIED` | `items.ts`（6 物品 / 3 配方）、`inventory.ts`（12 格背包、堆叠/转移/装备/原子制作/清洗）、`lifeData.ts`（7 节点、2 站点、重生/灯油常量）、`resourceNodes.ts`、`lifeStations.ts` |
+| 性能监控 | `core/perf.ts` + `scripts/perf-sample.mjs` | `VERIFIED` | 滚动窗口（≤600 帧）均值/P95、渲染统计、JS Heap 趋势、场景加载耗时；有头 1080p 采样见 `phase03b-perf-headed.json`（5 阶段，含 lifeSimulation）；GPU timer/显存不可得时为 `null` |
+| 存档 | IndexedDB（主）+ localStorage（回退） | `VERIFIED` | `everworld-save` / store `saves` / key `slot-1`；**存档 v3**：新增 `inventory` 与 `life{depletedNodes,lanternOilUntil,restCount,crafts,totalGathered}`；v1/v2→v3 迁移、字段清洗与损坏回退 |
+| 音频 | Web Audio API 程序化合成 | `VERIFIED` | 新增采集开始/完成、制作、物品使用（药剂/灯油）、装备、休憩、操作拒绝音效 |
+| UI | 原生 DOM/CSS + Canvas2D 小地图 | `VERIFIED` | 新增背包/装备面板（12 格、图标 SVG、详情、操作按钮、统计条、反馈）、工作台配方面板（材料/不足/进度/禁用态）、HUD 行囊计数与提灯倒计时、休憩闪光；全部沿用墨绿/石青/旧金令牌 |
+| 单元测试 | Vitest 5.1.2 | `VERIFIED` | 8 files / 71 tests（较 03-A 新增 30 项：`inventory.test.ts` 24、`save.test.ts` +4、`playerCombat.test.ts` +2） |
+| 浏览器端到端 | Playwright Core 1.66.1 + 本机 Edge | `VERIFIED` | 173/173 项断言（Phase 02/03-A 回归 + Phase 03-B：背包/采集/制作/使用/休息/存档 v3 迁移/满包/快速连点/战斗冲突/损坏存档）；1440×900 无头；真实键盘鼠标与 IndexedDB |
+| 有头性能采样 | Playwright Core + 有头 Edge | `VERIFIED` | `npm run perf`：1920×1080、dpr 1、可见窗口、5 阶段（idleOverview/exploration/combat/lifeSimulation/longRun），约 60 s |
 | 静态检查 | ESLint 10 + typescript-eslint | `VERIFIED` | 0 错误 0 警告 |
 | 自动化 | GitHub Actions | `IMPLEMENTED` | `.github/workflows/ci.yml`：lint → typecheck → test → build；不依赖本机 Edge |
 | 托管 | GitHub Pages | `PLANNED` | 静态路径已兼容；待部署与在线实测 |
@@ -62,8 +63,13 @@ src/
 │  ├─ config.ts          # 世界半径、水体、玩家参数、三信标/星门/桥/亭/观测站/路径配置
 │  ├─ terrain.ts         # 确定性高度场、structureOffsetAt、walkableHeightAt、路径/水体判定（纯函数）
 │  ├─ progression.ts     # 目标文案、激活去重、完成/拒绝条件（纯函数）
-│  ├─ state.ts           # GameState、createGameStateStore、saveFromState、addPlayStats、setModeState
-│  ├─ save.ts            # 存档 v2 模型、序列化、migrateSaveGame(v1→v2)、校验清洗（纯函数）
+│  ├─ state.ts           # GameState（含 inventory/life）、createGameStateStore、saveFromState、addPlayStats、setModeState
+│  ├─ items.ts           # 6 物品定义 + 3 配方定义 + 装备修正（纯数据/纯函数）
+│  ├─ inventory.ts       # 12 格背包、堆叠、转移、装备/卸下、原子制作、背包清洗（纯函数）
+│  ├─ lifeData.ts        # 7 采集节点、2 生活站点、重生/灯油常量与查询（纯数据/纯函数）
+│  ├─ save.ts            # 存档 v3 模型、序列化、migrateSaveGame(v1/v2→v3)、inventory/life 清洗（纯函数）
+│  ├─ resourceNodes.ts   # 3 类资源节点程序化模型、烘焙合并、耗尽/重生动画、ECS 实体与快照
+│  ├─ lifeStations.ts    # 星岚工坊与驿火休憩处程序化场景、静态合批、火光/炭炉动画、ECS 实体
 │  ├─ textures.ts        # Canvas 程序化贴图：地形细节、光晕、接触阴影、符文、星盘广场
 │  ├─ sky.ts             # 天空 shader、太阳/半球/轮廓光、阴影、水面 shader、漂浮光尘
 │  ├─ environment.ts     # PMREMGenerator 从程序化暮色场景生成 scene.environment
@@ -71,17 +77,17 @@ src/
 │  ├─ nature.ts          # 树/草/花/石/芦苇几何与风摆
 │  ├─ structures.ts      # 广场/星门/三信标/亭/观测站/桥/灯柱/围栏；信标/星门视觉状态机
 │  ├─ world.ts           # 组装 scene、地形 Mesh、三层山脊、sky、nature、structures、colliders
-│  ├─ character.ts       # 程序化旅者、PBR 衣物/金属、斗笠/披风/剑/残影与分层战斗动画
-│  ├─ playerCombat.ts    # 玩家战斗阶段机：三连击、重击、翻滚无敌帧、受击、死亡/复活、软锁定
-│  ├─ enemySystem.ts     # ECS 敌人营地：2 游荡者 + 1 哨兵、AI 状态机、投射物、敌方动态碰撞、清场事件
+│  ├─ character.ts       # 程序化旅者、PBR 衣物/金属、斗笠/披风/剑/提灯 PointLight；战斗 + 采集/制作/休憩姿态
+│  ├─ playerCombat.ts    # 玩家战斗阶段机：三连击、重击、翻滚无敌帧、受击、死亡/复活、软锁定、setMaxHp
+│  ├─ enemySystem.ts     # ECS 敌人营地：2 游荡者 + 1 哨兵、AI 状态机、投射物、敌方动态碰撞、清场事件；支持共享 EcsWorld
 │  ├─ input.ts           # 键盘、鼠标、滚轮、Pointer Lock、攻击/闪避/F3 队列
 │  ├─ camera.ts          # 第三人称越肩弹簧相机、障碍步进、地形最低高度
 │  ├─ player.ts          # 控制器：移动/碰撞/重力/跳跃/台阶/涉水/体力/spendStamina/强制位移覆盖
 │  ├─ audio.ts           # Web Audio 程序化音景与战斗/环境反馈音
 │  ├─ storage.ts         # IndexedDB + localStorage 回退
 │  ├─ minimap.ts         # Canvas2D 舆图（烘焙底图 + 动态标记）
-│  ├─ ui.ts              # DOM UI（loading/title/intro/HUD/暂停/完成/伤害数字/性能面板）
-│  └─ app.ts             # 系统编排、主循环、store 同步、战斗/敌人/性能整合、QA API
+│  ├─ ui.ts              # DOM UI（loading/title/intro/HUD/暂停/完成/伤害数字/性能面板/背包/工作台/休憩闪光）
+│  └─ app.ts             # 系统编排、主循环、store 同步、战斗/敌人/生活循环整合、QA API
 ├─ main.ts               # 入口
 └─ style.css             # 全部游戏 UI 样式
 ```
@@ -96,19 +102,29 @@ src/
 ## 5. 主循环与状态机
 
 - `requestAnimationFrame` 驱动；按真实时间戳计算 `dt` 并夹取上限（避免切页后物理跳跃），`playTime` 在游玩状态下累计。
-- 每帧顺序（Phase 03-A）：`perf.beginFrame(now)` → 输入消费（暂停/攻击/重击/闪避/F3）→ 状态更新（玩家战斗 `playerCombat.update` → 玩家控制器 override → 敌人营地 `enemySystem.update` → 角色动画/相机/世界/音频/UI）→ `renderer.info.reset()` → `perf.beginGpuTimer()` → `composer.render(dt)` → `perf.endGpuTimer()` → `perf.endFrame(frameMs, cpuMs, renderMs, stats)`。
+- 每帧顺序（Phase 03-B）：`perf.beginFrame(now)` → 输入消费（F3/暂停/攻击/重击/闪避/滚轮）→ 状态更新（`playing` 下：背包/工作台打开时冻结模拟并仅更新工作台制作动作；采集/休憩通道分支冻结移动并累加进度；正常分支：`playerCombat.update` → 玩家控制器 override → 敌人营地 `enemySystem.update` → 角色动画/相机/音频/UI → 资源节点 `resourceSystem.update` + 生活站点 `lifeStations.update`）→ `renderer.info.reset()` → `perf.beginGpuTimer()` → `composer.render(dt)` → `perf.endGpuTimer()` → `perf.endFrame(frameMs, cpuMs, renderMs, stats)`。
 - 玩家倒地时进入 `playerRespawnTimer` 分支：角色倒地姿态、跳过输入/敌人更新，定时结束调用 `respawnAfterDeath()` 回到星岚驿广场、恢复 60% 生命并重置营地。
 - 状态：`loading` → `title` → `intro` → `playing ↔ paused`；`playing` → `complete` → `playing`（继续漫步）或 `title`；`GameState.mode` 与 `ui.setMode` 同步。
 - 指针锁丢失自动暂停；Esc 在暂停超过 220 ms 后可恢复，避免与浏览器退出指针锁事件冲突。
 - 标题与序章使用围绕星门的电影化摆动镜头，进入 `playing` 后切换为越肩相机并 `snap`。
 
-### 5.1 统一状态、ECS 与战斗数据流（Phase 03-A）
+### 5.1 统一状态、共享 ECS 与战斗数据流（Phase 03-A / 03-B）
 
-- **Store**：`createGameStateStore()` 持有 `mode/progress/stats/settings/combat/world`；所有持久化字段写入经 `commitState(reason, mutator)`（或 `addPlayStats` / `setModeState`），保存时由 `saveFromState()` 组装，读档时经 `applySaveToGame/hydrate` 回填。`app.ts` 中 `mode/progress/stats` 为兼容旧调用点的同步镜像，不单独持有持久化真源。
-- **ECS**：`EcsWorld` 管理敌人实体 id 与 `transform/health/ai` 组件；`enemySystem.update` 逐帧更新敌人 AI、碰撞/位移与投射物后调用 `ecs.update(dt)`。`getEnemyColliders()` 生成存活敌人圆形碰撞，加入玩家移动碰撞集合，不依赖场景静态碰撞。
-- **玩家战斗阶段机**：`idle → attack（轻击 1/2/3 或重击，前摇→命中一次→收招）/ dodge（0.04–0.30 s 无敌帧）/ hurt（0.3 s 硬直 + 0.35 s 受击保护）/ dead`。`update()` 返回 `PlayerCombatFrame{speedScale, forcedVx, forcedVz, lockFacing, invulnerable, action, weaponDrawn}`，`app.ts` 将其转为 `PlayerMoveOverride` 传给 `player.update`，`character.update` 接收 `CharacterActionState` 播放对应动作。
+- **Store**：`createGameStateStore()` 持有 `mode/progress/stats/settings/combat/world/inventory/life`；所有持久化字段写入经 `commitState(reason, mutator)`（或 `addPlayStats` / `setModeState`），保存时由 `saveFromState()` 组装，读档时经 `applySaveToGame/hydrate` 回填。`app.ts` 中 `mode/progress/stats` 为兼容旧调用点的同步镜像，不单独持有持久化真源。
+- **共享 ECS**：`app.ts` 创建唯一 `gameEcs = new EcsWorld()` 并传入 `enemySystem.ts`（第 4 可选参数 `sharedEcs`）、`resourceNodes.ts` 与 `lifeStations.ts`。敌人实体带 `transform/health/ai`；7 个资源节点实体带 `transform` + `resource{id,kind,itemId,ready}`（每帧按持久化耗尽时间戳回写 `ready`）；2 个生活站点带 `transform` + `station{id,kind,name}`。当前共 12 个 ECS 实体；`getEnemyColliders()` 仍只返回存活敌人的动态圆碰撞。
+- **玩家战斗阶段机**：`idle → attack（轻击 1/2/3 或重击，前摇→命中一次→收招）/ dodge（0.04–0.30 s 无敌帧）/ hurt（0.3 s 硬直 + 0.35 s 受击保护）/ dead`。`update()` 返回 `PlayerCombatFrame{speedScale, forcedVx, forcedVz, lockFacing, invulnerable, action, weaponDrawn}`，`app.ts` 将其转为 `PlayerMoveOverride` 传给 `player.update`，`character.update` 接收 `CharacterActionState` 播放对应动作。新增 `setMaxHp(nextMaxHp, healDelta=false)` 供装备生命上限变化同步（提升可选补差值、降低夹取当前 HP，死亡保持 0）。
 - **命中结算**：`onAttackHit` → `enemySystem.applyPlayerHit(spec, {x,z,yaw}, PLAYER_BASE_ATTRIBUTES, rng)` → 弧内按距离排序（轻击 ≤2、重击 ≤3）→ `calculateDamage` → 扣血/击退/失衡/受击闪白 → `onDefeated` 更新 store `combat.defeatedEnemies/enemiesDefeated`，全灭置 `world.flags.campCleared=true`。
-- **敌方伤害**：敌人近战与哨兵投射物统一回调 `applyPlayerDamage` → `playerCombat.takeDamage`（遵守无敌帧与受击保护，返回 `{applied,dodged}`）→ `onHurt/onDeath` 更新 HUD/音频/倒地流程。
+- **敌方伤害（接入防御）**：敌人近战与哨兵投射物统一回调 `applyPlayerDamage` → `getDerivedAttributes().defense` → `Math.max(1, Math.round(mitigateDamage(damage, defense)))` → `playerCombat.takeDamage`（遵守无敌帧与受击保护，返回 `{applied,dodged}`）→ 命中时取消采集/休憩通道、`onHurt/onDeath` 更新 HUD/音频/倒地流程。护符 +3 防御因此实际参与每次敌方伤害结算（无护符防御 6，有护符 9）。
+
+### 5.1.1 生活模拟数据流（Phase 03-B）
+
+- **派生属性**：`getDerivedAttributes()` = `deriveAttributes(PLAYER_BASE_ATTRIBUTES, getEquipmentModifiers(state.inventory.equipment))`；`syncEquipmentStats(healDelta)` 同步 `playerCombat.setMaxHp` 并在需要时把 `maxHp` 与当前 HP 写回 `combat`；`getLanternBoost()` 以 `life.lanternOilUntil > Date.now()` 决定提灯增益，角色 `lanternBoost` 驱动提灯 `PointLight` 强度/距离与光晕/灯芯自发光。
+- **背包事务**：`inventory.ts` 所有操作接收 `InventoryState` 并返回新状态或 `{ok:false, reason}`，不原地修改；`addItem` 先合并已有堆叠再占用空槽（超限部分通过 `overflow` 报告）；`equipFromSlot` 将旧护符（若有）放回腾出的槽位或空槽，满包且无空槽时拒绝；`checkCraft` 校验材料与成品可容纳性，`craftItem` 在成功路径内一次性扣料并加成品。
+- **采集事务**：`startGather` 先以 `addItem` 预演检查容量，再进入 `gatherState{nodeId,elapsed,duration}`；通道中角色播放 `gather` 姿态、提示隐藏、丢弃 `E` 队列；任何移动/跳跃/攻击/闪避/受击取消；`finishGather` 重验节点未耗尽与容量后一次提交 `inventory + life.depletedNodes[nodeId]=now+respawn*1000 + totalGathered`，随后浮字/音效/提示/自动存档。`resourceSystem.update` 每帧根据 `depletedNodes` 与 `Date.now()` 在 ready/depleted 两组烘焙网格之间做缓动过渡。
+- **制作事务**：工作台面板打开时冻结模拟但 `updateStationOverlay(dt)` 继续推进角色 `craft` 动作与进度计时；`beginCraft` 只校验并建立单例 `craftingState`（所有制作按钮立即禁用且 DOM 重建）；到点 `finishCraft` 再次调用 `craftItem` 原子结算并提交 `inventory + life.crafts+1`，失败则显示原因且不扣料。
+- **物品使用**：`useSelectedItem` 读取当前选中槽位，药剂检查满血→消耗 1 件→`playerCombat.setHp(min(maxHp,hp+45))`→提交背包→浮字/反馈/存档；灯油检查已激活→消耗 1 件→提交 `life.lanternOilUntil=now+90000`→反馈/存档；倒地状态拒绝使用。
+- **休息**：`startRest` 进入 1.25 s `restState` 通道（坐姿、火光增强），`finishRest` 将体力置满/取消力竭、`playerCombat.refillHp()`、提交 `life.restCount+1`、触发闪光/音效/提示与自动存档。`life.restCount` 是留给 Phase 03-C 世界时间推进的显式挂点。
+- **界面状态**：`inventoryOpen / selectedSlotIndex / inventoryFeedback` 与 `stationOpenId / craftingState / stationFeedback` 均为 `app.ts` 编排层瞬态；`ui.ts` 只接收 `InventoryView / RecipeView` 视图快照渲染 DOM（`showInventory/updateInventory/hideInventory`、`showStation/updateStation/hideStation`），不直接读游戏对象。打开面板时 `input.setEnabled(false)` + `releasePointerLock` + 隐藏交互提示；关闭时恢复输入与指针锁并重新计算交互提示；`Esc` 在面板打开时只关闭面板，不触发暂停。
 
 ### 5.2 性能监控（`core/perf.ts`）
 
@@ -117,7 +133,7 @@ src/
 - JS Heap：Chromium `performance.memory`（缺失则 `null`），每 ≥1 s 采样一次，最多 3600 点，输出 `heapTrendMb{first,last,min,max,delta}`。
 - GPU 帧时间：尝试 `EXT_disjoint_timer_query_webgl2` 硬件查询；不可用时 `gpuFrameMs=null`、`gpuTimerSupported=false` 并写明原因。`gpuMemoryMb` 恒为 `null`（WebGL 无可靠显存接口）。
 - 场景加载耗时 `sceneLoadMs`：`boot()` 开始至首帧 `composer.render` 完成。
-- `resetSamples()` 由 QA `resetPerf()` 调用以隔离各采样阶段；`npm run perf` 在**有头 GUI Edge** 1920×1080 运行并写入 `docs/evidence/phase03a-perf-headed.json`；无头 smoke 仅验证链路。
+- `resetSamples()` 由 QA `resetPerf()` 调用以隔离各采样阶段；`npm run perf` 在**有头 GUI Edge** 1920×1080 运行 5 个阶段（idleOverview / exploration / combat / lifeSimulation / longRun）并写入 `docs/evidence/phase03b-perf-headed.json`；无头 smoke 仅验证链路，`phase03a-perf-headed.json` 等历史证据保持不覆盖。
 
 ### 5.3 资产管线预备（`game/assetPipeline.ts`、`game/environment.ts`）
 
@@ -132,8 +148,9 @@ src/
 - **水体**：镜池水面平面 + 自定义 shader（波纹、深浅色、边缘泡沫），水深由 `terrain.ts` 纯函数计算，涉水/深水阻挡与视觉一致。
 - **植被**：InstancedMesh 合批；草丛通过 `onBeforeCompile` 注入风摆；树/石带圆形碰撞（仅较大者）。
 - **建筑**：全部由 Three.js 基础几何体 + 程序化 Canvas 贴图/材质组成；星门 portal 为自定义 shader（uniform：`time`、`gatePower`、`innerColor`、`outerColor`；注意 `active` 是 GLSL 保留字，禁止改回）；信标与星门均有 `level/target` 阻尼状态与调试输出。
+- **生活场景程序化资产（03-B）**：资源节点（3 类共 7 个）与生活站点（工坊/休憩处）均为统一暮色风格的代码建模（几何 + 共享 PBR 材质 + 加性光晕 Sprite + 真实 `PointLight`）；每个节点/站点的静态网格由 `bakeStaticGroup` 按 `(material, castShadow, receiveShadow)` 合并为少量 Mesh（`BufferGeometryUtils.mergeGeometries`），仅保留火焰、炭火、星徽、发光精灵等需要动画的部分独立；未烘焙前无头起点画面 Draw Calls 为 1318，烘焙后降到 1046（同一视角），有头 1080p 各阶段帧率仍维持 217–240 fps。
 - **后处理**：Bloom 参数经实测下调避免过曝；`renderer.info.autoReset=false` 以跨 pass 累加统计。
-- **光照**：太阳平行光（2048 阴影）+ 半球环境光 + 轮廓光；信标/星门/提灯点光随状态变化；灯柱使用自发光 + 光晕 Sprite。
+- **光照**：太阳平行光（2048 阴影）+ 半球环境光 + 轮廓光；信标/星门/提灯（`character.ts` 新增随身 `PointLight`）/工坊炭炉/驿火点光随状态变化；灯油增益将提灯点光强度/距离由 0.9/4.6 提升至 13.5/12.5（阻尼过渡），驿火在休憩时亮度 ×1.35。
 
 ## 7. 玩家、相机与碰撞
 
@@ -142,19 +159,19 @@ src/
 - 体力：100 上限，疾行 17/s 消耗，停止后 12.5/s 恢复；耗尽进入 `exhausted`，需恢复阈值后解除。
 - 相机：目标点在玩家 `+ (0, 1.48, 0) + right*0.56`，默认距离 4.35（2.8–6.4），pitch `[-0.2, 0.92]`（正值为相机升高俯视），yaw 右移减小；阻尼跟随；沿玩家→相机方向步进检测大型障碍并贴地抬高；`snap` 用于读档/传送后避免跨越。
 
-## 8. 状态与存档（v2）
+## 8. 状态与存档（v3）
 
-- `SaveGame`：`version: 2`、`savedAt`、`player{x,z,yaw}`、`camera{yaw,pitch}`、`progress{activatedBeacons,gateCompleted}`、`stats{playTime,distanceTraveled}`、`settings{soundEnabled}`、`combat{playerHp,maxHp,defeatedEnemies[],enemiesDefeated}`、`world{flags}`。
-- `parseSaveGame(raw)` 只接受 v1/v2，其他版本返回 `null`；实际迁移由 `migrateSaveGame(raw)` 完成：v1 补默认满血/空击败列表/空 flags 并返回 `{save, fromVersion}`；清洗 HP 范围、去重/限长击败 id、过滤非布尔 flags、pitch 夹取 `[-0.2, 0.92]`。保存时 HP 最低写 1，避免倒地状态写 0 导致读档异常。
-- 写入：自动存档（新游戏进入、信标激活、星门完成、营地肃清、每 20 s、暂停、返回标题、开始旅程）+ 手动存档；保存数据来自 `gameStore.getState()` 经 `saveFromState()` 组装。
-- 读取：启动时读取并校验后，hydrate 到 store，恢复标题世界视觉与已击败敌人（`enemySystem.resetAll()` + `restoreDefeated(ids)`）、`playerCombat.setHp`；点击继续时 `applySaveToGame` 恢复玩家位置/朝向、相机、体力、HP、击败列表与 flags，并触发 HUD/舆图同步。
+- `SaveGame`：`version: 3`、`savedAt`、`player{x,z,yaw}`、`camera{yaw,pitch}`、`progress{activatedBeacons,gateCompleted}`、`stats{playTime,distanceTraveled}`、`settings{soundEnabled}`、`combat{playerHp,maxHp,defeatedEnemies[],enemiesDefeated}`、`world{flags}`、`inventory{capacity,slots[{itemId,count}],equipment{charm}}`、`life{depletedNodes{nodeId:epochMs},lanternOilUntil,restCount,crafts,totalGathered}`。
+- `parseSaveGame(raw)` 接受 v1/v2/v3，其他版本/损坏结构返回 `null`；`migrateSaveGame(raw)` 返回 `{save, fromVersion}`：v1 先补默认战斗/world，v2 补 `createInitialInventory()` 与 `createInitialLife()`，随后统一清洗（HP 范围、去重限长击败 id、过滤非布尔 flags、pitch 夹取；背包经 `sanitizeInventory` 丢弃未知物品/非法数量、数量取整夹取、堆叠上限截断/合并、非法护符清空；life 丢弃过期/未知节点耗尽、夹取至 `now+60s`，灯油上限夹取 `now+90s`，计数器非负取整）。保存时 HP 最低写 1，避免倒地状态写 0 导致读档异常。
+- 写入：自动存档（新游戏进入、信标激活、星门完成、营地肃清、每 20 s、暂停、返回标题、开始旅程、采集完成、制作完成、物品使用/装备/丢弃、休憩完成）+ 手动存档；保存数据来自 `gameStore.getState()` 经 `saveFromState()` 组装。
+- 读取：启动时读取并校验后，hydrate 到 store（含 `inventory`、`life` 的深拷贝），按装备派生属性并同步 `playerCombat.setMaxHp` 后 `setHp`，恢复标题世界视觉、已击败敌人（`enemySystem.resetAll()` + `restoreDefeated(ids)`）与资源节点耗尽态；点击继续时 `applySaveToGame` 恢复玩家位置/朝向、相机、体力、HP、击败列表与 flags，并触发 HUD/舆图/背包/节点状态同步；损坏存档返回 `null`，标题安全回退为“开始新的旅程”。
 - IndexedDB 不可用或超时（1.8 s）时回退 localStorage；标题“继续”按钮由缓存有效存档决定。
 
 ## 9. 输入、UI 与音频
 
-- 输入模块把键盘/鼠标事件转为瞬态队列（跳跃、交互、暂停、视角增量、滚轮缩放），新增 `consumeLightAttack / consumeHeavyAttack / consumeDodge / consumePerfToggle`：左键/右键仅 pointer lock 时计入攻击；`J/K/F` 键直接入队；`F3` 在 `enabled` 判断前入队且忽略长按重复。`clearTransient()` 清除攻击/闪避队列，不清 F3。
-- UI 不直接访问游戏对象，只通过 `UIHooks` 与 `app.ts` 通信；新增 `HudData.hp/maxHp`、`PauseData.defeatedEnemies`、`updateEnemyBar(data|null)`、`spawnDamageText(text,x,y,kind)`、`updatePerf(text)`、`setPerfVisible(bool)`；`showHUD(false)` 同时隐藏敌人条，`showPause` 写入击败数。`projectToScreen` 将敌人/玩家世界坐标投到屏幕坐标驱动浮动伤害数字。
-- 音频全部由 Web Audio 振荡器/滤波噪声/延迟节点合成，无外部音频文件；首次点击开始时 `resume()`；静音通过总增益与状态控制。战斗音效：`playSwing(heavy?)`、`playHit(critical?)`、`playPlayerHurt()`、`playDodge()`、`playEnemyAlert()`、`playEnemyDeath()`、`playProjectile()`、`playCampCleared()`。
+- 输入模块把键盘/鼠标事件转为瞬态队列（跳跃、交互、暂停、视角增量、滚轮缩放、攻击/闪避、背包开关、F3）；`app.ts` 主键盘监听处理 `B` 开背包、`Escape` 优先关闭背包/工作台。面板打开时输入锁定、释放指针锁；`E` 队列在面板关闭瞬间清空避免误触采集。`clearTransient()` 清除攻击/闪避/交互队列，不清 F3。
+- UI 不直接访问游戏对象，只通过 `UIHooks` 与 `app.ts` 通信；新增 hooks：`onToggleInventory/onInventorySelect/onInventoryUse/onInventoryEquip/onInventoryUnequip/onInventoryDrop/onInventoryClose/onRecipeCraft/onStationClose`，新增渲染接口：`showInventory/updateInventory/hideInventory`、`showStation/updateStation/hideStation`、`isInventoryOpen/isStationOpen`、`playRestFlash()`，并有复用 `updateHUD`（行囊计数/提灯倒计时）、`showPrompt`（采集/制作/休憩提示）、`toast(title,message,tone)` 与 `spawnDamageText(...,'gain')` 反馈接口；图标为 `ui.ts` 内联 SVG，配色沿用旧金/石青/墨绿，不使用科技蓝模板。
+- 音频全部由 Web Audio 振荡器/滤波噪声/延迟节点合成，无外部音频文件；首次点击开始时 `resume()`；静音通过总增益与状态控制。战斗音效：`playSwing(heavy?)`、`playHit(critical?)`、`playPlayerHurt()`、`playDodge()`、`playEnemyAlert()`、`playEnemyDeath()`、`playProjectile()`、`playCampCleared()`；生活音效：`playGatherStart/playGatherComplete`、`playCraft`、`playItemUse(kind)`、`playEquip`、`playRest`、`playDenied`。
 
 ## 10. 验证策略
 
@@ -162,10 +179,10 @@ src/
 | --- | --- | --- |
 | 静态检查 | ESLint | 已接入且通过 |
 | 类型检查 | `tsc --noEmit` | 已接入且通过 |
-| 单元测试 | Vitest | 41 个测试通过（7 文件） |
-| 生产构建 | Vite build | 通过 |
-| 无头浏览器端到端 | Playwright Core + Edge | 90/90 通过；截图 + JSON 证据（`phase03a-smoke.json`） |
-| 有头性能采样 | Playwright Core + 可见 Edge 1920×1080 | `npm run perf` 通过；`phase03a-perf-headed.json` |
+| 单元测试 | Vitest | 71 个测试通过（8 文件；03-B 新增 30 项） |
+| 生产构建 | Vite build | 通过（单 chunk 789.23 kB / gzip 214.36 kB） |
+| 无头浏览器端到端 | Playwright Core + Edge | 173/173 通过；截图 + JSON 证据（`phase03b-smoke.json`，同步保留 03-A/02/01 证据） |
+| 有头性能采样 | Playwright Core + 可见 Edge 1920×1080 | `npm run perf` 通过；`phase03b-perf-headed.json`（5 阶段）；GPU timer/显存为 `null` |
 | 远程 CI | GitHub Actions | 工作流已推送运行，结论见 `TEST_REPORT.md` §6 |
 | 部署验证 | GitHub Pages + 在线打开 | 未开始 |
 
@@ -177,7 +194,9 @@ src/
 | --- | --- | --- |
 | 内容与系统过度扩张 | 首发长期不可玩 | 以垂直切片为闸门；Phase 03 按 03-A/B/C/D 子阶段拆分，不扩图，先打通玩法闭环 |
 | 程序化美术接近写实上限 | 不达质量目标 D | 03-A 已建立 GLB/DRACO/AnimationMixer 适配器与 PMREM 环境光；03-B 起按 `docs/GRAPHICS_PIPELINE_RESEARCH.md` P1–P4 接入原创/合规高品质资产并保留回退 |
-| 单 chunk 730.9 kB（gzip 195.4 kB） | 首屏等待、内存 | 03-D 做代码拆分/按需初始化并复测冷启动；当前本地有头冷启动 1.83 s |
+| 单 chunk 789.23 kB（gzip 214.36 kB） | 首屏等待、内存 | 03-D 做代码拆分/按需初始化并复测冷启动；本地有头冷启动由 03-A 的 1.83 s 升至 03-B 的 2.65 s（节点/站点程序化构建与烘焙），列入 03-D 优化 |
+| 场景静态路网/生活实体增加 Draw Calls | 帧率预算 | 03-B 已用 `bakeStaticGroup` 将节点/站点静态网格按材质/阴影分桶合并；有头 1080p 各阶段 217–240 fps、frame p95 4.3 ms；后续新增世界物件沿用合批/实例化 |
+| 制作/采集/装备多入口引发重复结算或复制 | 破坏经济与存档 | 规则函数纯逻辑 + 单例进行中状态 + 完成时重验；单测覆盖重复点击/满包/缺料/异常存档，E2E 真实连点与刷新验证 |
 | 敌人 AI 时序导致手感或测试不确定 | 体验与回归稳定性 | `resetAll` 重置全部 AI 计时；有头/无头实测；后续 03-B/03-C 复用状态机时补状态机单测 |
 | 浏览器性能/内存限制 | 掉帧、崩溃 | 持续真实监控；1080p 60 FPS 预算与阈值见研究文档；长时 Heap 采样；实例化/LOD 列入优化 |
 | GPU 帧时间/显存接口不可用 | 指标缺失 | 明确标记 `null` 与原因，不以估算替代；如需更底层 GPU 指标需系统级工具另立专项 |

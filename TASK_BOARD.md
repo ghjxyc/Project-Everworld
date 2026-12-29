@@ -1,7 +1,7 @@
 # Task Board
 
-- 更新时间：2026-12-29 13:50（Asia/Shanghai）
-- 当前阶段：Phase 03-A — 角色、动画与战斗基础（`VERIFIED`）→ 准备进入 Phase 03-B
+- 更新时间：2026-12-29 14:45（Asia/Shanghai）
+- 当前阶段：Phase 03-B — 背包、采集、制作与生活模拟（`VERIFIED`）→ 进入 Phase 03-C 规划
 
 ## Phase 01
 
@@ -44,16 +44,32 @@
 | P03A-07 | 自动化与真实浏览器验证：41 单测、无头 90/90、有头 1080p 性能采样 | `VERIFIED` | `npm run ci` 0；`phase03a-smoke.json` 90/90；`phase03a-perf-headed.json` |
 | P03A-08 | 文档更新、Git 提交、推送 GitHub、合并 develop/main 与 Actions 核验 | `VERIFIED` | `6f27776` feat、`ccc692a` docs；`develop` `4154048`（CI #7 success 44 s）、`main` `237b5a4`（CI #8 success 22 s）；feature/develop/main upstream 已配置 |
 
-## Phase 03-B/C/D（`PLANNED`，按用户确认拆分）
+## Phase 03-B — 背包、采集、制作与生活模拟（v0.4.0）
+
+| ID | 任务 | 状态 | 证据 / 备注 |
+| --- | --- | --- | --- |
+| P03B-01 | 统一物品定义（6 物品/3 配方）、12 格背包与护符装备栏、事务式增删/装备/制作/清洗 | `VERIFIED` | `src/game/items.ts`、`inventory.ts`、`tests/inventory.test.ts` 24 项；真实 B/Esc/点击 DOM 实测 |
+| P03B-02 | 三类 7 个采集节点、交互提示、通道、耗尽/重生、防连点/刷新绕过；接入共享 ECS | `VERIFIED` | `lifeData.ts`、`resourceNodes.ts`、`app.ts`；浏览器 7 节点全采、herb-2 移动取消、herb-1/wood-1/ore-1 真实重生复采、连点/满包拒绝；`ecsEntities=12` |
+| P03B-03 | 星岚工坊工作台、三配方链、进度/缺料/满包禁用、单例制作与原子结算 | `VERIFIED` | `lifeStations.ts`、`inventory.ts`；浏览器 4 连点只启动一次、完成前不扣料、完成后只产 1；灯油→护符链式制作；满包/缺料/强制点击均无效 |
+| P03B-04 | 药剂回血、灯油提灯强化、护符防御/生命上限接入属性与战斗减伤 | `VERIFIED` | `app.ts`、`playerCombat.ts`、`character.ts`、`lifeStations.ts`；满血拒绝/60→105、灯油 90 s 倒计时/燃烧拒绝、护符 derived 9/130、真实近战 9→8、卸下恢复 120/6 |
+| P03B-05 | 驿火休憩处：1.25 s 通道、回满生命体力、反馈、自动存档、03-C 时间挂点 | `VERIFIED` | `lifeStations.ts`、`app.ts`；浏览器 HP 50→130、体力 100、restCount 1、toast/闪光/v3 自动保存 |
+| P03B-06 | 存档 v3、v1/v2→v3 迁移、背包/生活字段清洗与损坏存档回退 | `VERIFIED` | `save.ts`、`state.ts`、`tests/save.test.ts` 10 项；浏览器 v3 刷新恢复（背包/装备/HP/灯油/耗尽/计数）、注入 v2 迁移、损坏存档安全新开局 |
+| P03B-07 | 生活场景与表现：节点/站点程序化模型 + 静态烘焙合批、角色姿态/提灯点光、背包/工坊 UI、生活音效 | `VERIFIED` | `resourceNodes.ts`、`lifeStations.ts`、`character.ts`、`ui.ts`、`style.css`、`audio.ts`；48 张 `phase03b-*.png`；draw calls 1318→1046（同视角探针） |
+| P03B-08 | 自动化与真实浏览器验证：≥20 新单测、173 项 E2E、有头 1080p 5 阶段性能采样 | `VERIFIED` | `npm run ci` 0；Vitest 71/71（+30）；`phase03b-smoke.json` 173/173；`phase03b-perf-headed.json`（217–240 fps、sceneLoad 2645.7 ms、GPU null） |
+| P03B-09 | 文档更新、Git 提交、推送 GitHub、合并 develop/main 与 Actions 核验 | `VERIFIED` | 提交/合并/远程核验记录见 `PROJECT_STATUS.md`、`TEST_REPORT.md` §7 |
+
+## Phase 03-C/D（`PLANNED`）
 
 | ID | 任务 | 状态 | 依赖 / 备注 |
 | --- | --- | --- | --- |
-| P03B-01 | 物品定义、背包/装备栏、采集节点与重生计时 | `PLANNED` | 03-A store/ECS 架构；存档 v3 + v2→v3 迁移 |
-| P03B-02 | 工作台配方链（药剂/灯油/护符）与生活休息循环 | `PLANNED` | 与探索/战斗数值联动 |
-| P03C-01 | 驿站守望者 NPC 对话与短任务链、状态持久化 | `PLANNED` | 任务系统模块，不扩图 |
-| P03C-02 | 昼夜/环境时段与世界模拟变化 | `PLANNED` | 驱动环境光/音景/资源刷新 |
-| P03D-01 | 成长曲线、系统整合与全量存档迁移回归 | `PLANNED` | 跨子阶段端到端 |
-| P03D-02 | 真实性能采样驱动的优化（实例化/LOD/分包）与 Phase 03 最终验收 | `PLANNED` | `npm run perf` + 无头回归 |
+| P03C-01 | 世界时间系统（时/日/时段状态、时间流速、Save v4 字段与迁移） | `PLANNED` | 接入 `life.restCount` 休息完成挂点与现有 store/save |
+| P03C-02 | 昼夜循环与环境时段表现（天空/太阳/环境光/雾/灯柱/提灯自动亮灭、音景变化） | `PLANNED` | 依赖 P03C-01；保持 1080p 60 预算 |
+| P03C-03 | 星岚驿可对话 NPC（守望者等）与对话/交互系统 | `PLANNED` | 共享 ECS + 交互提示统一路由；UI 风格沿用现有令牌 |
+| P03C-04 | 短任务链（采集/制作/探索/战斗交付）与奖励、任务日志与持久化 | `PLANNED` | 依赖背包/制作/战斗/昼夜；系统接口可测试 |
+| P03C-05 | 世界模拟状态：资源重生随世界时间调节、NPC 日程/商贩/任务刷新（受控范围） | `PLANNED` | 不扩图；与 ECS/时间系统解耦 |
+| P03C-06 | 测试/性能/文档/合并收尾（≥20 新单测、扩展 E2E、有头 1080p 采样、Actions 核验） | `PLANNED` | 延续 03-B 质量门与证据规则 |
+| P03D-01 | 角色成长（探索/制作/战斗经验或熟练度）与系统整合 | `PLANNED` | 跨子阶段，不新增孤立数值体系 |
+| P03D-02 | 全量存档迁移（v1→v4）、跨子阶段回归、真实性能优化（分包/延迟初始化/场景加载/实例化）与 Phase 03 最终验收 | `PLANNED` | `npm run perf` + 无头回归；解决 sceneLoad 增长与单 chunk 偏大 |
 
 ## 阻塞与待用户输入
 
