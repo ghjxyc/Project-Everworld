@@ -1,7 +1,7 @@
 # Task Board
 
 - 更新时间：2026-12-29（Asia/Shanghai）
-- 当前阶段：**Phase 04-B — 沉星渡湿地循环**（`VERIFIED`，v0.6.0 / 存档 v6 / 快照 `phase04a-wetland`；已合并 develop/main，CI #35/#36 与 Deploy Pages #6 成功，线上探针通过，详见 `PHASE_04B_REPORT.md` §8）→ 等待用户确认后进入 Phase 04-C
+- 当前阶段：**Phase 04-C — 沉星渡湿地故事与日常（Phase 04 最后功能阶段，v0.7.0）**（`VERIFIED / RELEASED`；244 单测 / E2E 64/64 / 回归 173/173 / 有头性能与 185 s 长跑通过；feature `031f7d2` → develop `4972bcd`（CI #39 run `52538511734` success）→ main `5a1aa1d`（CI #40 run `52538532918` success；Deploy Pages #8 run `52538533006` success）；线上探针 `passed=true`；详见 `PHASE_04C_REPORT.md` 与 `PHASE_04_REPORT.md`）→ **等待用户确认 Phase 05 方向**
 
 ## Phase 01
 
@@ -116,9 +116,21 @@
 | P04B-09 | 测试与证据：单元 20 文件/224 项、E2E `scripts/browser-phase04b-e2e.mjs` 39/39、回归 `scripts/browser-phase04b-regression.mjs` 173/173、E2E 控制台错误 0、旧脚本/证据未改 | `VERIFIED` | `docs/evidence/phase04b-e2e.json` + 11 张截图、`phase04b-regression.json` + 43 张截图；`TEST_REPORT.md` |
 | P04B-10 | 文档同步：GDD §13/版本适用说明、README、CHANGELOG、SAVE_SYSTEM、PERFORMANCE、KNOWN_ISSUES、TEST_REPORT、PROJECT_STATUS、TASK_BOARD、`PHASE_04B_REPORT.md`；`package.json` 门禁切到 04-B；`.github/workflows/pages.yml` 注释 224 单测 | `VERIFIED`（本地） | 本仓库文档与脚本 |
 | P04B-11 | 代码审查、feature 提交推送、合并 develop/main、CI 与 Deploy Pages、线上探针、收尾文档 | `VERIFIED` | feature `454fb45`；develop 合并 `a8858b8`（CI #35 run `52528749472` success 42 s）；main 合并 `a896f53`（CI #36 run `52528999939` success 52 s；Deploy Pages #6 run `52528999745` success 71 s）；线上探针 `phase04b-pages-live.json` + 2 张截图 `passed=true`；详见 `PHASE_04B_REPORT.md` §8 |
+| P04C-00 | 实施方案含用户七模块顺序、两项正式决定与五项补充约束；feature 分支先行提交 | `VERIFIED` | `PHASE_04C_PLAN.md`；`feature/phase04c-wetland-stories` `8844f3c`（基于 `ddd830d`）；实施校准记录见计划第五节 |
+| P04C-01 | 统一最近目标 E 交互：`interactables.ts` 唯一目标（半径→最近→0.05 m 并列 priority→id 稳定序）；HUD 提示与 E 执行同一解析；相邻叙事/灯柱/箱/采集/NPC 不误交互 | `VERIFIED` | `src/game/interactables.ts`、`app.ts`；`tests/phase04c.test.ts`；E2E 一致性/不误交互 |
+| P04C-02 | 5 处环境叙事：石碑/半截航簿/残塔铭牌/观测塔日志页/旧灯柱刻字；首次 `lore:<id>` +15 探索与 `loreRead`；`.is-lore` 读面板；文本风格与不直揭真相约束 | `VERIFIED` | `wetlandStory.ts`、`proficiency.ts`、`ui.ts`、`overlay.ts`、`style.css`；单测 + E2E 5 处首次/重读；坐标校准见计划第五节 |
+| P04C-03 | 3 处湿地地标：`landmark:wetland` / `landmark:ancient-ferry` / `landmark:lost-tower`，首次 +25 探索，重访不重复 | `VERIFIED` | config/app/proficiency；单测 + E2E |
+| P04C-04 | NPC 状态问候与分支话题：岑岚 `keeper:ferry`、闻砚 `artisan:material`、云朔 `ranger:lamp`；`npcChoices` 持久化；问候前置不改选项/不锁内容；Lv.7 话题各一次性 +20 对应熟练度；主线状态机不变 | `VERIFIED` | `dialogues.ts`、`proficiency.ts`、`app.ts`；单测 + E2E（分支/ack/问候/Lv.7/隐藏/刷新） |
+| P04C-05 | 2 条日常委托与跨日重置：渡口换灯（真实扣灯油×1 添灯→药剂×1+生活 +25）；浅滩取样（真实扣沉星砂×1+星辉草×3→灯油×1+生活 +25）；缺料/部分料拒绝；原子完成；同日防重；跨日清空熄灯；`wetlandLamp.ts` 光点无新增实时点光源 | `VERIFIED` | `wetlandStory.ts`、`wetlandLamp.ts`、`app.ts`；单测 + E2E（接取/拒绝/扣料/交付/重复/跨日/刷新） |
+| P04C-06 | 舆图目标箭头：优先追踪日常目标，无日常回退最近未激活星门信标，皆无 `none` | `VERIFIED` | `resolveMinimapObjective`、`minimap.ts`、`app.ts`；单测 + E2E 回退 |
+| P04C-07 | 存档 v6 增量（不升 v7）：`daily`/`npcChoices`/`wetland.loreRead` 清洗与默认；04-A/04-B v6 缺字段兼容、v1–v5 迁移链与旧档星门完成不降级；快照 `phase04c-wetland`；版本 `0.7.0` | `VERIFIED` | `save.ts`、`state.ts`、`package.json`；单测 + E2E 04-B v6 与 v5 旧档迁移、刷新/跨日 |
+| P04C-08 | 测试与证据：单元 21 文件/244 项（新增 20）、E2E 64/64（+8 截图）、回归 173/173（+43 截图）、有头 11 阶段+185 s 长跑 `passed=true`、旧脚本/证据未改 | `VERIFIED` | `docs/evidence/phase04c-e2e.json`、`phase04c-regression.json`、`phase04c-perf-after.json` + 截图；`TEST_REPORT.md` |
+| P04C-09 | 有头性能与内存长跑：idle 836/673,486、wetlandCombat 776/737,892、wetlandTraversal 282/299,134、lorePanel 637/726,028（上限 933/878,000）；185 s 90 样本 35.10→36.02 MB，前半 40.17→后半 40.74（+0.57），49 次回落，不宣称无泄漏 | `VERIFIED`（单硬件有头） | `scripts/perf-phase04c.mjs`；`phase04c-perf-after.json` + 11 截图；`docs/PERFORMANCE.md` §0；`KNOWN_ISSUES.md` KI-27 |
+| P04C-10 | 代码审查、合并 develop/main、CI/Deploy Pages、线上探针 | `VERIFIED` | feature `031f7d2`；develop `4972bcd`（CI #39 run `52538511734` success）；main `5a1aa1d`（CI #40 run `52538532918` success；Deploy Pages #8 run `52538533006` success）；`phase04c-pages-live.json` + 2 截图 `passed=true`；自审/`git diff --check`/密钥扫描无异常 |
+| P04C-11 | 文档同步与阶段报告：GDD §14、SAVE_SYSTEM、PERFORMANCE §0、README、CHANGELOG、TEST_REPORT、KNOWN_ISSUES、PROJECT_STATUS、TASK_BOARD、`PHASE_04C_REPORT.md`、`PHASE_04_REPORT.md`；pages.yml 注释 244 单测 | `VERIFIED` | 本仓库文档；远程回填见报告 |
+| P04C-12 | Phase 04 全面验收与 v0.7.0 发布报告（04-A/B/C 衔接、存档兼容、奖励幂等、性能、遗留问题、下一阶段建议） | `VERIFIED` | `PHASE_04_REPORT.md`；等待用户确认 Phase 05 方向 |
 
 ## 阻塞与待用户输入
 
-- Phase 04-B 已完成本地开发、验证、文档与阶段报告；等待用户审核并确认 Phase 04-C 方案后再进入下一阶段。
-- Phase 04-C 不得提前启动：仅可提出方案与风险建议，不实现 NPC 分支/日常委托/环境叙事交互。
+- Phase 04（04-A/04-B/04-C）与 v0.7.0 已完成并发布到 GitHub Pages；**等待用户审核并确认 Phase 05 方向与范围**后再进入下一阶段，不提前开发。
 - 其余仅在涉及重大方向变更、不可逆操作、权限授权、重大成本或必须由用户选择时再发起确认。

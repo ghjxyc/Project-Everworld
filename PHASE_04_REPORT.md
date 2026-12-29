@@ -1,86 +1,149 @@
-# Phase 04 — 沉星渡湿地与内容纵深 · 全阶段报告（进行中）
+# Phase 04 全面验收与 v0.7.0 发布报告 — 沉星渡湿地与内容纵深
 
-- 更新时间：2026-12-29（Asia/Shanghai）
-- 基线版本：`0.6.0` ｜ 存档：`SAVE_VERSION = 6`（04-A 引入）｜ 目标最终版本：`0.7.0`
-- 大纲：`PHASE_04_OUTLINE.md`（v0.7.0-r1，已确认，含 2026-12-29 五项修订）
-- 当前进度：**04-0 `VERIFIED` → Phase 04 大纲修订 `VERIFIED` → 04-A `VERIFIED`（本地） → 04-B `PLANNED`（等待用户确认实施方案） → 04-C `PLANNED` → 04-D `PLANNED`**
+- 日期：2026-12-29（Asia/Shanghai）
+- 版本：**v0.7.0**（`package.json` / `package-lock.json`）｜ 存档：`SAVE_VERSION = 6`（不升 v7）｜ 快照：`phase04c-wetland`
+- 范围：Phase 04 三个子阶段 04-A（沉星渡湿地）、04-B（湿地循环与成长）、04-C（故事与日常）的全面验收与 v0.7.0 发布汇总
+- 结论：**Phase 04（04-A/04-B/04-C）功能完整闭环，本地验证、远程 CI、GitHub Pages 部署与线上探针全部通过；v0.7.0 可发布**。未提前进入 Phase 05，未改既有设计方向、04-B 数值、渡灯坠唯一性/强化继承或主线任务状态机；未降低验收标准。
 
-## 1. 子阶段状态总览
+## 1. 子阶段交付回顾
 
-| 子阶段 | 范围 | 状态 | 证据 / 备注 |
-| --- | --- | --- | --- |
-| 04-0 | GitHub Pages 在线试玩入口与旧构建线上探针 | `VERIFIED` | `https://ghjxyc.github.io/Project-Everworld/`；`docs/evidence/phase04-pages-live.json` + 2 张截图；旧构建 v0.6.0（Phase 03-D） |
-| 大纲修订 | `PHASE_04_OUTLINE.md` v0.7.0-r1 与 GDD 版本说明 | `VERIFIED` | 提交 `c799ae4`（feature/phase04-outline-revision）→ `develop` `4751768` → `main` `3b9b49f`；五项修订见大纲 §8 |
-| 04-A | 沉星渡湿地：地形/浅滩与水面/环境建筑/芦苇/古渡口/观测塔/第四信标/采集节点/舆图/碰撞/连通/存档 v6 基础结构 | `VERIFIED`（本地；远程待合入核验） | `PHASE_04A_REPORT.md`、`TEST_REPORT.md`、`docs/evidence/phase04a-*`；19 文件 205 单测、E2E 26/26、回归 173/173、有头 8 阶段 |
-| 04-B | 湿地敌人变体、确定性掉落、强化 0–3、渡灯坠唯一制作/装备、熟练度里程碑与奖励 | `PLANNED`（等待用户确认方案） | 方案见 §3；**未提前开发任何 04-B 内容** |
-| 04-C | NPC 分支/状态问候、2 条日常委托、5 处环境叙事交互、`lore:<id>` 经验 | `PLANNED` | 见 `PHASE_04_OUTLINE.md` §5；**未提前开发** |
-| 04-D | 全量验收、性能与兼容收口、版本 0.7.0、发布与人工试玩清单 | `PLANNED` | — |
+### 1.1 Phase 04-A — 沉星渡湿地区域（已归档）
 
-## 2. Phase 04-A 已完成内容摘要（详见 `PHASE_04A_REPORT.md`）
+- 地形/浅滩/水面：`WETLAND_BOUNDS/SPOTS/DECKS`、6 条湿地路径、湿地高度场与浅滩/深水坑、独立湿地水面 `sunken-wetland-water`、地形 176×216（184×226 段）。
+- 环境：`createWetlandStructures` 合批 9 网格（入口石阶/矮墙/半塌牌坊、古渡口石铺/栈桥/断板/沉船/石碑/旧灯柱/半截航簿、芦苇栈道、沉星营地棚屋/火塘/箱桶/晾架/残旗杆、落星台空心残塔/铭牌/讲台/落石、西侧木桩）与碰撞；`wetland-reeds` 680 簇 + `wetland-sedge` 3600 簇。
+- 第四信标 `wetland`（落星台信标，独立于星门）与三座星门信标语义拆分（`GATE_BEACON_IDS = grove/pool/ridge`，HUD 仍 0/3）。
+- 3 个采集节点（芦苇星辉草、两处沉星砂）与材料 `sunken-sand`。
+- 统一水深/碰撞/涉水速度/禁冲刺（0.35 m）/深水阻挡（0.88 m）/舆图水深着色（复用 `waterDepthAt` 与 `MAX_WADE_DEPTH`），联合可行走区域与坐标夹取；扩展舆图（中心 (0,26)、半径 122、4 新地标、目标方向小箭头）。
+- 存档 v6 基础切片与 `sanitizeWetland`，v1–v6 迁移链，旧档 `gateCompleted` 不降级。
 
-1. **配置与关卡**：`WETLAND_BOUNDS`（x -48..48、z 64..120）、入口走廊（x -13..13、z 52..80）、11 处 `WETLAND_SPOTS`、2 处 `WETLAND_DECKS`、6 条湿地路径；第 4 座信标 `wetland`（落星台，order 4，独立于星门）；`GATE_BEACON_IDS=['grove','pool','ridge']`、`GATE_BEACON_COUNT=3`。
-2. **地形/统一水深/联合边界**：湿地高度场（中心浅水潭、浅滩、7 个深水坑、POI 与采集台地、入口平滑衔接）；`wetlandMaskAt/wetlandHeightAt`、`walkableHeightAt/waterDepthAt/isDeepWater/waterSpeedMultiplier`、`deckHeightAt`（增量合并湿地甲板）、`structureOffsetAt`（入口石阶与残塔地面）；联合可行走区域 `isInPlayableRegion/clampToPlayableRegion`（旧圆 ∪ 走廊 ∪ 湿地矩形）；`resolveCircleMovementInBounds`；玩家接管统一水深/连续减速/禁冲刺/0.88 m 深水阻挡。阈值：`WADE_START_DEPTH=0.06`、`SPRINT_MAX_DEPTH=0.35`、`MAX_WADE_DEPTH=0.88`、`WADE_SPEED_DEPTH_REF=0.95`、`WADE_SPEED_PENALTY=0.58`。
-3. **世界与水面**：地形网格扩为 176×216（184×226 段），远山南移；湿地独立水面 `sunken-wetland-water` 与镜池共享波光/时间/颜色/太阳 uniform。
-4. **湿地建筑**：`createWetlandStructures` 一次 `bakeStaticGroup` 合批为 `wetland-structures` 9 个网格，覆盖入口石阶/矮墙/半塌牌坊、古渡口石铺/栈桥/断板/搁浅沉船/石碑/旧灯柱/半截航簿、芦苇荡栈道、沉星营地棚屋/火塘/箱桶/晾架/残旗杆、落星台空心残塔（16 列石块留西门、可进入、塔内铭牌与日志讲台、外部落石）、西侧苇塘木桩与碰撞。
-5. **植被**：`wetland-reeds` 680 簇 InstancedMesh（约 44 三角形/簇）+ `wetland-sedge` 3600 簇；旧区植被保持。
-6. **采集与素材**：`herb-4` 芦苇星辉草（18,91，星辉草×1，16 s）、`ore-3` 浅滩沉星砂（26,99）、`ore-4` 西塘沉星砂（-38,98，沉星砂×1，24 s）；物品 `sunken-sand` 沉星砂（堆叠 20）。未做强化配方或掉落。
-7. **舆图**：中心 (0,26)、半径 122；水域着色复用 `waterDepthAt` 与 `MAX_WADE_DEPTH`；两处甲板、4 个新地标、目标方向外圈小箭头；导出纯函数 `isMinimapRevealed/classifyMinimapWater/sampleMinimapColor`。
-8. **星门语义拆分**：星门目标/计数/最近信标/完成只按三座旧信标；`beacon:wetland` 可激活且不改变星门目标与完成（HUD 仍 0/3→回到北侧星门→星门已苏醒）。
-9. **存档 v6**：`SAVE_VERSION=6`；`wetland` 基础切片与清洗；`parseSaveGame` 接受 v1–v6；旧档 `gateCompleted` v1–v5 原 true 保留不降级，v6 当前档要求三座星门全激活；旧档位于湿地的坐标保留并投影到联合区域。
-10. **验证**：Vitest 19 文件 205 项；ESLint 0/0；tsc 0；Build 成功；E2E 26/26（13 张截图）；回归 173/173（43 张）；有头 1080p 8 阶段（idle 833 calls / 870,598 tris，上限 933 / 878,000；wetland 216 / 338,266；Heap +5.64 MB 观察；GPU null）。
-11. **严格未做**：04-B 的敌人/掉落/强化/渡灯坠/里程碑奖励；04-C 的 NPC 分支/日常委托/环境叙事交互。湿地石碑、灯柱、航簿、塔内铭牌与讲台在 04-A 为静态场景，不响应 `E`。
+### 1.2 Phase 04-B — 沉星渡湿地循环与成长（已归档）
 
-## 3. 下一步：Phase 04-B 具体实施方案（等待用户确认后启动）
+- 湿地敌人：`mire-marauder`（54 HP/12 攻/5 防/近战，首杀 25/重复 8）与 `sentinel-captain`（150 HP/15 攻/8 防/远程，首杀 60/重复 12，120 s 独立重生）；6 新布点；`wetland-camp` 三敌组清场 +60；旧营 3 敌不变；视觉复用资源 + >55 m 视觉剔除。
+- 确定性掉落与两箱：`chest:wetland-camp`（清场后：矿石×2/沉霜木×2/沉星砂×1/药剂×1）与 `chest:captain-cache`（击败队长：渡灯坠×1（已持有跳过）/沉星砂×2/灯油×1）；整包原子校验；每日沉星砂（游荡者前 2 次/队长每日首胜）按 `worldTime.day` 重置；旧箱开启动画与静态合批。
+- 每日战斗 XP：首次击败一次性不计每日 48（+25/+60）；重复共用每日 48（游荡者 8/队长 12/旧敌 8）；按 `worldTime.day` 重置；同日/跨日/刷新/读档防重；`beacon:wetland` 保留一次性 +50 不入新表（用户正式决定）。
+- 工坊强化 0–3：「制作/强化」双页签；+1/+2/+3 消耗 1/2/3 星铁矿石+沉星砂（+3 另灯油×1），620/820/1100 ms；`equipmentUpgrades[type:<itemId>]` 稳定类型键；`getEquipmentModifiers → deriveAttributes` 单一属性链路；原子扣料。
+- 唯一护符渡灯坠：未强化 防+1/体力+14/移速+0.08；+3 总计 防+4/生命+4/体力+20/移速+0.08；背包/装备槽/制作/灯匣/存档清洗五路径唯一；生活 Lv.10 配方重制继承原强化等级，不依赖实例 ID。
+- 9 条熟练度里程碑：保留 `proficiency.ts` 既有逐级加成并叠加（探索 Lv4 体力+6、Lv7 涉水×0.90 + 话题、Lv10 移速+0.10；战斗 Lv4 攻+1、Lv7 暴击+2%、Lv10 防+2；生活 Lv4 防+1、Lv7 生命+10 + 话题、Lv10 采集总 ×0.7708 + 渡灯坠配方）。
 
-### 3.1 目标与范围
+### 1.3 Phase 04-C — 沉星渡湿地故事与日常（本阶段）
 
-在 04-A 已稳定的湿地地形/统一水深/存档 v6 基础上补齐「湿地探索 → 材料 → 强化/成长 → 挑战精英」闭环：
-1. **敌人变体与布点**（大纲 §2.1–2.2）：新增 `mire-marauder` 湿地游荡者（54 血/12 攻/5 防/2.55 移速/6.4 警戒）与 `sentinel-captain` 哨兵队长（150 血/15 攻/8 防/1.95 移速/10.5 警戒，体型 ×1.22），只做数据差异与程序化造型/配色（苇绿披甲+肩穗 / 暗铜甲+肩灯+残旗缨），不新增 AI 状态机。布点：芦苇栈道南端 `mire-1`(17,90)；沉星营地 `mire-2`(-12.5,100.8)/`mire-3`(-8.2,104.6)/`sentinel-2`(-6,101.2)；塔前 `captain-1`(34,106)/`mire-4`(30,104)。营地清场事件 `camp:wetland:cleared`（一次性 +60 战斗 XP，接入 `wetland.campCleared` 并按现有营地机制重生）；队长 120 s 重生、不参与普通营地重置、与 `mire-4` 不联动仇恨；旧星风营地数值/位置/行为不变。
-2. **确定性掉落与两只旧箱**（大纲 §2.3）：完全表驱动、无随机；先校验行囊可放下，成功入包才记领取，满包提示不丢奖不重复。
-   - `chest:wetland-camp`（`camp:wetland:cleared` 后交互）：星铁矿石×2、沉霜木×2、沉星砂×1、基础恢复药剂×1，终身一次（`wetland.openedChests`）。
-   - `chest:captain-cache`（首次击败队长后交互）：渡灯坠×1（受唯一规则约束）、沉星砂×2、灯油×1，终身一次。
-   - 湿地游荡者首次击败 `enemy:mire-marauder:first` +25 战斗 XP（终身一次，走 `proficiency.claimedEvents`）；队长首次 `enemy:sentinel-captain:first` +60；重复击杀 8 XP（游荡者）/12 XP（队长），共用每日 48 上限。
-   - 每日掉落：队长每日首胜沉星砂×1；游荡者每日前 2 次各沉星砂×1，第 3 次起只给 XP；状态写 `wetland.dailyDrops{day,mireKills,captainDay}`，跨日重置，读档不重复领。
-3. **工坊强化 0–3**（大纲 §3）：
-   - 星岚工坊面板新增「强化」页签；每件装备独立 `equipmentUpgrades[itemId] ∈ {0,1,2,3}`；只增加基础属性（与 `baseModifiers` 同口径），不改词缀，全部经 `getEquipmentModifiers → getDerivedAttributes()` 单一链路生效。
-   - 武器 +1/+2/+3 分别累计攻击 +1/+2/+3；护符 +1/+2/+3 分别累计 防御 +1；防御 +1/生命 +4；防御 +3/生命 +4/体力 +6；消耗与耗时按大纲表（620/820/1100 ms，星铁矿石+沉星砂，+3 加灯油×1）。
-   - 平衡红线：满强化逐风长剑 +10 攻、玩家理论最高攻击约 38，非暴击单次轻击对 48 血苔铠仍不能一击击杀；哨兵队长 150 血非强化约 ≥8 次有效命中。
-   - 清洗：未知装备键丢弃、非法等级清零/夹取 0–3、缺失字段补 `{}`。
-4. **渡灯坠唯一装备**（大纲 §2.4 + 修订 3）：
-   - 护符：基础 体力上限 +8、防御 +1；确定性词缀 `steadfast`（体力上限 +6）+ `swift`（移速 +0.08）；合计 体力 +14 / 防御 +1 / 移速 +0.08，与霜纹护符形成横向选择。
-   - 唯一性以「背包该物品格数 + 装备槽是否为其」实时判定，不设可篡改独立布尔；`sanitizeInventory` 发现多件仅保留已装备或背包第一件；灯匣开箱时若已持有则不再发渡灯坠（其余奖励与开启记录正常）；生活 Lv.10 解锁配方 `recipe-ferry-charm`（沉星砂×3、灯油×1、星铁矿石×2，780 ms），已持有时禁用/拒绝且不耗材；丢失（丢弃/消耗/清洗）后可重制 1 件；强化等级按 `equipmentUpgrades['ferry-charm']` 重制后沿用。
-5. **熟练度里程碑与奖励**（大纲 §4 + 修订 2）：
-   - 保留 `proficiency.ts` 现有全部逐级加成（探索每级 体力+2/移速+0.02；战斗每级 攻+1/生命+2；生活每级 生命+2；生活现有 Lv.4/7/10 防御各 +1；采集每级 -2%）不动。
-   - 叠加 9 条新里程碑：探索 Lv.4 体力+6、Lv.7 涉水减速×0.90（连续公式结果后乘）+ 解锁岑岚「南边的旧渡」（04-C 接线）、Lv.10 移速+0.10；战斗 Lv.4 攻击+1、Lv.7 暴击率+2%、Lv.10 防御+2；生活 Lv.7 生命+10 + 解锁闻砚对话（04-C）、Lv.10 采集额外 ×0.94（与现有 ×0.82 叠乘为 ×0.7708）+ 工坊解锁渡灯坠配方；生活 Lv.4 保留现有防御+1 不重复加值。
-   - 将大纲 §4 完整 Lv1–Lv10 属性累计表写成单元测试断言；所有属性类里程碑经 `getProficiencyModifiers()` 进入唯一派生链路；涉水/采集规则类由 `player.ts`/采集系统读取。
-   - 明确 `beacon:wetland` 沿用现有一次性 +50 探索 XP 事件（KI-29），不重复发里程碑；若调整事件表须在 04-B 迁移测试中覆盖旧档已领取记录。
-6. **存档 v6 增量与兼容**：
-   - 04-A 已有 `wetland` 切片保留并**启用** `campCleared/captainDefeated/openedChests/dailyDrops`（白名单 `wetland-camp`、`captain-cache`）；新增 `equipmentUpgrades`（v6 旧 04-A 档迁移默认 `{}`）；`daily`/`npcChoices` 仍留 04-C（不提前实现）。
-   - 04-A 期间产生的 v6 存档（无 `equipmentUpgrades`）直接读入并补默认值；v1–v5 旧档仍按原链迁移不降级 `gateCompleted`；渡灯坠多件/非法强化清洗测试。
-7. **表现与性能控制**：
-   - 新敌人程序化模型沿用角色分层/合批机制、动态件 `noBake`，控制顶点数；目标仍为 04-A 预算内（默认视角 ≤933 calls / ≤878k tris，04-A 仅余约 7,402 tris，优先复用几何/减少分段）。
-   - 不新增每帧对象分配；新掉落箱/强化 UI 复用现有 DOM 与音效令牌；HUD 仅增量显示装备强化等级与里程碑提示，不另建长驻面板。
-   - 保留 04-A 证据；04-B 使用 `phase04b-*` 新证据前缀，性能脚本增加强化/掉落阶段并使长跑 ≥180 s 复核 KI-27。
-8. **测试与验收计划**：
-   - 单测：敌人数据表/布点、掉落幂等/满包/跨日/读数、强化 0–3/材料不足/上限/清洗/派生叠加、里程碑 9 条与 Lv1–Lv10 累计表、渡灯坠唯一/重制/灯匣去重、v6 增量迁移（04-A→04-B、v5→v6）。
-   - E2E：清沉星营地→开旧箱→击败队长→开灯匣得渡灯坠→工坊强化并采样真实战斗伤害变化→生活 Lv.10 重制/已持有拒绝→刷新恢复；旧区三信标/星门/旧档迁移/回归继续通过。
-   - 性能：有头 1080p、湿地+战斗+强化阶段、≥180 s 长跑 Heap 复核；GPU 指标不可得仍记 `null`。
-   - 文档：GDD、SAVE_SYSTEM、PERFORMANCE、TEST_REPORT、KNOWN_ISSUES、CHANGELOG、README、PHASE_04B_REPORT、PHASE_04_REPORT、PROJECT_STATUS、TASK_BOARD、TECHNICAL_ARCHITECTURE、PROJECT_ROADMAP；版本在 04-B/04-C 全部完成后升 `0.7.0`（04-B 期间保持 `0.6.0` 或按发布计划统一）。
+详见 `PHASE_04C_REPORT.md`。要点：统一最近目标 E 交互（`interactables.ts`，唯一目标、0.05 m 并列 priority→id、HUD/实际一致）；5 处环境叙事（`lore:<id>` +15 探索、暖纸色 lore 面板、不直揭真相）；3 处湿地地标（+25 探索）；岑岚/闻砚/云朔状态问候与分支话题（`npcChoices`，不锁任何玩法选项）+ Lv.7 话题各 +20 对应熟练度；2 条日常委托（渡口换灯真实扣灯油×1 添灯→药剂×1+生活 +25；浅滩取样真实扣沉星砂×1+星辉草×3→灯油×1+生活 +25；缺料拒绝、原子完成、同日防重、跨日清空熄灯）；舆图目标优先日常、否则最近未激活星门信标；存档 v6 增量 `daily`/`npcChoices`/`wetland.loreRead`（不升 v7）；`wetlandLamp.ts` Sprite 光点不新增实时点光源；版本升 `0.7.0`。
 
-### 3.2 风险与建议
+## 2. 04-A / 04-B / 04-C 衔接验收
 
-| 风险 | 影响 | 应对建议 |
+| 验收项 | 结论 | 证据 |
 | --- | --- | --- |
-| 三角面余量仅 ~7,402（04-A 870,598 / 上限 878,000） | 新增敌人/箱体/特效极易超预算 | 04-B 新敌人复用共享几何/材质与合批，先出几何预算表再实现；把长跑与 idle 复测作为硬闸门 |
-| 62 s Heap 前后半均值 +5.64 MB（KI-27） | 长时游玩可能内存累积 | 04-B 性能脚本延长到 ≥180 s；记录 GC 锯齿并对比 04-A，不宣称无泄漏直到证据支持 |
-| 里程碑/强化叠加导致战斗碾压 | 旧区 48 血敌人失衡 | 严格按大纲 Lv1–Lv10 累计表与 `getDerivedAttributes()` 单链路；单测锁定红线下限（非暴击不可一击击杀）并 E2E 采样真实伤害 |
-| 渡灯坠唯一性与旧档/异常清洗边界多 | 重复装备或丢失后无法获得 | 以背包+装备槽实时判定、清洗去重；灯匣/配方/丢弃/读档全路径单测 + E2E；已持有拒绝不耗材 |
-| 确定性掉落与满包/跨日/重读档 | 丢奖励/重复刷材料 | 先校验行囊再记领取的原子流程；`dailyDrops` 按 `worldTime.day` 重置；单测覆盖同日幂等、跨日、满包、刷新 |
-| 04-B 与 04-C 边界渗透（对话分支/日常） | 返工、验收混乱 | 04-B 仅预留 04-C 解锁条件，不实现对话分支/日常；`daily`/`npcChoices` 不在 04-B 启用 |
-| 低端设备/跨浏览器/人工试玩仍缺 | 自动化全绿但手感未知 | 04-B/04-D 增加人工试玩清单；性能只以有头 1080p 结构指标为准，继续如实标注不可得指标 |
+| 区域探索闭环 | 通过：旧区南坡入口石阶→湿地通道→浅滩/栈道→沉星营地→落星台残塔（观测塔）→古渡口/旧灯柱；地形/碰撞/统一水深在 04-A 建立，04-B 在其上布敌/箱/采集，04-C 在其上布叙事/地标/日常 | `tests/wetland.test.ts`；`phase04c-e2e`（传送锚点与真实移动/交互）；`phase04c-regression`（旧区全量） |
+| 第四信标与主线 | 通过：`beacon:wetland` 独立于三座星门信标，保留一次性 +50 探索 XP 不入新里程碑表；HUD 主线仍 0/3；旧档 `gateCompleted` 不降级 | `proficiency.ts`、`progression.ts`；单测；E2E；线上探针 HUD 0/3 |
+| 交互统一 | 通过：04-A 旧灯柱、04-B 两箱/采集/工坊/NPC、04-C lore/灯柱添灯全部接入同一解析；相邻不误交互 | `interactables.ts`；单测 20 项含解析；E2E 64 项 |
+| 日常与战斗/采集/工坊 | 通过：日常消耗灯油（既有工坊配方产物）与沉星砂×1+星辉草×3（湿地采集/敌人掉落/箱子），奖励基础药剂/灯油为既有物品；未改既有物品属性与配方 | `wetlandStory.ts`、`items.ts`；单测 + E2E |
+| NPC 分支与主线状态机 | 通过：分支仅增加话题/问候语，所有原有选项保留；三 NPC 主线委托（驿火重燃/高地驱扰/夜巡星岚）流程未改 | `dialogues.ts`、`quests.ts`；`phase04c-regression` 173/173 与 E2E 注入完成主线场景 |
+| 舆图 | 通过：04-A 外圈箭头只指星门；04-C 优先追踪日常、回退最近未激活星门；湿地地标/水深着色保持 | `resolveMinimapObjective`；单测；E2E 与线上探针 `gate-beacon:ridge` |
+| 性能 | 通过：04-A 870,598 tris → 04-B 优化后 673,486 → 04-C 保持；湿地战斗 04-B 754/736,288 → 04-C 776/737,892，均低于 933/878,000 | §5；`phase04a/b/c-perf-after.json` |
+| 版本/文档 | 通过：0.7.0、快照 `phase04c-wetland`、GDD 版本适用说明 §14、SAVE_SYSTEM、PERFORMANCE §0、README、CHANGELOG、TEST_REPORT、KNOWN_ISSUES、PROJECT_STATUS、TASK_BOARD、阶段报告 | 本仓库文档 |
 
-## 4. 关键约束与待确认
+## 3. 存档兼容性（v1–v6 矩阵）
 
-- **等待用户确认**：是否按 §3 的 04-B 范围与顺序启动（敌人/掉落 → 强化 → 渡灯坠 → 里程碑 → 存档增量 → 验证文档），以及是否同意 `beacon:wetland` 继续沿用一次性 +50 探索 XP（KI-29）。
-- 未确认前不进入 04-B，不修改 04-A 已验证代码/证据（历史证据只增不改）。
-- 版本：当前 `0.6.0` + 存档 v6；`0.7.0` 留待 Phase 04 全部子阶段完成时升级。
+| 来源存档 | 读取/迁移结果 | 证据 |
+| --- | --- | --- |
+| v1 / v2 / v3 / v4 | 经单一迁移链连续补齐至 v6，保留位置/进度/背包/时间/任务/熟练度等既有字段；损坏存档安全回退新开局 | `tests/save.test.ts` 24 项；`phase04c-regression` 173/173（v1/v2 注入迁移与损坏拒绝） |
+| v5（含已完成星门） | 迁移 v6；三信标 + `gateCompleted:true` 保留；熟练度保留；新字段取默认 | `tests/phase04c.test.ts`；E2E `v5-migrated` 截图；`phase04b` 历史 |
+| 04-A v6（无 `equipmentUpgrades`/04-C 字段） | 读取默认 `{}`/默认 `daily`/`{}`/`[]`；湿地基础与进度保留 | `tests/phase04b.test.ts`、`tests/save.test.ts`、`tests/phase04c.test.ts` |
+| 04-B v6（无 `daily`/`npcChoices`/`loreRead`） | 读取默认值；`equipmentUpgrades`/`wetland.*` 保留；三信标与 `gateCompleted` 保留 | E2E `phase04c-e2e-legacy-v6-migrated.png` 与断言 |
+| 04-C v6（当前） | raw `version: 6`；`daily`/`npcChoices`/`wetland.loreRead` 白名单清洗、上限与原型键防护；刷新/跨日/退出恢复 | 单测 + E2E 刷新与跨日 |
+| 篡改/未知字段 | 未知键丢弃、非法类型回退、列表限长去重、原型键剔除 | `tests/phase04c.test.ts`、`tests/save.test.ts` |
+| 渡灯坠唯一与强化继承 | 五路径唯一与 `type:ferry-charm` 账本不变；存档清洗去重 | `tests/phase04b.test.ts`；04-B 历史 E2E/回归保持通过 |
+
+## 4. 一次性奖励与幂等核对
+
+| 事件/来源 | 奖励 | 是否计入每日桶 | 重置/幂等 | 证据 |
+| --- | --- | --- | --- | --- |
+| `beacon:wetland` | 探索 +50（一次性） | 否 | 永久一次，不入新里程碑表 | 单测锁定 + 04-B/04-C E2E |
+| 三座主线信标/星门 | 既有规则（+50/地标等） | 按既有 | 永久一次 | 单测 + 回归 |
+| 探索 Lv.4/7/10、战斗 Lv.4/7/10、生活 Lv.4/7/10 共 9 条里程碑 | 属性/倍率/解锁 | 否 | 里程碑一次性 | `tests/phase04b.test.ts`、`tests/proficiency.test.ts` |
+| 首次击杀 `mire-marauder` / `sentinel-captain` / 湿地营清场 | 战斗 +25 / +60 / +60 | **否**（不计每日 48） | 永久一次 | 04-B 单测/E2E；04-C 回归 |
+| 重复击杀（湿地/旧敌） | 战斗 +8 / +12 | 是，共用每日 48 | 按 `worldTime.day` 重置；同日/跨日/刷新/读档防重 | 04-B 单测/E2E；04-C 回归 |
+| 5 处环境叙事 `lore:<id>` | 对应探索 +15 | 否（直发） | 首次由 `wetland.loreRead` + `claimedEvents` 双账本；重读/刷新/读档/跨日不重发 | `tests/phase04c.test.ts`；E2E |
+| 3 处湿地地标 `landmark:wetland/ancient-ferry/lost-tower` | 探索 +25 | 否（直发） | 首次由 `claimedEvents`；重访/刷新/读档/跨日不重发（新开局 `landmark:square` 既有行为见 KI-34） | 单测；E2E |
+| NPC Lv.7 话题 `npc:keeper:ferry-lore` / `npc:artisan:sand-lore` / `npc:ranger:captain-lore` | 对应熟练度 +20 | 否（直发） | 首次 `claimedEvents`；领取后选项隐藏；重复对话/刷新/读档/跨日不重发 | 单测；E2E |
+| 日常「渡口换灯」交付 | 基础恢复药剂×1 + 生活 +25 | 否（直发，不占每日 60 生活桶） | 原子发放与 `daily.completed.ferryLamp`；同日无选项；跨日重置 | 单测；E2E |
+| 日常「浅滩取样」交付 | 灯油×1 + 生活 +25 | 否（直发） | 原子发放与 `daily.completed.shallowSample`；同日无选项；跨日重置 | 单测；E2E |
+| 每日沉星砂（04-B） | 沉星砂×1 | 不适用（次数上限） | 按 `worldTime.day` 重置；满包不推进计数 | 04-B 单测；04-C 回归 |
+
+- 结论：所有一次性奖励均有稳定事件 ID 与持久化账本，重复领取路径（重读、重复对话、刷新、读档、跨日）有单测/E2E 覆盖；日常委托缺料/部分料不扣料不完成，奖励与完成标记在同一事务内原子化。
+
+## 5. 性能与内存（Phase 04 汇总）
+
+环境：有头 GUI Edge 159.0.4402.78 / 1920×1080 / dpr 1 / RTX 5060 Laptop（ANGLE D3D11）；单硬件，不外推。
+
+| 指标 | 04-A | 04-B | 04-C（v0.7.0） | 上限 / 说明 |
+| --- | ---: | ---: | ---: | --- |
+| idleOverview Draw Calls | 833 | 836 | **836** | ≤933（余量 97） |
+| idleOverview Triangles | 870,598 | 673,486 | **673,486** | ≤878,000（余量 204,514） |
+| wetlandTraversal calls / tris | 216 / 338,266 | 282 / 299,134 | **282 / 299,134** | ≤933 / ≤878,000 |
+| wetlandCombat calls / tris | 未单列 | 754 / 736,288 | **776 / 737,892** | ≤933 / ≤878,000（余量 157 / 140,108） |
+| lorePanel calls / tris | — | — | 637 / 726,028 | 04-C 新增阶段 |
+| longRun calls / tris | 62 s: 399 / 489,328 | 185 s: 794 / 741,404 | 185 s: **799 / 741,934** | fps 237.6 |
+| Heap 长跑前后半均值 | 62 s: +5.64 MB | 185 s: −1.10 MB | 185 s: **+0.57 MB**（40.17→40.74） | 初始 35.10→结束 36.02，范围 26.74–53.04，49 次回落（最大 18.40） |
+| `sceneLoadMs` / `wallTimeToPlayingMs` | 2296.8 / 5076 | 2445.8 / 6403 | 2366.8 / 3192 | 单次，未 A/B 归因（KI-30） |
+| `gpuFrameMs` / `gpuMemoryMb` | null | null | null | 接口不可得，不估算 |
+
+- 结论：04-A 的三角面上限经 04-B 植被/敌人/NPC 优化回到预算内；04-C 未新增敌人/高模/实时点光源，idle 与 traversal 与 04-B 完全持平，湿地战斗增量 +22 calls / +1,604 tris 仍在预算内（余量 157 / 140,108）。04-C 未超限，未为达标降低玩法或验收标准。
+- 内存：04-C 185 s 长跑呈现与 04-B 相同的 GC 锯齿，末值接近初始、无持续单调抬升；后半均值略高于前半（+0.57 MB）、最后 30 s 均值高于初始（+6.22 MB），未做对象级 DevTools 快照，**不宣称无内存泄漏**（KI-27）；未观察到异常跨越式增长。
+- 未测：低端 GPU/核显、Firefox/Safari、移动端、真实 GPU 帧时间/显存、线上 Pages 性能、真人完整试玩。
+
+## 6. 测试与质量门总览（v0.7.0）
+
+| 门禁 | 结果 | 证据 |
+| --- | --- | --- |
+| ESLint / TypeScript | 0 错误 0 警告 / 0 | `npm run ci`（最终代码） |
+| Vitest | **21 文件 / 244 项通过**（04-A 19/205 → 04-B 20/224 → 04-C 21/244） | 本地最终 `npm run ci` |
+| Vite build | 成功，v0.7.0；vendor 594.90 kB / gz 144.84 + app 334.13 / gz 112.58 + CSS 35.82 / gz 8.55（Node zlib） | 本地最终构建 |
+| Phase 04-C E2E | 无头 Edge 1600×900 **64/64**，`consoleErrors=[]` | `docs/evidence/phase04c-e2e.json` + 8 截图 |
+| 全量回归 | 无头 Edge 1440×900 **173/173**，`consoleErrors=[]` | `docs/evidence/phase04c-regression.json` + 43 截图 |
+| 有头性能 | 11 阶段 + 185 s，`passed=true` / `budgetPassed=true` | `docs/evidence/phase04c-perf-after.json` + 11 截图 |
+| 历史证据完整性 | `phase02/03a/03b/03c/03d/04a/04b-*` 未覆盖、未删除；04-C 新证据 `phase04c-*` | `git status`/回归脚本核对 |
+| 代码审查 | 自审 diff、`git diff --cached --check` 退出 0、密钥模式扫描无命中 | 本阶段提交记录 |
+
+## 7. 远程 CI、GitHub Pages 与部署结果
+
+- 仓库：`ghjxyc/Project-Everworld`（Public）；Pages：`https://ghjxyc.github.io/Project-Everworld/`。
+- Phase 04-C 实现合并（`031f7d2` → develop / main）：
+  - develop 合并 `4972bcd` → **CI #39**（run `52538511734`）**success**（14:12:21Z→14:13:22Z）。
+  - main 合并 `5a1aa1d` → **CI #40**（run `52538532918`）**success**（14:12:28Z→14:13:31Z）；**Deploy to GitHub Pages #8**（run `52538533006`）**success**（14:12:28Z→14:14:24Z）。
+- 线上探针（部署后，无头 Edge 1440×900，startedAt 14:15:04Z）：`npm run pages:probe` → **`passed=true`**；18 项全 true：http 200、`consoleErrors=[]`、`failedRequests=[]`、标题与进入 playing 均 `phase04c-wetland` / schema 6、HUD「唤醒星辉信标（0 / 3）」、湿地切片存在、9 敌 5 组、`equipmentUpgrades={}`、`dailyDrops` 默认、`daily` 默认、`npcChoices={}`、`loreEntries` 5 条、`loreRead=[]`、灯柱未亮、`minimapObjective.source='gate-beacon'` 目标 `ridge`；证据 `docs/evidence/phase04c-pages-live.json` + 2 张截图 `phase04c-pages-live-title.png` / `phase04c-pages-live-playing.png`。
+- 文档收尾提交随后推送到 develop/main，将触发一次文档专用 CI 与 Pages 重部署（源码未变，线上仍为 v0.7.0 同一构建）；最终提交 SHA 与 run 编号在最终回复中报告。
+- Phase 04 历史归档：04-A feature `caa06de` → develop `14b35a4`（CI #31）→ main `91f900a`（CI #32；Deploy Pages #4）；04-B feature `454fb45` → develop `a8858b8`（CI #35）→ main `a896f53`（CI #36；Deploy Pages #6）→ 收尾 `ddd830d`；04-0 首次 Pages 部署与探针见 `PHASE_04A_REPORT.md` / `CHANGELOG.md`。
+
+## 8. 遗留问题与风险
+
+| 编号 | 问题 | 严重度 | 状态/建议 |
+| --- | --- | --- | --- |
+| KI-27 | 185 s Heap 后半较前半 +0.57 MB，未做对象级归因 | 低（观察项） | 继续保留长跑采样；需要结论时用 DevTools Heap Snapshot / Allocation Timeline 对象级对比；不宣称无泄漏 |
+| KI-32 | 敌人 >55 m / NPC >58 m 视觉硬剔除、芦苇无阴影，未真人观感评估 | 低 | 后续试玩确认是否改分级 LOD/淡出并复测预算 |
+| KI-33 | 实时战斗中 `E` 受 `playerCombat.phase === 'idle'` 门控（04-C 实测） | 低 | 既有战斗门控；Phase 05 可评估叙事阅读/开箱与战斗状态解耦 |
+| KI-34 | 新开局出生点自动触发 `landmark:square` +25（既有行为） | 低 | 保留；测试按增量口径 |
+| KI-35 | lore 面板复用对话 DOM 语义选择器；观测塔两处坐标校准 | 低 | 后续重构对话 UI 需保留 `panelKind/loreId/.is-lore` 等选择器 |
+| KI-30 | 首屏 `sceneLoadMs 2366.8 ms` / `wallTimeToPlayingMs 3192 ms` 未分段归因 | 低 | 后续可缓存/延迟舆图烘焙并 A/B |
+| KI-31 | 历史 04-A 回归含旧假设（3 敌/6 配方），不再作门禁 | 低（历史脚本） | 当前门禁为 04-C 脚本；历史脚本与证据保留不删 |
+| KI-05 / KI-11 | 仅 Edge + RTX 5060 Laptop 单硬件；GPU 帧时间/显存 null；无真人完整试玩 | 中 | 后续扩浏览器/设备矩阵与人工试玩，考虑离线 GPU 工具 |
+| KI-06 | 程序化美术样板、WebAudio 合成音效，未接 GLB/外部高品质资产 | 中 | `assetPipeline.ts` 就绪，按既有 P1–P4 研究推进并保留程序化回退 |
+| — | 版本存档 v6 不升 v7 | 决策 | 与用户决定一致；`daily`/`npcChoices`/`loreRead` 为增量清洗字段 |
+
+## 9. 下一阶段发展建议（等待用户确认，不提前实施）
+
+按用户偏好“可直接落地、细节充分、不扩大范围”，建议 Phase 05 先做**内容与体验纵深**而非横向扩系统，候选方向按优先级：
+
+1. **建议 A（推荐）— 湿地之后的新区域/季节与天气切片 + 世界事件**：在既有 3D/ECS/存档/任务框架上扩一个可探索子区域或天气/季节层（如雨雾对水面/能见度/涉水/敌人行为与采集的影响），并加入 1–2 个可重复世界事件；复用现有资产与合批策略，先设性能预算与数值表，不引入新底层框架。
+2. **建议 B — 生活与装备纵深 II**：新增 2–3 张工坊配方/护符与采集链、装备词缀可见强化反馈、日常委托池扩展至 4–5 条并带轮换；沿用既定唯一性与幂等规则，重点补数值平衡与防重复测试。
+3. **建议 C — 战斗与敌人行为扩展**：新增 2–3 种敌人变体/精英 AI（优先复用骨骼/几何/材质）、首领阶段与掉落表；必须同时提交 Draw Calls/Triangles 预算评估、≥180 s Heap 长跑与窗口稳定性验证。
+4. **建议 D — 叙事与 NPC 深化**：主线第二章/新 NPC 支线、对话状态机扩展与地方志收集册；保持“不锁玩法内容、不直揭真相、主线状态机不变”的既有约束，并同步存档增量清洗。
+5. **横向质量项（可与任选方向并行）**：补 DevTools Heap 对象级归因；将 KI-33 战斗交互门控做成可配置并复测 E2E；引入低成本分级 LOD；评估 1–2 件原创 GLB 资产接入 `assetPipeline`（含性能回归）；跨浏览器/移动端冒烟矩阵。
+
+- **推荐正式启动方式**：由用户选择 A/B/C/D 中一项或组合并确认 Phase 05 范围后，先写 `PHASE_05_OUTLINE.md`（性能预算、存档增量、验收标准、阶段拆分 05-A/05-B），按既有“方案先行提交 → feature 分支 → 单测/E2E/回归/有头性能与 ≥180 s Heap → 代码审查/CI → 合并 main → Pages 线上探针 → 阶段报告”流程执行；本轮到此停止，不提前开发 Phase 05。
+
+## 10. 发布结论
+
+- **v0.7.0 发布判定：PASS**。Phase 04 三子阶段功能、测试、性能、存档兼容、奖励幂等、文档、CI 与 GitHub Pages 部署均已核验；无阻断级遗留问题。遗留项均为已如实记录的观察/限制（KI-27/30/32/33/34/35、KI-05/11/06、KI-31 历史脚本）。
+- 当前线上：`https://ghjxyc.github.io/Project-Everworld/`（`phase04c-wetland` / schema 6 / v0.7.0）。
+- **等待用户审核本报告并确认 Phase 05 方向与范围后再进入下一阶段。**

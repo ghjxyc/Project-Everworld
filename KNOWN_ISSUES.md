@@ -1,8 +1,8 @@
 # Known Issues
 
 - 更新时间：2026-12-29（Asia/Shanghai）
-- 适用版本：v0.6.0（Phase 04-B — 沉星渡湿地循环；存档 v6；Phase 04-C 未实施）
-- 说明：Phase 04-B 在 04-A 基础上新增湿地敌人变体与布点、确定性掉落/两只旧箱、每日战斗 XP/每日材料、工坊强化 0–3、唯一护符渡灯坠及重制强化继承、9 条熟练度里程碑、`equipmentUpgrades` 存档增量；以下为当前真实状态。04-C（NPC 分支、日常委托、环境叙事交互）未实施。
+- 适用版本：v0.7.0（Phase 04-C — 沉星渡湿地故事与日常；存档 v6；Phase 04 最后功能阶段已完成）
+- 说明：Phase 04-C 在 04-A/04-B 基础上新增统一最近目标 E 交互、5 处环境叙事、3 处湿地地标、NPC 状态问候与分支话题及 Lv.7 话题、2 条日常委托与跨日重置、舆图目标箭头联动、存档 v6 增量 `daily`/`npcChoices`/`wetland.loreRead`；以下为当前真实状态。Phase 05 未启动。
 
 ## 已关闭
 
@@ -47,19 +47,19 @@
 
 ## 当前已知问题与限制
 
-### KI-27 — Heap 长跑锯齿与对象级归因（04-B 185 s 复核后降级为观察项）
+### KI-27 — Heap 长跑锯齿与对象级归因（04-C 185 s 复核后仍为观察项）
 
-- 严重度：低（观察项，非已确认泄漏）
+- 严重度：低（观察项，非已确认泄漏；**不宣称无内存泄漏**）
 - 04-A 记录：62 s 长跑前后半均值 +5.64 MB（26.82→32.46 MB，范围 22.85–46.06 MB，锯齿）。
-- 04-B 185 s 复核：`phase04b-perf-after.json` 90 个 2 s 样本；初始 45.50 MB、结束 34.82 MB、范围 27.13–52.73 MB；前半 41.29 → 后半 40.19 MB（**−1.10 MB**）；0–30 s 均值 40.52、30–90 s 42.52（+2.00）、90–150 s 40.19、150–185 s 38.84；45 次 ≥0.25 MB 回落（累计 391.73 MB、最大单次 22.98 MB）。
-- 判断：未出现单调累积，末段低于初始；30–90 s 短暂抬高符合 V8 GC 节奏/战斗短时分配锯齿，但页面未暴露直接 GC 事件，未执行 DevTools Heap Snapshot 对象级对比，故**不宣称无内存泄漏**。
-- 处理：保留 `perf-phase04b.mjs` 长跑采样与 `longRunHeapSummary`；后续需要对象级归因时用 DevTools Allocation Timeline/Heap Snapshot 补充。
+- 04-B 185 s 复核：90 个 2 s 样本；初始 45.50 MB、结束 34.82 MB、范围 27.13–52.73 MB；前半 41.29 → 后半 40.19 MB（**−1.10 MB**）；0–30 s 均值 40.52、30–90 s 42.52（+2.00）、90–150 s 40.19、150–185 s 38.84；45 次 ≥0.25 MB 回落（累计 391.73 MB、最大单次 22.98 MB）。
+- 04-C 185 s 复核（`phase04c-perf-after.json`，带 `lorePanel` 阶段后的 185 s 长跑）：90 个 2 s 样本；初始 **35.10 MB**、结束 **36.02 MB**、范围 **26.74–53.04 MB**；前半均值 **40.17 MB** → 后半 **40.74 MB（+0.57 MB）**；分窗均值 0–30 s 40.09、30–90 s 40.51、90–150 s 40.15、最后 30 s 41.21 MB（较初始 +6.22 MB）；最后 30 s 战斗后均值 41.32 MB；记录 **49 次** ≥0.25 MB 回落（累计 332.73 MB、最大单次 18.40 MB）。阶段点示例：2.1 s 35.10 → 30.7 s 47.69 → 59.5 s 43.08 → 90.3 s 45.10 → 120.9 s 27.87 → 149.4 s 42.52 → 180.2 s 40.36 → 184.3 s 36.02 MB。末值接近初始、未呈持续单调抬升，但后半均值略高于前半、最后 30 s 均值高于初始，不能据此排除缓慢累积。
+- 判断：与 04-B 同为 V8 GC 锯齿 + 周期性短时分配的典型形态；页面未暴露直接 GC 事件，未执行 DevTools Heap Snapshot / Allocation Timeline 对象级对比，故**不宣称无内存泄漏**；若需对象级归因需后续 DevTools 补测。
+- 处理：保留 `perf-phase04c.mjs` 长跑采样与 `longRunHeapSummary`；后续需要对象级归因时用 DevTools Allocation Timeline/Heap Snapshot 补充。
 
-### KI-28 — 沉星渡湿地环境叙事与日常委托尚未接线（阶段边界，非缺陷；04-B 已完成敌人/箱子部分）
+### KI-28 — ~~沉星渡湿地环境叙事与日常委托尚未接线~~（已于 Phase 04-C 关闭）
 
-- 严重度：低（设计边界）
-- 04-A 状态：石碑、旧灯柱、沉船航簿、残塔铭牌/日志讲台为静态场景；湿地无敌人/掉落/箱子。**04-B 已补完**：6 个敌人布点 + 湿地营地清场 + 两只旧箱（`wetland-camp` / `captain-cache`）+ 每日掉落 + `campCleared/captainDefeated/openedChests/dailyDrops` 存档启用。
-- 剩余（04-C）：5 处环境叙事 `E` 阅读交互、`lore:<id>` 一次性经验与 `loreRead` 白名单、岑岚/闻砚里程碑话题（探索 Lv7 / 生活 Lv7 解锁，当前仅暴露规则标记不解锁 04-C 分支）、2 条日常委托、`daily`/`npcChoices` 字段。
+- 严重度：—（已关闭）
+- 04-C 已实现 5 处环境叙事物件 `E` 阅读（`lore:<id>` +15 探索 XP、`loreRead`）、3 处湿地地标发现（+25 探索 XP）、岑岚/闻砚/云朔状态问候与分支话题 + Lv.7 各一次性 +20 对应熟练度、2 条日常委托与跨日重置、`daily`/`npcChoices` 存档清洗；主线任务流程/状态机不变，分支只影响问候语与对话文本，不锁定任务/奖励/装备/探索区域。E2E 64/64 与 `tests/phase04c.test.ts` 20 项覆盖。
 
 ### ~~KI-29 — 第四信标沿用既有 `beacon:<id>` 经验事件~~（已关闭 2026-12-29）
 
@@ -68,14 +68,32 @@
 ### KI-30 — 首屏加载与舆图逐像素烘焙开销
 
 - 严重度：低
-- 现象：04-A 有头 `sceneLoadMs=2296.8 ms`、`wallTimeToPlayingMs=5076 ms`；舆图范围扩为半径 122 并逐像素烘焙地形/水深，未做独立 A/B 分段归因，也未缓存或延迟烘焙。
+- 现象：04-A 有头 `sceneLoadMs=2296.8 ms`、`wallTimeToPlayingMs=5076 ms`；04-B 2445.8 / 6403 ms；04-C `sceneLoadMs=2366.8 ms`、`wallTimeToPlayingMs=3192 ms`（单次测量，波动大）。舆图范围扩为半径 122 并逐像素烘焙地形/水深，未做独立 A/B 分段归因，也未缓存或延迟烘焙。
 - 处理：记录为观察；04-B 若启停时间继续上升再做分段计时/缓存优化。
 
 ### KI-31 — 历史阶段自动化脚本与当前快照/schema 不匹配
 
 - 严重度：低（仅历史入口）
-- 现象：`smoke:phase03d` / `regression:phase03d` / `perf:phase03d` 仍保留供追溯（旧快照/schema v5）；`smoke:phase04a` / `perf:phase04a` 为 04-A 历史证据脚本；**`regression:phase04a`（以及 04-A 之前的回归）含旧假设 `enemies.length===3`、`camp.every(!alive)` 与 6 张配方卡，在 04-B 新增 6 个湿地敌人与第 7 张配方后不再通过**，旧脚本与旧证据未改动以遵守“证据只增不改”。
-- 处理：当前门禁切换为 04-B：`smoke`=`browser-phase04b-e2e.mjs`、`regression`=`browser-phase04b-regression.mjs`（旧敌断言限定 `group === 'old-camp'`、总敌数 9、配方卡 7；其余历史断言不变）、`perf`=`perf-phase04b.mjs after`；`package.json` 保留 `smoke:phase04a`/`regression:phase04a`/`perf:phase04a` 历史入口并在此说明其状态。
+- 现象：`smoke:phase03d` / `regression:phase03d` / `perf:phase03d` 仍保留供追溯（旧快照/schema v5）；`smoke:phase04a` / `perf:phase04a` 为 04-A 历史证据脚本；`smoke:phase04b` / `perf:phase04b` 为 04-B 历史脚本；`regression:phase04a` 含旧假设 `enemies.length===3`、`camp.every(!alive)` 与 6 张配方卡，在 04-B 新增 6 个湿地敌人与第 7 张配方后不再通过；04-B E2E/回归断言旧快照 `phase04a-wetland`、`version:6` 但缺乏 04-C 新字段时能通过 04-C 运行时的兼容读取，但旧脚本与旧证据未改动以遵守“证据只增不改”。
+- 处理：当前门禁切换为 04-C：`smoke`=`browser-phase04c-e2e.mjs`（64 项）、`regression`=`browser-phase04c-regression.mjs`（173 项，基于 04-B 脚本仅改证据前缀/版本断言 `phase04a-wetland → phase04c-wetland` 和输出名，业务断言不变）、`perf`=`perf-phase04c.mjs after`、`pages:probe`=`pages-phase04c-live-probe.mjs`；`package.json` 保留 04-B/04-A 及更早历史入口并在此说明其状态。
+
+### KI-33 — 实时战斗中 `E` 交互被战斗状态门控（04-C 实测观察）
+
+- 严重度：低
+- 现象：`app.ts` 的交互入口受 `input.consumeInteract() && playerCombat.phase === 'idle'` 限制。在落星台附近有敌人攻击时 `playerCombat.phase` 非 `idle`，单次 `E` 会被忽略（E2E 在落星台打开 lore 前设置生命并最多重试 12 次，以等待战斗回到 idle；真实玩家离开战斗或再按 `E` 即可）。这属既有战斗门控，不是交互解析错误。
+- 处理：如实记录；若后续希望战斗中也允许阅读/开箱，可在 Phase 05 评估将非危险叙事物件与战斗状态解耦，并同步更新 E2E 与统一交互规则。
+
+### KI-34 — 新开局出生点自动触发广场地标（04-C 幂等账本口径）
+
+- 严重度：低（既有行为，非 04-C 回归）
+- 现象：`START_POSITION (0,35)` 位于既有 `landmark:square (0,30,r10)` 半径内，新开局首次 `syncLandmarks` 即写入 `landmark:square` 并给 +25 探索 XP。E2E 的地标增量断言按“首次进入湿地前已持有 `landmark:square`”计算；跨日唯一计数含 square + 3 个 04-C 湿地地标 + 5 lore = 9。
+- 处理：保留既有行为不改；测试按增量口径断言，避免误判为重复奖励。
+
+### KI-35 — 04-C 叙事面板 DOM 结构与交互校准（测试/维护观察）
+
+- 严重度：低
+- 现象：lore 面板复用 `#dialogue-screen`，通过 `dataset.panelKind='lore'` / `dataset.loreId` 区分；标题位于 `#dialogue-speaker-name`、分类位于 `#dialogue-speaker-role`（`分类 · 沉星渡湿地`）、正文 `#dialogue-text`、提示 `#dialogue-hint-text`（`E / 空格 / 点击 合上`）、`#dialogue-choices.hidden`、卡片 `.is-lore`。残塔铭牌/日志页原场景坐标位于塔基碰撞体内不可达，实施时已校准到 `(34.25,104.25)` / `(34.5,112)`（半径 1.42 不变），QA 锚点与 `PHASE_04C_PLAN.md` 第五节已同步。
+- 处理：UI 复用既有 overlay/对话样式，未新增独立面板 DOM；后续若重构对话 UI 需保留上述语义选择器以兼容 E2E。
 
 ### KI-32 — 04-B 距离剔除/LOD 边界未做真人观感评估（新增）
 
@@ -99,7 +117,7 @@
 
 - 严重度：中（Phase 04 / Phase 06 处理）
 - 现象：仅验证 Windows Edge 159（无头 1600×900 / 1440×900 + 有头 1920×1080）与 ANGLE D3D11 / RTX 5060 Laptop；Firefox、Safari、移动端、低端核显与真实人工自由游玩未测。
-- 处理：已真实执行有头性能（03-D/04-A 62 s、04-B 185 s 长跑 + 10 阶段）；跨浏览器/设备矩阵与真人试玩仍待后续阶段。
+- 处理：已真实执行有头性能（03-D/04-A 62 s、04-B 185 s 长跑 + 10 阶段、04-C 185 s 长跑 + 11 阶段）；跨浏览器/设备矩阵与真人试玩仍待后续阶段。
 
 ### KI-11 — GPU 帧时间与 GPU 显存无法通过浏览器可靠获取
 

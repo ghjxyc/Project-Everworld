@@ -1,0 +1,125 @@
+{
+  "phase": "04-C",
+  "url": "https://ghjxyc.github.io/Project-Everworld/",
+  "startedAt": "2026-12-29T14:15:04.549Z",
+  "httpStatus": 200,
+  "title": "Project Everworld · 星岚驿",
+  "titleSnapshot": {
+    "mode": "title",
+    "version": "phase04c-wetland",
+    "schemaVersion": null
+  },
+  "snapshot": {
+    "mode": "playing",
+    "version": "phase04c-wetland",
+    "schemaVersion": 6,
+    "scene": null,
+    "worldDay": 1,
+    "player": {
+      "x": 0,
+      "z": 35
+    },
+    "activatedBeacons": [],
+    "wetland": {
+      "visited": false,
+      "loreRead": [],
+      "campCleared": false,
+      "captainDefeated": false,
+      "openedChests": [],
+      "dailyDrops": {
+        "day": 0,
+        "mireKills": 0,
+        "captainDay": 0
+      }
+    },
+    "daily": {
+      "day": 1,
+      "accepted": {
+        "ferryLamp": false,
+        "shallowSample": false
+      },
+      "lit": {
+        "ferryLamp": false
+      },
+      "completed": {
+        "ferryLamp": false,
+        "shallowSample": false
+      }
+    },
+    "npcChoices": {},
+    "dailyStatus": {
+      "ferryLamp": "locked",
+      "shallowSample": "locked"
+    },
+    "loreEntries": [
+      "lore-ferry-stone",
+      "lore-ferry-log",
+      "lore-tower-plate",
+      "lore-tower-page",
+      "lore-reed-post"
+    ],
+    "ferryLamp": {
+      "lit": false,
+      "glowVisible": false,
+      "x": -24.2,
+      "z": 87.6
+    },
+    "minimapObjective": {
+      "source": "gate-beacon",
+      "targetId": "ridge",
+      "x": -26,
+      "z": 40
+    },
+    "equipmentUpgrades": {},
+    "enemyIds": [
+      "marauder-1",
+      "marauder-2",
+      "sentinel-1",
+      "mire-1",
+      "mire-2",
+      "mire-3",
+      "sentinel-2",
+      "captain-1",
+      "mire-4"
+    ],
+    "enemyGroups": [
+      "old-camp",
+      "wetland-wild",
+      "wetland-camp",
+      "captain",
+      "tower-front"
+    ],
+    "objectiveTitle": "唤醒星辉信标（0 / 3）",
+    "canvas": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  "checks": {
+    "httpOk": true,
+    "noConsoleErrors": true,
+    "noFailedRequests": true,
+    "titleMode": true,
+    "deployedVersion": true,
+    "deployedSchema": true,
+    "playing": true,
+    "gateObjective": true,
+    "wetlandSlicePresent": true,
+    "wetlandEnemiesSpawned": true,
+    "upgradeLedgerPresent": true,
+    "wetlandDailyDropsPresent": true,
+    "dailyPresent": true,
+    "npcChoicesEmpty": true,
+    "loreEntriesFive": true,
+    "loreReadEmpty": true,
+    "ferryLampUnlit": true,
+    "minimapObjectiveGateBeacon": true
+  },
+  "consoleErrors": [],
+  "failedRequests": [],
+  "screenshots": [
+    "phase04c-pages-live-title.png",
+    "phase04c-pages-live-playing.png"
+  ],
+  "passed": true
+}
