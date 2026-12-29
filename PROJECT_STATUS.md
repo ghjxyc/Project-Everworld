@@ -39,7 +39,7 @@
 - 远程：`origin` → `https://github.com/ghjxyc/Project-Everworld.git`
 - 分支：`main`、`develop` 已推送并设置 upstream 追踪；Phase 02 在 `feature/phase02-core-slice` 开发，收尾时合并入 `develop` 与 `main` 并推送
 - 工作流：`.github/workflows/ci.yml`（lint → typecheck → test → build），触发分支 `main`/`develop` 与 PR
-- Actions：<https://github.com/ghjxyc/Project-Everworld/actions>（本阶段收尾推送后已复查，结论见 `TEST_REPORT.md` §6）
+- Actions：<https://github.com/ghjxyc/Project-Everworld/actions>。实测 CI #1–#4（Phase 01 推送与 Phase 02 合并至 `develop`/`main`）均为 `completed successfully`；随后将 `checkout`/`setup-node` 升级到 v5 消除 Node 20 依赖警告并推送复验（最终结论见阶段汇报）
 - 敏感信息：已执行密钥模式扫描，无匹配；未提交 `.env`、令牌、密码或本机凭证
 
 ## Git 提交记录（本阶段）
@@ -49,7 +49,10 @@
 | `e000684` | `chore: initialize Project Everworld phase 01 baseline` |
 | `3130773` | `docs: record phase 01 git baseline` |
 | `b8edf5a` | `feat: implement Phase 02 core vertical slice and formalize design baseline`（43 files，+10192/-446） |
-| 收尾文档提交 | 更新状态/测试/路线图/架构/资源清单，与上一条一并通过 `develop`/`main` 推送；精确哈希以远程分支记录为准 |
+| `a276d56` | `docs: record Phase 02 verification, evidence and Phase 03 plan`（12 files，含版本 0.2.0） |
+| `265be15` | `merge: Phase 02 core vertical slice into develop` |
+| `7c94ed9` | `merge: deliver Phase 02 core vertical slice to main` |
+| 收尾 CI 提交 | `chore(ci): update actions to v5` 与对应文档提交，紧随其后推送至 `develop`/`main`；精确哈希以 `git branch -vv` 与远程分支为准 |
 
 ## 已锁定的项目约束
 

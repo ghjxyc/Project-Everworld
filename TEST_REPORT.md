@@ -118,9 +118,14 @@
 
 - 仓库：`ghjxyc/Project-Everworld`（Public，id `1516072932`），创建时使用现有本地工程与提交历史，未重新初始化或覆盖。
 - 首次推送（Phase 01 收尾）：`main`、`develop` 均推至 `3130773` 并设置 upstream；当时 Actions 页面看到 run `52448736334`（main，CI #1）与 `52448736430`（develop，CI #2）为 In progress。
-- Phase 02 收尾推送后：本文件在合并与推送完成后补充最终分支头与 Actions 运行结论（见下方“Actions 最终核验”）。
+- Phase 02 合并推送后 Actions 页面实测：
+  - `CI #3`（main，`7c94ed9`，run `52452158919`）：**completed successfully**，耗时 24 s（verify job 17 s）。
+  - `CI #4`（develop，`265be15`，run `52452159056`）：**completed successfully**，耗时 20 s。
+  - `CI #1`（main，`3130773`，run `52448736334`）与 `CI #2`（develop，`3130773`，run `52448736430`）：**completed successfully**，耗时 47 s / 23 s。
+  - 发现 1 条 annotation 警告：`actions/checkout@v4`、`actions/setup-node@v4` 仍目标 Node.js 20 并被强制运行在 Node.js 24；已升级为 `actions/checkout@v5` 与 `actions/setup-node@v5` 并推送复验（最终运行结论见阶段汇报及 Actions 页面）。
 - 敏感信息：提交前执行 `git diff --cached --check` 与密钥模式扫描（`sk-*`、`ghp_*`、`github_pat_*`、`AKIA*`、`PRIVATE KEY`），无匹配；未提交 `.env`、令牌、密码或本机凭证。
 
 ### Actions 最终核验
 
-（在 `develop` / `main` 推送后由实际页面结果补充）
+- Phase 01 与 Phase 02 的四次运行（#1–#4）均为 `completed successfully`，说明 lint / typecheck / test / build 在 GitHub 托管 runner 上正常执行。
+- 工作流升级 v5 后再次推送 `develop` / `main`，最终分支头与对应运行状态以本次阶段汇报记录的实测结果为准。
