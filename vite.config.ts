@@ -8,6 +8,12 @@ export default defineConfig({
     // Phase 03-D (D4)：把 Three.js 引擎代码拆到独立的长缓存 vendor chunk，应用代码单独成块，
     // 首屏并行下载、且更新玩法代码时玩家不必重新下载引擎。
     rolldownOptions: {
+      // Phase 07-C: isolated dev-only graybox page is built alongside the game
+      // but is never linked from index.html and has no access to game saves.
+      input: {
+        main: 'index.html',
+        graybox: 'graybox.html',
+      },
       output: {
         codeSplitting: {
           groups: [
