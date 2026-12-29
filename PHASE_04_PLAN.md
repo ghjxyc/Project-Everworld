@@ -150,7 +150,7 @@ Content Depth, Second Outpost, Progression–Equipment–Loot Loop, Narrative Br
 - 装备：src/game/items.ts / inventory.ts（weapon + charm 双槽；确定性词缀 keen/vital/warding/steadfast/swift；6 件装备 + 6 配方）；工坊/背包/对比展示已上线。
 - 存档：SAVE_VERSION=5；v1–v4 连续迁移；损坏存档拒绝；证据在 docs/evidence/phase03d-*。
 - 性能：Draw Calls 1166→811（静态刚体合批 renderBatch.ts）；vendor/app 分块；长跑 62 s 无内存增长；脚本 scripts/perf-phase03d.mjs、scripts/probe-phase03d.mjs。
-- 测试：17 文件 / 186 单测；scripts/browser-phase03d-e2e.mjs 88 项；scripts/browser-phase03d-regression.mjs 173 项（历史回归，由 03-C 回归派生）；CI 为 npm run ci（lint+tsc+test+build）。
+- 测试：18 文件 / 186 单测；scripts/browser-phase03d-e2e.mjs 88 项；scripts/browser-phase03d-regression.mjs 173 项（历史回归，由 03-C 回归派生）；CI 为 npm run ci（lint+tsc+test+build）。
 
 三、阶段任务
 【04-0（可选，需用户确认后执行）在线试玩入口】如用户同意配置 GitHub Pages：新增 GitHub Actions Pages 工作流（构建 dist 并部署），vite base 兼容；本地预览不得回归；若用户未授权 Pages，只保留说明文档，不阻塞主线。
