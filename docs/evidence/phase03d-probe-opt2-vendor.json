@@ -1,0 +1,479 @@
+{
+  "timestamp": "2026-12-29T08:54:17.110Z",
+  "label": "opt2-vendor",
+  "headless": false,
+  "wallTimeToPlayingMs": 4358,
+  "sampleMs": 3000,
+  "perf": {
+    "sampleCount": 339,
+    "elapsedSeconds": 3,
+    "fps": 113,
+    "frameMsAvg": 11.8,
+    "frameMsP95": 12.6,
+    "cpuFrameMsAvg": 7.27,
+    "cpuFrameMsP95": 10.3,
+    "renderMsAvg": 6.72,
+    "renderMsP95": 9.6,
+    "drawCalls": 811,
+    "triangles": 763728,
+    "points": 260,
+    "geometries": 327,
+    "textures": 28,
+    "jsHeapMb": 22.39,
+    "jsHeapLimitMb": 4192,
+    "heapSamples": 3,
+    "heapTrendMb": {
+      "first": 23.27,
+      "last": 19.92,
+      "min": 19.92,
+      "max": 28.87,
+      "delta": -3.35
+    },
+    "gpuFrameMs": null,
+    "gpuTimerSupported": false,
+    "gpuMemoryMb": null,
+    "sceneLoadMs": 3142.0999999940395,
+    "notes": {
+      "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+      "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+      "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+    }
+  },
+  "render": {
+    "calls": 811,
+    "triangles": 763728,
+    "points": 260,
+    "geometries": 327,
+    "textures": 28,
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+  },
+  "breakdown": {
+    "groups": [
+      {
+        "name": "enemySystem",
+        "meshes": 72,
+        "visibleMeshes": 72,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 30,
+        "visibleTriangles": 6024
+      },
+      {
+        "name": "character",
+        "meshes": 58,
+        "visibleMeshes": 51,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 38,
+        "visibleTriangles": 12886
+      },
+      {
+        "name": "resource-nodes",
+        "meshes": 47,
+        "visibleMeshes": 33,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 24,
+        "visibleTriangles": 4480
+      },
+      {
+        "name": "npc-artisan",
+        "meshes": 24,
+        "visibleMeshes": 24,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 9,
+        "visibleTriangles": 1504
+      },
+      {
+        "name": "npc-ranger",
+        "meshes": 24,
+        "visibleMeshes": 24,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 8,
+        "visibleTriangles": 1358
+      },
+      {
+        "name": "npc-keeper",
+        "meshes": 23,
+        "visibleMeshes": 23,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 11,
+        "visibleTriangles": 1160
+      },
+      {
+        "name": "station-rest",
+        "meshes": 15,
+        "visibleMeshes": 15,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 7,
+        "visibleTriangles": 1512
+      },
+      {
+        "name": "Group#36",
+        "meshes": 14,
+        "visibleMeshes": 14,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 8,
+        "visibleTriangles": 4650
+      },
+      {
+        "name": "station-workbench",
+        "meshes": 14,
+        "visibleMeshes": 14,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 6,
+        "visibleTriangles": 1812
+      },
+      {
+        "name": "Group#33",
+        "meshes": 9,
+        "visibleMeshes": 8,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 5,
+        "visibleTriangles": 1738
+      },
+      {
+        "name": "Group#34",
+        "meshes": 9,
+        "visibleMeshes": 8,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 5,
+        "visibleTriangles": 1738
+      },
+      {
+        "name": "Group#35",
+        "meshes": 9,
+        "visibleMeshes": 8,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 5,
+        "visibleTriangles": 1738
+      },
+      {
+        "name": "Group#25",
+        "meshes": 8,
+        "visibleMeshes": 8,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 7,
+        "visibleTriangles": 916
+      },
+      {
+        "name": "Group#26",
+        "meshes": 8,
+        "visibleMeshes": 8,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 7,
+        "visibleTriangles": 1776
+      },
+      {
+        "name": "Group#27",
+        "meshes": 8,
+        "visibleMeshes": 8,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 7,
+        "visibleTriangles": 4128
+      },
+      {
+        "name": "Group#28",
+        "meshes": 5,
+        "visibleMeshes": 5,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 4,
+        "visibleTriangles": 204
+      },
+      {
+        "name": "Group#29",
+        "meshes": 5,
+        "visibleMeshes": 5,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 4,
+        "visibleTriangles": 204
+      },
+      {
+        "name": "Group#30",
+        "meshes": 5,
+        "visibleMeshes": 5,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 4,
+        "visibleTriangles": 204
+      },
+      {
+        "name": "Group#31",
+        "meshes": 5,
+        "visibleMeshes": 5,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 4,
+        "visibleTriangles": 204
+      },
+      {
+        "name": "Group#32",
+        "meshes": 5,
+        "visibleMeshes": 5,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 4,
+        "visibleTriangles": 204
+      },
+      {
+        "name": "xinglan-terrain",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 67712
+      },
+      {
+        "name": "mountain-ring",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 1408
+      },
+      {
+        "name": "mountain-ring",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 1408
+      },
+      {
+        "name": "mountain-ring",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 1152
+      },
+      {
+        "name": "Mesh#4",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 2976
+      },
+      {
+        "name": "Mesh#9",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 2
+      },
+      {
+        "name": "trees-ginkgo",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 19,
+        "shadowCasters": 1,
+        "visibleTriangles": 32376
+      },
+      {
+        "name": "trees-pine",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 48,
+        "shadowCasters": 1,
+        "visibleTriangles": 20736
+      },
+      {
+        "name": "trees-blossom",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 9,
+        "shadowCasters": 1,
+        "visibleTriangles": 13824
+      },
+      {
+        "name": "meadow-grass",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 14500,
+        "shadowCasters": 0,
+        "visibleTriangles": 58000
+      },
+      {
+        "name": "wildflowers-0",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 104,
+        "shadowCasters": 0,
+        "visibleTriangles": 24544
+      },
+      {
+        "name": "wildflowers-1",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 126,
+        "shadowCasters": 0,
+        "visibleTriangles": 29736
+      },
+      {
+        "name": "wildflowers-2",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 130,
+        "shadowCasters": 0,
+        "visibleTriangles": 30680
+      },
+      {
+        "name": "boulders-0",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 16,
+        "shadowCasters": 1,
+        "visibleTriangles": 1728
+      },
+      {
+        "name": "boulders-1",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 15,
+        "shadowCasters": 1,
+        "visibleTriangles": 1620
+      },
+      {
+        "name": "boulders-2",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 15,
+        "shadowCasters": 1,
+        "visibleTriangles": 1620
+      },
+      {
+        "name": "mirror-pool-reeds",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 1,
+        "instances": 48,
+        "shadowCasters": 1,
+        "visibleTriangles": 1152
+      },
+      {
+        "name": "waystation-plaza",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 72
+      },
+      {
+        "name": "Mesh#23",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 160
+      },
+      {
+        "name": "Mesh#24",
+        "meshes": 1,
+        "visibleMeshes": 1,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 160
+      },
+      {
+        "name": "HemisphereLight#5",
+        "meshes": 0,
+        "visibleMeshes": 0,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 0
+      },
+      {
+        "name": "DirectionalLight#6",
+        "meshes": 0,
+        "visibleMeshes": 0,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 0
+      },
+      {
+        "name": "Object3D#7",
+        "meshes": 0,
+        "visibleMeshes": 0,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 0
+      },
+      {
+        "name": "DirectionalLight#8",
+        "meshes": 0,
+        "visibleMeshes": 0,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 0
+      },
+      {
+        "name": "Points#10",
+        "meshes": 0,
+        "visibleMeshes": 0,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 0
+      },
+      {
+        "name": "life-stations",
+        "meshes": 0,
+        "visibleMeshes": 0,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "shadowCasters": 0,
+        "visibleTriangles": 0
+      }
+    ],
+    "totals": {
+      "meshes": 387,
+      "visibleMeshes": 363,
+      "shadowCasters": 204,
+      "visibleTriangles": 339506,
+      "materials": 142,
+      "geometries": 379,
+      "textures": 4
+    }
+  },
+  "consoleErrors": []
+}
