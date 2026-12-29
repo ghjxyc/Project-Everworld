@@ -1,5 +1,38 @@
 # Changelog
 
+## [0.4.0-phase03b] — 2026-12-29
+
+### Added
+
+- **物品与背包（模块 A）**：`src/game/items.ts`（6 件物品：星辉草、星铁矿石、沉霜木、基础恢复药剂、灯油、基础护符，含 ID/名称/描述/图标/分类/堆叠上限/基础数量/可使用/可装备/用途；3 张统一配方定义）；`src/game/inventory.ts`（12 格背包、堆叠合并/截断、增删/丢弃/消耗、护符栏装备/卸下、`checkCraft`/`craftItem` 原子制作、`sanitizeInventory` 清洗）；可操作背包 UI（`B` 开关、`Esc` 关闭、12 格网格、SVG 图标、选中详情、使用/装备/丢弃按钮、属性统计条、装备栏与操作反馈）。
+- **采集系统（模块 B）**：`src/game/lifeData.ts`（3 类 7 节点：星辉草 ×3 / 星铁矿 ×2 / 沉霜木 ×2，产量 2、采集 1.05–1.55 s、重生 14–20 s；工坊与休憩处站点配置）；`src/game/resourceNodes.ts`（节点程序化模型、光环、耗尽/重生过渡、摇动、交互提示、采集通道、完成浮字/音效/自动存档、共享 ECS 实体与碰撞）；防连点/中断/刷新绕过/复制。
+- **星岚工坊与制作（模块 C）**：`src/game/lifeStations.ts` 工作台场景（棚架/工具/炭炉/玻璃瓶/光源动画）；三张配方 `recipe-healing-potion`（2 草 + 1 矿 → 1，0.52 s）、`recipe-lamp-oil`（2 草 + 1 木 → 1，0.48 s）、`recipe-ward-charm`（2 矿 + 2 木 + 1 灯油 → 1，0.70 s）；配方面板展示材料/缺少提示/满包提示/进度条，制作中单例锁定、完成时原子扣料并生成。
+- **物品使用与战斗联动（模块 D）**：恢复药剂 +45 生命（满血拒绝不消耗）；灯油 90 s 提灯强化（随身 `PointLight` 0.9/4.6 → 13.5/12.5、HUD 倒计时、燃烧中拒绝再用）；基础护符防御 +3/生命上限 +10，经 `deriveAttributes` 派生并 `playerCombat.setMaxHp` 同步，敌方伤害 `mitigateDamage` 实际减伤（单次近战 9→8）。
+- **休息与生活循环（模块 E）**：`lifeStations.ts` 驿火休憩处（营火/三脚架/长凳/柴堆/灯笼/动态火光）；`E` 进入 1.25 s 休憩通道，完成恢复全部生命与体力、`restCount+1`、闪光/音效/toast 与自动存档；为 03-C 世界时间保留 `life.restCount` 与 `save.life` 挂点。
+- **存档 v3 与迁移（模块 F）**：`SaveGame.version=3`，新增 `inventory` 与 `life{depletedNodes,lanternOilUntil,restCount,crafts,totalGathered}`；v1/v2→v3 自动迁移、背包/生活字段清洗与夹取、损坏存档安全回退；`tests/save.test.ts` 扩至 10 项。
+- **场景与表现**：节点/站点静态子网格 `bakeStaticGroup` 按材质+阴影分桶合并；角色新增 `gather/craft/rest` 姿态与提灯 `PointLight`；工坊/驿火动态火光与暖光；背包/工作台 UI 新增约 600 行墨绿—石青—旧金样式（未使用科技蓝模板）；新增采集/制作/使用/装备/休憩/拒绝 7 组 Web Audio 音效。
+- **QA API 与测试**：快照版本 `phase03b-inventory-life`，新增 `attributes/inventory/life/ui/world` 切片与 `teleportToNode/teleportToStation/resetResources/grantItem`；新增 `tests/inventory.test.ts`（24）、`tests/save.test.ts`（+4）、`tests/playerCombat.test.ts`（+2）。
+- **测试与证据**：`scripts/browser-smoke.mjs` 扩展至 **173 项**（历史回归 + 45 项 03-B），输出 `docs/evidence/phase03b-smoke.json` 与 43 张截图（23 张回归重命名 `phase03b-reg-*`，不覆盖旧证据）；`scripts/perf-sample.mjs` 扩展至 5 阶段并输出 `docs/evidence/phase03b-perf-headed.json` + 5 张有头 1080p 截图。
+
+### Verified
+
+- `npm run ci`：ESLint 0 错误；`tsc --noEmit` 0；Vitest **8 文件 / 71 测试**通过；Vite build 成功（51 modules，JS 789.23 kB / gzip 214.36 kB，CSS 28.95 kB，仅 >500 kB 提示）。
+- `npm run smoke`：无头 Edge 159、1440×900，**173/173** 通过，控制台错误 0；覆盖背包开关/选择/使用/装备/卸下/丢弃、三类 7 节点采集与重生、中断与连点防护、缺料/满包/重复制作、药剂/灯油/护符效果、休息点恢复与自动保存、v3 刷新恢复、v2→v3 迁移、损坏存档回退、满包装备往返、攻击/死亡冲突、战斗减伤对比。
+- `npm run perf`：有头 Edge 159、1920×1080、dpr 1，约 65 s；场景加载 2645.7 ms（较 03-A 1825 ms 增加约 821 ms，已列优化）；idle/exploration/combat/lifeSimulation/longRun 帧率 233.0 / 239.8 / 221.9 / 217.3 / 240.0 fps，帧间隔 p95 4.3 ms，CPU JS p95 2.2–3.7 ms，calls 394–632，三角面 40.3–42.3 万；24 s 长跑 Heap 首 30.62 → 末 19.12 MB（Δ −11.5 MB，无单调增长）；GPU 帧时间 `null`（扩展未暴露）、GPU 显存 `null`（WebGL 不可靠）并注明。
+- 证据人工复核：`phase03b-inventory-equipped.png`、`phase03b-headed-life.png`、`phase03b-perf-1080p.png` 等界面布局、文字可读性与风格统一；48 张 `phase03b-*.png` 均已生成。
+
+### Fixed
+
+- 新增节点/站点导致起始场景 Draw Calls 1318 → `bakeStaticGroup` 静态合并后同视角 1046，有头保持 217–240 fps。
+- 冒烟脚本配方 id 误用（`healing-potion` → `recipe-healing-potion`）修正；03-A 敌人首击采样改按首次 HP 下降取单次伤害快照（9 vs 8）。
+- 收尾类型问题：移除未使用 `ITEM_DEFINITIONS`/`missing`，`spawnDamageAt` 支持 `'gain'`，通道进度空值收窄。
+
+### Not Included
+
+- 完整昼夜/天气、NPC 对话、任务链、经济/商店、装备词缀/随机属性、种植/烹饪（Phase 03-C/D 或以后）。
+- 真实 GLB/PBR 高模与骨骼动画资产替换（仍为统一风格程序化样板 + 烘焙合并；管线与调研就绪）。
+- 大型城市、多生态区域、地下城、完整任务线（Phase 04）；联机、移动端、GitHub Pages 部署（后续）。
+
 ## [0.3.0-phase03a] — 2026-12-29
 
 ### Added

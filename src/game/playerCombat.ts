@@ -70,6 +70,8 @@ export interface PlayerCombatController {
   revive(hp?: number): void;
   refillHp(): void;
   setHp(hp: number): void;
+  /** Adjusts max HP from derived attributes (equipment). Optionally heals the added delta. */
+  setMaxHp(nextMaxHp: number, healDelta?: boolean): void;
   getAnimationAction(): CharacterActionState | null;
 }
 
@@ -309,6 +311,19 @@ export function createPlayerCombat(maxHp: number, events: PlayerCombatEvents, in
 
     setHp(hp) {
       controller.hp = clamp(Math.round(hp), 1, controller.maxHp);
+      events.onHpChanged?.(controller.hp);
+    },
+
+    setMaxHp(nextMaxHp, healDelta = false) {
+      const next = Math.max(1, Math.round(nextMaxHp));
+      const previous = controller.maxHp;
+      if (next === previous) return;
+      controller.maxHp = next;
+      if (healDelta && next > previous && controller.hp > 0) {
+        controller.hp = Math.min(next, controller.hp + (next - previous));
+      } else {
+        controller.hp = Math.min(controller.hp, next);
+      }
       events.onHpChanged?.(controller.hp);
     },
 

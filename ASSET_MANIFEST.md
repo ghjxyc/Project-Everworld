@@ -1,8 +1,8 @@
 # Asset Manifest
 
 - 更新时间：2026-12-29
-- 当前阶段：Phase 03-A — 角色、动画与战斗基础（v0.3.0）
-- 结论：**所有游戏画面、角色、敌人、建筑、植被、贴图、音频与 UI 视觉仍在本仓库内以代码程序化生成；无任何外部模型、贴图、音频、音乐或字体文件。** Phase 03-A 新增 `src/game/assetPipeline.ts`（GLB/DRACO/AnimationMixer 适配器）与 `docs/GRAPHICS_PIPELINE_RESEARCH.md`，为后续接入原创/合规高品质资产做架构准备，但尚未引入真实 GLB 或解码器文件。
+- 当前阶段：Phase 03-B — 背包、采集、制作与生活模拟（v0.4.0）
+- 结论：**所有游戏画面、角色、敌人、建筑、植被、资源节点、生活站点、贴图、音频与 UI 视觉仍在本仓库内以代码程序化生成；无任何外部模型、贴图、音频、音乐或字体文件。** Phase 03-A 新增的 `src/game/assetPipeline.ts`（GLB/DRACO/AnimationMixer 适配器）与 `docs/GRAPHICS_PIPELINE_RESEARCH.md` 保持为后续接入原创/合规高品质资产做架构准备，本阶段仍未引入真实 GLB 或解码器文件；Phase 03-B 通过 `bakeStaticGroup` 静态合批控制新增场景对象 Draw Calls。
 
 ## 1. 项目自产资源（运行时代码生成，无独立二进制文件）
 
@@ -14,14 +14,18 @@
 | 树 / 草 / 花 / 石 / 芦苇 | `src/game/nature.ts` | 扰动几何 + InstancedMesh + 风摆 shader 注入 | 程序化样板，近景偏风格化 |
 | 广场 / 星门 / 信标 / 亭 / 观测站 / 桥 / 灯柱 / 围栏 | `src/game/structures.ts` | Three.js 基础几何体 + 程序化材质 + Canvas 贴图 + 自定义 portal/符文 shader | 程序化，已实机验证 |
 | Canvas 贴图 | `src/game/textures.ts` | 地形细节、光晕、接触阴影、符文、星盘广场贴图 | 运行期由 Canvas2D 生成，无图片文件 |
-| 角色“旅者” | `src/game/character.ts` | 升级版程序化分段骨架 + PBR `MeshPhysicalMaterial` + 斗笠/肩甲/膝甲/围巾/灯笼/挎包/剑鞘/右手绘制剑 + 挥砍残影 `bladeTrail` + 12×14 披风风摆；动作覆盖 idle/walk/run/sprint/air/land/attack0-2/heavy/dodge/hurt/dead | 程序化样板（可读、非最终写实美术）；GLB 适配架构已就绪 |
+| 角色“旅者” | `src/game/character.ts` | 升级版程序化分段骨架 + PBR `MeshPhysicalMaterial` + 斗笠/肩甲/膝甲/围巾/灯笼/挎包/剑鞘/右手绘制剑 + 挥砍残影 `bladeTrail` + 12×14 披风风摆；动作覆盖 idle/walk/run/sprint/air/land/attack0-2/heavy/dodge/hurt/dead + **gather/craft/rest（03-B）**；腰间提灯新增真实 `PointLight`（灯油增益 0.9/4.6→13.5/12.5） | 程序化样板（可读、非最终写实美术）；GLB 适配架构已就绪 |
+| 采集资源节点 ×7（星辉草/星铁矿/沉霜木） | `src/game/resourceNodes.ts` | 共享 PBR 材质 + 分簇几何：星辉草（发光星徽/叶片/光晕）、星铁矿（岩簇/矿脉晶体）、沉霜木（倒木/年轮/霜晶）；地面光环、耗尽/重生缓动过渡、摇动、加性光晕 Sprite；静态部分 `bakeStaticGroup` 合并；3 套图标同时用于 UI 内联 SVG | 程序化统一暮色风格；非最终写实高模；节点实体接入共享 ECS 与碰撞 |
+| 生活站点 ×2（星岚工坊 / 驿火休憩处） | `src/game/lifeStations.ts` | 工坊：木棚架/工作台/工具架/铁砧锤/炭炉与玻璃瓶药剂/灯笼/侧桶，动态炭火与暖光；休憩处：石圈营火/三脚架吊锅/长凳/柴堆/灯笼/柔和光晕，休憩时火光 ×1.35；静态部分 `bakeStaticGroup` 合并 | 程序化统一风格；含真实 `PointLight` 动画；接入共享 ECS 与碰撞 |
+| 背包/工作台面板与物品图标 | `src/game/ui.ts`、`index.html`、`src/style.css` | 原生 DOM/CSS（新增约 600 行）；12 格行囊、护符装备栏、详情/属性统计、操作按钮、配方面板/材料计数/进度条/禁用态、HUD 行囊与提灯倒计时、休憩闪光；6 个自绘内联 SVG 物品图标（草/木/矿/药剂/灯油/护符） | 深墨绿—石青—旧金风格；未使用外部图标/字体；`ID` 复用见 `KNOWN_ISSUES.md` KI-21 |
 | 敌人（苔铠游荡者 ×2、星辉哨兵 ×1）与营地道具 | `src/game/enemySystem.ts` | 程序化分段几何 + PBR 材质 + 受击闪白/倒地；符文石/立石/破旗/篝火/木箱 | 当前偏方块化、可读性优先；非最终美术 |
 | 环境光（PMREM） | `src/game/environment.ts` | `PMREMGenerator.fromScene` 烘焙程序化暮色穹顶 + 暖太阳 + 冷补光生成环境贴图 | 运行期生成，无 HDR 文件 |
-| 环境音与反馈音 | `src/game/audio.ts` | Web Audio 振荡器/噪声/滤波/延迟合成；Phase 03-A 增加挥砍/命中/受击/闪避/敌人警觉/敌人死亡/投射物/营地清肃 | 无音频文件；已实测 AudioContext running |
-| UI 视觉与舆图 | `index.html`、`src/style.css`、`src/game/ui.ts`、`minimap.ts` | 原生 DOM/CSS/Canvas2D；新增血条、敌人条、伤害数字层、F3 性能面板 | 深墨绿—石青—旧金纸质舆图风；非模板 UI |
-| 矢量图标 | `public/favicon.svg` | 项目自绘 SVG | 可用，非最终品牌定稿 |
-| 实机证据（Phase 03-A） | `docs/evidence/phase03a-*.png`（14 张）、`phase03a-smoke.json`、`phase03a-perf-headed.json` | 无头 Edge 1440×900 冒烟 + 有头 Edge 1920×1080 性能采样 | 测试证据，真实渲染画面与实测数据 |
-| 实机证据（Phase 02） | `docs/evidence/phase02-*.png`（13 张，已由 Phase 03-A 构建重跑更新）、`phase02-smoke.json` | 无头 Edge 实测生成 | 回归证据 |
+| 环境音与反馈音 | `src/game/audio.ts` | Web Audio 振荡器/噪声/滤波/延迟合成；Phase 03-A 增加挥砍/命中/受击/闪避/敌人警觉/敌人死亡/投射物/营地清肃；Phase 03-B 增加采集开始/完成、制作、物品使用（药剂/灯油）、装备、休憩、操作拒绝 | 无音频文件；已实测 AudioContext running |
+| UI 视觉与舆图 | `index.html`、`src/style.css`、`src/game/ui.ts`、`minimap.ts` | 原生 DOM/CSS/Canvas2D；Phase 03-A 血条/敌人条/伤害数字层/F3 性能面板；Phase 03-B 背包/装备/工作台/HUD 行囊与提灯/休憩闪光 | 深墨绿—石青—旧金纸质舆图风；非模板 UI |
+| 矢量图标 | `public/favicon.svg`、`ui.ts` 内联物品 SVG | 项目自绘 SVG | 可用，非最终品牌定稿 |
+| 实机证据（Phase 03-B） | `docs/evidence/phase03b-*.png`（48 张：功能 20 + 回归 23 + 有头 perf 5）、`phase03b-smoke.json`、`phase03b-perf-headed.json` | 无头 Edge 1440×900 冒烟（173/173）+ 有头 Edge 1920×1080 性能采样（5 阶段） | 测试证据，真实渲染画面与实测数据；旧 phase01/02/03a 证据未覆盖 |
+| 实机证据（Phase 03-A） | `docs/evidence/phase03a-*.png`（14 张）、`phase03a-smoke.json`、`phase03a-perf-headed.json` | 无头 Edge 1440×900 冒烟 + 有头 Edge 1920×1080 性能采样 | 历史阶段证据，保持未改动 |
+| 实机证据（Phase 02） | `docs/evidence/phase02-*.png`（13 张，曾由 Phase 03-A 构建重跑更新）、`phase02-smoke.json` | 无头 Edge 实测生成 | 回归证据（历史） |
 | Phase 01 历史证据 | `docs/evidence/phase01-smoke.png`、`phase01-smoke.json` | Phase 01 无头 Edge 实测生成 | 历史占位页证据，非游戏画面 |
 
 字体：UI 仅使用系统字体栈（如宋体/Georgia/Segoe UI/Microsoft YaHei 等），未打包或分发任何字体文件。
@@ -58,6 +62,7 @@
 ## 4. 资产管线预留（尚未引入外部文件）
 
 - `src/game/assetPipeline.ts` 不增加运行时依赖（`GLTFLoader`/`DRACOLoader` 来自已安装的 `three` 包），仅在调用 `loadRiggedGltf` 时动态加载；`public/` 当前未放置 `.glb` 或 Draco decoder 文件。
+- Phase 03-B 的 `bakeStaticGroup` 仅使用 `three` 自带 `BufferGeometryUtils.mergeGeometries`，无新增依赖；后续接入真实 GLB/PBR 时，节点/站点/角色可保持相同实体与组件接口替换表现层。
 - 未来引入真实 GLB、HDRI、压缩贴图、音效/音乐或字体时，必须先登记到本清单（来源、作者、许可证、商业使用、署名与限制）并更新发布前合规待办。
 
 ## 5. 发布前合规待办

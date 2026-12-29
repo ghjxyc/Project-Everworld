@@ -11,7 +11,7 @@ export interface CharacterMotionState {
 }
 
 export interface CharacterActionState {
-  kind: 'attack' | 'heavy' | 'dodge' | 'hurt' | 'dead';
+  kind: 'attack' | 'heavy' | 'dodge' | 'hurt' | 'dead' | 'gather' | 'craft' | 'rest';
   /** Normalized 0..1 progress across the whole action. */
   progress: number;
   comboIndex: number;
@@ -19,6 +19,8 @@ export interface CharacterActionState {
 
 export interface CharacterViewState {
   weaponDrawn: boolean;
+  /** 0..1 lantern oil boost; driven by the active lamp-oil buff. */
+  lanternBoost?: number;
 }
 
 export interface CharacterSystem {
@@ -585,6 +587,11 @@ export function createCharacter(): CharacterSystem {
   lanternGlow.scale.setScalar(0.72);
   lanternGroup.add(lanternGlow);
 
+  // Real point light so lamp oil improves exploration visibility (not just a HUD flag).
+  const lanternLight = new THREE.PointLight(0xffb765, 0.9, 4.6, 2);
+  lanternLight.position.y = -0.22;
+  lanternGroup.add(lanternLight);
+
   const satchel = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.12, 4, 10), leatherMat);
   satchel.position.set(-0.3, 0.9, 0.02);
   satchel.scale.set(0.8, 1, 1.3);
@@ -691,6 +698,7 @@ export function createCharacter(): CharacterSystem {
   let cloakSpeed = 0;
   let weaponBlend = 0;
   let trailFlash = 0;
+  let lanternBoostSmoothed = 0;
 
   return {
     group,
@@ -707,6 +715,7 @@ export function createCharacter(): CharacterSystem {
       jumpBlend = damp(jumpBlend, grounded ? 0 : 1, 10, dt);
       cloakSpeed = damp(cloakSpeed, speedNorm, 5, dt);
       weaponBlend = damp(weaponBlend, view.weaponDrawn ? 1 : 0, 14, dt);
+      lanternBoostSmoothed = damp(lanternBoostSmoothed, clamp(view.lanternBoost ?? 0, 0, 1), 5, dt);
       handSword.visible = weaponBlend > 0.02;
       sheathedHilt.visible = weaponBlend < 0.55;
       handSword.scale.setScalar(lerp(0.7, 1, weaponBlend));
@@ -818,6 +827,66 @@ export function createCharacter(): CharacterSystem {
           elbowLX = 0.25;
           headX = 0.25;
           bladeTrail.visible = false;
+        } else if (action.kind === 'gather') {
+          // Crouch and work the hands near the ground: herbs, ore and wood all share this harvest posture.
+          const work = Math.sin(clamp(p, 0, 1) * Math.PI);
+          const dig = Math.sin(p * Math.PI * 9) * 0.09 * work;
+          rig.position.y = -0.95 - 0.16 * work;
+          rig.rotation.x = 0.3 * work;
+          rollPivot.position.y = 0.95 - 0.06 * work;
+          hipL = -0.78 * work;
+          hipR = -0.86 * work;
+          kneeL = -1.25 * work - 0.04;
+          kneeR = -1.18 * work - 0.04;
+          shoulderLX = 0.42 + 0.62 * work + dig;
+          shoulderRX = 0.46 + 0.72 * work - dig;
+          shoulderLZ = -0.14 - 0.12 * work;
+          shoulderRZ = 0.14 + 0.12 * work;
+          elbowLX = 0.38 + 0.55 * work;
+          elbowRX = 0.34 + 0.62 * work;
+          headX = 0.3 * work;
+          headY *= 0.3;
+          bladeTrail.visible = false;
+        } else if (action.kind === 'craft') {
+          // Hammering / assembling at the workbench.
+          const work = Math.sin(clamp(p, 0, 1) * Math.PI);
+          const tap = Math.sin(p * Math.PI * 6) * 0.34 * work;
+          rig.position.y = -0.95 - 0.025 * work;
+          rig.rotation.x = 0.08 * work;
+          hipL = -0.12 * work;
+          hipR = 0.04 * work;
+          kneeL = -0.22 * work;
+          kneeR = -0.18 * work;
+          shoulderRX = -0.72 + tap;
+          shoulderRZ = 0.16;
+          shoulderRY = 0.1;
+          elbowRX = 0.95 - tap * 0.7;
+          shoulderLX = 0.68 + tap * 0.2;
+          shoulderLZ = -0.18;
+          elbowLX = 0.82;
+          headX = 0.22 * work;
+          headY *= 0.25;
+          bladeTrail.visible = false;
+        } else if (action.kind === 'rest') {
+          // Sit cross-legged by the waystation ember, breathing slowly.
+          const settle = smoothstep(0, 0.22, p);
+          const breatheRest = Math.sin(time * 2.1) * 0.012;
+          rollPivot.position.y = lerp(0.95, 0.56, settle);
+          rig.position.y = -0.95;
+          rig.rotation.x = lerp(0, 0.1, settle) + breatheRest;
+          hipL = -1.3 * settle;
+          hipR = -1.24 * settle;
+          kneeL = -1.16 * settle;
+          kneeR = -1.08 * settle;
+          shoulderLX = 0.5 * settle;
+          shoulderRX = 0.44 * settle;
+          shoulderLZ = -0.26 * settle;
+          shoulderRZ = 0.26 * settle;
+          elbowLX = 0.74 * settle + 0.15;
+          elbowRX = 0.68 * settle + 0.15;
+          headX = 0.1 * settle;
+          headY *= 0.2;
+          bladeTrail.visible = false;
         } else {
           // Attack / heavy: windup → strike → recovery.
           const isHeavy = action.kind === 'heavy';
@@ -903,8 +972,14 @@ export function createCharacter(): CharacterSystem {
       hatGroup.rotation.z = Math.sin(phase) * 0.018 * moveBlend;
       lanternGroup.rotation.z = Math.sin(phase + 0.6) * 0.16 * moveBlend + Math.sin(time * 1.4) * 0.025;
       lanternGroup.rotation.x = Math.cos(phase) * 0.08 * moveBlend;
-      lanternGlowMaterial.opacity = 0.48 + Math.sin(time * 3.1) * 0.06;
-      lanternCore.scale.setScalar(1 + Math.sin(time * 4.2) * 0.05);
+      const lantBoost = lanternBoostSmoothed;
+      const flicker = 1 + Math.sin(time * 3.1) * 0.06 + Math.sin(time * 7.7) * 0.025;
+      lanternGlowMaterial.opacity = lerp(0.48, 0.96, lantBoost) * flicker;
+      lanternGlow.scale.setScalar(lerp(0.72, 1.72, lantBoost) * (1 + Math.sin(time * 4.2) * 0.04));
+      lanternCore.scale.setScalar(lerp(1, 1.4, lantBoost) * (1 + Math.sin(time * 4.2) * 0.05));
+      (lanternCore.material as THREE.MeshStandardMaterial).emissiveIntensity = lerp(2.6, 6.4, lantBoost) * flicker;
+      lanternLight.intensity = lerp(0.9, 13.5, lantBoost) * flicker;
+      lanternLight.distance = lerp(4.6, 12.5, lantBoost);
 
       updateCloak(time, cloakSpeed, Math.max(jumpBlend, sprintBlend * 0.35), action, dt);
 

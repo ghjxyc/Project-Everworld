@@ -2,8 +2,19 @@ import { clamp } from '../core/math';
 import { PLAYER_BASE_ATTRIBUTES } from '../core/combat';
 import { BEACONS, START_POSITION } from './config';
 import type { GameProgress } from './progression';
+import {
+  cloneInventory,
+  createInventory,
+  sanitizeInventory,
+  type InventoryState,
+} from './inventory';
+import {
+  MAX_LANTERN_OIL_MS,
+  MAX_RESOURCE_RESPAWN_MS,
+  RESOURCE_NODE_IDS,
+} from './lifeData';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 export const SAVE_KEY = 'slot-1';
 
 export interface SaveCombat {
@@ -15,6 +26,19 @@ export interface SaveCombat {
 
 export interface SaveWorld {
   flags: Record<string, boolean>;
+}
+
+/**
+ * Persistent life-simulation slice (Phase 03-B). Timestamps are absolute
+ * epoch milliseconds so refreshing the page or closing the tab never resets
+ * node respawn or lantern oil duration.
+ */
+export interface SaveLife {
+  depletedNodes: Record<string, number>;
+  lanternOilUntil: number;
+  restCount: number;
+  crafts: number;
+  totalGathered: number;
 }
 
 export interface SaveGame {
@@ -40,6 +64,8 @@ export interface SaveGame {
   };
   combat: SaveCombat;
   world: SaveWorld;
+  inventory: InventoryState;
+  life: SaveLife;
 }
 
 const isFiniteNumber = (value: unknown): value is number =>
@@ -56,6 +82,16 @@ function defaultCombat(): SaveCombat {
 
 function defaultWorld(): SaveWorld {
   return { flags: {} };
+}
+
+export function createInitialLife(): SaveLife {
+  return {
+    depletedNodes: {},
+    lanternOilUntil: 0,
+    restCount: 0,
+    crafts: 0,
+    totalGathered: 0,
+  };
 }
 
 function sanitizeFlags(value: unknown): Record<string, boolean> {
@@ -93,6 +129,36 @@ function parseCombat(value: unknown): SaveCombat {
   return { playerHp, maxHp, defeatedEnemies, enemiesDefeated };
 }
 
+function sanitizeLife(value: unknown, now: number): SaveLife {
+  const result = createInitialLife();
+  if (!value || typeof value !== 'object') return result;
+  const raw = value as Record<string, unknown>;
+
+  if (raw.depletedNodes && typeof raw.depletedNodes === 'object' && !Array.isArray(raw.depletedNodes)) {
+    const entries = raw.depletedNodes as Record<string, unknown>;
+    for (const nodeId of RESOURCE_NODE_IDS) {
+      const readyAt = entries[nodeId];
+      if (!isFiniteNumber(readyAt) || readyAt <= 0) continue;
+      // Expired nodes are ready again; absurdly distant timestamps are clamped
+      // so a tampered save cannot lock a resource out for longer than its
+      // maximum respawn window.
+      if (readyAt <= now) continue;
+      result.depletedNodes[nodeId] = Math.min(readyAt, now + MAX_RESOURCE_RESPAWN_MS);
+    }
+  }
+
+  if (isFiniteNumber(raw.lanternOilUntil) && raw.lanternOilUntil > now) {
+    result.lanternOilUntil = Math.min(raw.lanternOilUntil, now + MAX_LANTERN_OIL_MS);
+  }
+
+  const counter = (input: unknown): number =>
+    isFiniteNumber(input) ? clamp(Math.floor(input), 0, 1_000_000_000) : 0;
+  result.restCount = counter(raw.restCount);
+  result.crafts = counter(raw.crafts);
+  result.totalGathered = counter(raw.totalGathered);
+  return result;
+}
+
 export function createSaveGame(input: {
   player: SaveGame['player'];
   camera: SaveGame['camera'];
@@ -101,6 +167,8 @@ export function createSaveGame(input: {
   settings: SaveGame['settings'];
   combat?: SaveCombat;
   world?: SaveWorld;
+  inventory?: InventoryState;
+  life?: SaveLife;
   savedAt?: string;
 }): SaveGame {
   return {
@@ -123,10 +191,14 @@ export function createSaveGame(input: {
         }
       : defaultCombat(),
     world: input.world ? { flags: { ...input.world.flags } } : defaultWorld(),
+    inventory: input.inventory ? cloneInventory(input.inventory) : createInventory(),
+    life: input.life
+      ? { ...input.life, depletedNodes: { ...input.life.depletedNodes } }
+      : createInitialLife(),
   };
 }
 
-function parseCommon(raw: Record<string, unknown>): SaveGame | null {
+function parseCommon(raw: Record<string, unknown>, now: number): SaveGame | null {
   const player = raw.player as Record<string, unknown> | undefined;
   const camera = raw.camera as Record<string, unknown> | undefined;
   const progress = raw.progress as Record<string, unknown> | undefined;
@@ -177,34 +249,32 @@ function parseCommon(raw: Record<string, unknown>): SaveGame | null {
     world: raw.world && typeof raw.world === 'object'
       ? { flags: sanitizeFlags((raw.world as Record<string, unknown>).flags) }
       : defaultWorld(),
+    inventory: sanitizeInventory(raw.inventory),
+    life: sanitizeLife(raw.life, now),
   };
 }
 
 /**
- * Parses any supported save version. Version 1 (Phase 02) is migrated in
- * memory by filling the new combat/world slices with safe defaults; unknown
- * or corrupt versions return null so the caller can offer a fresh start.
+ * Parses any supported save version.
+ *  - v1 (Phase 02): fill combat/world/inventory/life defaults.
+ *  - v2 (Phase 03-A): fill inventory/life defaults.
+ *  - v3 (Phase 03-B): current schema, fully sanitized.
+ * Unknown or corrupt versions return null so the caller can offer a fresh start.
  */
-export function parseSaveGame(raw: unknown): SaveGame | null {
+export function parseSaveGame(raw: unknown, now = Date.now()): SaveGame | null {
   if (!raw || typeof raw !== 'object') return null;
   const value = raw as Record<string, unknown>;
-  if (value.version === 1) {
-    const migrated = parseCommon(value);
-    if (!migrated) return null;
-    // v1 had no combat or world slices; parseCommon already supplies defaults.
-    return migrated;
-  }
-  if (value.version === SAVE_VERSION) {
-    return parseCommon(value);
+  if (value.version === 1 || value.version === 2 || value.version === SAVE_VERSION) {
+    return parseCommon(value, now);
   }
   return null;
 }
 
-export function migrateSaveGame(raw: unknown): { save: SaveGame; fromVersion: number } | null {
+export function migrateSaveGame(raw: unknown, now = Date.now()): { save: SaveGame; fromVersion: number } | null {
   if (!raw || typeof raw !== 'object') return null;
   const version = (raw as Record<string, unknown>).version;
   if (typeof version !== 'number') return null;
-  const save = parseSaveGame(raw);
+  const save = parseSaveGame(raw, now);
   if (!save) return null;
   return { save, fromVersion: version };
 }
