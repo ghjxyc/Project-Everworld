@@ -1,8 +1,8 @@
-# 原创 3D 美术资产技术规范（ART PIPELINE）— Phase 05 / v0.8.0
+# 原创 3D 美术资产技术规范（ART PIPELINE）— Phase 06 / v0.9.0
 
-> 适用版本：v0.8.0（Phase 05-B 建立，05-C 整合验收）
+> 适用版本：v0.9.0（Phase 05-B 建立，05-C 整合验收；Phase 06 扩展 NPC/敌人骨骼蒙皮资产与预取缓存）
 > 适用技术栈：TypeScript 6 + Three.js `0.188.0` + Vite 8（`base: './'`）+ 零依赖 Node 资产生成器
-> 配套文档：`docs/GRAPHICS_PIPELINE_RESEARCH.md`（调研草案）、`public/assets/models/ASSET_SOURCES.md`（来源与授权清单）、`PHASE_05B_REPORT.md`（试点验收）
+> 配套文档：`docs/GRAPHICS_PIPELINE_RESEARCH.md`（调研草案）、`public/assets/models/ASSET_SOURCES.md`（来源与授权清单）、`PHASE_05B_REPORT.md`、`PHASE_06_B_REPORT.md`（NPC 试点）、`PHASE_06_C_REPORT.md`（敌人试点）、`PHASE_06_FINAL_REPORT.md`
 
 ---
 

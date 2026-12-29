@@ -1,9 +1,22 @@
 # Task Board
 
-- 更新时间：2026-12-29（Asia/Shanghai）
-- 当前阶段：**Phase 05 — 世界品质与视觉进化（v0.8.0）**（`VERIFIED / RELEASED`；发布提交 `c6e6945` → develop/main；CI #45/#46/#47 success、Deploy Pages #11 success；线上探针 14/14 `passed=true`；详见 `PHASE_05_AUDIT_REPORT.md`、`PHASE_05A_REPORT.md`、`PHASE_05B_REPORT.md`、`PHASE_05C_REPORT.md`、`PHASE_05_FINAL_REPORT.md`、`ART_PIPELINE.md`）→ 下一阶段建议见最终报告 §10（待你确认后启动）
+- 更新时间：2026-12-30（Asia/Shanghai）
+- 当前阶段：**Phase 06 — 资产管线扩展与性能稳定化（v0.9.0）**（本地 `VERIFIED`；CI / Deploy Pages / 线上探针与发布记录见 `PHASE_06_FINAL_REPORT.md` §9；文档 `PHASE_06_AUDIT.md`、`PHASE_06_A_REPORT.md`、`PHASE_06_B_REPORT.md`、`PHASE_06_C_REPORT.md`、`PHASE_06_FINAL_REPORT.md`、`ART_PIPELINE.md`）→ 下一阶段建议见 `PHASE_06_FINAL_REPORT.md` §11（待用户确认后启动，不视为已批准）
 
-## Phase 05（v0.8.0）
+## Phase 06（v0.9.0）
+
+| ID | 任务 | 状态 | 证据 / 备注 |
+| --- | --- | --- | --- |
+| P06-00 | 仓库/文档/代码/性能/存档基线审计 | `VERIFIED` | `PHASE_06_AUDIT.md` |
+| P06-A1 | 减面与湿地芦苇 6-tri 阴影代理（`wetland-reeds-shadow`，680 实例） | `VERIFIED` | `nature.ts`、`tests/phase06a.test.ts`、`PHASE_06_A_REPORT.md` |
+| P06-A2 | GLB 单飞预取缓存（16 项 / 24 MiB LRU）+ 帧时间分布 + `perf-phase06.mjs` | `VERIFIED` | `assetPipeline.ts`、`scripts/perf-phase06.mjs`；提交 `cd9bcd1` → develop `0bc2498` |
+| P06-B1 | 原创岑岚 `npc-keeper.glb`（2,788 tris / 23 骨骼 / 5 clip）与 `npcAsset.ts` 状态路由、回退 | `VERIFIED` | `public/assets/models/npc-keeper.glb`、`tools/assetgen/build-keeper.mjs`、`tests/phase06b.test.ts`、`browser-phase06b-e2e.mjs` 12/12；提交 `9be0389` → develop `ff881b8` |
+| P06-C1 | 原创湿地游荡者 `mire-marauder.glb`（2,320 tris / 23 骨骼 / 8 clip）4 实例 + 战斗 AI/动画同步 + 距离降频 + 回退 | `VERIFIED` | `enemyAsset.ts`、`enemySystem.ts`、`tests/phase06c.test.ts`、`browser-phase06c-e2e.mjs` 15/15；提交 `18819a2` → develop `9faeea3` |
+| P06-D1 | 版本 0.9.0 / 快照 `phase06-visual`、173 项全量回归、有头 1080p 13 阶段 + 185 s 长跑 | `VERIFIED` | `phase06-regression.json`（173/173）、`phase06-perf-after.json`（wetlandCombat 654 / 699,028，10% 余量通过） |
+| P06-D2 | 视觉补拍、文档与阶段报告、资产来源更新 | `VERIFIED` | `phase06-visual.json` + 2 截图、`PHASE_06_FINAL_REPORT.md`、`ASSET_SOURCES.md`、`ART_PIPELINE.md` |
+| P06-D3 | 提交/合并 develop→main、CI、Deploy Pages、线上探针 | `IN_REVIEW` | 发布记录回填 `PHASE_06_FINAL_REPORT.md` §9 |
+
+## Phase 05（v0.8.0，已发布）
 
 | ID | 任务 | 状态 | 证据 / 备注 |
 | --- | --- | --- | --- |

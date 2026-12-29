@@ -2,8 +2,8 @@
 
 - 文档状态：**正式基线（用户已确认，后续开发的约束文档）**
 - 更新时间：2026-12-29
-- 适用版本：Phase 05 — 世界品质与视觉进化（v0.8.0，存档 v6；Phase 05 已完成）
-- 说明：本文记录用户已确认的设计决策、长期开发规范，以及截至 Phase 05 已经实际实现并验证的内容；当前代码基线为 **v0.8.0** / `SAVE_VERSION = 6`（存档 schema 未变）。Phase 04 的已确认设计以 `PHASE_04_OUTLINE.md`（v0.7.0-r1）、`PHASE_04B_PLAN.md` 与 `PHASE_04C_PLAN.md` 为准；04-A/04-B/04-C 实现与验证详见 §13/§14 与 `PHASE_04_REPORT.md`。Phase 05 不扩大地图、不改世界观与核心玩法，重点为 05-A 质量打磨（战斗交互规则 KI-33、LOD 滞回与阴影分级 KI-32、首屏分段 KI-30、内存长跑与快照 KI-27）与 05-B 原创 3D 美术资产试点（旅者骨骼蒙皮 GLB、湿地芦苇 GLB、湿地石灯 GLB + `ART_PIPELINE.md` + 程序化回退），05-C 完成整合/性能/存档兼容验收，05-D 发布 v0.8.0（详见 §15）。
+- 适用版本：Phase 06 — 资产管线扩展与性能稳定化（v0.9.0，存档 v6；Phase 06 已完成并发布；§16）
+- 说明：本文记录用户已确认的设计决策、长期开发规范，以及截至 Phase 06 已经实际实现并验证的内容；当前代码基线为 **v0.9.0** / `SAVE_VERSION = 6`（存档 schema 未变）。Phase 04 的已确认设计以 `PHASE_04_OUTLINE.md`（v0.7.0-r1）、`PHASE_04B_PLAN.md` 与 `PHASE_04C_PLAN.md` 为准；04-A/04-B/04-C 实现与验证详见 §13/§14 与 `PHASE_04_REPORT.md`。Phase 05 不扩大地图、不改世界观与核心玩法，重点为 05-A 质量打磨（战斗交互规则 KI-33、LOD 滞回与阴影分级 KI-32、首屏分段 KI-30、内存长跑与快照 KI-27）与 05-B 原创 3D 美术资产试点（旅者骨骼蒙皮 GLB、湿地芦苇 GLB、湿地石灯 GLB + `ART_PIPELINE.md` + 程序化回退），05-C 完成整合/性能/存档兼容验收，05-D 发布 v0.8.0（详见 §15）。Phase 06 在 v0.8.0 基础上完成 06-A 性能余量与加载优化（减面、芦苇阴影代理、GLB 预取缓存）、06-B 岑岚 NPC 真实 GLB 资产、06-C 湿地游荡者敌人真实 GLB 资产与战斗 AI/动画同步、06-D 整合/173 项回归/1080p 性能验收与 v0.9.0 发布（详见 §16 与 `PHASE_06_FINAL_REPORT.md`）。
 
 ## 1. 项目定位
 
@@ -430,3 +430,13 @@ Phase 02 是验证未来完整游戏技术与核心体验的**样板**，不是�
   - 角色通过 `CharacterSkin` + `travelerAsset.ts` 挂接，原程序化旅者保留为 fallback 并继续驱动灯笼 PointLight；环境加载失败保持程序化芦苇与程序化石灯；`getAssetState()` / `setCharacterAssetMode('auto'|'procedural')` 验证双向切换。
 - **整合与性能（05-C）**：有头 Edge 1920×1080 DPR1 11 阶段 + 185 s 长跑 `passed=true`：idle 742 calls / 649,516 tris；湿地遍历 205 / 387,192；湿地战斗 629 / 853,696（预算 933 / 878,000 内）；长跑 673 / 858,730；Draw Calls 因 LOD 滞回下降，tris 因芦苇 GLB（+36,720 可见 + 66,640 近景阴影）、石灯 2,280 与旅者 2,960 上升；185 s Heap 36.05→36.82 MB；GPU 帧时间/显存仍为 `null`（本机不暴露扩展）。
 - **范围约束**：未新增第三片大型地图、大规模天气、大型动态事件、大规模敌人、新战斗系统、大型联机或复杂经济系统；未改世界观、角色设定、核心玩法与区域布局。敌人/NPC/建筑仍为程序化样板，后续按 `ART_PIPELINE.md` §9 扩展。
+
+## 16. Phase 06 已实现内容（资产管线扩展与性能稳定化，v0.9.0 / 存档 v6）
+
+- **原则保持**：不改动原世界观、星岚驿与沉星渡湿地区域布局、战斗/背包/采集/制作/装备/成长/熟练度/NPC/任务/昼夜/世界模拟/信标/星门/探索奖励/环境叙事等既有系统；`SAVE_VERSION = 6` 未升版、无新增持久化字段、v1–v6 迁移保留；全部新资产原创、免费、零依赖可复现生成，并保留程序化 fallback。
+- **06-A 性能余量与加载优化**：乔木/花树/松树/野花减面；湿地芦苇 680 实例本体保持 98 tris GLB 且不投射原几何阴影，近景阴影改用 6 tris/clump 交叉卡片代理 `wetland-reeds-shadow`（随 26/34 m 滞回阈值显隐）；GLB 单飞预取缓存（16 项 / 24 MiB LRU，失败不缓存，统一 `parseGlbBuffer` 释放）；帧时间分布 p50/p99/max、>16.67ms/>33.33ms 占比；`renderer.compileAsync` 预热经实测劣化后回退；预算数字未修改（933 calls / 878,000 tris，10% 余量目标 ≤790,200）。
+- **06-B 岑岚（`npc-keeper.glb`）**：原创星岚守望者，宽袍/提灯/斗笠轮廓、青灰+暖金+提灯青辉；2,788 tris / 23 骨骼 / 5 clip（Idle,Walk,Talk,Turn,Rest）。`npcAsset.ts` 挂接 `npcSystem`，按行为状态路由动画（夜间提灯辉光增强）；保留四时段日常、锚点/巡逻、对话与分支、任务交互、昼夜、交互距离、存档/读档与状态恢复；GLB 缺失/加载失败自动回退程序化，NPC 不消失且可对话。GLB 正常加载时使用真实模型（`assetState.npcs.keeper.mode = 'glb'`）。
+- **06-C 湿地游荡者（`mire-marauder.glb`）**：原创湿地伏行敌人（-Z 前向），暗绿甲壳/长肢/锈红臂刃，2,320 tris / 23 骨骼 / 8 clip（Idle,Walk,Chase,Alert,Attack,Hit,Stagger,Death）。`enemyAsset.ts` 用 SkeletonUtils 克隆 4 实例、独立 mixer/材质；Attack 动画与 `windupTime + recoverTime` 同进度，Stagger 分解为 Hit 尾段+Stagger，死亡 synced，距离 >22 m/>36 m 循环降频；原有属性、仇恨/警戒、巡逻/追击、攻击判定与冷却、受击硬直、失衡、脱战、死亡、复活、掉落、经验、清场、日常奖励限制全部保留；动画只驱动外观，不替代真实战斗逻辑；GLB/动画失败回退原程序化敌人，AI 与战斗不崩溃。
+- **06-D 系统整合与验收**：173/173 全量回归（含两片地图、全部系统、v1–v6 迁移/损坏存档/刷新恢复/新资产缺失读档）；有头 Edge 1920×1080 有头 13 阶段 + 185 s 长跑 `passed=true / budgetPassed=true`：`wetlandCombat` **654 calls / 699,028 tris**（预算 933 / 878,000，余量 178,972；10% 目标 ≤790,200 通过），`idleOverview` 735 / 542,764，`npcGathering` 364 / 295,304，`longRun` 662 / 700,768；`consoleErrors=[]`；GPU 帧时间/显存 `null`（本机未暴露扩展）；长跑 Heap 51.90→39.98 MB、上下半均值 +4.30 MB（周期 GC 回落明显，仍不宣称零泄漏）；视觉补拍 `phase06-visual-{keeper,mire}.png` 抽查风格统一/辨识度/阴影/LOD/材质无明显异常；首屏 `titleShownMs 1367.4 / firstFrameMs 2925.9`，5 个 GLB 预取命中 `5/5`（1,616,888 B），GLB 加载不阻塞标题与可操作。
+- **版本与资产清单**：`package.json` / `package-lock.json` 0.9.0；快照 `phase06-visual`；5 个原创 GLB（旅者 2,960、芦苇 98、石灯 456、岑岚 2,788、游荡者 2,320 tris），来源/许可/sha256/fallback 记录于 `public/assets/models/ASSET_SOURCES.md`、`ART_PIPELINE.md`、`PHASE_06_FINAL_REPORT.md`。
+- **范围约束**：未新增第三片地图、敌人/NPC 新种类、新战斗系统、联机或经济系统；本阶段重点是资产管线扩展与性能稳定化。Phase 07 路线建议见 `PHASE_06_FINAL_REPORT.md` §11（待用户确认，不视为已批准）。

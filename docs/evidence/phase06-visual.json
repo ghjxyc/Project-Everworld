@@ -1,0 +1,62 @@
+{
+  "phase": "06-D",
+  "timestamp": "2026-12-29T17:13:22.625Z",
+  "screenshots": [
+    "phase06-visual-keeper.png",
+    "phase06-visual-mire.png"
+  ],
+  "keeperState": {
+    "status": "loaded",
+    "mode": "glb",
+    "activeClip": "idle",
+    "clips": [
+      "Idle",
+      "Walk",
+      "Talk",
+      "Turn",
+      "Rest"
+    ],
+    "triangles": 2788
+  },
+  "mireState": {
+    "status": "loaded",
+    "mode": "glb",
+    "activeClips": {
+      "mire-1": "idle",
+      "mire-2": "walk",
+      "mire-3": "attack",
+      "mire-4": "idle"
+    },
+    "clips": [
+      "Idle",
+      "Walk",
+      "Chase",
+      "Alert",
+      "Attack",
+      "Hit",
+      "Stagger",
+      "Death"
+    ],
+    "triangles": 2320,
+    "enemy": {
+      "id": "mire-3",
+      "kind": "mire-marauder",
+      "name": "湿地游荡者",
+      "hp": 54,
+      "maxHp": 54,
+      "state": "windup",
+      "x": -8.91,
+      "y": 1.45,
+      "z": 107.16,
+      "yaw": -3.622,
+      "aggro": true,
+      "alive": true,
+      "homeX": -8.2,
+      "homeZ": 104.6,
+      "group": "wetland-camp",
+      "respawnRemaining": 0
+    }
+  },
+  "consoleErrors": [],
+  "passed": true
+}

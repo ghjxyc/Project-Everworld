@@ -1,5 +1,15 @@
 # Test Report
 
+## Phase 06-D — 系统整合、验收与 v0.9.0 发布（2026-12-30）
+
+- 分支 `phase/06-d-integration`（基于 develop `9faeea3`）。本机实际执行：
+  - `npm run ci`（ESLint + `tsc --noEmit` + Vitest + Vite build）：**PASS**；26 个测试文件 / 276 项；ESLint 0 错误 0 警告；构建 v0.9.0（three-vendor 632.92 kB / gz 154.84；index 365.22 / gz 123.41；gltf-loader 44.90 / gz 13.03；CSS 35.82 / gz 8.55）。日志 `docs/evidence/phase06-ci.log`。
+  - `node scripts/browser-phase06-regression.mjs`（`npm run regression`）：**173/173 PASS**，`consoleErrors=[]`，覆盖启动/两片地图/移动相机/战斗/背包/装备/强化/采集/制作/休憩/成长熟练度/NPC 日常/对话/任务/昼夜/信标/星门/环境叙事/日常委托/宝箱/存档/读档/v1–v6 迁移/损坏存档/刷新恢复/新资产缺失读档。证据 `docs/evidence/phase06-regression.json`、`docs/evidence/phase06-reg-*.png`（53 张）、日志 `docs/evidence/phase06-regression-run.log`。
+  - `node scripts/perf-phase06.mjs after`（有头 Edge 1920×1080 DPR1，13 阶段 + 185 s 长跑）：**`passed=true / budgetPassed=true`**，`consoleErrors=[]`；`wetlandCombat` **654 calls / 699,028 tris**（预算 933 / 878,000，余量 178,972；10% 目标 ≤790,200 通过，富余 91,172），p50 4.2 / p95 8.4 / p99 12.5 ms，2/1162 帧 >16.67 ms；`idleOverview` 735 / 542,764；`npcGathering` 364 / 295,304；`longRun` 662 / 700,768（p50 4.2 / p95 8.3 / p99 8.4 ms，0/42,767 帧 >16.67 ms）；长跑 Heap 51.90→39.98 MB（上半均值 44.92 → 下半均值 49.21，+4.30 MB，41 次疑似 GC 回落，不宣称零泄漏）；首屏 `titleShownMs 1367.4 / firstFrameMs 2925.9`；`assetPipelineStats` 5 预取 / 5 命中 / 1,616,888 B；`assetState` 5 GLB 全加载；GPU 帧时间/显存 `null`（无扩展）。证据 `docs/evidence/phase06-perf-after.json`、`phase06-perf-final-run.log`、13 张 `phase06-perf-after-*.png`。
+  - `node scripts/browser-phase06d-visual.mjs`：`passed=true`，`consoleErrors=[]`；侧移+拖拽补拍 `phase06-visual-keeper.png`（岑岚与旅者/环境同框）与 `phase06-visual-mire.png`（湿地游荡者追击清晰可见，activeClip chase），证据 `phase06-visual.json`。
+  - `node scripts/pages-phase06-live-probe.mjs`（`npm run pages:probe`）：Pages 部署后执行，结果见 `PHASE_06_FINAL_REPORT.md` §9 与 `docs/evidence/phase06-pages-live.json`（未执行前不宣称线上通过）。
+- 未覆盖/边界：无头 Playwright 非真人试玩；性能仅代表本机有头 RTX 5060 Laptop / Edge 159 / 1080p，不外推；GPU 帧时间与显存 `null`；300 s CDP Heap Snapshot 本阶段未重跑（历史 Phase 05 证据）；视觉结论基于抽查截图；线上探针结果需以实际部署后记录为准。
+
 ## Phase 06-C — 敌人真实 3D 资产试点（湿地游荡者，2026-12-30）
 
 - 分支 `phase/06-c-enemy-assets`。本机实际执行：
