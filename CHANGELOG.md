@@ -5,6 +5,7 @@
 ### Added
 
 - **07-A 星岚生活圈扩展**：第二位原创 GLB 常驻 NPC 闻砚 `public/assets/models/npc-artisan.glb`（3,044 tris / 10 材质 / 23 骨骼 / 6 clip：Idle,Walk,Talk,Turn,Rest,Work / 529,204 B / sha256 `e4d1b936…ff81f0`），生成器 `tools/assetgen/build-artisan.mjs`；`src/game/artisanStory.ts`（支线「旧模的余温」、6 种日常物品赠礼每日 1 次/累计 6 点/原子拒绝、3 日轮换每日委托原子交付）；`npcData.ts` 闻砚四时段独立日程（西井台打水→工坊炉前 Work→东廊收工具→夜休 8.6,28.6）；`npcAsset.ts` `loadArtisanAsset/createArtisanAssetSkin`、`dialogues.ts` 支线/委托/赠礼节点、`app.ts` 预取/交互/存档/`artisanAction` QA；`SAVE_VERSION = 6` 内 additive `artisan` 字段。证据：`tests/phase07a.test.ts`、`scripts/browser-phase07a-e2e.mjs` 21/21、`docs/evidence/phase07a-*`、`PHASE_07_AUDIT.md`、`PHASE_07_A_REPORT.md`。
+- **07-B 湿地生态丰富化**：`enemyAsset.ts` `createMireMarauderSkin(source, variant)` 新增 `default/elite/alpha` 视觉变体（elite 1.14× 板岩紫、alpha 1.24× 锈红、头部 3 棘冠；共用原 2,320 tris / 8 clip / 23 骨骼 GLB 与 AI）；`enemySystem.ts` `mireVariantFor`（mire-1 default、mire-2/3 elite、mire-4 alpha）与 captain 三晶冠/双肩甲轮廓；`wetlandEvents.ts` 按 `(day-1)%3` 轮换 `still-mist / lantern-tide / reed-bloom`（每日一次原子领取、`SaveWetland.eventDay/eventClaims` v6 additive）；`wetlandEventMarker.ts` 2 draw-call 事件标记；`interactables/interactionRules` 新增 `tide` 交互；证据 `tests/phase07b.test.ts`（5 项）、`scripts/browser-phase07b-e2e.mjs` 14/14、`docs/evidence/phase07b-e2e.json`、`PHASE_07_B_REPORT.md`。
 
 ## [0.9.0] — 2026-12-30（Phase 06：资产管线扩展与性能稳定化）
 

@@ -745,6 +745,8 @@ describe('Phase 04-B wetland enemies, chests and save v6 increments', () => {
         captainDefeated: true,
         openedChests: ['wetland-camp', 'captain-cache'],
         dailyDrops: { day: base.worldTime.day, mireKills: 2, captainDay: base.worldTime.day },
+        eventDay: 0,
+        eventClaims: 0,
       },
       equipmentUpgrades: { 'type:ferry-charm': 3, 'type:gale-blade': 2 },
       savedAt: '2026-12-29T00:00:00.000Z',
