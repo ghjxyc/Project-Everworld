@@ -1,0 +1,7474 @@
+{
+  "timestamp": "2026-12-29T06:33:39.264Z",
+  "startedAt": "2026-12-29T06:31:24.093Z",
+  "url": "http://127.0.0.1:4173/",
+  "browser": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 1
+  },
+  "passed": true,
+  "fatal": null,
+  "checks": [
+    {
+      "name": "boot enters title mode",
+      "passed": true,
+      "detail": "title"
+    },
+    {
+      "name": "title screen visible",
+      "passed": true
+    },
+    {
+      "name": "continue hidden without save",
+      "passed": true
+    },
+    {
+      "name": "title page title",
+      "passed": true,
+      "detail": "Project Everworld · 星岚驿"
+    },
+    {
+      "name": "intro screen visible",
+      "passed": true,
+      "detail": "星历初年，天穹与大地之间裂开一道无人能解释的缝隙。"
+    },
+    {
+      "name": "intro advances on click",
+      "passed": true,
+      "detail": "东方飞檐与西境星盘，在同一个暮色里听见了同一阵回响。"
+    },
+    {
+      "name": "intro skip enters playing",
+      "passed": true
+    },
+    {
+      "name": "HUD visible in play",
+      "passed": true
+    },
+    {
+      "name": "player starts on waystation plaza",
+      "passed": true,
+      "detail": {
+        "x": 0,
+        "y": 2.17,
+        "z": 35,
+        "yaw": 0,
+        "speed": 0,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      }
+    },
+    {
+      "name": "third-person camera is behind and above player",
+      "passed": true,
+      "detail": {
+        "x": 0.56,
+        "y": 4.684006424958035,
+        "z": 39.225320190606325,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      }
+    },
+    {
+      "name": "initial save written to IndexedDB",
+      "passed": true,
+      "detail": {
+        "lastSavedAt": "2026-12-29T06:31:29.811Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true,
+        "schemaVersion": 3
+      }
+    },
+    {
+      "name": "audio context running after gesture",
+      "passed": true,
+      "detail": {
+        "enabled": true,
+        "contextState": "running"
+      }
+    },
+    {
+      "name": "world geometry loaded with colliders",
+      "passed": true,
+      "detail": {
+        "colliders": 146,
+        "render": {
+          "calls": 1046,
+          "triangles": 755616,
+          "points": 260,
+          "geometries": 434,
+          "textures": 28,
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+        }
+      }
+    },
+    {
+      "name": "W moves player north along path",
+      "passed": true,
+      "detail": {
+        "fromZ": 35,
+        "toZ": 28.60561964512646
+      }
+    },
+    {
+      "name": "walking accumulates distance and play time",
+      "passed": true,
+      "detail": {
+        "playTime": 2.375000000000003,
+        "distanceTraveled": 6.39438035487354
+      }
+    },
+    {
+      "name": "camera follows player",
+      "passed": true,
+      "detail": {
+        "cameraZ": 32.86961495355073
+      }
+    },
+    {
+      "name": "player stays grounded on terrain",
+      "passed": true,
+      "detail": {
+        "x": 0,
+        "y": 2.15,
+        "z": 28.60561964512646,
+        "yaw": 0,
+        "speed": 0.5257248363835101,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      }
+    },
+    {
+      "name": "sprint reaches speed above walking pace",
+      "passed": true,
+      "detail": {
+        "speed": 7.398885331604165
+      }
+    },
+    {
+      "name": "sprint drains stamina",
+      "passed": true,
+      "detail": 78.83779999999965
+    },
+    {
+      "name": "sprint covers more ground quickly",
+      "passed": true,
+      "detail": {
+        "moved": 10.795994161047464
+      }
+    },
+    {
+      "name": "stamina regenerates after sprint",
+      "passed": true,
+      "detail": {
+        "before": 78.83779999999965,
+        "after": 90.29654999999968
+      }
+    },
+    {
+      "name": "Space launches a jump",
+      "passed": true,
+      "detail": {
+        "beforeY": 0.6882817210911911,
+        "airY": 1.5152878260911915,
+        "vy": 3.1383500000000053
+      }
+    },
+    {
+      "name": "player lands back on terrain",
+      "passed": true,
+      "detail": {
+        "landedY": 0.6882817210911576,
+        "beforeY": 0.6882817210911911
+      }
+    },
+    {
+      "name": "mouse drag/lock rotates third-person camera",
+      "passed": true,
+      "detail": {
+        "yawDelta": -0.6063000000000001,
+        "pitchDelta": -0.27599999999999997,
+        "pointerLocked": true
+      }
+    },
+    {
+      "name": "camera stays above terrain after look",
+      "passed": true,
+      "detail": {
+        "camY": 1.98493584583602,
+        "playerY": 0.65770576321051
+      }
+    },
+    {
+      "name": "teleport to grove beacon shows prompt",
+      "passed": true,
+      "detail": {
+        "kind": "beacon",
+        "id": "grove",
+        "text": "唤醒 · 东林信标",
+        "distance": 2.95
+      }
+    },
+    {
+      "name": "circle collider stops player at beacon pedestal",
+      "passed": true,
+      "detail": {
+        "distToGrove": 1.42,
+        "x": 40,
+        "z": 5.42
+      }
+    },
+    {
+      "name": "player remains within interaction radius after collision",
+      "passed": true,
+      "detail": {
+        "kind": "beacon",
+        "id": "grove",
+        "text": "唤醒 · 东林信标",
+        "distance": 1.42
+      }
+    },
+    {
+      "name": "E activates grove beacon",
+      "passed": true,
+      "detail": {
+        "activatedBeacons": [
+          "grove"
+        ],
+        "gateCompleted": false
+      }
+    },
+    {
+      "name": "grove beacon visually wakes up",
+      "passed": true,
+      "detail": {
+        "beacons": {
+          "grove": 0.9405868680233802,
+          "pool": 0,
+          "ridge": 0
+        },
+        "gateAwake": 0.046711405022227974,
+        "gateUnlock": 0.09342281004445595,
+        "gateComplete": 0,
+        "gateReject": 0
+      }
+    },
+    {
+      "name": "beacon activation auto-saves",
+      "passed": true,
+      "detail": {
+        "lastSavedAt": "2026-12-29T06:31:40.844Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true,
+        "schemaVersion": 3
+      }
+    },
+    {
+      "name": "HUD objective updates to 1 / 3",
+      "passed": true,
+      "detail": "唤醒星辉信标（1 / 3）"
+    },
+    {
+      "name": "gate prompt shows remaining beacons",
+      "passed": true,
+      "detail": {
+        "kind": "gate",
+        "id": "astral-gate",
+        "text": "触碰 · 星门（还需 2 座星标）",
+        "distance": 4.5
+      }
+    },
+    {
+      "name": "locked gate rejects interaction with visible feedback",
+      "passed": true,
+      "detail": {
+        "reject": 0.5325918010068976,
+        "toast": "星门尚未回应 还需要唤醒 2 座星辉信标，环心才会重新亮起。"
+      }
+    },
+    {
+      "name": "locked gate does not change progress",
+      "passed": true,
+      "detail": {
+        "activatedBeacons": [
+          "grove"
+        ],
+        "gateCompleted": false
+      }
+    },
+    {
+      "name": "pool beacon stands above water on island",
+      "passed": true,
+      "detail": {
+        "x": -42,
+        "y": 0.9999999999999998,
+        "z": -15.05,
+        "yaw": 0,
+        "speed": 0,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      }
+    },
+    {
+      "name": "pool prompt ready",
+      "passed": true,
+      "detail": {
+        "kind": "beacon",
+        "id": "pool",
+        "text": "唤醒 · 镜池信标",
+        "distance": 2.9499999999999993
+      }
+    },
+    {
+      "name": "pool beacon activated",
+      "passed": true,
+      "detail": {
+        "progress": {
+          "activatedBeacons": [
+            "grove",
+            "pool"
+          ],
+          "gateCompleted": false
+        },
+        "structures": {
+          "beacons": {
+            "grove": 0.9999701175737143,
+            "pool": 0.9556090651307094,
+            "ridge": 0
+          },
+          "gateAwake": 0.10667635773116138,
+          "gateUnlock": 0.21335271546232276,
+          "gateComplete": 0,
+          "gateReject": 0.0002823508814544379
+        }
+      }
+    },
+    {
+      "name": "ridge beacon is elevated on high terrace",
+      "passed": true,
+      "detail": {
+        "x": -26,
+        "y": 4.48,
+        "z": 42.95,
+        "yaw": 0,
+        "speed": 0,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      }
+    },
+    {
+      "name": "all three beacons activated",
+      "passed": true,
+      "detail": {
+        "progress": {
+          "activatedBeacons": [
+            "grove",
+            "pool",
+            "ridge"
+          ],
+          "gateCompleted": false
+        },
+        "structures": {
+          "beacons": {
+            "grove": 0.9999998395494432,
+            "pool": 0.9997616475267931,
+            "ridge": 0.9561526063593488
+          },
+          "gateAwake": 0.4352946485091499,
+          "gateUnlock": 0.8705892970182998,
+          "gateComplete": 0,
+          "gateReject": 1.1109057248743936e-7
+        }
+      }
+    },
+    {
+      "name": "HUD directs player back to gate",
+      "passed": true,
+      "detail": "回到北侧星门"
+    },
+    {
+      "name": "gate prompt ready once 3/3 active",
+      "passed": true,
+      "detail": {
+        "kind": "gate",
+        "id": "astral-gate",
+        "text": "触碰 · 星门",
+        "distance": 4.5
+      }
+    },
+    {
+      "name": "gate interaction completes objective",
+      "passed": true,
+      "detail": {
+        "mode": "complete",
+        "progress": {
+          "activatedBeacons": [
+            "grove",
+            "pool",
+            "ridge"
+          ],
+          "gateCompleted": true
+        }
+      }
+    },
+    {
+      "name": "gate visually awakens",
+      "passed": true,
+      "detail": {
+        "beacons": {
+          "grove": 0.9999999990967305,
+          "pool": 0.9999986581750936,
+          "ridge": 0.9997531574811054
+        },
+        "gateAwake": 1,
+        "gateUnlock": 0.9932930044674867,
+        "gateComplete": 0.7381333829282604,
+        "gateReject": 4.692361730279539e-11
+      }
+    },
+    {
+      "name": "completion overlay visible with 3 / 3 stats",
+      "passed": true
+    },
+    {
+      "name": "continue exploring restores control",
+      "passed": true,
+      "detail": "playing"
+    },
+    {
+      "name": "player can walk again after completion",
+      "passed": true,
+      "detail": {
+        "x": 0,
+        "y": 5.51,
+        "z": -32.26086413332357,
+        "yaw": 0,
+        "speed": 0.2673991193579335,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      }
+    },
+    {
+      "name": "post-game HUD shows gate awake objective",
+      "passed": true,
+      "detail": "星门已苏醒"
+    },
+    {
+      "name": "Escape pauses the game and releases pointer lock",
+      "passed": true,
+      "detail": {
+        "mode": "paused",
+        "pointerLocked": false
+      }
+    },
+    {
+      "name": "pause overlay visible with live stats",
+      "passed": true
+    },
+    {
+      "name": "manual save writes newer timestamp",
+      "passed": true,
+      "detail": {
+        "before": "2026-12-29T06:31:50.618Z",
+        "after": "2026-12-29T06:31:51.602Z"
+      }
+    },
+    {
+      "name": "manual save toast displayed",
+      "passed": true
+    },
+    {
+      "name": "sound toggle mutes audio",
+      "passed": true,
+      "detail": {
+        "enabled": false,
+        "contextState": "running"
+      }
+    },
+    {
+      "name": "sound toggle restores audio",
+      "passed": true,
+      "detail": {
+        "enabled": true,
+        "contextState": "running"
+      }
+    },
+    {
+      "name": "resume restores play mode",
+      "passed": true
+    },
+    {
+      "name": "save survives full page reload",
+      "passed": true,
+      "detail": {
+        "lastSavedAt": "2026-12-29T06:31:51.602Z",
+        "backend": null,
+        "hasCachedSave": true,
+        "schemaVersion": 3
+      }
+    },
+    {
+      "name": "continue button visible with 3/3 summary",
+      "passed": true,
+      "detail": "3 / 3 座信标 · 星门已苏醒 · 行程 22 m · 00:17 · 存档 12-29 14:31"
+    },
+    {
+      "name": "continue restores player position and facing",
+      "passed": true,
+      "detail": {
+        "before": {
+          "x": 0,
+          "z": -32.262904529041
+        },
+        "after": {
+          "x": 0,
+          "z": -32.26114734241853
+        }
+      }
+    },
+    {
+      "name": "continue restores camera view",
+      "passed": true,
+      "detail": {
+        "before": {
+          "x": 0.56,
+          "y": 8.024006424958035,
+          "z": -28.037584330382685,
+          "yaw": 0,
+          "pitch": 0.24,
+          "distance": 4.35,
+          "fov": 56
+        },
+        "after": {
+          "x": 0.56,
+          "y": 8.024006424958035,
+          "z": -28.035827151812203,
+          "yaw": 0,
+          "pitch": 0.24,
+          "distance": 4.35,
+          "fov": 56
+        }
+      }
+    },
+    {
+      "name": "continue restores progress and world visuals",
+      "passed": true,
+      "detail": {
+        "progress": {
+          "activatedBeacons": [
+            "grove",
+            "pool",
+            "ridge"
+          ],
+          "gateCompleted": true
+        },
+        "structures": {
+          "beacons": {
+            "grove": 1,
+            "pool": 1,
+            "ridge": 1
+          },
+          "gateAwake": 1,
+          "gateUnlock": 1,
+          "gateComplete": 1,
+          "gateReject": 0
+        }
+      }
+    },
+    {
+      "name": "HUD restored objective and 3/3 pips",
+      "passed": true,
+      "detail": {
+        "title": "星门已苏醒",
+        "activePips": 4
+      }
+    },
+    {
+      "name": "phase03a: camp spawns three ECS-backed enemies",
+      "passed": true,
+      "detail": {
+        "enemies": [
+          "marauder-1",
+          "marauder-2",
+          "sentinel-1"
+        ],
+        "ecs": 12
+      }
+    },
+    {
+      "name": "phase03a: full hp and combat snapshot exposed",
+      "passed": true,
+      "detail": {
+        "hp": 120,
+        "max": 120,
+        "phase": "idle"
+      }
+    },
+    {
+      "name": "phase03a: F3 opens live performance panel",
+      "passed": true,
+      "detail": "PERF · 218.4 fps (loop) · window 3.8s frame 4.49ms p95 4.30ms cpu 1.90ms p95 4.20ms render 1.62ms p95 3.40ms gpu n/a (timer ext unavailable) calls 410 · tris 40"
+    },
+    {
+      "name": "phase03a: performance monitor records real render stats",
+      "passed": true,
+      "detail": {
+        "samples": 890,
+        "calls": 410,
+        "tris": 409416,
+        "cpu": 1.95,
+        "render": 1.65,
+        "load": 459.80000001192093
+      }
+    },
+    {
+      "name": "phase03a: GPU memory explicitly marked unavailable (null)",
+      "passed": true,
+      "detail": {
+        "gpuMemoryMb": null,
+        "gpuTimerSupported": false,
+        "note": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。"
+      }
+    },
+    {
+      "name": "phase03a: F3 toggles performance panel off",
+      "passed": true
+    },
+    {
+      "name": "phase03a: approaching camp alerts and aggros enemies",
+      "passed": true,
+      "detail": [
+        {
+          "id": "marauder-1",
+          "state": "chase",
+          "aggro": true
+        },
+        {
+          "id": "marauder-2",
+          "state": "patrol",
+          "aggro": false
+        },
+        {
+          "id": "sentinel-1",
+          "state": "chase",
+          "aggro": true
+        }
+      ]
+    },
+    {
+      "name": "phase03a: enemy HUD bar shows target name and state",
+      "passed": true,
+      "detail": {
+        "enemyBarVisible": true,
+        "enemyNameText": "苔铠游荡者",
+        "enemyStateText": "追击"
+      }
+    },
+    {
+      "name": "phase03a: enemy melee strike damages player through combat system",
+      "passed": true,
+      "detail": {
+        "before": 120,
+        "after": 111,
+        "damage": 9,
+        "enemy": "recover"
+      }
+    },
+    {
+      "name": "phase03a: HP HUD reflects damaged player",
+      "passed": true,
+      "detail": {
+        "label": "生命 111 / 120",
+        "hp": 111
+      }
+    },
+    {
+      "name": "phase03a: K starts heavy attack with heavy attack spec",
+      "passed": true,
+      "detail": {
+        "phase": "attack",
+        "spec": "heavy",
+        "count": 1
+      }
+    },
+    {
+      "name": "phase03a: heavy attack lands substantial damage on marauder",
+      "passed": true,
+      "detail": {
+        "hp": 16,
+        "maxHp": 48
+      }
+    },
+    {
+      "name": "phase03a: F triggers dodge with i-frame window and stamina cost",
+      "passed": true,
+      "detail": {
+        "phase": "dodge",
+        "invulnerable": true,
+        "dodgeCount": 1,
+        "staminaBefore": 100,
+        "staminaMid": 83.09499999999998
+      }
+    },
+    {
+      "name": "phase03a: dodge displaces player with forced movement",
+      "passed": true,
+      "detail": {
+        "dodgeDistance": 1.2875990960895338
+      }
+    },
+    {
+      "name": "phase03a: J attacks start and build a three-step light combo",
+      "passed": true,
+      "detail": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "name": "phase03a: light combo defeats full-hp marauder-1",
+      "passed": true,
+      "detail": {
+        "enemy": {
+          "id": "marauder-1",
+          "kind": "marauder",
+          "name": "苔铠游荡者",
+          "hp": 0,
+          "maxHp": 48,
+          "state": "dead",
+          "x": -14.51,
+          "y": 0.27,
+          "z": 16.09,
+          "yaw": -2.738,
+          "aggro": true,
+          "alive": false,
+          "homeX": -14.4,
+          "homeZ": 16.4
+        },
+        "defeated": [
+          "marauder-1"
+        ],
+        "defeatedCount": 1
+      }
+    },
+    {
+      "name": "phase03a: attacks and hits spawn floating damage feedback",
+      "passed": true
+    },
+    {
+      "name": "phase03a: second marauder defeated",
+      "passed": true,
+      "detail": {
+        "enemy": {
+          "id": "marauder-2",
+          "kind": "marauder",
+          "name": "苔铠游荡者",
+          "hp": 0,
+          "maxHp": 48,
+          "state": "dead",
+          "x": -16.72,
+          "y": 0.25,
+          "z": 13.83,
+          "yaw": -2.971,
+          "aggro": true,
+          "alive": false,
+          "homeX": -18.3,
+          "homeZ": 12.3
+        }
+      }
+    },
+    {
+      "name": "phase03a: defeating all three enemies sets campCleared game state",
+      "passed": true,
+      "detail": {
+        "alive": 0,
+        "combat": {
+          "campCleared": true,
+          "count": 3
+        },
+        "state": {
+          "mode": "playing",
+          "defeatedEnemyIds": [
+            "marauder-1",
+            "marauder-2",
+            "sentinel-1"
+          ],
+          "worldFlags": {
+            "campCleared": true
+          }
+        }
+      }
+    },
+    {
+      "name": "phase03a: camp clear shows toast feedback and auto-saves",
+      "passed": true,
+      "detail": {
+        "toast": "营地已肃清 残火渐息，这片高地的星光重新安静下来。",
+        "save": {
+          "lastSavedAt": "2026-12-29T06:32:08.402Z",
+          "backend": "indexeddb",
+          "hasCachedSave": true,
+          "schemaVersion": 3
+        }
+      }
+    },
+    {
+      "name": "phase03a: QA damage lowers HP and syncs store",
+      "passed": true,
+      "detail": {
+        "before": 120,
+        "after": 95
+      }
+    },
+    {
+      "name": "phase03a: v3 save records combat HP, defeated list and flags",
+      "passed": true,
+      "detail": {
+        "lastSavedAt": "2026-12-29T06:32:09.548Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true,
+        "schemaVersion": 3
+      }
+    },
+    {
+      "name": "phase03a: reload hydrates defeated enemies from v3 save",
+      "passed": true,
+      "detail": {
+        "defeated": [
+          "marauder-1",
+          "marauder-2",
+          "sentinel-1"
+        ],
+        "alive": 0
+      }
+    },
+    {
+      "name": "phase03a: continue restores combat HP and max HP",
+      "passed": true,
+      "detail": {
+        "expected": 95,
+        "actual": 95
+      }
+    },
+    {
+      "name": "phase03a: continue restores defeated enemies and camp flag",
+      "passed": true,
+      "detail": {
+        "campCleared": true,
+        "defeated": [
+          "marauder-1",
+          "marauder-2",
+          "sentinel-1"
+        ],
+        "alive": 0
+      }
+    },
+    {
+      "name": "phase03a: lethal damage enters dead state and shows respawn notice",
+      "passed": true,
+      "detail": {
+        "phase": "dead",
+        "hp": 0
+      }
+    },
+    {
+      "name": "phase03a: respawn returns player to waystation with 60% HP",
+      "passed": true,
+      "detail": {
+        "mode": "playing",
+        "phase": "idle",
+        "hp": 72,
+        "player": {
+          "x": 0,
+          "y": 2.17,
+          "z": 35,
+          "yaw": 0,
+          "speed": 0,
+          "stamina": 100,
+          "exhausted": false,
+          "grounded": true,
+          "verticalVelocity": 0,
+          "wading": false
+        }
+      }
+    },
+    {
+      "name": "phase03a: respawn resets camp enemies and flags",
+      "passed": true,
+      "detail": {
+        "alive": 3,
+        "campCleared": false,
+        "defeated": []
+      }
+    },
+    {
+      "name": "phase03b: baseline exposes life slice, 7 resource nodes, 2 stations and shared ECS entities",
+      "passed": true,
+      "detail": {
+        "version": "phase03b-inventory-life",
+        "nodes": 7,
+        "stations": 2,
+        "ecs": 12
+      }
+    },
+    {
+      "name": "phase03b: B opens inventory overlay and pauses simulation input",
+      "passed": true,
+      "detail": {
+        "open": true,
+        "ui": {
+          "inventoryOpen": true,
+          "stationOpen": false,
+          "stationId": null,
+          "gathering": null,
+          "gatherProgress": 0,
+          "resting": false,
+          "restProgress": 0,
+          "craftingRecipeId": null,
+          "craftingProgress": 0,
+          "feedback": null
+        }
+      }
+    },
+    {
+      "name": "phase03b: empty inventory renders 12 slots with no selected actions",
+      "passed": true,
+      "detail": {
+        "slots": 12,
+        "empty": 12,
+        "cap": "0 / 12",
+        "useDisabled": true,
+        "equipDisabled": true,
+        "dropDisabled": true
+      }
+    },
+    {
+      "name": "phase03b: B closes inventory and restores playing mode",
+      "passed": true,
+      "detail": {
+        "inventoryOpen": false,
+        "stationOpen": false,
+        "stationId": null,
+        "gathering": null,
+        "gatherProgress": 0,
+        "resting": false,
+        "restProgress": 0,
+        "craftingRecipeId": null,
+        "craftingProgress": 0,
+        "feedback": null
+      }
+    },
+    {
+      "name": "phase03b: Escape closes inventory without pausing or leaving play",
+      "passed": true,
+      "detail": {
+        "mode": "playing",
+        "open": false
+      }
+    },
+    {
+      "name": "phase03b: herb node has a visible interact prompt in the world",
+      "passed": true,
+      "detail": {
+        "kind": "resource",
+        "id": "herb-1",
+        "text": "采集 · 东径星辉草",
+        "distance": 1.8999999999999986
+      }
+    },
+    {
+      "name": "phase03b: E starts a timed gathering channel with progress and hidden prompt",
+      "passed": true,
+      "detail": {
+        "inventoryOpen": false,
+        "stationOpen": false,
+        "stationId": null,
+        "gathering": "herb-1",
+        "gatherProgress": 0.23019047619047683,
+        "resting": false,
+        "restProgress": 0,
+        "craftingRecipeId": null,
+        "craftingProgress": 0,
+        "feedback": null
+      }
+    },
+    {
+      "name": "phase03b: herb gathering adds 2 starlight grass to inventory and counters",
+      "passed": true,
+      "detail": {
+        "inventory": [
+          {
+            "itemId": "starlight-grass",
+            "count": 2
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "life": {
+          "depletedNodes": {
+            "herb-1": 1798525955808
+          },
+          "lanternOilUntil": 0,
+          "lanternActive": false,
+          "lanternRemainingMs": 0,
+          "restCount": 0,
+          "crafts": 0,
+          "totalGathered": 2
+        }
+      }
+    },
+    {
+      "name": "phase03b: harvested node shows depleted state with persisted respawn timestamp",
+      "passed": true,
+      "detail": {
+        "id": "herb-1",
+        "kind": "herb",
+        "name": "东径星辉草",
+        "itemId": "starlight-grass",
+        "x": -5.6,
+        "y": 2.15,
+        "z": 39.2,
+        "ready": false,
+        "readyAt": 1798525955808,
+        "remainingSeconds": 14,
+        "gatherTime": 1.05,
+        "yieldCount": 2,
+        "interactRadius": 2.25
+      }
+    },
+    {
+      "name": "phase03b: HUD inventory counter updates after gathering",
+      "passed": true,
+      "detail": "行囊 1 / 12 · B"
+    },
+    {
+      "name": "phase03b: gathering shows completion toast with material and respawn time",
+      "passed": true,
+      "detail": "采集 · 东径星辉草\n获得东径星辉草×2，节点将在 14 秒后重生。"
+    },
+    {
+      "name": "phase03b: rapid E on a depleted node cannot duplicate items or restart the channel",
+      "passed": true,
+      "detail": {
+        "inventory": [
+          {
+            "itemId": "starlight-grass",
+            "count": 2
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "interaction": null,
+        "ui": {
+          "inventoryOpen": false,
+          "stationOpen": false,
+          "stationId": null,
+          "gathering": null,
+          "gatherProgress": 0,
+          "resting": false,
+          "restProgress": 0,
+          "craftingRecipeId": null,
+          "craftingProgress": 0,
+          "feedback": null
+        }
+      }
+    },
+    {
+      "name": "phase03b: workbench station exposes a world interaction prompt",
+      "passed": true,
+      "detail": {
+        "kind": "workbench",
+        "id": "workbench",
+        "text": "使用 · 星岚工坊",
+        "distance": 2.1499999999999986
+      }
+    },
+    {
+      "name": "phase03b: E opens the workbench overlay with three recipes",
+      "passed": true,
+      "detail": {
+        "inventoryOpen": false,
+        "stationOpen": true,
+        "stationId": "workbench",
+        "gathering": null,
+        "gatherProgress": 0,
+        "resting": false,
+        "restProgress": 0,
+        "craftingRecipeId": null,
+        "craftingProgress": 0,
+        "feedback": null
+      }
+    },
+    {
+      "name": "phase03b: missing ore disables potion craft and shows explicit shortage",
+      "passed": true,
+      "detail": {
+        "text": "基础恢复药剂制作耗时 0.52 秒 · 产出 ×1把星辉草与星铁矿石研磨、熬煮成一小瓶清苦药液。星辉草2 / 2星铁矿石0 / 1材料不足：星铁矿石 还差 1。制作 · 基础恢复药剂",
+        "disabled": true,
+        "herbCount": "2 / 2",
+        "oreCount": "0 / 1"
+      }
+    },
+    {
+      "name": "phase03b: forced click on a blocked recipe is inert",
+      "passed": true,
+      "detail": {
+        "crafts": 0,
+        "ui": {
+          "inventoryOpen": false,
+          "stationOpen": true,
+          "stationId": "workbench",
+          "gathering": null,
+          "gatherProgress": 0,
+          "resting": false,
+          "restProgress": 0,
+          "craftingRecipeId": null,
+          "craftingProgress": 0,
+          "feedback": null
+        }
+      }
+    },
+    {
+      "name": "phase03b: Escape closes workbench and returns to play",
+      "passed": true,
+      "detail": {
+        "mode": "playing",
+        "ui": {
+          "inventoryOpen": false,
+          "stationOpen": false,
+          "stationId": null,
+          "gathering": null,
+          "gatherProgress": 0,
+          "resting": false,
+          "restProgress": 0,
+          "craftingRecipeId": null,
+          "craftingProgress": 0,
+          "feedback": null
+        }
+      }
+    },
+    {
+      "name": "phase03b: ore node prompt is reachable",
+      "passed": true,
+      "detail": {
+        "kind": "resource",
+        "id": "ore-1",
+        "text": "采集 · 西坡星铁矿",
+        "distance": 1.8999999999999986
+      }
+    },
+    {
+      "name": "phase03b: ore node yields 2 star ore and depletes",
+      "passed": true,
+      "detail": {
+        "inventory": [
+          {
+            "itemId": "starlight-grass",
+            "count": 2
+          },
+          {
+            "itemId": "star-ore",
+            "count": 2
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "life": {
+          "depletedNodes": {
+            "herb-1": 1798525955808,
+            "ore-1": 1798525966587
+          },
+          "lanternOilUntil": 0,
+          "lanternActive": false,
+          "lanternRemainingMs": 0,
+          "restCount": 0,
+          "crafts": 0,
+          "totalGathered": 4
+        }
+      }
+    },
+    {
+      "name": "phase03b: potion recipe becomes craftable once materials are gathered",
+      "passed": true,
+      "detail": {
+        "disabled": false,
+        "text": "基础恢复药剂制作耗时 0.52 秒 · 产出 ×1把星辉草与星铁矿石研磨、熬煮成一小瓶清苦药液。星辉草2 / 2星铁矿石2 / 1制作 · 基础恢复药剂"
+      }
+    },
+    {
+      "name": "phase03b: rapid repeated craft clicks start one craft and defer deduction until completion",
+      "passed": true,
+      "detail": {
+        "rapidClickInfo": [
+          {
+            "disabled": false,
+            "label": "制作 · 基础恢复药剂"
+          },
+          {
+            "disabled": true,
+            "label": "制作中 0%"
+          },
+          {
+            "disabled": true,
+            "label": "制作中 0%"
+          },
+          {
+            "disabled": true,
+            "label": "制作中 0%"
+          }
+        ],
+        "ui": {
+          "inventoryOpen": false,
+          "stationOpen": true,
+          "stationId": "workbench",
+          "gathering": null,
+          "gatherProgress": 0,
+          "resting": false,
+          "restProgress": 0,
+          "craftingRecipeId": "recipe-healing-potion",
+          "craftingProgress": 0.12807692307692728,
+          "feedback": "正在制作：基础恢复药剂…"
+        },
+        "inventory": [
+          {
+            "itemId": "starlight-grass",
+            "count": 2
+          },
+          {
+            "itemId": "star-ore",
+            "count": 2
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "name": "phase03b: craft completes atomically — materials consumed once, one potion produced",
+      "passed": true,
+      "detail": {
+        "life": {
+          "depletedNodes": {
+            "herb-1": 1798525955808,
+            "ore-1": 1798525966587
+          },
+          "lanternOilUntil": 0,
+          "lanternActive": false,
+          "lanternRemainingMs": 0,
+          "restCount": 0,
+          "crafts": 1,
+          "totalGathered": 4
+        },
+        "inventory": [
+          {
+            "itemId": "healing-potion",
+            "count": 1
+          },
+          {
+            "itemId": "star-ore",
+            "count": 1
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "name": "phase03b: workbench shows crafted feedback and completion toast",
+      "passed": true,
+      "detail": {
+        "feedback": "制作完成：基础恢复药剂 ×1，已放入行囊。",
+        "toast": "制作完成\n基础恢复药剂 已放入行囊。"
+      }
+    },
+    {
+      "name": "phase03b: inventory shows crafted potion, remaining ore and equipment slot",
+      "passed": true,
+      "detail": {
+        "usedSlots": 2
+      }
+    },
+    {
+      "name": "phase03b: selecting a potion shows icon/name/count/description and enables use",
+      "passed": true,
+      "detail": {
+        "detail": "消耗品 · CONSUMABLE基础恢复药剂星辉草与星铁催化的清苦药剂。饮用后立刻恢复 45 点生命。使用：恢复 45 点生命持有 1 / 堆叠上限 5",
+        "useDisabled": false,
+        "equipDisabled": true,
+        "dropDisabled": false,
+        "selected": "healing-potion"
+      }
+    },
+    {
+      "name": "phase03b: potion use at full HP is refused without consuming the item",
+      "passed": true,
+      "detail": {
+        "hp": 120,
+        "feedback": "生命已满，无需使用恢复药剂。"
+      }
+    },
+    {
+      "name": "phase03b: QA damage lowers HP to 60 as potion setup",
+      "passed": true,
+      "detail": 60
+    },
+    {
+      "name": "phase03b: healing potion restores 45 HP, is consumed and updates inventory UI",
+      "passed": true,
+      "detail": {
+        "hp": 105,
+        "inventory": [
+          null,
+          {
+            "itemId": "star-ore",
+            "count": 1
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "feedback": "饮用基础恢复药剂，恢复 45 点生命（生命上限 120）。"
+      }
+    },
+    {
+      "name": "phase03b: J enters attack phase before opening inventory",
+      "passed": true,
+      "detail": {
+        "phase": "attack",
+        "spec": "light-1"
+      }
+    },
+    {
+      "name": "phase03b: opening inventory during an attack is rejected with warning feedback",
+      "passed": true,
+      "detail": {
+        "open": false,
+        "toast": "此刻无法打开行囊 请先脱离战斗、完成当前动作，或等待倒地恢复。",
+        "phase": "attack"
+      }
+    },
+    {
+      "name": "phase03b: inventory opens again once the attack action finishes",
+      "passed": true,
+      "detail": true
+    },
+    {
+      "name": "phase03b: second herb node is ready before interrupted attempt",
+      "passed": true,
+      "detail": {
+        "kind": "resource",
+        "id": "herb-2",
+        "text": "采集 · 南坡星辉草",
+        "distance": 1.8999999999999986
+      }
+    },
+    {
+      "name": "phase03b: moving cancels gathering without reward or depleting the node",
+      "passed": true,
+      "detail": {
+        "ui": {
+          "inventoryOpen": false,
+          "stationOpen": false,
+          "stationId": null,
+          "gathering": null,
+          "gatherProgress": 0,
+          "resting": false,
+          "restProgress": 0,
+          "craftingRecipeId": null,
+          "craftingProgress": 0,
+          "feedback": null
+        },
+        "life": {
+          "depletedNodes": {
+            "herb-1": 1798525955808,
+            "ore-1": 1798525966587
+          },
+          "lanternOilUntil": 0,
+          "lanternActive": false,
+          "lanternRemainingMs": 0,
+          "restCount": 0,
+          "crafts": 1,
+          "totalGathered": 4
+        },
+        "inv": [
+          null,
+          {
+            "itemId": "star-ore",
+            "count": 1
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "name": "phase03b: herb-2 yields 2 starlight grass after restarting the channel",
+      "passed": true,
+      "detail": {
+        "inv": [
+          {
+            "itemId": "starlight-grass",
+            "count": 2
+          },
+          {
+            "itemId": "star-ore",
+            "count": 1
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "life": {
+          "depletedNodes": {
+            "herb-1": 1798525955808,
+            "ore-1": 1798525966587,
+            "herb-2": 1798525968416
+          },
+          "lanternOilUntil": 0,
+          "lanternActive": false,
+          "lanternRemainingMs": 0,
+          "restCount": 0,
+          "crafts": 1,
+          "totalGathered": 6
+        }
+      }
+    },
+    {
+      "name": "phase03b: herb-3 yields starlight grass",
+      "passed": true,
+      "detail": {
+        "inv": [
+          {
+            "itemId": "starlight-grass",
+            "count": 4
+          },
+          {
+            "itemId": "star-ore",
+            "count": 1
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "life": {
+          "depletedNodes": {
+            "herb-1": 1798525955808,
+            "ore-1": 1798525966587,
+            "herb-2": 1798525968416,
+            "herb-3": 1798525972008
+          },
+          "lanternOilUntil": 0,
+          "lanternActive": false,
+          "lanternRemainingMs": 0,
+          "restCount": 0,
+          "crafts": 1,
+          "totalGathered": 8
+        }
+      }
+    },
+    {
+      "name": "phase03b: ore-2 yields star ore",
+      "passed": true,
+      "detail": {
+        "inv": [
+          {
+            "itemId": "starlight-grass",
+            "count": 4
+          },
+          {
+            "itemId": "star-ore",
+            "count": 3
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "life": {
+          "depletedNodes": {
+            "herb-1": 1798525955808,
+            "ore-1": 1798525966587,
+            "herb-2": 1798525968416,
+            "herb-3": 1798525972008,
+            "ore-2": 1798525978004
+          },
+          "lanternOilUntil": 0,
+          "lanternActive": false,
+          "lanternRemainingMs": 0,
+          "restCount": 0,
+          "crafts": 1,
+          "totalGathered": 10
+        }
+      }
+    },
+    {
+      "name": "phase03b: wood-1 yields frostwood",
+      "passed": true,
+      "detail": {
+        "inv": [
+          {
+            "itemId": "starlight-grass",
+            "count": 4
+          },
+          {
+            "itemId": "star-ore",
+            "count": 3
+          },
+          {
+            "itemId": "frostwood",
+            "count": 2
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "life": {
+          "depletedNodes": {
+            "herb-1": 1798525955808,
+            "ore-1": 1798525966587,
+            "herb-2": 1798525968416,
+            "herb-3": 1798525972008,
+            "ore-2": 1798525978004,
+            "wood-1": 1798525977804
+          },
+          "lanternOilUntil": 0,
+          "lanternActive": false,
+          "lanternRemainingMs": 0,
+          "restCount": 0,
+          "crafts": 1,
+          "totalGathered": 12
+        }
+      }
+    },
+    {
+      "name": "phase03b: wood-2 yields frostwood",
+      "passed": true,
+      "detail": {
+        "inv": [
+          {
+            "itemId": "starlight-grass",
+            "count": 4
+          },
+          {
+            "itemId": "star-ore",
+            "count": 3
+          },
+          {
+            "itemId": "frostwood",
+            "count": 4
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "life": {
+          "depletedNodes": {
+            "herb-1": 1798525955808,
+            "ore-1": 1798525966587,
+            "herb-2": 1798525968416,
+            "herb-3": 1798525972008,
+            "ore-2": 1798525978004,
+            "wood-1": 1798525977804,
+            "wood-2": 1798525979954
+          },
+          "lanternOilUntil": 0,
+          "lanternActive": false,
+          "lanternRemainingMs": 0,
+          "restCount": 0,
+          "crafts": 1,
+          "totalGathered": 14
+        }
+      }
+    },
+    {
+      "name": "phase03b: herb-1 regrows after its respawn window and can be gathered again",
+      "passed": true,
+      "detail": {
+        "inv": [
+          {
+            "itemId": "starlight-grass",
+            "count": 6
+          },
+          {
+            "itemId": "star-ore",
+            "count": 3
+          },
+          {
+            "itemId": "frostwood",
+            "count": 4
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "life": {
+          "depletedNodes": {
+            "herb-1": 1798525977462,
+            "ore-1": 1798525966587,
+            "herb-2": 1798525968416,
+            "herb-3": 1798525972008,
+            "ore-2": 1798525978004,
+            "wood-1": 1798525977804,
+            "wood-2": 1798525979954
+          },
+          "lanternOilUntil": 0,
+          "lanternActive": false,
+          "lanternRemainingMs": 0,
+          "restCount": 0,
+          "crafts": 1,
+          "totalGathered": 16
+        }
+      }
+    },
+    {
+      "name": "phase03b: wood-1 regrows and can be gathered again",
+      "passed": true,
+      "detail": {
+        "inv": [
+          {
+            "itemId": "starlight-grass",
+            "count": 6
+          },
+          {
+            "itemId": "star-ore",
+            "count": 3
+          },
+          {
+            "itemId": "frostwood",
+            "count": 6
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "life": {
+          "depletedNodes": {
+            "herb-1": 1798525977462,
+            "ore-1": 1798525966587,
+            "herb-2": 1798525968416,
+            "herb-3": 1798525972008,
+            "ore-2": 1798525978004,
+            "wood-1": 1798525997420,
+            "wood-2": 1798525979954
+          },
+          "lanternOilUntil": 0,
+          "lanternActive": false,
+          "lanternRemainingMs": 0,
+          "restCount": 0,
+          "crafts": 1,
+          "totalGathered": 18
+        }
+      }
+    },
+    {
+      "name": "phase03b: lamp oil crafted from gathered herbs and wood",
+      "passed": true,
+      "detail": {
+        "inv": [
+          {
+            "itemId": "starlight-grass",
+            "count": 4
+          },
+          {
+            "itemId": "star-ore",
+            "count": 3
+          },
+          {
+            "itemId": "frostwood",
+            "count": 5
+          },
+          {
+            "itemId": "lamp-oil",
+            "count": 1
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "life": {
+          "depletedNodes": {
+            "herb-1": 1798525977462,
+            "ore-1": 1798525966587,
+            "herb-2": 1798525968416,
+            "herb-3": 1798525972008,
+            "ore-2": 1798525978004,
+            "wood-1": 1798525997420,
+            "wood-2": 1798525979954
+          },
+          "lanternOilUntil": 0,
+          "lanternActive": false,
+          "lanternRemainingMs": 0,
+          "restCount": 0,
+          "crafts": 2,
+          "totalGathered": 18
+        }
+      }
+    },
+    {
+      "name": "phase03b: lamp oil detail is selectable and usable",
+      "passed": true,
+      "detail": "消耗品 · CONSUMABLE\n灯油\n\n星辉草与沉霜木提炼的澄澈灯油。添入腰间提灯后，照明范围与亮度显著增强。\n\n使用：提灯强化 90 秒\n持有 1 / 堆叠上限 5"
+    },
+    {
+      "name": "phase03b: lamp oil activates timed lantern boost and is consumed",
+      "passed": true,
+      "detail": {
+        "life": {
+          "depletedNodes": {
+            "herb-1": 1798525977462,
+            "ore-1": 1798525966587,
+            "herb-2": 1798525968416,
+            "herb-3": 1798525972008,
+            "ore-2": 1798525978004,
+            "wood-1": 1798525997420,
+            "wood-2": 1798525979954
+          },
+          "lanternOilUntil": 1798526072038,
+          "lanternActive": true,
+          "lanternRemainingMs": 89698,
+          "restCount": 0,
+          "crafts": 2,
+          "totalGathered": 18
+        },
+        "inv": [
+          {
+            "itemId": "starlight-grass",
+            "count": 4
+          },
+          {
+            "itemId": "star-ore",
+            "count": 3
+          },
+          {
+            "itemId": "frostwood",
+            "count": 5
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "name": "phase03b: HUD displays lantern boost countdown after use",
+      "passed": true,
+      "detail": "✦ 提灯强化 01:30"
+    },
+    {
+      "name": "phase03b: second lamp oil crafted for charm and reuse guard",
+      "passed": true,
+      "detail": {
+        "inv": [
+          {
+            "itemId": "starlight-grass",
+            "count": 2
+          },
+          {
+            "itemId": "star-ore",
+            "count": 3
+          },
+          {
+            "itemId": "frostwood",
+            "count": 4
+          },
+          {
+            "itemId": "lamp-oil",
+            "count": 1
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "life": {
+          "depletedNodes": {
+            "herb-1": 1798525977462,
+            "ore-1": 1798525966587,
+            "herb-2": 1798525968416,
+            "herb-3": 1798525972008,
+            "ore-2": 1798525978004,
+            "wood-1": 1798525997420,
+            "wood-2": 1798525979954
+          },
+          "lanternOilUntil": 1798526072038,
+          "lanternActive": true,
+          "lanternRemainingMs": 87584,
+          "restCount": 0,
+          "crafts": 3,
+          "totalGathered": 18
+        }
+      }
+    },
+    {
+      "name": "phase03b: using lamp oil while the lantern is already burning is refused without consuming it",
+      "passed": true,
+      "detail": {
+        "feedback": "提灯仍在燃烧（剩余 87 秒），无需添油。",
+        "inv": [
+          {
+            "itemId": "starlight-grass",
+            "count": 2
+          },
+          {
+            "itemId": "star-ore",
+            "count": 3
+          },
+          {
+            "itemId": "frostwood",
+            "count": 4
+          },
+          {
+            "itemId": "lamp-oil",
+            "count": 1
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "name": "phase03b: ward charm crafted from lamp oil, ore and frostwood",
+      "passed": true,
+      "detail": {
+        "inv": [
+          {
+            "itemId": "starlight-grass",
+            "count": 2
+          },
+          {
+            "itemId": "star-ore",
+            "count": 1
+          },
+          {
+            "itemId": "frostwood",
+            "count": 2
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "life": {
+          "depletedNodes": {
+            "herb-1": 1798525977462,
+            "ore-1": 1798525966587,
+            "herb-2": 1798525968416,
+            "herb-3": 1798525972008,
+            "ore-2": 1798525978004,
+            "wood-1": 1798525997420,
+            "wood-2": 1798525979954
+          },
+          "lanternOilUntil": 1798526072038,
+          "lanternActive": true,
+          "lanternRemainingMs": 84458,
+          "restCount": 0,
+          "crafts": 4,
+          "totalGathered": 18
+        }
+      }
+    },
+    {
+      "name": "phase03b: ward charm shows equip action and stats description",
+      "passed": true,
+      "detail": "装备 · EQUIPMENT\n基础护符\n\n以沉霜木为骨、星铁为环的手制护符，刻着最朴素的守御星纹。佩戴后防御 +3，生命上限 +10。\n\n装备：防御 +3 · 生命上限 +10\n持有 1 / 堆叠上限 1"
+    },
+    {
+      "name": "phase03b: equipping ward charm applies defense +3 and max HP +10 through derived attributes",
+      "passed": true,
+      "detail": {
+        "attributes": {
+          "maxHp": 130,
+          "maxStamina": 100,
+          "attack": 18,
+          "defense": 9,
+          "critChance": 0.14,
+          "critMultiplier": 1.65,
+          "moveSpeed": 4.3,
+          "attackSpeed": 1
+        },
+        "combat": {
+          "playerHp": 115,
+          "playerMaxHp": 130,
+          "phase": "idle",
+          "invulnerable": false,
+          "attackSpecId": null,
+          "comboIndex": 0,
+          "attackCount": 1,
+          "dodgeCount": 0,
+          "enemiesDefeated": 0,
+          "campCleared": false,
+          "enemies": [
+            {
+              "id": "marauder-1",
+              "kind": "marauder",
+              "name": "苔铠游荡者",
+              "hp": 48,
+              "maxHp": 48,
+              "state": "idle",
+              "x": -15.82,
+              "y": 0.4,
+              "z": 17.43,
+              "yaw": -4.077,
+              "aggro": false,
+              "alive": true,
+              "homeX": -14.4,
+              "homeZ": 16.4
+            },
+            {
+              "id": "marauder-2",
+              "kind": "marauder",
+              "name": "苔铠游荡者",
+              "hp": 48,
+              "maxHp": 48,
+              "state": "idle",
+              "x": -17.53,
+              "y": 0.2,
+              "z": 10.64,
+              "yaw": 0.213,
+              "aggro": false,
+              "alive": true,
+              "homeX": -18.3,
+              "homeZ": 12.3
+            },
+            {
+              "id": "sentinel-1",
+              "kind": "sentinel",
+              "name": "星辉哨兵",
+              "hp": 40,
+              "maxHp": 40,
+              "state": "idle",
+              "x": -12.52,
+              "y": 0.04,
+              "z": 11.51,
+              "yaw": -14.196,
+              "aggro": false,
+              "alive": true,
+              "homeX": -13.5,
+              "homeZ": 12
+            }
+          ],
+          "ecsEntities": 12,
+          "projectiles": 0
+        },
+        "inv": {
+          "capacity": 12,
+          "usedSlots": 3,
+          "slots": [
+            {
+              "itemId": "starlight-grass",
+              "count": 2
+            },
+            {
+              "itemId": "star-ore",
+              "count": 1
+            },
+            {
+              "itemId": "frostwood",
+              "count": 2
+            },
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "equipment": {
+            "charm": "ward-charm"
+          },
+          "selectedIndex": 0,
+          "open": true
+        }
+      }
+    },
+    {
+      "name": "phase03b: equipping charm grants the +10 max-HP delta as healing",
+      "passed": true,
+      "detail": {
+        "before": 105,
+        "after": 115
+      }
+    },
+    {
+      "name": "phase03b: inventory UI reflects equipped charm and derived stats",
+      "passed": true,
+      "detail": {
+        "equip": "基础护符\n装备：防御 +3 · 生命上限 +10 · 点击卸下",
+        "stats": "生命 115 / 130\n攻击 18\n防御 9\n暴击 14%"
+      }
+    },
+    {
+      "name": "phase03b: real enemy strike is mitigated further by the equipped charm defense",
+      "passed": true,
+      "detail": {
+        "withoutCharm": 9,
+        "withCharm": 8,
+        "hpBefore": 130,
+        "hpAfter": 122
+      }
+    },
+    {
+      "name": "phase03b: rest point shows its interaction prompt",
+      "passed": true,
+      "detail": {
+        "kind": "rest",
+        "id": "rest",
+        "text": "休憩 · 驿火",
+        "distance": 2.3500000000000014
+      }
+    },
+    {
+      "name": "phase03b: E starts the rest channel with progress feedback",
+      "passed": true,
+      "detail": {
+        "inventoryOpen": false,
+        "stationOpen": false,
+        "stationId": null,
+        "gathering": null,
+        "gatherProgress": 0,
+        "resting": true,
+        "restProgress": 0.2133600000000036,
+        "craftingRecipeId": null,
+        "craftingProgress": 0,
+        "feedback": null
+      }
+    },
+    {
+      "name": "phase03b: rest restores HP and stamina to full and increments restCount",
+      "passed": true,
+      "detail": {
+        "hp": 130,
+        "stamina": 100,
+        "life": {
+          "depletedNodes": {
+            "herb-1": 1798525977462,
+            "ore-1": 1798525966587,
+            "herb-2": 1798525968416,
+            "herb-3": 1798525972008,
+            "ore-2": 1798525978004,
+            "wood-1": 1798525997420,
+            "wood-2": 1798525979954
+          },
+          "lanternOilUntil": 1798526072038,
+          "lanternActive": true,
+          "lanternRemainingMs": 78574,
+          "restCount": 1,
+          "crafts": 4,
+          "totalGathered": 18
+        }
+      }
+    },
+    {
+      "name": "phase03b: rest shows feedback toast, flash and writes a v3 auto-save",
+      "passed": true,
+      "detail": {
+        "toast": "驿火休憩 生命与体力已完全恢复，行囊、装备、采集状态与战斗进度已记入存档。",
+        "save": {
+          "lastSavedAt": "2026-12-29T06:33:13.103Z",
+          "backend": "indexeddb",
+          "hasCachedSave": true,
+          "schemaVersion": 3
+        },
+        "before": "2026-12-29T06:33:08.818Z"
+      }
+    },
+    {
+      "name": "phase03b: regrown ore-1 adds another 2 star ore before persistence check",
+      "passed": true,
+      "detail": {
+        "inv": [
+          {
+            "itemId": "starlight-grass",
+            "count": 2
+          },
+          {
+            "itemId": "star-ore",
+            "count": 3
+          },
+          {
+            "itemId": "frostwood",
+            "count": 2
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "life": {
+          "depletedNodes": {
+            "herb-1": 1798525977462,
+            "ore-1": 1798526015704,
+            "herb-2": 1798525968416,
+            "herb-3": 1798525972008,
+            "ore-2": 1798525978004,
+            "wood-1": 1798525997420,
+            "wood-2": 1798525979954
+          },
+          "lanternOilUntil": 1798526072038,
+          "lanternActive": true,
+          "lanternRemainingMs": 76149,
+          "restCount": 1,
+          "crafts": 4,
+          "totalGathered": 20
+        }
+      }
+    },
+    {
+      "name": "phase03b: v3 save captures inventory, equipment, node depletion, counters, lantern and HP",
+      "passed": true,
+      "detail": {
+        "save": {
+          "lastSavedAt": "2026-12-29T06:33:16.033Z",
+          "backend": "indexeddb",
+          "hasCachedSave": true,
+          "schemaVersion": 3
+        },
+        "life": {
+          "depletedNodes": {
+            "herb-1": 1798525977462,
+            "ore-1": 1798526015704,
+            "herb-2": 1798525968416,
+            "herb-3": 1798525972008,
+            "ore-2": 1798525978004,
+            "wood-1": 1798525997420,
+            "wood-2": 1798525979954
+          },
+          "lanternOilUntil": 1798526072038,
+          "lanternActive": true,
+          "lanternRemainingMs": 75468,
+          "restCount": 1,
+          "crafts": 4,
+          "totalGathered": 20
+        },
+        "combat": {
+          "hp": 70,
+          "max": 130
+        },
+        "inv": {
+          "capacity": 12,
+          "usedSlots": 3,
+          "slots": [
+            {
+              "itemId": "starlight-grass",
+              "count": 2
+            },
+            {
+              "itemId": "star-ore",
+              "count": 3
+            },
+            {
+              "itemId": "frostwood",
+              "count": 2
+            },
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "equipment": {
+            "charm": "ward-charm"
+          },
+          "selectedIndex": null,
+          "open": false
+        }
+      }
+    },
+    {
+      "name": "phase03b: reload title recognizes the v3 life save and hydrates depleted node state",
+      "passed": true,
+      "detail": {
+        "save": {
+          "lastSavedAt": "2026-12-29T06:33:16.033Z",
+          "backend": null,
+          "hasCachedSave": true,
+          "schemaVersion": 3
+        },
+        "depleted": {
+          "ore-1": 1798526015704,
+          "wood-1": 1798525997420
+        }
+      }
+    },
+    {
+      "name": "phase03b: continue restores inventory item counts and equipped charm",
+      "passed": true,
+      "detail": {
+        "inv": {
+          "capacity": 12,
+          "usedSlots": 3,
+          "slots": [
+            {
+              "itemId": "starlight-grass",
+              "count": 2
+            },
+            {
+              "itemId": "star-ore",
+              "count": 3
+            },
+            {
+              "itemId": "frostwood",
+              "count": 2
+            },
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "equipment": {
+            "charm": "ward-charm"
+          },
+          "selectedIndex": null,
+          "open": false
+        }
+      }
+    },
+    {
+      "name": "phase03b: continue restores derived attributes and the saved HP with charm max HP",
+      "passed": true,
+      "detail": {
+        "attributes": {
+          "maxHp": 130,
+          "maxStamina": 100,
+          "attack": 18,
+          "defense": 9,
+          "critChance": 0.14,
+          "critMultiplier": 1.65,
+          "moveSpeed": 4.3,
+          "attackSpeed": 1
+        },
+        "combat": {
+          "playerHp": 70,
+          "playerMaxHp": 130,
+          "phase": "idle",
+          "invulnerable": false,
+          "attackSpecId": null,
+          "comboIndex": 0,
+          "attackCount": 0,
+          "dodgeCount": 0,
+          "enemiesDefeated": 0,
+          "campCleared": false,
+          "enemies": [
+            {
+              "id": "marauder-1",
+              "kind": "marauder",
+              "name": "苔铠游荡者",
+              "hp": 48,
+              "maxHp": 48,
+              "state": "idle",
+              "x": -14.4,
+              "y": 0.28,
+              "z": 16.4,
+              "yaw": 0,
+              "aggro": false,
+              "alive": true,
+              "homeX": -14.4,
+              "homeZ": 16.4
+            },
+            {
+              "id": "marauder-2",
+              "kind": "marauder",
+              "name": "苔铠游荡者",
+              "hp": 48,
+              "maxHp": 48,
+              "state": "idle",
+              "x": -18.3,
+              "y": 0.21,
+              "z": 12.3,
+              "yaw": 0,
+              "aggro": false,
+              "alive": true,
+              "homeX": -18.3,
+              "homeZ": 12.3
+            },
+            {
+              "id": "sentinel-1",
+              "kind": "sentinel",
+              "name": "星辉哨兵",
+              "hp": 40,
+              "maxHp": 40,
+              "state": "idle",
+              "x": -13.5,
+              "y": 0.12,
+              "z": 12,
+              "yaw": 0,
+              "aggro": false,
+              "alive": true,
+              "homeX": -13.5,
+              "homeZ": 12
+            }
+          ],
+          "ecsEntities": 12,
+          "projectiles": 0
+        }
+      }
+    },
+    {
+      "name": "phase03b: continue restores crafting/rest/gather counters, lantern boost and depleted ore node",
+      "passed": true,
+      "detail": {
+        "life": {
+          "depletedNodes": {
+            "ore-1": 1798526015704,
+            "wood-1": 1798525997420
+          },
+          "lanternOilUntil": 1798526072038,
+          "lanternActive": true,
+          "lanternRemainingMs": 72747,
+          "restCount": 1,
+          "crafts": 4,
+          "totalGathered": 20
+        },
+        "ore": {
+          "id": "ore-1",
+          "kind": "ore",
+          "name": "西坡星铁矿",
+          "itemId": "star-ore",
+          "x": -7.8,
+          "y": 0.6928553814574332,
+          "z": 26.8,
+          "ready": false,
+          "readyAt": 1798526015704,
+          "remainingSeconds": 17,
+          "gatherTime": 1.55,
+          "yieldCount": 2,
+          "interactRadius": 2.35
+        }
+      }
+    },
+    {
+      "name": "phase03b: restored HUD shows bag usage and lantern countdown",
+      "passed": true,
+      "detail": {
+        "hudBag": "行囊 3 / 12 · B",
+        "lamp": "✦ 提灯强化 01:13"
+      }
+    },
+    {
+      "name": "phase03b: restored inventory UI lists saved stacks and the equipped charm",
+      "passed": true,
+      "detail": {
+        "used": 3
+      }
+    },
+    {
+      "name": "phase03b: unequipping the charm returns it to the bag and restores base defense/max HP",
+      "passed": true,
+      "detail": {
+        "attributes": {
+          "maxHp": 120,
+          "maxStamina": 100,
+          "attack": 18,
+          "defense": 6,
+          "critChance": 0.14,
+          "critMultiplier": 1.65,
+          "moveSpeed": 4.3,
+          "attackSpeed": 1
+        },
+        "combat": {
+          "playerHp": 70,
+          "playerMaxHp": 120,
+          "phase": "idle",
+          "invulnerable": false,
+          "attackSpecId": null,
+          "comboIndex": 0,
+          "attackCount": 0,
+          "dodgeCount": 0,
+          "enemiesDefeated": 0,
+          "campCleared": false,
+          "enemies": [
+            {
+              "id": "marauder-1",
+              "kind": "marauder",
+              "name": "苔铠游荡者",
+              "hp": 48,
+              "maxHp": 48,
+              "state": "patrol",
+              "x": -14.75,
+              "y": 0.3,
+              "z": 16.66,
+              "yaw": 1.654,
+              "aggro": false,
+              "alive": true,
+              "homeX": -14.4,
+              "homeZ": 16.4
+            },
+            {
+              "id": "marauder-2",
+              "kind": "marauder",
+              "name": "苔铠游荡者",
+              "hp": 48,
+              "maxHp": 48,
+              "state": "idle",
+              "x": -18.3,
+              "y": 0.21,
+              "z": 12.3,
+              "yaw": 0,
+              "aggro": false,
+              "alive": true,
+              "homeX": -18.3,
+              "homeZ": 12.3
+            },
+            {
+              "id": "sentinel-1",
+              "kind": "sentinel",
+              "name": "星辉哨兵",
+              "hp": 40,
+              "maxHp": 40,
+              "state": "idle",
+              "x": -13.5,
+              "y": 0.12,
+              "z": 12,
+              "yaw": 0,
+              "aggro": false,
+              "alive": true,
+              "homeX": -13.5,
+              "homeZ": 12
+            }
+          ],
+          "ecsEntities": 12,
+          "projectiles": 0
+        },
+        "inv": {
+          "capacity": 12,
+          "usedSlots": 4,
+          "slots": [
+            {
+              "itemId": "starlight-grass",
+              "count": 2
+            },
+            {
+              "itemId": "star-ore",
+              "count": 3
+            },
+            {
+              "itemId": "frostwood",
+              "count": 2
+            },
+            {
+              "itemId": "ward-charm",
+              "count": 1
+            },
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "equipment": {
+            "charm": null
+          },
+          "selectedIndex": 0,
+          "open": true
+        }
+      }
+    },
+    {
+      "name": "phase03b: v2 save is recognized and migrated to schema v3 on load",
+      "passed": true,
+      "detail": {
+        "lastSavedAt": "2026-12-29T06:33:20.722Z",
+        "backend": null,
+        "hasCachedSave": true,
+        "schemaVersion": 3
+      }
+    },
+    {
+      "name": "phase03b: migrated v2 save keeps its beacon summary on the title screen",
+      "passed": true,
+      "detail": "1 / 3 座信标 · 行程 6 m · 00:12 · 存档 12-29 14:33"
+    },
+    {
+      "name": "phase03b: v2→v3 browser migration restores old progress/combat and seeds default inventory and life",
+      "passed": true,
+      "detail": {
+        "progress": {
+          "activatedBeacons": [
+            "grove"
+          ],
+          "gateCompleted": false
+        },
+        "combat": {
+          "playerHp": 88,
+          "playerMaxHp": 120,
+          "phase": "idle",
+          "invulnerable": false,
+          "attackSpecId": null,
+          "comboIndex": 0,
+          "attackCount": 0,
+          "dodgeCount": 0,
+          "enemiesDefeated": 1,
+          "campCleared": false,
+          "enemies": [
+            {
+              "id": "marauder-1",
+              "kind": "marauder",
+              "name": "苔铠游荡者",
+              "hp": 0,
+              "maxHp": 48,
+              "state": "dead",
+              "x": -14.4,
+              "y": 0.28,
+              "z": 16.4,
+              "yaw": 0,
+              "aggro": false,
+              "alive": false,
+              "homeX": -14.4,
+              "homeZ": 16.4
+            },
+            {
+              "id": "marauder-2",
+              "kind": "marauder",
+              "name": "苔铠游荡者",
+              "hp": 48,
+              "maxHp": 48,
+              "state": "idle",
+              "x": -18.3,
+              "y": 0.21,
+              "z": 12.3,
+              "yaw": 0,
+              "aggro": false,
+              "alive": true,
+              "homeX": -18.3,
+              "homeZ": 12.3
+            },
+            {
+              "id": "sentinel-1",
+              "kind": "sentinel",
+              "name": "星辉哨兵",
+              "hp": 40,
+              "maxHp": 40,
+              "state": "idle",
+              "x": -13.5,
+              "y": 0.12,
+              "z": 12,
+              "yaw": 0,
+              "aggro": false,
+              "alive": true,
+              "homeX": -13.5,
+              "homeZ": 12
+            }
+          ],
+          "ecsEntities": 12,
+          "projectiles": 0
+        },
+        "inv": {
+          "capacity": 12,
+          "usedSlots": 0,
+          "slots": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "equipment": {
+            "charm": null
+          },
+          "selectedIndex": null,
+          "open": false
+        },
+        "life": {
+          "depletedNodes": {},
+          "lanternOilUntil": 0,
+          "lanternActive": false,
+          "lanternRemainingMs": 0,
+          "restCount": 0,
+          "crafts": 0,
+          "totalGathered": 0
+        },
+        "attributes": {
+          "maxHp": 120,
+          "maxStamina": 100,
+          "attack": 18,
+          "defense": 6,
+          "critChance": 0.14,
+          "critMultiplier": 1.65,
+          "moveSpeed": 4.3,
+          "attackSpeed": 1
+        }
+      }
+    },
+    {
+      "name": "phase03b: migrated v2 defeat list still restores enemy state",
+      "passed": true,
+      "detail": {
+        "defeated": [
+          "marauder-1"
+        ],
+        "count": 1
+      }
+    },
+    {
+      "name": "phase03b: corrupt save is rejected safely and title offers a fresh start",
+      "passed": true,
+      "detail": {
+        "save": {
+          "lastSavedAt": null,
+          "backend": null,
+          "hasCachedSave": false,
+          "schemaVersion": null
+        },
+        "consoleErrors": []
+      }
+    },
+    {
+      "name": "phase03b: starting fresh after a corrupt save yields clean life state",
+      "passed": true,
+      "detail": {
+        "inv": {
+          "capacity": 12,
+          "usedSlots": 0,
+          "slots": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "equipment": {
+            "charm": null
+          },
+          "selectedIndex": null,
+          "open": false
+        },
+        "life": {
+          "depletedNodes": {},
+          "lanternOilUntil": 0,
+          "lanternActive": false,
+          "lanternRemainingMs": 0,
+          "restCount": 0,
+          "crafts": 0,
+          "totalGathered": 0
+        },
+        "combat": {
+          "playerHp": 120,
+          "playerMaxHp": 120,
+          "phase": "idle",
+          "invulnerable": false,
+          "attackSpecId": null,
+          "comboIndex": 0,
+          "attackCount": 0,
+          "dodgeCount": 0,
+          "enemiesDefeated": 0,
+          "campCleared": false,
+          "enemies": [
+            {
+              "id": "marauder-1",
+              "kind": "marauder",
+              "name": "苔铠游荡者",
+              "hp": 48,
+              "maxHp": 48,
+              "state": "idle",
+              "x": -14.4,
+              "y": 0.28,
+              "z": 16.4,
+              "yaw": 0,
+              "aggro": false,
+              "alive": true,
+              "homeX": -14.4,
+              "homeZ": 16.4
+            },
+            {
+              "id": "marauder-2",
+              "kind": "marauder",
+              "name": "苔铠游荡者",
+              "hp": 48,
+              "maxHp": 48,
+              "state": "idle",
+              "x": -18.3,
+              "y": 0.21,
+              "z": 12.3,
+              "yaw": 0,
+              "aggro": false,
+              "alive": true,
+              "homeX": -18.3,
+              "homeZ": 12.3
+            },
+            {
+              "id": "sentinel-1",
+              "kind": "sentinel",
+              "name": "星辉哨兵",
+              "hp": 40,
+              "maxHp": 40,
+              "state": "idle",
+              "x": -13.5,
+              "y": 0.12,
+              "z": 12,
+              "yaw": 0,
+              "aggro": false,
+              "alive": true,
+              "homeX": -13.5,
+              "homeZ": 12
+            }
+          ],
+          "ecsEntities": 12,
+          "projectiles": 0
+        },
+        "attributes": {
+          "maxHp": 120,
+          "maxStamina": 100,
+          "attack": 18,
+          "defense": 6,
+          "critChance": 0.14,
+          "critMultiplier": 1.65,
+          "moveSpeed": 4.3,
+          "attackSpeed": 1
+        }
+      }
+    },
+    {
+      "name": "phase03b: QA setup fills all 12 bag slots with unstackable charms",
+      "passed": true,
+      "detail": {
+        "usedSlots": 12
+      }
+    },
+    {
+      "name": "phase03b: full inventory UI renders 12/12 slots with no empty slot",
+      "passed": true,
+      "detail": {
+        "used": 12,
+        "empty": 0,
+        "cap": "12 / 12"
+      }
+    },
+    {
+      "name": "phase03b: gathering with a full bag is blocked with feedback and no state change",
+      "passed": true,
+      "detail": {
+        "ui": {
+          "inventoryOpen": false,
+          "stationOpen": false,
+          "stationId": null,
+          "gathering": null,
+          "gatherProgress": 0,
+          "resting": false,
+          "restProgress": 0,
+          "craftingRecipeId": null,
+          "craftingProgress": 0,
+          "feedback": null
+        },
+        "life": {
+          "depletedNodes": {},
+          "lanternOilUntil": 0,
+          "lanternActive": false,
+          "lanternRemainingMs": 0,
+          "restCount": 0,
+          "crafts": 0,
+          "totalGathered": 0
+        },
+        "toast": "背包已满 行囊里没有空位放下采集到的材料。"
+      }
+    },
+    {
+      "name": "phase03b: dropping one item frees one slot and updates the counter",
+      "passed": true,
+      "detail": {
+        "usedSlots": 11,
+        "feedback": "丢弃了 1 件基础护符。"
+      }
+    },
+    {
+      "name": "phase03b: freed slot lets gathering succeed and the stack fills the bag again",
+      "passed": true,
+      "detail": {
+        "inv": [
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "starlight-grass",
+            "count": 2
+          }
+        ],
+        "life": {
+          "depletedNodes": {
+            "herb-1": 1798526024887
+          },
+          "lanternOilUntil": 0,
+          "lanternActive": false,
+          "lanternRemainingMs": 0,
+          "restCount": 0,
+          "crafts": 0,
+          "totalGathered": 2
+        }
+      }
+    },
+    {
+      "name": "phase03b: equipping from a full bag moves charm into the equipment slot without overflow",
+      "passed": true,
+      "detail": {
+        "equipment": {
+          "charm": "ward-charm"
+        },
+        "usedSlots": 11,
+        "attributes": {
+          "maxHp": 130,
+          "maxStamina": 100,
+          "attack": 18,
+          "defense": 9,
+          "critChance": 0.14,
+          "critMultiplier": 1.65,
+          "moveSpeed": 4.3,
+          "attackSpeed": 1
+        }
+      }
+    },
+    {
+      "name": "phase03b: unequipping returns the charm to the freed bag slot and restores base stats",
+      "passed": true,
+      "detail": {
+        "equipment": {
+          "charm": null
+        },
+        "usedSlots": 12,
+        "attributes": {
+          "maxHp": 120,
+          "maxStamina": 100,
+          "attack": 18,
+          "defense": 6,
+          "critChance": 0.14,
+          "critMultiplier": 1.65,
+          "moveSpeed": 4.3,
+          "attackSpeed": 1
+        }
+      }
+    },
+    {
+      "name": "phase03b: QA setup refills the last slot with ore ready for a full-bag craft test",
+      "passed": true,
+      "detail": {
+        "inv": [
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "star-ore",
+            "count": 2
+          },
+          {
+            "itemId": "starlight-grass",
+            "count": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "phase03b: craft is blocked when the bag is full even with sufficient materials",
+      "passed": true,
+      "detail": {
+        "text": "基础恢复药剂制作耗时 0.52 秒 · 产出 ×1把星辉草与星铁矿石研磨、熬煮成一小瓶清苦药液。星辉草2 / 2星铁矿石2 / 1行囊已满，无法放入成品制作 · 基础恢复药剂",
+        "disabled": true,
+        "counts": [
+          "2 / 2",
+          "2 / 1"
+        ]
+      }
+    },
+    {
+      "name": "phase03b: lethal damage enters dead state before inventory conflict check",
+      "passed": true,
+      "detail": {
+        "phase": "dead",
+        "hp": 0
+      }
+    },
+    {
+      "name": "phase03b: inventory cannot open while dead and shows warning feedback",
+      "passed": true,
+      "detail": {
+        "open": false,
+        "phase": "dead",
+        "toast": "此刻无法打开行囊\n请先脱离战斗、完成当前动作，或等待倒地恢复。"
+      }
+    },
+    {
+      "name": "phase03b: respawn after death keeps bag contents intact and restores 60% HP",
+      "passed": true,
+      "detail": {
+        "hp": 72,
+        "usedSlots": 12,
+        "inv": [
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "ward-charm",
+            "count": 1
+          },
+          {
+            "itemId": "star-ore",
+            "count": 2
+          },
+          {
+            "itemId": "starlight-grass",
+            "count": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "no browser console errors or page errors",
+      "passed": true,
+      "detail": []
+    }
+  ],
+  "failures": [],
+  "screenshots": [
+    "docs/evidence/phase03b-reg-title.png",
+    "docs/evidence/phase03b-reg-intro.png",
+    "docs/evidence/phase03b-reg-explore.png",
+    "docs/evidence/phase03b-reg-beacon-grove-approach.png",
+    "docs/evidence/phase03b-reg-beacon-grove.png",
+    "docs/evidence/phase03b-reg-gate-locked.png",
+    "docs/evidence/phase03b-reg-beacon-pool.png",
+    "docs/evidence/phase03b-reg-beacon-ridge.png",
+    "docs/evidence/phase03b-reg-complete.png",
+    "docs/evidence/phase03b-reg-gate-awake.png",
+    "docs/evidence/phase03b-reg-title-continue.png",
+    "docs/evidence/phase03b-reg-restored.png",
+    "docs/evidence/phase03b-reg-perf-panel.png",
+    "docs/evidence/phase03b-reg-camp-alert.png",
+    "docs/evidence/phase03b-reg-enemy-strike.png",
+    "docs/evidence/phase03b-reg-heavy-attack.png",
+    "docs/evidence/phase03b-reg-dodge.png",
+    "docs/evidence/phase03b-reg-combat-strike.png",
+    "docs/evidence/phase03b-reg-enemy-defeated.png",
+    "docs/evidence/phase03b-reg-camp-cleared.png",
+    "docs/evidence/phase03b-reg-restored-combat.png",
+    "docs/evidence/phase03b-reg-death.png",
+    "docs/evidence/phase03b-reg-respawn.png",
+    "docs/evidence/phase03b-inventory-empty.png",
+    "docs/evidence/phase03b-node-herb-ready.png",
+    "docs/evidence/phase03b-gathering.png",
+    "docs/evidence/phase03b-node-herb-depleted.png",
+    "docs/evidence/phase03b-workbench-shortage.png",
+    "docs/evidence/phase03b-node-ore-ready.png",
+    "docs/evidence/phase03b-workbench-crafting.png",
+    "docs/evidence/phase03b-workbench-crafted.png",
+    "docs/evidence/phase03b-inventory-item-detail.png",
+    "docs/evidence/phase03b-node-wood-ready.png",
+    "docs/evidence/phase03b-lantern-active.png",
+    "docs/evidence/phase03b-workbench-crafted-charm.png",
+    "docs/evidence/phase03b-inventory-equipped.png",
+    "docs/evidence/phase03b-resting.png",
+    "docs/evidence/phase03b-rested.png",
+    "docs/evidence/phase03b-restored.png",
+    "docs/evidence/phase03b-inventory-restored.png",
+    "docs/evidence/phase03b-v2-migrated.png",
+    "docs/evidence/phase03b-inventory-full.png",
+    "docs/evidence/phase03b-workbench-full.png"
+  ],
+  "performanceSampleNote": "Headless Edge smoke sample only — NOT a real-machine/gui performance benchmark. See docs/evidence/phase03b-perf-headed.json for headed 1080p sampling.",
+  "keySnapshots": {
+    "title": {
+      "mode": "title",
+      "player": {
+        "x": 0,
+        "y": 2.17,
+        "z": 35,
+        "yaw": 0,
+        "speed": 0,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": -15.377387927656423,
+        "y": 13.45262499464063,
+        "z": -12.412400306567505,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [],
+        "gateCompleted": false
+      },
+      "stats": {
+        "playTime": 0,
+        "distanceTraveled": 0
+      },
+      "structures": {
+        "beacons": {
+          "grove": 0,
+          "pool": 0,
+          "ridge": 0
+        },
+        "gateAwake": 0,
+        "gateUnlock": 0,
+        "gateComplete": 0,
+        "gateReject": 0
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": null,
+        "backend": null,
+        "hasCachedSave": false,
+        "schemaVersion": null
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "uninitialized"
+      },
+      "render": {
+        "calls": 375,
+        "triangles": 399142,
+        "points": 260,
+        "geometries": 311,
+        "textures": 19,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": false,
+      "colliders": 146,
+      "fps": 56.800000000000004,
+      "combat": {
+        "playerHp": 120,
+        "playerMaxHp": 120,
+        "phase": "idle",
+        "enemiesDefeated": 0,
+        "campCleared": false,
+        "ecsEntities": 12
+      },
+      "perf": {
+        "sampleCount": 1,
+        "drawCalls": 375,
+        "triangles": 399142,
+        "cpuFrameMsAvg": 1209.5,
+        "renderMsAvg": 1208.8,
+        "sceneLoadMs": 2263
+      },
+      "attributes": {
+        "maxHp": 120,
+        "maxStamina": 100,
+        "attack": 18,
+        "defense": 6,
+        "critChance": 0.14,
+        "critMultiplier": 1.65,
+        "moveSpeed": 4.3,
+        "attackSpeed": 1
+      },
+      "inventory": {
+        "capacity": 12,
+        "usedSlots": 0,
+        "slots": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "equipment": {
+          "charm": null
+        },
+        "selectedIndex": null,
+        "open": false
+      },
+      "life": {
+        "depletedNodes": {},
+        "lanternOilUntil": 0,
+        "lanternActive": false,
+        "lanternRemainingMs": 0,
+        "restCount": 0,
+        "crafts": 0,
+        "totalGathered": 0
+      },
+      "ui": {
+        "inventoryOpen": false,
+        "stationOpen": false,
+        "stationId": null,
+        "gathering": null,
+        "gatherProgress": 0,
+        "resting": false,
+        "restProgress": 0,
+        "craftingRecipeId": null,
+        "craftingProgress": 0,
+        "feedback": null
+      }
+    },
+    "start": {
+      "mode": "playing",
+      "player": {
+        "x": 0,
+        "y": 2.17,
+        "z": 35,
+        "yaw": 0,
+        "speed": 0,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": 0.56,
+        "y": 4.684006424958035,
+        "z": 39.225320190606325,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [],
+        "gateCompleted": false
+      },
+      "stats": {
+        "playTime": 0.6500000000000001,
+        "distanceTraveled": 0
+      },
+      "structures": {
+        "beacons": {
+          "grove": 0,
+          "pool": 0,
+          "ridge": 0
+        },
+        "gateAwake": 0,
+        "gateUnlock": 0,
+        "gateComplete": 0,
+        "gateReject": 0
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T06:31:29.811Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true,
+        "schemaVersion": 3
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 1046,
+        "triangles": 755616,
+        "points": 260,
+        "geometries": 434,
+        "textures": 28,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 146,
+      "fps": 119.99878604941954,
+      "combat": {
+        "playerHp": 120,
+        "playerMaxHp": 120,
+        "phase": "idle",
+        "enemiesDefeated": 0,
+        "campCleared": false,
+        "ecsEntities": 12
+      },
+      "perf": {
+        "sampleCount": 427,
+        "drawCalls": 1046,
+        "triangles": 755616,
+        "cpuFrameMsAvg": 9.65,
+        "renderMsAvg": 9.47,
+        "sceneLoadMs": 2263
+      },
+      "attributes": {
+        "maxHp": 120,
+        "maxStamina": 100,
+        "attack": 18,
+        "defense": 6,
+        "critChance": 0.14,
+        "critMultiplier": 1.65,
+        "moveSpeed": 4.3,
+        "attackSpeed": 1
+      },
+      "inventory": {
+        "capacity": 12,
+        "usedSlots": 0,
+        "slots": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "equipment": {
+          "charm": null
+        },
+        "selectedIndex": null,
+        "open": false
+      },
+      "life": {
+        "depletedNodes": {},
+        "lanternOilUntil": 0,
+        "lanternActive": false,
+        "lanternRemainingMs": 0,
+        "restCount": 0,
+        "crafts": 0,
+        "totalGathered": 0
+      },
+      "ui": {
+        "inventoryOpen": false,
+        "stationOpen": false,
+        "stationId": null,
+        "gathering": null,
+        "gatherProgress": 0,
+        "resting": false,
+        "restProgress": 0,
+        "craftingRecipeId": null,
+        "craftingProgress": 0,
+        "feedback": null
+      }
+    },
+    "afterWalk": {
+      "mode": "playing",
+      "player": {
+        "x": 0,
+        "y": 2.15,
+        "z": 28.60561964512646,
+        "yaw": 0,
+        "speed": 0.5257248363835101,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": 0.56,
+        "y": 4.664008264295462,
+        "z": 32.86961495355073,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [],
+        "gateCompleted": false
+      },
+      "stats": {
+        "playTime": 2.375000000000003,
+        "distanceTraveled": 6.39438035487354
+      },
+      "structures": {
+        "beacons": {
+          "grove": 0,
+          "pool": 0,
+          "ridge": 0
+        },
+        "gateAwake": 0,
+        "gateUnlock": 0,
+        "gateComplete": 0,
+        "gateReject": 0
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T06:31:29.811Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true,
+        "schemaVersion": 3
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 579,
+        "triangles": 420048,
+        "points": 260,
+        "geometries": 434,
+        "textures": 28,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 146,
+      "fps": 119.9999999999999,
+      "combat": {
+        "playerHp": 120,
+        "playerMaxHp": 120,
+        "phase": "idle",
+        "enemiesDefeated": 0,
+        "campCleared": false,
+        "ecsEntities": 12
+      },
+      "perf": {
+        "sampleCount": 841,
+        "drawCalls": 579,
+        "triangles": 420048,
+        "cpuFrameMsAvg": 5.44,
+        "renderMsAvg": 5.17,
+        "sceneLoadMs": 2263
+      },
+      "attributes": {
+        "maxHp": 120,
+        "maxStamina": 100,
+        "attack": 18,
+        "defense": 6,
+        "critChance": 0.14,
+        "critMultiplier": 1.65,
+        "moveSpeed": 4.3,
+        "attackSpeed": 1
+      },
+      "inventory": {
+        "capacity": 12,
+        "usedSlots": 0,
+        "slots": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "equipment": {
+          "charm": null
+        },
+        "selectedIndex": null,
+        "open": false
+      },
+      "life": {
+        "depletedNodes": {},
+        "lanternOilUntil": 0,
+        "lanternActive": false,
+        "lanternRemainingMs": 0,
+        "restCount": 0,
+        "crafts": 0,
+        "totalGathered": 0
+      },
+      "ui": {
+        "inventoryOpen": false,
+        "stationOpen": false,
+        "stationId": null,
+        "gathering": null,
+        "gatherProgress": 0,
+        "resting": false,
+        "restProgress": 0,
+        "craftingRecipeId": null,
+        "craftingProgress": 0,
+        "feedback": null
+      }
+    },
+    "sprint": {
+      "mode": "playing",
+      "player": {
+        "x": 0,
+        "y": 0.6887446105918171,
+        "z": 17.809625484078996,
+        "yaw": 0,
+        "speed": 0.8579454531408586,
+        "stamina": 78.83779999999965,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": 0.56,
+        "y": 3.206072403926602,
+        "z": 22.09771205147101,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [],
+        "gateCompleted": false
+      },
+      "stats": {
+        "playTime": 4.074900000000014,
+        "distanceTraveled": 17.190374515921004
+      },
+      "structures": {
+        "beacons": {
+          "grove": 0,
+          "pool": 0,
+          "ridge": 0
+        },
+        "gateAwake": 0,
+        "gateUnlock": 0,
+        "gateComplete": 0,
+        "gateReject": 0
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T06:31:29.811Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true,
+        "schemaVersion": 3
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 475,
+        "triangles": 407938,
+        "points": 260,
+        "geometries": 434,
+        "textures": 28,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 146,
+      "fps": 119.9999999961336,
+      "combat": {
+        "playerHp": 120,
+        "playerMaxHp": 120,
+        "phase": "idle",
+        "enemiesDefeated": 0,
+        "campCleared": false,
+        "ecsEntities": 12
+      },
+      "perf": {
+        "sampleCount": 1240,
+        "drawCalls": 475,
+        "triangles": 407938,
+        "cpuFrameMsAvg": 1.88,
+        "renderMsAvg": 1.63,
+        "sceneLoadMs": 2263
+      },
+      "attributes": {
+        "maxHp": 120,
+        "maxStamina": 100,
+        "attack": 18,
+        "defense": 6,
+        "critChance": 0.14,
+        "critMultiplier": 1.65,
+        "moveSpeed": 4.3,
+        "attackSpeed": 1
+      },
+      "inventory": {
+        "capacity": 12,
+        "usedSlots": 0,
+        "slots": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "equipment": {
+          "charm": null
+        },
+        "selectedIndex": null,
+        "open": false
+      },
+      "life": {
+        "depletedNodes": {},
+        "lanternOilUntil": 0,
+        "lanternActive": false,
+        "lanternRemainingMs": 0,
+        "restCount": 0,
+        "crafts": 0,
+        "totalGathered": 0
+      },
+      "ui": {
+        "inventoryOpen": false,
+        "stationOpen": false,
+        "stationId": null,
+        "gathering": null,
+        "gatherProgress": 0,
+        "resting": false,
+        "restProgress": 0,
+        "craftingRecipeId": null,
+        "craftingProgress": 0,
+        "feedback": null
+      }
+    },
+    "jump": {
+      "mode": "playing",
+      "player": {
+        "x": 0,
+        "y": 1.5152878260911915,
+        "z": 17.80160273495639,
+        "yaw": 0,
+        "speed": 1.1754643185426037e-10,
+        "stamina": 97.22404999999968,
+        "exhausted": false,
+        "grounded": false,
+        "verticalVelocity": 3.1383500000000053,
+        "wading": false
+      },
+      "camera": {
+        "x": 0.56,
+        "y": 3.716954882692491,
+        "z": 22.026922925563124,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [],
+        "gateCompleted": false
+      },
+      "stats": {
+        "playTime": 5.545800000000025,
+        "distanceTraveled": 17.19839726504361
+      },
+      "structures": {
+        "beacons": {
+          "grove": 0,
+          "pool": 0,
+          "ridge": 0
+        },
+        "gateAwake": 0,
+        "gateUnlock": 0,
+        "gateComplete": 0,
+        "gateReject": 0
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T06:31:29.811Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true,
+        "schemaVersion": 3
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 476,
+        "triangles": 407950,
+        "points": 260,
+        "geometries": 434,
+        "textures": 28,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 146,
+      "fps": 119.9999999999999,
+      "combat": {
+        "playerHp": 120,
+        "playerMaxHp": 120,
+        "phase": "idle",
+        "enemiesDefeated": 0,
+        "campCleared": false,
+        "ecsEntities": 12
+      },
+      "perf": {
+        "sampleCount": 1593,
+        "drawCalls": 476,
+        "triangles": 407950,
+        "cpuFrameMsAvg": 1.68,
+        "renderMsAvg": 1.45,
+        "sceneLoadMs": 2263
+      },
+      "attributes": {
+        "maxHp": 120,
+        "maxStamina": 100,
+        "attack": 18,
+        "defense": 6,
+        "critChance": 0.14,
+        "critMultiplier": 1.65,
+        "moveSpeed": 4.3,
+        "attackSpeed": 1
+      },
+      "inventory": {
+        "capacity": 12,
+        "usedSlots": 0,
+        "slots": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "equipment": {
+          "charm": null
+        },
+        "selectedIndex": null,
+        "open": false
+      },
+      "life": {
+        "depletedNodes": {},
+        "lanternOilUntil": 0,
+        "lanternActive": false,
+        "lanternRemainingMs": 0,
+        "restCount": 0,
+        "crafts": 0,
+        "totalGathered": 0
+      },
+      "ui": {
+        "inventoryOpen": false,
+        "stationOpen": false,
+        "stationId": null,
+        "gathering": null,
+        "gatherProgress": 0,
+        "resting": false,
+        "restProgress": 0,
+        "craftingRecipeId": null,
+        "craftingProgress": 0,
+        "feedback": null
+      }
+    },
+    "cameraLook": {
+      "mode": "playing",
+      "player": {
+        "x": 0,
+        "y": 0.65770576321051,
+        "z": 17.295485865943192,
+        "yaw": 0,
+        "speed": 0.7322380344881274,
+        "stamina": 96.115,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": -2.0131577300961343,
+        "y": 1.98493584583602,
+        "z": 21.24571193606398,
+        "yaw": -0.6063000000000001,
+        "pitch": -0.035999999999999976,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [],
+        "gateCompleted": false
+      },
+      "stats": {
+        "playTime": 7.004100000000038,
+        "distanceTraveled": 17.704514134056808
+      },
+      "structures": {
+        "beacons": {
+          "grove": 0,
+          "pool": 0,
+          "ridge": 0
+        },
+        "gateAwake": 0,
+        "gateUnlock": 0,
+        "gateComplete": 0,
+        "gateReject": 0
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T06:31:29.811Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true,
+        "schemaVersion": 3
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 501,
+        "triangles": 414576,
+        "points": 260,
+        "geometries": 447,
+        "textures": 28,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 146,
+      "fps": 119.9999999999999,
+      "combat": {
+        "playerHp": 120,
+        "playerMaxHp": 120,
+        "phase": "attack",
+        "enemiesDefeated": 0,
+        "campCleared": false,
+        "ecsEntities": 12
+      },
+      "perf": {
+        "sampleCount": 1943,
+        "drawCalls": 501,
+        "triangles": 414576,
+        "cpuFrameMsAvg": 1.74,
+        "renderMsAvg": 1.5,
+        "sceneLoadMs": 2263
+      },
+      "attributes": {
+        "maxHp": 120,
+        "maxStamina": 100,
+        "attack": 18,
+        "defense": 6,
+        "critChance": 0.14,
+        "critMultiplier": 1.65,
+        "moveSpeed": 4.3,
+        "attackSpeed": 1
+      },
+      "inventory": {
+        "capacity": 12,
+        "usedSlots": 0,
+        "slots": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "equipment": {
+          "charm": null
+        },
+        "selectedIndex": null,
+        "open": false
+      },
+      "life": {
+        "depletedNodes": {},
+        "lanternOilUntil": 0,
+        "lanternActive": false,
+        "lanternRemainingMs": 0,
+        "restCount": 0,
+        "crafts": 0,
+        "totalGathered": 0
+      },
+      "ui": {
+        "inventoryOpen": false,
+        "stationOpen": false,
+        "stationId": null,
+        "gathering": null,
+        "gatherProgress": 0,
+        "resting": false,
+        "restProgress": 0,
+        "craftingRecipeId": null,
+        "craftingProgress": 0,
+        "feedback": null
+      }
+    },
+    "groveBlocked": {
+      "mode": "playing",
+      "player": {
+        "x": 40,
+        "y": 2.89,
+        "z": 5.42,
+        "yaw": 0,
+        "speed": 2.007170808666974e-7,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": 40.56,
+        "y": 5.4040064249559,
+        "z": 9.645320190702789,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [],
+        "gateCompleted": false
+      },
+      "stats": {
+        "playTime": 9.19580000000013,
+        "distanceTraveled": 19.235296933127042
+      },
+      "structures": {
+        "beacons": {
+          "grove": 0,
+          "pool": 0,
+          "ridge": 0
+        },
+        "gateAwake": 0,
+        "gateUnlock": 0,
+        "gateComplete": 0,
+        "gateReject": 0
+      },
+      "interaction": {
+        "kind": "beacon",
+        "id": "grove",
+        "text": "唤醒 · 东林信标",
+        "distance": 1.42
+      },
+      "promptVisible": true,
+      "save": {
+        "lastSavedAt": "2026-12-29T06:31:29.811Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true,
+        "schemaVersion": 3
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 330,
+        "triangles": 405652,
+        "points": 260,
+        "geometries": 447,
+        "textures": 28,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 146,
+      "fps": 119.9999999999999,
+      "combat": {
+        "playerHp": 120,
+        "playerMaxHp": 120,
+        "phase": "idle",
+        "enemiesDefeated": 0,
+        "campCleared": false,
+        "ecsEntities": 12
+      },
+      "perf": {
+        "sampleCount": 2469,
+        "drawCalls": 330,
+        "triangles": 405652,
+        "cpuFrameMsAvg": 1.77,
+        "renderMsAvg": 1.48,
+        "sceneLoadMs": 2263
+      },
+      "attributes": {
+        "maxHp": 120,
+        "maxStamina": 100,
+        "attack": 18,
+        "defense": 6,
+        "critChance": 0.14,
+        "critMultiplier": 1.65,
+        "moveSpeed": 4.3,
+        "attackSpeed": 1
+      },
+      "inventory": {
+        "capacity": 12,
+        "usedSlots": 0,
+        "slots": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "equipment": {
+          "charm": null
+        },
+        "selectedIndex": null,
+        "open": false
+      },
+      "life": {
+        "depletedNodes": {},
+        "lanternOilUntil": 0,
+        "lanternActive": false,
+        "lanternRemainingMs": 0,
+        "restCount": 0,
+        "crafts": 0,
+        "totalGathered": 0
+      },
+      "ui": {
+        "inventoryOpen": false,
+        "stationOpen": false,
+        "stationId": null,
+        "gathering": null,
+        "gatherProgress": 0,
+        "resting": false,
+        "restProgress": 0,
+        "craftingRecipeId": null,
+        "craftingProgress": 0,
+        "feedback": null
+      }
+    },
+    "groveActivated": {
+      "mode": "playing",
+      "player": {
+        "x": 40,
+        "y": 2.89,
+        "z": 5.42,
+        "yaw": 0,
+        "speed": 1.849327063785083e-14,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": 40.56,
+        "y": 5.40400642495803,
+        "z": 9.645320190606341,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [
+          "grove"
+        ],
+        "gateCompleted": false
+      },
+      "stats": {
+        "playTime": 10.208300000000204,
+        "distanceTraveled": 19.235296933127042
+      },
+      "structures": {
+        "beacons": {
+          "grove": 0.9405868680233802,
+          "pool": 0,
+          "ridge": 0
+        },
+        "gateAwake": 0.046711405022227974,
+        "gateUnlock": 0.09342281004445595,
+        "gateComplete": 0,
+        "gateReject": 0
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T06:31:40.844Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true,
+        "schemaVersion": 3
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 331,
+        "triangles": 405688,
+        "points": 260,
+        "geometries": 448,
+        "textures": 28,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 146,
+      "fps": 119.99999979758579,
+      "combat": {
+        "playerHp": 120,
+        "playerMaxHp": 120,
+        "phase": "idle",
+        "enemiesDefeated": 0,
+        "campCleared": false,
+        "ecsEntities": 12
+      },
+      "perf": {
+        "sampleCount": 2699,
+        "drawCalls": 331,
+        "triangles": 405688,
+        "cpuFrameMsAvg": 1.71,
+        "renderMsAvg": 1.42,
+        "sceneLoadMs": 2263
+      },
+      "attributes": {
+        "maxHp": 120,
+        "maxStamina": 100,
+        "attack": 18,
+        "defense": 6,
+        "critChance": 0.14,
+        "critMultiplier": 1.65,
+        "moveSpeed": 4.3,
+        "attackSpeed": 1
+      },
+      "inventory": {
+        "capacity": 12,
+        "usedSlots": 0,
+        "slots": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "equipment": {
+          "charm": null
+        },
+        "selectedIndex": null,
+        "open": false
+      },
+      "life": {
+        "depletedNodes": {},
+        "lanternOilUntil": 0,
+        "lanternActive": false,
+        "lanternRemainingMs": 0,
+        "restCount": 0,
+        "crafts": 0,
+        "totalGathered": 0
+      },
+      "ui": {
+        "inventoryOpen": false,
+        "stationOpen": false,
+        "stationId": null,
+        "gathering": null,
+        "gatherProgress": 0,
+        "resting": false,
+        "restProgress": 0,
+        "craftingRecipeId": null,
+        "craftingProgress": 0,
+        "feedback": null
+      }
+    },
+    "gateApproach": {
+      "mode": "playing",
+      "player": {
+        "x": 0,
+        "y": 5.51,
+        "z": -29.5,
+        "yaw": 0,
+        "speed": 0,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": 0.56,
+        "y": 8.024006424958035,
+        "z": -25.27467980939367,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [
+          "grove"
+        ],
+        "gateCompleted": false
+      },
+      "stats": {
+        "playTime": 10.970900000000254,
+        "distanceTraveled": 19.235296933127042
+      },
+      "structures": {
+        "beacons": {
+          "grove": 0.9929766853498729,
+          "pool": 0,
+          "ridge": 0
+        },
+        "gateAwake": 0.05490273843716412,
+        "gateUnlock": 0.10980547687432823,
+        "gateComplete": 0,
+        "gateReject": 0
+      },
+      "interaction": {
+        "kind": "gate",
+        "id": "astral-gate",
+        "text": "触碰 · 星门（还需 2 座星标）",
+        "distance": 4.5
+      },
+      "promptVisible": true,
+      "save": {
+        "lastSavedAt": "2026-12-29T06:31:40.844Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true,
+        "schemaVersion": 3
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 413,
+        "triangles": 409396,
+        "points": 260,
+        "geometries": 448,
+        "textures": 28,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 146,
+      "fps": 119.9999999999999,
+      "combat": {
+        "playerHp": 120,
+        "playerMaxHp": 120,
+        "phase": "idle",
+        "enemiesDefeated": 0,
+        "campCleared": false,
+        "ecsEntities": 12
+      },
+      "perf": {
+        "sampleCount": 2882,
+        "drawCalls": 413,
+        "triangles": 409396,
+        "cpuFrameMsAvg": 1.73,
+        "renderMsAvg": 1.45,
+        "sceneLoadMs": 2263
+      },
+      "attributes": {
+        "maxHp": 120,
+        "maxStamina": 100,
+        "attack": 18,
+        "defense": 6,
+        "critChance": 0.14,
+        "critMultiplier": 1.65,
+        "moveSpeed": 4.3,
+        "attackSpeed": 1
+      },
+      "inventory": {
+        "capacity": 12,
+        "usedSlots": 0,
+        "slots": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "equipment": {
+          "charm": null
+        },
+        "selectedIndex": null,
+        "open": false
+      },
+      "life": {
+        "depletedNodes": {},
+        "lanternOilUntil": 0,
+        "lanternActive": false,
+        "lanternRemainingMs": 0,
+        "restCount": 0,
+        "crafts": 0,
+        "totalGathered": 0
+      },
+      "ui": {
+        "inventoryOpen": false,
+        "stationOpen": false,
+        "stationId": null,
+        "gathering": null,
+        "gatherProgress": 0,
+        "resting": false,
+        "restProgress": 0,
+        "craftingRecipeId": null,
+        "craftingProgress": 0,
+        "feedback": null
+      }
+    },
+    "gateRejected": {
+      "mode": "playing",
+      "player": {
+        "x": 0,
+        "y": 5.51,
+        "z": -29.5,
+        "yaw": 0,
+        "speed": 0,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": 0.56,
+        "y": 8.024006424958035,
+        "z": -25.27467980939367,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [
+          "grove"
+        ],
+        "gateCompleted": false
+      },
+      "stats": {
+        "playTime": 11.125000000000265,
+        "distanceTraveled": 19.235296933127042
+      },
+      "structures": {
+        "beacons": {
+          "grove": 0.9954380266642647,
+          "pool": 0,
+          "ridge": 0
+        },
+        "gateAwake": 0.055652376695472384,
+        "gateUnlock": 0.11130475339094477,
+        "gateComplete": 0,
+        "gateReject": 0.5325918010068976
+      },
+      "interaction": {
+        "kind": "gate",
+        "id": "astral-gate",
+        "text": "触碰 · 星门（还需 2 座星标）",
+        "distance": 4.5
+      },
+      "promptVisible": true,
+      "save": {
+        "lastSavedAt": "2026-12-29T06:31:40.844Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true,
+        "schemaVersion": 3
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 413,
+        "triangles": 409396,
+        "points": 260,
+        "geometries": 448,
+        "textures": 28,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 146,
+      "fps": 119.9999999999999,
+      "combat": {
+        "playerHp": 120,
+        "playerMaxHp": 120,
+        "phase": "idle",
+        "enemiesDefeated": 0,
+        "campCleared": false,
+        "ecsEntities": 12
+      },
+      "perf": {
+        "sampleCount": 2919,
+        "drawCalls": 413,
+        "triangles": 409396,
+        "cpuFrameMsAvg": 1.74,
+        "renderMsAvg": 1.45,
+        "sceneLoadMs": 2263
+      },
+      "attributes": {
+        "maxHp": 120,
+        "maxStamina": 100,
+        "attack": 18,
+        "defense": 6,
+        "critChance": 0.14,
+        "critMultiplier": 1.65,
+        "moveSpeed": 4.3,
+        "attackSpeed": 1
+      },
+      "inventory": {
+        "capacity": 12,
+        "usedSlots": 0,
+        "slots": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "equipment": {
+          "charm": null
+        },
+        "selectedIndex": null,
+        "open": false
+      },
+      "life": {
+        "depletedNodes": {},
+        "lanternOilUntil": 0,
+        "lanternActive": false,
+        "lanternRemainingMs": 0,
+        "restCount": 0,
+        "crafts": 0,
+        "totalGathered": 0
+      },
+      "ui": {
+        "inventoryOpen": false,
+        "stationOpen": false,
+        "stationId": null,
+        "gathering": null,
+        "gatherProgress": 0,
+        "resting": false,
+        "restProgress": 0,
+        "craftingRecipeId": null,
+        "craftingProgress": 0,
+        "feedback": null
+      }
+    },
+    "poolActivated": {
+      "mode": "playing",
+      "player": {
+        "x": -42,
+        "y": 0.9999999999999998,
+        "z": -15.05,
+        "yaw": 0,
+        "speed": 0,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": -41.44,
+        "y": 3.514006424958035,
+        "z": -10.824679809393672,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [
+          "grove",
+          "pool"
+        ],
+        "gateCompleted": false
+      },
+      "stats": {
+        "playTime": 12.920800000000387,
+        "distanceTraveled": 19.235296933127042
+      },
+      "structures": {
+        "beacons": {
+          "grove": 0.9999701175737143,
+          "pool": 0.9556090651307094,
+          "ridge": 0
+        },
+        "gateAwake": 0.10667635773116138,
+        "gateUnlock": 0.21335271546232276,
+        "gateComplete": 0,
+        "gateReject": 0.0002823508814544379
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T06:31:43.452Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true,
+        "schemaVersion": 3
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 394,
+        "triangles": 403842,
+        "points": 260,
+        "geometries": 449,
+        "textures": 28,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 146,
+      "fps": 119.99999999760291,
+      "combat": {
+        "playerHp": 120,
+        "playerMaxHp": 120,
+        "phase": "idle",
+        "enemiesDefeated": 0,
+        "campCleared": false,
+        "ecsEntities": 12
+      },
+      "perf": {
+        "sampleCount": 3348,
+        "drawCalls": 394,
+        "triangles": 403842,
+        "cpuFrameMsAvg": 1.62,
+        "renderMsAvg": 1.36,
+        "sceneLoadMs": 2263
+      },
+      "attributes": {
+        "maxHp": 120,
+        "maxStamina": 100,
+        "attack": 18,
+        "defense": 6,
+        "critChance": 0.14,
+        "critMultiplier": 1.65,
+        "moveSpeed": 4.3,
+        "attackSpeed": 1
+      },
+      "inventory": {
+        "capacity": 12,
+        "usedSlots": 0,
+        "slots": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "equipment": {
+          "charm": null
+        },
+        "selectedIndex": null,
+        "open": false
+      },
+      "life": {
+        "depletedNodes": {},
+        "lanternOilUntil": 0,
+        "lanternActive": false,
+        "lanternRemainingMs": 0,
+        "restCount": 0,
+        "crafts": 0,
+        "totalGathered": 0
+      },
+      "ui": {
+        "inventoryOpen": false,
+        "stationOpen": false,
+        "stationId": null,
+        "gathering": null,
+        "gatherProgress": 0,
+        "resting": false,
+        "restProgress": 0,
+        "craftingRecipeId": null,
+        "craftingProgress": 0,
+        "feedback": null
+      }
+    },
+    "ridgeActivated": {
+      "mode": "playing",
+      "player": {
+        "x": -26,
+        "y": 4.48,
+        "z": 42.95,
+        "yaw": 0,
+        "speed": 0,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": -25.44,
+        "y": 6.9940064249580365,
+        "z": 47.17532019060633,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [
+          "grove",
+          "pool",
+          "ridge"
+        ],
+        "gateCompleted": false
+      },
+      "stats": {
+        "playTime": 14.787600000000523,
+        "distanceTraveled": 19.235296933127042
+      },
+      "structures": {
+        "beacons": {
+          "grove": 0.9999998395494432,
+          "pool": 0.9997616475267931,
+          "ridge": 0.9561526063593488
+        },
+        "gateAwake": 0.4352946485091499,
+        "gateUnlock": 0.8705892970182998,
+        "gateComplete": 0,
+        "gateReject": 1.1109057248743936e-7
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T06:31:45.314Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true,
+        "schemaVersion": 3
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 578,
+        "triangles": 414148,
+        "points": 260,
+        "geometries": 453,
+        "textures": 28,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 146,
+      "fps": 119.9999999999999,
+      "combat": {
+        "playerHp": 120,
+        "playerMaxHp": 120,
+        "phase": "idle",
+        "enemiesDefeated": 0,
+        "campCleared": false,
+        "ecsEntities": 12
+      },
+      "perf": {
+        "sampleCount": 3796,
+        "drawCalls": 578,
+        "triangles": 414148,
+        "cpuFrameMsAvg": 1.64,
+        "renderMsAvg": 1.44,
+        "sceneLoadMs": 2263
+      },
+      "attributes": {
+        "maxHp": 120,
+        "maxStamina": 100,
+        "attack": 18,
+        "defense": 6,
+        "critChance": 0.14,
+        "critMultiplier": 1.65,
+        "moveSpeed": 4.3,
+        "attackSpeed": 1
+      },
+      "inventory": {
+        "capacity": 12,
+        "usedSlots": 0,
+        "slots": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "equipment": {
+          "charm": null
+        },
+        "selectedIndex": null,
+        "open": false
+      },
+      "life": {
+        "depletedNodes": {},
+        "lanternOilUntil": 0,
+        "lanternActive": false,
+        "lanternRemainingMs": 0,
+        "restCount": 0,
+        "crafts": 0,
+        "totalGathered": 0
+      },
+      "ui": {
+        "inventoryOpen": false,
+        "stationOpen": false,
+        "stationId": null,
+        "gathering": null,
+        "gatherProgress": 0,
+        "resting": false,
+        "restProgress": 0,
+        "craftingRecipeId": null,
+        "craftingProgress": 0,
+        "feedback": null
+      }
+    },
+    "complete": {
+      "mode": "complete",
+      "player": {
+        "x": 0,
+        "y": 5.51,
+        "z": -29.5,
+        "yaw": 0,
+        "speed": 0,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": 0.56,
+        "y": 8.024006424958035,
+        "z": -25.27467980939367,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [
+          "grove",
+          "pool",
+          "ridge"
+        ],
+        "gateCompleted": true
+      },
+      "stats": {
+        "playTime": 15.525000000000585,
+        "distanceTraveled": 19.235296933127042
+      },
+      "structures": {
+        "beacons": {
+          "grove": 0.9999999990967305,
+          "pool": 0.9999986581750936,
+          "ridge": 0.9997531574811054
+        },
+        "gateAwake": 1,
+        "gateUnlock": 0.9932930044674867,
+        "gateComplete": 0.7381333829282604,
+        "gateReject": 4.692361730279539e-11
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T06:31:47.164Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true,
+        "schemaVersion": 3
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 415,
+        "triangles": 409468,
+        "points": 260,
+        "geometries": 453,
+        "textures": 28,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": false,
+      "colliders": 146,
+      "fps": 119.9999999046509,
+      "combat": {
+        "playerHp": 120,
+        "playerMaxHp": 120,
+        "phase": "idle",
+        "enemiesDefeated": 0,
+        "campCleared": false,
+        "ecsEntities": 12
+      },
+      "perf": {
+        "sampleCount": 4238,
+        "drawCalls": 415,
+        "triangles": 409468,
+        "cpuFrameMsAvg": 1.54,
+        "renderMsAvg": 1.36,
+        "sceneLoadMs": 2263
+      },
+      "attributes": {
+        "maxHp": 120,
+        "maxStamina": 100,
+        "attack": 18,
+        "defense": 6,
+        "critChance": 0.14,
+        "critMultiplier": 1.65,
+        "moveSpeed": 4.3,
+        "attackSpeed": 1
+      },
+      "inventory": {
+        "capacity": 12,
+        "usedSlots": 0,
+        "slots": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "equipment": {
+          "charm": null
+        },
+        "selectedIndex": null,
+        "open": false
+      },
+      "life": {
+        "depletedNodes": {},
+        "lanternOilUntil": 0,
+        "lanternActive": false,
+        "lanternRemainingMs": 0,
+        "restCount": 0,
+        "crafts": 0,
+        "totalGathered": 0
+      },
+      "ui": {
+        "inventoryOpen": false,
+        "stationOpen": false,
+        "stationId": null,
+        "gathering": null,
+        "gatherProgress": 0,
+        "resting": false,
+        "restProgress": 0,
+        "craftingRecipeId": null,
+        "craftingProgress": 0,
+        "feedback": null
+      }
+    },
+    "paused": {
+      "mode": "paused",
+      "player": {
+        "x": 0,
+        "y": 5.51,
+        "z": -32.26114734241853,
+        "yaw": 0,
+        "speed": 0.23838345056928859,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": 0.56,
+        "y": 8.024006424958035,
+        "z": -28.01978659811933,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [
+          "grove",
+          "pool",
+          "ridge"
+        ],
+        "gateCompleted": true
+      },
+      "stats": {
+        "playTime": 17.637500000000557,
+        "distanceTraveled": 21.996444275545574
+      },
+      "structures": {
+        "beacons": {
+          "grove": 0.9999999999987023,
+          "pool": 0.9999999980714164,
+          "ridge": 0.9999996452171769
+        },
+        "gateAwake": 1,
+        "gateUnlock": 0.9998406813364192,
+        "gateComplete": 0.9841552965231029,
+        "gateReject": 2.556850927670137e-15
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T06:31:50.618Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true,
+        "schemaVersion": 3
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 410,
+        "triangles": 409416,
+        "points": 260,
+        "geometries": 453,
+        "textures": 28,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": false,
+      "colliders": 146,
+      "fps": 119.9999999999999,
+      "combat": {
+        "playerHp": 120,
+        "playerMaxHp": 120,
+        "phase": "idle",
+        "enemiesDefeated": 0,
+        "campCleared": false,
+        "ecsEntities": 12
+      },
+      "perf": {
+        "sampleCount": 4909,
+        "drawCalls": 410,
+        "triangles": 409416,
+        "cpuFrameMsAvg": 1.33,
+        "renderMsAvg": 1.17,
+        "sceneLoadMs": 2263
+      },
+      "attributes": {
+        "maxHp": 120,
+        "maxStamina": 100,
+        "attack": 18,
+        "defense": 6,
+        "critChance": 0.14,
+        "critMultiplier": 1.65,
+        "moveSpeed": 4.3,
+        "attackSpeed": 1
+      },
+      "inventory": {
+        "capacity": 12,
+        "usedSlots": 0,
+        "slots": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "equipment": {
+          "charm": null
+        },
+        "selectedIndex": null,
+        "open": false
+      },
+      "life": {
+        "depletedNodes": {},
+        "lanternOilUntil": 0,
+        "lanternActive": false,
+        "lanternRemainingMs": 0,
+        "restCount": 0,
+        "crafts": 0,
+        "totalGathered": 0
+      },
+      "ui": {
+        "inventoryOpen": false,
+        "stationOpen": false,
+        "stationId": null,
+        "gathering": null,
+        "gatherProgress": 0,
+        "resting": false,
+        "restProgress": 0,
+        "craftingRecipeId": null,
+        "craftingProgress": 0,
+        "feedback": null
+      }
+    },
+    "resumed": {
+      "mode": "playing",
+      "player": {
+        "x": 0,
+        "y": 5.51,
+        "z": -32.26290419007039,
+        "yaw": 0,
+        "speed": 0.00019668709452548742,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": 0.56,
+        "y": 8.024006424958035,
+        "z": -28.037579529322635,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [
+          "grove",
+          "pool",
+          "ridge"
+        ],
+        "gateCompleted": true
+      },
+      "stats": {
+        "playTime": 18.11260000000054,
+        "distanceTraveled": 21.99820112319743
+      },
+      "structures": {
+        "beacons": {
+          "grove": 0.9999999999996573,
+          "pool": 0.999999999490076,
+          "ridge": 0.9999999061942799
+        },
+        "gateAwake": 1,
+        "gateUnlock": 0.9999255039301719,
+        "gateComplete": 0.9910404923205964,
+        "gateReject": 3.47620606513146e-16
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T06:31:51.602Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true,
+        "schemaVersion": 3
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 410,
+        "triangles": 409416,
+        "points": 260,
+        "geometries": 453,
+        "textures": 28,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 146,
+      "fps": 119.9999999999999,
+      "combat": {
+        "playerHp": 120,
+        "playerMaxHp": 120,
+        "phase": "idle",
+        "enemiesDefeated": 0,
+        "campCleared": false,
+        "ecsEntities": 12
+      },
+      "perf": {
+        "sampleCount": 5437,
+        "drawCalls": 410,
+        "triangles": 409416,
+        "cpuFrameMsAvg": 1.38,
+        "renderMsAvg": 1.3,
+        "sceneLoadMs": 2263
+      },
+      "attributes": {
+        "maxHp": 120,
+        "maxStamina": 100,
+        "attack": 18,
+        "defense": 6,
+        "critChance": 0.14,
+        "critMultiplier": 1.65,
+        "moveSpeed": 4.3,
+        "attackSpeed": 1
+      },
+      "inventory": {
+        "capacity": 12,
+        "usedSlots": 0,
+        "slots": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "equipment": {
+          "charm": null
+        },
+        "selectedIndex": null,
+        "open": false
+      },
+      "life": {
+        "depletedNodes": {},
+        "lanternOilUntil": 0,
+        "lanternActive": false,
+        "lanternRemainingMs": 0,
+        "restCount": 0,
+        "crafts": 0,
+        "totalGathered": 0
+      },
+      "ui": {
+        "inventoryOpen": false,
+        "stationOpen": false,
+        "stationId": null,
+        "gathering": null,
+        "gatherProgress": 0,
+        "resting": false,
+        "restProgress": 0,
+        "craftingRecipeId": null,
+        "craftingProgress": 0,
+        "feedback": null
+      }
+    },
+    "beforeReload": {
+      "mode": "playing",
+      "player": {
+        "x": 0,
+        "y": 5.51,
+        "z": -32.262904529041,
+        "yaw": 0,
+        "speed": 7.190249973023958e-7,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": 0.56,
+        "y": 8.024006424958035,
+        "z": -28.037584330382685,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [
+          "grove",
+          "pool",
+          "ridge"
+        ],
+        "gateCompleted": true
+      },
+      "stats": {
+        "playTime": 18.470800000000523,
+        "distanceTraveled": 21.998201462168044
+      },
+      "structures": {
+        "beacons": {
+          "grove": 0.9999999999998745,
+          "pool": 0.9999999998129637,
+          "ridge": 0.9999999655928001
+        },
+        "gateAwake": 1,
+        "gateUnlock": 0.9999580018163879,
+        "gateComplete": 0.9941708261771025,
+        "gateReject": 7.722101800235634e-17
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T06:31:51.602Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true,
+        "schemaVersion": 3
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 410,
+        "triangles": 409416,
+        "points": 260,
+        "geometries": 453,
+        "textures": 28,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 146,
+      "fps": 119.9999999999999,
+      "combat": {
+        "playerHp": 120,
+        "playerMaxHp": 120,
+        "phase": "idle",
+        "enemiesDefeated": 0,
+        "campCleared": false,
+        "ecsEntities": 12
+      },
+      "perf": {
+        "sampleCount": 5523,
+        "drawCalls": 410,
+        "triangles": 409416,
+        "cpuFrameMsAvg": 1.39,
+        "renderMsAvg": 1.28,
+        "sceneLoadMs": 2263
+      },
+      "attributes": {
+        "maxHp": 120,
+        "maxStamina": 100,
+        "attack": 18,
+        "defense": 6,
+        "critChance": 0.14,
+        "critMultiplier": 1.65,
+        "moveSpeed": 4.3,
+        "attackSpeed": 1
+      },
+      "inventory": {
+        "capacity": 12,
+        "usedSlots": 0,
+        "slots": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "equipment": {
+          "charm": null
+        },
+        "selectedIndex": null,
+        "open": false
+      },
+      "life": {
+        "depletedNodes": {},
+        "lanternOilUntil": 0,
+        "lanternActive": false,
+        "lanternRemainingMs": 0,
+        "restCount": 0,
+        "crafts": 0,
+        "totalGathered": 0
+      },
+      "ui": {
+        "inventoryOpen": false,
+        "stationOpen": false,
+        "stationId": null,
+        "gathering": null,
+        "gatherProgress": 0,
+        "resting": false,
+        "restProgress": 0,
+        "craftingRecipeId": null,
+        "craftingProgress": 0,
+        "feedback": null
+      }
+    },
+    "reloadTitle": {
+      "mode": "title",
+      "player": {
+        "x": 0,
+        "y": 2.17,
+        "z": 35,
+        "yaw": 0,
+        "speed": 0,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": -14.873694462237882,
+        "y": 13.517507510631525,
+        "z": -11.927976220882833,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [
+          "grove",
+          "pool",
+          "ridge"
+        ],
+        "gateCompleted": true
+      },
+      "stats": {
+        "playTime": 17.637500000000557,
+        "distanceTraveled": 21.996444275545574
+      },
+      "structures": {
+        "beacons": {
+          "grove": 1,
+          "pool": 1,
+          "ridge": 1
+        },
+        "gateAwake": 1,
+        "gateUnlock": 1,
+        "gateComplete": 1,
+        "gateReject": 0
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T06:31:51.602Z",
+        "backend": null,
+        "hasCachedSave": true,
+        "schemaVersion": 3
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "uninitialized"
+      },
+      "render": {
+        "calls": 375,
+        "triangles": 398778,
+        "points": 260,
+        "geometries": 314,
+        "textures": 20,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": false,
+      "colliders": 146,
+      "fps": 119.99999999845527,
+      "combat": {
+        "playerHp": 120,
+        "playerMaxHp": 120,
+        "phase": "idle",
+        "enemiesDefeated": 0,
+        "campCleared": false,
+        "ecsEntities": 12
+      },
+      "perf": {
+        "sampleCount": 296,
+        "drawCalls": 375,
+        "triangles": 398778,
+        "cpuFrameMsAvg": 1.59,
+        "renderMsAvg": 1.52,
+        "sceneLoadMs": 459.80000001192093
+      },
+      "attributes": {
+        "maxHp": 120,
+        "maxStamina": 100,
+        "attack": 18,
+        "defense": 6,
+        "critChance": 0.14,
+        "critMultiplier": 1.65,
+        "moveSpeed": 4.3,
+        "attackSpeed": 1
+      },
+      "inventory": {
+        "capacity": 12,
+        "usedSlots": 0,
+        "slots": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "equipment": {
+          "charm": null
+        },
+        "selectedIndex": null,
+        "open": false
+      },
+      "life": {
+        "depletedNodes": {},
+        "lanternOilUntil": 0,
+        "lanternActive": false,
+        "lanternRemainingMs": 0,
+        "restCount": 0,
+        "crafts": 0,
+        "totalGathered": 0
+      },
+      "ui": {
+        "inventoryOpen": false,
+        "stationOpen": false,
+        "stationId": null,
+        "gathering": null,
+        "gatherProgress": 0,
+        "resting": false,
+        "restProgress": 0,
+        "craftingRecipeId": null,
+        "craftingProgress": 0,
+        "feedback": null
+      }
+    },
+    "restored": {
+      "mode": "playing",
+      "player": {
+        "x": 0,
+        "y": 5.51,
+        "z": -32.26114734241853,
+        "yaw": 0,
+        "speed": 0,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": 0.56,
+        "y": 8.024006424958035,
+        "z": -28.035827151812203,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [
+          "grove",
+          "pool",
+          "ridge"
+        ],
+        "gateCompleted": true
+      },
+      "stats": {
+        "playTime": 18.62510000000072,
+        "distanceTraveled": 21.996444275545574
+      },
+      "structures": {
+        "beacons": {
+          "grove": 1,
+          "pool": 1,
+          "ridge": 1
+        },
+        "gateAwake": 1,
+        "gateUnlock": 1,
+        "gateComplete": 1,
+        "gateReject": 0
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T06:31:51.602Z",
+        "backend": null,
+        "hasCachedSave": true,
+        "schemaVersion": 3
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 410,
+        "triangles": 409416,
+        "points": 260,
+        "geometries": 335,
+        "textures": 22,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 146,
+      "fps": 119.99999892708962,
+      "combat": {
+        "playerHp": 120,
+        "playerMaxHp": 120,
+        "phase": "idle",
+        "enemiesDefeated": 0,
+        "campCleared": false,
+        "ecsEntities": 12
+      },
+      "perf": {
+        "sampleCount": 577,
+        "drawCalls": 410,
+        "triangles": 409416,
+        "cpuFrameMsAvg": 1.89,
+        "renderMsAvg": 1.71,
+        "sceneLoadMs": 459.80000001192093
+      },
+      "attributes": {
+        "maxHp": 120,
+        "maxStamina": 100,
+        "attack": 18,
+        "defense": 6,
+        "critChance": 0.14,
+        "critMultiplier": 1.65,
+        "moveSpeed": 4.3,
+        "attackSpeed": 1
+      },
+      "inventory": {
+        "capacity": 12,
+        "usedSlots": 0,
+        "slots": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "equipment": {
+          "charm": null
+        },
+        "selectedIndex": null,
+        "open": false
+      },
+      "life": {
+        "depletedNodes": {},
+        "lanternOilUntil": 0,
+        "lanternActive": false,
+        "lanternRemainingMs": 0,
+        "restCount": 0,
+        "crafts": 0,
+        "totalGathered": 0
+      },
+      "ui": {
+        "inventoryOpen": false,
+        "stationOpen": false,
+        "stationId": null,
+        "gathering": null,
+        "gatherProgress": 0,
+        "resting": false,
+        "restProgress": 0,
+        "craftingRecipeId": null,
+        "craftingProgress": 0,
+        "feedback": null
+      }
+    },
+    "combatBaseline": {
+      "mode": "playing",
+      "player": {
+        "x": 0,
+        "y": 5.51,
+        "z": -32.26114734241853,
+        "yaw": 0,
+        "speed": 0,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": 0.56,
+        "y": 8.024006424958035,
+        "z": -28.035827151812203,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [
+          "grove",
+          "pool",
+          "ridge"
+        ],
+        "gateCompleted": true
+      },
+      "stats": {
+        "playTime": 19.212600000000855,
+        "distanceTraveled": 21.996444275545574
+      },
+      "structures": {
+        "beacons": {
+          "grove": 1,
+          "pool": 1,
+          "ridge": 1
+        },
+        "gateAwake": 1,
+        "gateUnlock": 1,
+        "gateComplete": 1,
+        "gateReject": 0
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T06:31:51.602Z",
+        "backend": null,
+        "hasCachedSave": true,
+        "schemaVersion": 3
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 410,
+        "triangles": 409416,
+        "points": 260,
+        "geometries": 335,
+        "textures": 22,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 146,
+      "fps": 119.99999999999157,
+      "combat": {
+        "playerHp": 120,
+        "playerMaxHp": 120,
+        "phase": "idle",
+        "enemiesDefeated": 0,
+        "campCleared": false,
+        "ecsEntities": 12
+      },
+      "perf": {
+        "sampleCount": 718,
+        "drawCalls": 410,
+        "triangles": 409416,
+        "cpuFrameMsAvg": 1.77,
+        "renderMsAvg": 1.54,
+        "sceneLoadMs": 459.80000001192093
+      },
+      "attributes": {
+        "maxHp": 120,
+        "maxStamina": 100,
+        "attack": 18,
+        "defense": 6,
+        "critChance": 0.14,
+        "critMultiplier": 1.65,
+        "moveSpeed": 4.3,
+        "attackSpeed": 1
+      },
+      "inventory": {
+        "capacity": 12,
+        "usedSlots": 0,
+        "slots": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "equipment": {
+          "charm": null
+        },
+        "selectedIndex": null,
+        "open": false
+      },
+      "life": {
+        "depletedNodes": {},
+        "lanternOilUntil": 0,
+        "lanternActive": false,
+        "lanternRemainingMs": 0,
+        "restCount": 0,
+        "crafts": 0,
+        "totalGathered": 0
+      },
+      "ui": {
+        "inventoryOpen": false,
+        "stationOpen": false,
+        "stationId": null,
+        "gathering": null,
+        "gatherProgress": 0,
+        "resting": false,
+        "restProgress": 0,
+        "craftingRecipeId": null,
+        "craftingProgress": 0,
+        "feedback": null
+      }
+    },
+    "perfPanel": {
+      "mode": "playing",
+      "player": {
+        "x": 0,
+        "y": 5.51,
+        "z": -32.26114734241853,
+        "yaw": 0,
+        "speed": 0,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": 0.56,
+        "y": 8.024006424958035,
+        "z": -28.035827151812203,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [
+          "grove",
+          "pool",
+          "ridge"
+        ],
+        "gateCompleted": true
+      },
+      "stats": {
+        "playTime": 19.93340000000102,
+        "distanceTraveled": 21.996444275545574
+      },
+      "structures": {
+        "beacons": {
+          "grove": 1,
+          "pool": 1,
+          "ridge": 1
+        },
+        "gateAwake": 1,
+        "gateUnlock": 1,
+        "gateComplete": 1,
+        "gateReject": 0
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T06:31:51.602Z",
+        "backend": null,
+        "hasCachedSave": true,
+        "schemaVersion": 3
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 410,
+        "triangles": 409416,
+        "points": 260,
+        "geometries": 335,
+        "textures": 22,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 146,
+      "fps": 119.9999999421846,
+      "combat": {
+        "playerHp": 120,
+        "playerMaxHp": 120,
+        "phase": "idle",
+        "enemiesDefeated": 0,
+        "campCleared": false,
+        "ecsEntities": 12
+      },
+      "perf": {
+        "sampleCount": 890,
+        "drawCalls": 410,
+        "triangles": 409416,
+        "cpuFrameMsAvg": 1.95,
+        "renderMsAvg": 1.65,
+        "sceneLoadMs": 459.80000001192093
+      },
+      "attributes": {
+        "maxHp": 120,
+        "maxStamina": 100,
+        "attack": 18,
+        "defense": 6,
+        "critChance": 0.14,
+        "critMultiplier": 1.65,
+        "moveSpeed": 4.3,
+        "attackSpeed": 1
+      },
+      "inventory": {
+        "capacity": 12,
+        "usedSlots": 0,
+        "slots": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "equipment": {
+          "charm": null
+        },
+        "selectedIndex": null,
+        "open": false
+      },
+      "life": {
+        "depletedNodes": {},
+        "lanternOilUntil": 0,
+        "lanternActive": false,
+        "lanternRemainingMs": 0,
+        "restCount": 0,
+        "crafts": 0,
+        "totalGathered": 0
+      },
+      "ui": {
+        "inventoryOpen": false,
+        "stationOpen": false,
+        "stationId": null,
+        "gathering": null,
+        "gatherProgress": 0,
+        "resting": false,
+        "restProgress": 0,
+        "craftingRecipeId": null,
+        "craftingProgress": 0,
+        "feedback": null
+      }
+    },
+    "campAlert": {
+      "mode": "playing",
+      "player": {
+        "x": -16,
+        "y": 0.6856282905647804,
+        "z": 21.2,
+        "yaw": 0,
+        "speed": 0,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": -15.44,
+        "y": 3.1996347155228158,
+        "z": 25.425320190606328,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [
+          "grove",
+          "pool",
+          "ridge"
+        ],
+        "gateCompleted": true
+      },
+      "stats": {
+        "playTime": 21.72920000000142,
+        "distanceTraveled": 21.996444275545574
+      },
+      "structures": {
+        "beacons": {
+          "grove": 1,
+          "pool": 1,
+          "ridge": 1
+        },
+        "gateAwake": 1,
+        "gateUnlock": 1,
+        "gateComplete": 1,
+        "gateReject": 0
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T06:31:51.602Z",
+        "backend": null,
+        "hasCachedSave": true,
+        "schemaVersion": 3
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 578,
+        "triangles": 416420,
+        "points": 260,
+        "geometries": 402,
+        "textures": 23,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 146,
+      "fps": 119.99999999995957,
+      "combat": {
+        "playerHp": 120,
+        "playerMaxHp": 120,
+        "phase": "idle",
+        "enemiesDefeated": 0,
+        "campCleared": false,
+        "ecsEntities": 12
+      },
+      "perf": {
+        "sampleCount": 1316,
+        "drawCalls": 578,
+        "triangles": 416420,
+        "cpuFrameMsAvg": 1.84,
+        "renderMsAvg": 1.58,
+        "sceneLoadMs": 459.80000001192093
+      },
+      "attributes": {
+        "maxHp": 120,
+        "maxStamina": 100,
+        "attack": 18,
+        "defense": 6,
+        "critChance": 0.14,
+        "critMultiplier": 1.65,
+        "moveSpeed": 4.3,
+        "attackSpeed": 1
+      },
+      "inventory": {
+        "capacity": 12,
+        "usedSlots": 0,
+        "slots": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "equipment": {
+          "charm": null
+        },
+        "selectedIndex": null,
+        "open": false
+      },
+      "life": {
+        "depletedNodes": {},
+        "lanternOilUntil": 0,
+        "lanternActive": false,
+        "lanternRemainingMs": 0,
+        "restCount": 0,
+        "crafts": 0,
+        "totalGathered": 0
+      },
+      "ui": {
+        "inventoryOpen": false,
+        "stationOpen": false,
+        "stationId": null,
+        "gathering": null,
+        "gatherProgress": 0,
+        "resting": false,
+        "restProgress": 0,
+        "craftingRecipeId": null,
+        "craftingProgress": 0,
+        "feedback": null
+      }
+    },
+    "enemyStrike": {
+      "mode": "playing",
+      "player": {
+        "x": -14.379854003812058,
+        "y": 0.49459463435764667,
+        "z": 18.413942055448864,
+        "yaw": 0,
+        "speed": 1.4366190963210934,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": -13.837947860895126,
+        "y": 2.993789741336352,
+        "z": 22.536926712591892,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [
+          "grove",
+          "pool",
+          "ridge"
+        ],
+        "gateCompleted": true
+      },
+      "stats": {
+        "playTime": 23.73340000000186,
+        "distanceTraveled": 22.11215362331972
+      },
+      "structures": {
+        "beacons": {
+          "grove": 1,
+          "pool": 1,
+          "ridge": 1
+        },
+        "gateAwake": 1,
+        "gateUnlock": 1,
+        "gateComplete": 1,
+        "gateReject": 0
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T06:31:51.602Z",
+        "backend": null,
+        "hasCachedSave": true,
+        "schemaVersion": 3
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 580,
+        "triangles": 416534,
+        "points": 260,
+        "geometries": 402,
+        "textures": 23,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 146,
+      "fps": 119.9999999999999,
+      "combat": {
+        "playerHp": 111,
+        "playerMaxHp": 120,
+        "phase": "hurt",
+        "enemiesDefeated": 0,
+        "campCleared": false,
+        "ecsEntities": 12
+      },
+      "perf": {
+        "sampleCount": 1795,
+        "drawCalls": 580,
+        "triangles": 416534,
+        "cpuFrameMsAvg": 2.08,
+        "renderMsAvg": 1.81,
+        "sceneLoadMs": 459.80000001192093
+      },
+      "attributes": {
+        "maxHp": 120,
+        "maxStamina": 100,
+        "attack": 18,
+        "defense": 6,
+        "critChance": 0.14,
+        "critMultiplier": 1.65,
+        "moveSpeed": 4.3,
+        "attackSpeed": 1
+      },
+      "inventory": {
+        "capacity": 12,
+        "usedSlots": 0,
+        "slots": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "equipment": {
+          "charm": null
+        },
+        "selectedIndex": null,
+        "open": false
+      },
+      "life": {
+        "depletedNodes": {},
+        "lanternOilUntil": 0,
+        "lanternActive": false,
+        "lanternRemainingMs": 0,
+        "restCount": 0,
+        "crafts": 0,
+        "totalGathered": 0
+      },
+      "ui": {
+        "inventoryOpen": false,
+        "stationOpen": false,
+        "stationId": null,
+        "gathering": null,
+        "gatherProgress": 0,
+        "resting": false,
+        "restProgress": 0,
+        "craftingRecipeId": null,
+        "craftingProgress": 0,
+        "feedback": null
+      }
+    },
+    "heavy": {
+      "mode": "playing",
+      "player": {
+        "x": -14.4,
+        "y": 0.3671673008537461,
+        "z": 17.512393776962092,
+        "yaw": 0,
+        "speed": 0.011064649399585697,
+        "stamina": 87.30000000000001,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": -13.84,
+        "y": 2.8812455172072218,
+        "z": 21.738281787653815,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [
+          "grove",
+          "pool",
+          "ridge"
+        ],
+        "gateCompleted": true
+      },
+      "stats": {
+        "playTime": 25.079200000001833,
+        "distanceTraveled": 23.683942463198317
+      },
+      "structures": {
+        "beacons": {
+          "grove": 1,
+          "pool": 1,
+          "ridge": 1
+        },
+        "gateAwake": 1,
+        "gateUnlock": 1,
+        "gateComplete": 1,
+        "gateReject": 0
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T06:31:51.602Z",
+        "backend": null,
+        "hasCachedSave": true,
+        "schemaVersion": 3
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 584,
+        "triangles": 416526,
+        "points": 260,
+        "geometries": 409,
+        "textures": 23,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 146,
+      "fps": 119.99717126142531,
+      "combat": {
+        "playerHp": 120,
+        "playerMaxHp": 120,
+        "phase": "attack",
+        "enemiesDefeated": 0,
+        "campCleared": false,
+        "ecsEntities": 12
+      },
+      "perf": {
+        "sampleCount": 2103,
+        "drawCalls": 584,
+        "triangles": 416526,
+        "cpuFrameMsAvg": 2.18,
+        "renderMsAvg": 1.89,
+        "sceneLoadMs": 459.80000001192093
+      },
+      "attributes": {
+        "maxHp": 120,
+        "maxStamina": 100,
+        "attack": 18,
+        "defense": 6,
+        "critChance": 0.14,
+        "critMultiplier": 1.65,
+        "moveSpeed": 4.3,
+        "attackSpeed": 1
+      },
+      "inventory": {
+        "capacity": 12,
+        "usedSlots": 0,
+        "slots": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "equipment": {
+          "charm": null
+        },
+        "selectedIndex": null,
+        "open": false
+      },
+      "life": {
+        "depletedNodes": {},
+        "lanternOilUntil": 0,
+        "lanternActive": false,
+        "lanternRemainingMs": 0,
+        "restCount": 0,
+        "crafts": 0,
+        "totalGathered": 0
+      },
+      "ui": {
+        "inventoryOpen": false,
+        "stationOpen": false,
+        "stationId": null,
+        "gathering": null,
+        "gatherProgress": 0,
+        "resting": false,
+        "restProgress": 0,
+        "craftingRecipeId": null,
+        "craftingProgress": 0,
+        "feedback": null
+      }
+    },
+    "dodge": {
+      "mode": "playing",
+      "player": {
+        "x": -14.4,
+        "y": 0.44091262197279585,
+        "z": 18.04654130684963,
+        "yaw": 0,
+        "speed": 5.337744556932873,
+        "stamina": 83.09499999999998,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": -13.84,
+        "y": 3.0152999160073684,
+        "z": 22.687246802487937,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [
+          "grove",
+          "pool",
+          "ridge"
+        ],
+        "gateCompleted": true
+      },
+      "stats": {
+        "playTime": 26.150200000001806,
+        "distanceTraveled": 25.112215470351536
+      },
+      "structures": {
+        "beacons": {
+          "grove": 1,
+          "pool": 1,
+          "ridge": 1
+        },
+        "gateAwake": 1,
+        "gateUnlock": 1,
+        "gateComplete": 1,
+        "gateReject": 0
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T06:31:51.602Z",
+        "backend": null,
+        "hasCachedSave": true,
+        "schemaVersion": 3
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 583,
+        "triangles": 416450,
+        "points": 260,
+        "geometries": 409,
+        "textures": 23,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 146,
+      "fps": 119.99999999999802,
+      "combat": {
+        "playerHp": 120,
+        "playerMaxHp": 120,
+        "phase": "dodge",
+        "enemiesDefeated": 0,
+        "campCleared": false,
+        "ecsEntities": 12
+      },
+      "perf": {
+        "sampleCount": 2356,
+        "drawCalls": 583,
+        "triangles": 416450,
+        "cpuFrameMsAvg": 2.31,
+        "renderMsAvg": 2,
+        "sceneLoadMs": 459.80000001192093
+      },
+      "attributes": {
+        "maxHp": 120,
+        "maxStamina": 100,
+        "attack": 18,
+        "defense": 6,
+        "critChance": 0.14,
+        "critMultiplier": 1.65,
+        "moveSpeed": 4.3,
+        "attackSpeed": 1
+      },
+      "inventory": {
+        "capacity": 12,
+        "usedSlots": 0,
+        "slots": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "equipment": {
+          "charm": null
+        },
+        "selectedIndex": null,
+        "open": false
+      },
+      "life": {
+        "depletedNodes": {},
+        "lanternOilUntil": 0,
+        "lanternActive": false,
+        "lanternRemainingMs": 0,
+        "restCount": 0,
+        "crafts": 0,
+        "totalGathered": 0
+      },
+      "ui": {
+        "inventoryOpen": false,
+        "stationOpen": false,
+        "stationId": null,
+        "gathering": null,
+        "gatherProgress": 0,
+        "resting": false,
+        "restProgress": 0,
+        "craftingRecipeId": null,
+        "craftingProgress": 0,
+        "feedback": null
+      }
+    },
+    "combo": {
+      "mode": "playing",
+      "player": {
+        "x": -14.466357919903837,
+        "y": 0.2912122622941915,
+        "z": 16.603298543450112,
+        "yaw": 0.0873993528711405,
+        "speed": 0.1187878093993266,
+        "stamina": 86.04125000000013,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": -13.905660878320209,
+        "y": 2.805602267844479,
+        "z": 20.836578315111733,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [
+          "grove",
+          "pool",
+          "ridge"
+        ],
+        "gateCompleted": true
+      },
+      "stats": {
+        "playTime": 28.520900000001788,
+        "distanceTraveled": 27.614381412879048
+      },
+      "structures": {
+        "beacons": {
+          "grove": 1,
+          "pool": 1,
+          "ridge": 1
+        },
+        "gateAwake": 1,
+        "gateUnlock": 1,
+        "gateComplete": 1,
+        "gateReject": 0
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T06:31:51.602Z",
+        "backend": null,
+        "hasCachedSave": true,
+        "schemaVersion": 3
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 583,
+        "triangles": 416446,
+        "points": 260,
+        "geometries": 409,
+        "textures": 23,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 146,
+      "fps": 119.9999999999999,
+      "combat": {
+        "playerHp": 120,
+        "playerMaxHp": 120,
+        "phase": "attack",
+        "enemiesDefeated": 1,
+        "campCleared": false,
+        "ecsEntities": 12
+      },
+      "perf": {
+        "sampleCount": 2925,
+        "drawCalls": 583,
+        "triangles": 416446,
+        "cpuFrameMsAvg": 2.29,
+        "renderMsAvg": 2,
+        "sceneLoadMs": 459.80000001192093
+      },
+      "attributes": {
+        "maxHp": 120,
+        "maxStamina": 100,
+        "attack": 18,
+        "defense": 6,
+        "critChance": 0.14,
+        "critMultiplier": 1.65,
+        "moveSpeed": 4.3,
+        "attackSpeed": 1
+      },
+      "inventory": {
+        "capacity": 12,
+        "usedSlots": 0,
+        "slots": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "equipment": {
+          "charm": null
+        },
+        "selectedIndex": null,
+        "open": false
+      },
+      "life": {
+        "depletedNodes": {},
+        "lanternOilUntil": 0,
+        "lanternActive": false,
+        "lanternRemainingMs": 0,
+        "restCount": 0,
+        "crafts": 0,
+        "totalGathered": 0
+      },
+      "ui": {
+        "inventoryOpen": false,
+        "stationOpen": false,
+        "stationId": null,
+        "gathering": null,
+        "gatherProgress": 0,
+        "resting": false,
+        "restProgress": 0,
+        "craftingRecipeId": null,
+        "craftingProgress": 0,
+        "feedback": null
+      }
+    },
+    "campCleared": {
+      "mode": "playing",
+      "player": {
+        "x": -13.912959073081048,
+        "y": 0.16644771556985333,
+        "z": 12.180153464640496,
+        "yaw": -0.0004170146783310925,
+        "speed": 0.012742287275274166,
+        "stamina": 84.94875000000017,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": -13.352959309440608,
+        "y": 2.6805106934468514,
+        "z": 16.406114542984778,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [
+          "grove",
+          "pool",
+          "ridge"
+        ],
+        "gateCompleted": true
+      },
+      "stats": {
+        "playTime": 30.800200000001787,
+        "distanceTraveled": 30.13509748230104
+      },
+      "structures": {
+        "beacons": {
+          "grove": 1,
+          "pool": 1,
+          "ridge": 1
+        },
+        "gateAwake": 1,
+        "gateUnlock": 1,
+        "gateComplete": 1,
+        "gateReject": 0
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T06:32:08.402Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true,
+        "schemaVersion": 3
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 511,
+        "triangles": 411746,
+        "points": 260,
+        "geometries": 410,
+        "textures": 24,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 146,
+      "fps": 119.9999999999999,
+      "combat": {
+        "playerHp": 120,
+        "playerMaxHp": 120,
+        "phase": "attack",
+        "enemiesDefeated": 3,
+        "campCleared": true,
+        "ecsEntities": 12
+      },
+      "perf": {
+        "sampleCount": 3472,
+        "drawCalls": 511,
+        "triangles": 411746,
+        "cpuFrameMsAvg": 2.08,
+        "renderMsAvg": 1.8,
+        "sceneLoadMs": 459.80000001192093
+      },
+      "attributes": {
+        "maxHp": 120,
+        "maxStamina": 100,
+        "attack": 18,
+        "defense": 6,
+        "critChance": 0.14,
+        "critMultiplier": 1.65,
+        "moveSpeed": 4.3,
+        "attackSpeed": 1
+      },
+      "inventory": {
+        "capacity": 12,
+        "usedSlots": 0,
+        "slots": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "equipment": {
+          "charm": null
+        },
+        "selectedIndex": null,
+        "open": false
+      },
+      "life": {
+        "depletedNodes": {},
+        "lanternOilUntil": 0,
+        "lanternActive": false,
+        "lanternRemainingMs": 0,
+        "restCount": 0,
+        "crafts": 0,
+        "totalGathered": 0
+      },
+      "ui": {
+        "inventoryOpen": false,
+        "stationOpen": false,
+        "stationId": null,
+        "gathering": null,
+        "gatherProgress": 0,
+        "resting": false,
+        "restProgress": 0,
+        "craftingRecipeId": null,
+        "craftingProgress": 0,
+        "feedback": null
+      }
+    },
+    "preReloadCombat": {
+      "mode": "playing",
+      "player": {
+        "x": -13.912959050764695,
+        "y": 0.16644290970911754,
+        "z": 12.180099948490021,
+        "yaw": -0.0004170146783310925,
+        "speed": 7.085865322894014e-10,
+        "stamina": 98.33375000000039,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": -13.35295905076471,
+        "y": 2.680449334667471,
+        "z": 16.405420139099892,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [
+          "grove",
+          "pool",
+          "ridge"
+        ],
+        "gateCompleted": true
+      },
+      "stats": {
+        "playTime": 31.871000000001803,
+        "distanceTraveled": 30.135150998456286
+      },
+      "structures": {
+        "beacons": {
+          "grove": 1,
+          "pool": 1,
+          "ridge": 1
+        },
+        "gateAwake": 1,
+        "gateUnlock": 1,
+        "gateComplete": 1,
+        "gateReject": 0
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T06:32:09.548Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true,
+        "schemaVersion": 3
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 506,
+        "triangles": 411734,
+        "points": 260,
+        "geometries": 410,
+        "textures": 24,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 146,
+      "fps": 119.9999999999999,
+      "combat": {
+        "playerHp": 95,
+        "playerMaxHp": 120,
+        "phase": "idle",
+        "enemiesDefeated": 3,
+        "campCleared": true,
+        "ecsEntities": 12
+      },
+      "perf": {
+        "sampleCount": 3729,
+        "drawCalls": 506,
+        "triangles": 411734,
+        "cpuFrameMsAvg": 1.97,
+        "renderMsAvg": 1.71,
+        "sceneLoadMs": 459.80000001192093
+      },
+      "attributes": {
+        "maxHp": 120,
+        "maxStamina": 100,
+        "attack": 18,
+        "defense": 6,
+        "critChance": 0.14,
+        "critMultiplier": 1.65,
+        "moveSpeed": 4.3,
+        "attackSpeed": 1
+      },
+      "inventory": {
+        "capacity": 12,
+        "usedSlots": 0,
+        "slots": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "equipment": {
+          "charm": null
+        },
+        "selectedIndex": null,
+        "open": false
+      },
+      "life": {
+        "depletedNodes": {},
+        "lanternOilUntil": 0,
+        "lanternActive": false,
+        "lanternRemainingMs": 0,
+        "restCount": 0,
+        "crafts": 0,
+        "totalGathered": 0
+      },
+      "ui": {
+        "inventoryOpen": false,
+        "stationOpen": false,
+        "stationId": null,
+        "gathering": null,
+        "gatherProgress": 0,
+        "resting": false,
+        "restProgress": 0,
+        "craftingRecipeId": null,
+        "craftingProgress": 0,
+        "feedback": null
+      }
+    },
+    "restoredCombat": {
+      "mode": "playing",
+      "player": {
+        "x": -13.912959050765053,
+        "y": 0.1664429097875181,
+        "z": 12.180099949363056,
+        "yaw": -0.0004170146783310925,
+        "speed": 0,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": -13.352959050765053,
+        "y": 2.6804493347455534,
+        "z": 16.405420139969387,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [
+          "grove",
+          "pool",
+          "ridge"
+        ],
+        "gateCompleted": true
+      },
+      "stats": {
+        "playTime": 32.30000000000182,
+        "distanceTraveled": 30.135150997583192
+      },
+      "structures": {
+        "beacons": {
+          "grove": 1,
+          "pool": 1,
+          "ridge": 1
+        },
+        "gateAwake": 1,
+        "gateUnlock": 1,
+        "gateComplete": 1,
+        "gateReject": 0
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T06:32:09.548Z",
+        "backend": null,
+        "hasCachedSave": true,
+        "schemaVersion": 3
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 471,
+        "triangles": 407168,
+        "points": 260,
+        "geometries": 332,
+        "textures": 22,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 146,
+      "fps": 119.99999949632789,
+      "combat": {
+        "playerHp": 95,
+        "playerMaxHp": 120,
+        "phase": "idle",
+        "enemiesDefeated": 3,
+        "campCleared": true,
+        "ecsEntities": 12
+      },
+      "perf": {
+        "sampleCount": 385,
+        "drawCalls": 471,
+        "triangles": 407168,
+        "cpuFrameMsAvg": 7.94,
+        "renderMsAvg": 7.72,
+        "sceneLoadMs": 1405.199999988079
+      },
+      "attributes": {
+        "maxHp": 120,
+        "maxStamina": 100,
+        "attack": 18,
+        "defense": 6,
+        "critChance": 0.14,
+        "critMultiplier": 1.65,
+        "moveSpeed": 4.3,
+        "attackSpeed": 1
+      },
+      "inventory": {
+        "capacity": 12,
+        "usedSlots": 0,
+        "slots": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "equipment": {
+          "charm": null
+        },
+        "selectedIndex": null,
+        "open": false
+      },
+      "life": {
+        "depletedNodes": {},
+        "lanternOilUntil": 0,
+        "lanternActive": false,
+        "lanternRemainingMs": 0,
+        "restCount": 0,
+        "crafts": 0,
+        "totalGathered": 0
+      },
+      "ui": {
+        "inventoryOpen": false,
+        "stationOpen": false,
+        "stationId": null,
+        "gathering": null,
+        "gatherProgress": 0,
+        "resting": false,
+        "restProgress": 0,
+        "craftingRecipeId": null,
+        "craftingProgress": 0,
+        "feedback": null
+      }
+    },
+    "death": {
+      "mode": "playing",
+      "player": {
+        "x": -13.912959050765053,
+        "y": 0.1664429097875181,
+        "z": 12.180099949363056,
+        "yaw": -0.0004170146783310925,
+        "speed": 0,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": -13.352959050765053,
+        "y": 2.6804493347455534,
+        "z": 16.405420139969387,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [
+          "grove",
+          "pool",
+          "ridge"
+        ],
+        "gateCompleted": true
+      },
+      "stats": {
+        "playTime": 32.74170000000174,
+        "distanceTraveled": 30.135150997583192
+      },
+      "structures": {
+        "beacons": {
+          "grove": 1,
+          "pool": 1,
+          "ridge": 1
+        },
+        "gateAwake": 1,
+        "gateUnlock": 1,
+        "gateComplete": 1,
+        "gateReject": 0
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T06:32:09.548Z",
+        "backend": null,
+        "hasCachedSave": true,
+        "schemaVersion": 3
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 471,
+        "triangles": 407168,
+        "points": 260,
+        "geometries": 332,
+        "textures": 22,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 146,
+      "fps": 119.9766526334788,
+      "combat": {
+        "playerHp": 0,
+        "playerMaxHp": 120,
+        "phase": "dead",
+        "enemiesDefeated": 3,
+        "campCleared": true,
+        "ecsEntities": 12
+      },
+      "perf": {
+        "sampleCount": 564,
+        "drawCalls": 471,
+        "triangles": 407168,
+        "cpuFrameMsAvg": 6.06,
+        "renderMsAvg": 5.81,
+        "sceneLoadMs": 1405.199999988079
+      },
+      "attributes": {
+        "maxHp": 120,
+        "maxStamina": 100,
+        "attack": 18,
+        "defense": 6,
+        "critChance": 0.14,
+        "critMultiplier": 1.65,
+        "moveSpeed": 4.3,
+        "attackSpeed": 1
+      },
+      "inventory": {
+        "capacity": 12,
+        "usedSlots": 0,
+        "slots": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "equipment": {
+          "charm": null
+        },
+        "selectedIndex": null,
+        "open": false
+      },
+      "life": {
+        "depletedNodes": {},
+        "lanternOilUntil": 0,
+        "lanternActive": false,
+        "lanternRemainingMs": 0,
+        "restCount": 0,
+        "crafts": 0,
+        "totalGathered": 0
+      },
+      "ui": {
+        "inventoryOpen": false,
+        "stationOpen": false,
+        "stationId": null,
+        "gathering": null,
+        "gatherProgress": 0,
+        "resting": false,
+        "restProgress": 0,
+        "craftingRecipeId": null,
+        "craftingProgress": 0,
+        "feedback": null
+      }
+    },
+    "respawn": {
+      "mode": "playing",
+      "player": {
+        "x": 0,
+        "y": 2.17,
+        "z": 35,
+        "yaw": 0,
+        "speed": 0,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": 0.56,
+        "y": 4.684006424958035,
+        "z": 39.225320190606325,
+        "yaw": 0,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "progress": {
+        "activatedBeacons": [
+          "grove",
+          "pool",
+          "ridge"
+        ],
+        "gateCompleted": true
+      },
+      "stats": {
+        "playTime": 33.966600000001506,
+        "distanceTraveled": 30.135150997583192
+      },
+      "structures": {
+        "beacons": {
+          "grove": 1,
+          "pool": 1,
+          "ridge": 1
+        },
+        "gateAwake": 1,
+        "gateUnlock": 1,
+        "gateComplete": 1,
+        "gateReject": 0
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2026-12-29T06:32:09.548Z",
+        "backend": null,
+        "hasCachedSave": true,
+        "schemaVersion": 3
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 1049,
+        "triangles": 755724,
+        "points": 260,
+        "geometries": 437,
+        "textures": 28,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 146,
+      "fps": 119.99999909666812,
+      "combat": {
+        "playerHp": 72,
+        "playerMaxHp": 120,
+        "phase": "idle",
+        "enemiesDefeated": 3,
+        "campCleared": false,
+        "ecsEntities": 12
+      },
+      "perf": {
+        "sampleCount": 1186,
+        "drawCalls": 1049,
+        "triangles": 755724,
+        "cpuFrameMsAvg": 2.71,
+        "renderMsAvg": 2.47,
+        "sceneLoadMs": 1405.199999988079
+      },
+      "attributes": {
+        "maxHp": 120,
+        "maxStamina": 100,
+        "attack": 18,
+        "defense": 6,
+        "critChance": 0.14,
+        "critMultiplier": 1.65,
+        "moveSpeed": 4.3,
+        "attackSpeed": 1
+      },
+      "inventory": {
+        "capacity": 12,
+        "usedSlots": 0,
+        "slots": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "equipment": {
+          "charm": null
+        },
+        "selectedIndex": null,
+        "open": false
+      },
+      "life": {
+        "depletedNodes": {},
+        "lanternOilUntil": 0,
+        "lanternActive": false,
+        "lanternRemainingMs": 0,
+        "restCount": 0,
+        "crafts": 0,
+        "totalGathered": 0
+      },
+      "ui": {
+        "inventoryOpen": false,
+        "stationOpen": false,
+        "stationId": null,
+        "gathering": null,
+        "gatherProgress": 0,
+        "resting": false,
+        "restProgress": 0,
+        "craftingRecipeId": null,
+        "craftingProgress": 0,
+        "feedback": null
+      }
+    }
+  },
+  "consoleErrors": [],
+  "consoleWarnings": []
+}

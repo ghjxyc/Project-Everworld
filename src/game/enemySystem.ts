@@ -648,13 +648,16 @@ export function createEnemySystem(
   colliders: Collider[],
   events: EnemySystemEvents = {},
   initialDefeated: readonly string[] = [],
+  sharedEcs?: EcsWorld,
 ): EnemySystem {
   const group = new THREE.Group();
   group.name = 'enemies';
   const camp = createCampProps(colliders);
   group.add(camp);
 
-  const ecs = new EcsWorld();
+  // Sharing the ECS registry with resource nodes and stations gives the game
+  // one entity space for enemies, gatherables and interactables.
+  const ecs = sharedEcs ?? new EcsWorld();
   const enemies: EnemyEntity[] = [];
   const projectiles: Projectile[] = [];
   const projectileGeometry = new THREE.SphereGeometry(0.14, 12, 10);

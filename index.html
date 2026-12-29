@@ -51,7 +51,11 @@
             <canvas id="minimap" aria-label="小地图"></canvas>
             <div class="minimap-caption">星岚驿舆图</div>
           </div>
-          <button id="btn-hud-sound" class="icon-button" type="button" aria-label="切换声音">♪ 声音开</button>
+          <div class="hud-actions">
+            <button id="btn-hud-inventory" class="icon-button inventory-hud-button" type="button" aria-label="打开背包">行囊 0 / 12 · B</button>
+            <button id="btn-hud-sound" class="icon-button" type="button" aria-label="切换声音">♪ 声音开</button>
+          </div>
+          <div id="hud-lamp-status" class="lamp-status hidden" aria-live="polite">✦ 提灯强化 01:30</div>
         </div>
 
         <div class="hud-bottom">
@@ -72,7 +76,8 @@
             <span><kbd>左键</kbd>/<kbd>J</kbd> 轻击</span>
             <span><kbd>右键</kbd>/<kbd>K</kbd> 重击</span>
             <span><kbd>F</kbd> 翻滚</span>
-            <span><kbd>E</kbd> 互动</span>
+            <span><kbd>E</kbd> 互动 / 采集 / 休憩</span>
+            <span><kbd>B</kbd> 背包</span>
             <span><kbd>鼠标</kbd> 观察</span>
             <span><kbd>Esc</kbd> 暂停</span>
           </div>
@@ -116,7 +121,7 @@
           </button>
         </div>
         <div class="title-footer">
-          <span>Phase 03-A · 角色、动画与战斗基础</span>
+          <span>Phase 03-B · 背包、采集、制作与生活模拟</span>
           <span>键鼠操作 · PC 浏览器 · 单人</span>
         </div>
         <div class="title-ornament bottom-line"></div>
@@ -175,6 +180,64 @@
         </div>
       </section>
 
+      <section id="inventory-screen" class="screen overlay inventory-screen hidden" aria-label="背包与装备">
+        <div class="modal-card life-card inventory-card">
+          <div class="life-head">
+            <div>
+              <div class="panel-kicker">TRAVELER'S PACK · 行囊</div>
+              <h2 class="modal-title">背包与装备</h2>
+            </div>
+            <button id="btn-inventory-close" class="icon-button" type="button">关闭 · Esc</button>
+          </div>
+          <div class="modal-divider"></div>
+          <div class="inventory-layout">
+            <div class="inventory-grid-wrap">
+              <div class="inventory-section-label"><span>行囊格位</span><span id="inventory-capacity-label">0 / 12</span></div>
+              <div id="inventory-grid" class="inventory-grid" role="listbox" aria-label="背包格位"></div>
+              <div class="inventory-tip">点击物品查看详情 · 按 <kbd>B</kbd> 或 <kbd>Esc</kbd> 关闭</div>
+            </div>
+            <aside class="inventory-side">
+              <div class="equip-card">
+                <div class="inventory-section-label"><span>护符栏</span><span>CHARM</span></div>
+                <button id="btn-equip-slot" class="equip-slot" type="button" aria-label="护符装备栏">
+                  <span id="equip-slot-icon" class="item-icon equip-icon"></span>
+                  <span class="equip-slot-copy">
+                    <strong id="equip-slot-name">未佩戴护符</strong>
+                    <small id="equip-slot-stats">从行囊中选择基础护符并装备</small>
+                  </span>
+                </button>
+              </div>
+              <div id="inventory-detail" class="item-detail" aria-live="polite"></div>
+              <div class="item-actions">
+                <button id="btn-inventory-use" class="btn btn-primary" type="button" disabled>使用</button>
+                <button id="btn-inventory-equip" class="btn btn-secondary" type="button" disabled>装备</button>
+                <button id="btn-inventory-drop" class="btn btn-ghost" type="button" disabled>丢弃 1 件</button>
+              </div>
+              <div id="inventory-stats" class="inventory-stats"></div>
+              <div id="inventory-feedback" class="inventory-feedback" aria-live="polite"></div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section id="station-screen" class="screen overlay station-screen hidden" aria-label="星岚工坊">
+        <div class="modal-card life-card station-card">
+          <div class="life-head">
+            <div>
+              <div id="station-kicker" class="panel-kicker">XINGLAN WORKBENCH · 工作台</div>
+              <h2 id="station-title" class="modal-title">星岚工坊</h2>
+              <div id="station-subtitle" class="station-subtitle">以星辉草、沉霜木与星铁矿，制作旅途所需。</div>
+            </div>
+            <button id="btn-station-close" class="icon-button" type="button">关闭 · Esc</button>
+          </div>
+          <div class="modal-divider"></div>
+          <p id="station-description" class="station-copy"></p>
+          <div id="station-recipes" class="recipe-list" aria-live="polite"></div>
+          <div id="station-feedback" class="station-feedback" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <div id="rest-flash" class="rest-flash" aria-hidden="true"></div>
       <div id="fade-layer" class="fade-layer"></div>
       <div id="fatal-error" class="fatal-error hidden"></div>
     </div>

@@ -1,3 +1,5 @@
+import type { ItemIconId } from './items';
+
 export type AppMode = 'loading' | 'title' | 'intro' | 'playing' | 'paused' | 'complete';
 
 export interface HudData {
@@ -11,6 +13,84 @@ export interface HudData {
   wading: boolean;
   hp: number;
   maxHp: number;
+  inventoryUsed: number;
+  inventoryCapacity: number;
+  lanternRemainingMs: number;
+}
+
+export interface InventorySlotView {
+  index: number;
+  itemId: string | null;
+  name: string;
+  description: string;
+  icon: ItemIconId | '';
+  categoryLabel: string;
+  count: number;
+  stackLimit: number;
+  selected: boolean;
+  usable: boolean;
+  equippable: boolean;
+  statsLabel: string;
+}
+
+export interface EquippedCharmView {
+  name: string;
+  description: string;
+  statsLabel: string;
+  icon: ItemIconId;
+}
+
+export interface InventoryView {
+  capacity: number;
+  usedSlots: number;
+  slots: InventorySlotView[];
+  equipment: EquippedCharmView | null;
+  selectedIndex: number | null;
+  selected: InventorySlotView | null;
+  stats: {
+    hp: number;
+    maxHp: number;
+    attack: number;
+    defense: number;
+    critChance: number;
+  };
+  feedback: { text: string; tone: 'normal' | 'good' | 'warn' } | null;
+}
+
+export interface RecipeIngredientView {
+  itemId: string;
+  name: string;
+  icon: ItemIconId;
+  have: number;
+  need: number;
+  ok: boolean;
+}
+
+export interface RecipeView {
+  id: string;
+  name: string;
+  description: string;
+  icon: ItemIconId;
+  outputName: string;
+  outputCount: number;
+  craftTimeMs: number;
+  ingredients: RecipeIngredientView[];
+  canCraft: boolean;
+  requirementText: string;
+  crafting: boolean;
+  progress: number;
+}
+
+export interface StationView {
+  id: string;
+  kind: 'workbench' | 'rest';
+  kicker: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  recipes: RecipeView[];
+  feedback: { text: string; tone: 'normal' | 'good' | 'warn' } | null;
+  busy: boolean;
 }
 
 export interface EnemyBarData {
@@ -43,6 +123,15 @@ export interface UIHooks {
   onReturnTitle(): void;
   onToggleSound(): boolean;
   onContinueExplore(): void;
+  onToggleInventory(): void;
+  onInventorySelect(index: number): void;
+  onInventoryUse(): void;
+  onInventoryEquip(): void;
+  onInventoryUnequip(): void;
+  onInventoryDrop(): void;
+  onInventoryClose(): void;
+  onRecipeCraft(recipeId: string): void;
+  onStationClose(): void;
 }
 
 export interface UISystem {
@@ -59,7 +148,7 @@ export interface UISystem {
   showHUD(visible: boolean): void;
   updateHUD(data: HudData): void;
   updateEnemyBar(data: EnemyBarData | null): void;
-  spawnDamageText(text: string, x: number, y: number, kind?: 'normal' | 'crit' | 'hurt' | 'dodge' | 'kill'): void;
+  spawnDamageText(text: string, x: number, y: number, kind?: 'normal' | 'crit' | 'hurt' | 'dodge' | 'kill' | 'gain'): void;
   updatePerf(text: string): void;
   setPerfVisible(visible: boolean): void;
   isPerfVisible(): boolean;
@@ -74,7 +163,26 @@ export interface UISystem {
   hideComplete(): void;
   setCinematic(active: boolean): void;
   showFatalError(message: string): void;
+  showInventory(view: InventoryView): void;
+  updateInventory(view: InventoryView): void;
+  hideInventory(): void;
+  isInventoryOpen(): boolean;
+  showStation(view: StationView): void;
+  updateStation(view: StationView): void;
+  hideStation(): void;
+  isStationOpen(): boolean;
+  playRestFlash(): void;
 }
+
+const ICON_SVGS: Record<ItemIconId, string> = {
+  herb: `<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><radialGradient id="herbGlow" cx="50%" cy="42%" r="55%"><stop offset="0%" stop-color="#fff7cf"/><stop offset="55%" stop-color="#8ff0dc"/><stop offset="100%" stop-color="#2d8b7c"/></radialGradient></defs><path d="M24 41V23" stroke="#5fae8f" stroke-width="2.6" stroke-linecap="round"/><path d="M24 34c-7-1-10-5-11-10 6 0 10 3 11 8" fill="#3f8a72"/><path d="M24 31c6-1 9-4 10-9-6 0-9 3-10 7" fill="#62b798"/><g transform="translate(24 18)"><path d="M0-11 3.2-3.4 11 0 3.2 3.4 0 11-3.2 3.4-11 0-3.2-3.4Z" fill="url(#herbGlow)" stroke="#d6fff4" stroke-width="1"/><circle r="3.2" fill="#ffe7a3"/></g><circle cx="35" cy="12" r="1.4" fill="#b9fff0" opacity=".8"/><circle cx="13" cy="19" r="1" fill="#b9fff0" opacity=".6"/></svg>`,
+  wood: `<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="woodBark" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#b6c9d0"/><stop offset="55%" stop-color="#6b5849"/><stop offset="100%" stop-color="#3b2c25"/></linearGradient></defs><path d="M12 40 34 8" stroke="url(#woodBark)" stroke-width="10" stroke-linecap="round"/><ellipse cx="12.5" cy="39.5" rx="6" ry="4.2" transform="rotate(-36 12.5 39.5)" fill="#d8b98d" stroke="#7d5e42" stroke-width="1.4"/><ellipse cx="12.5" cy="39.5" rx="2.6" ry="1.7" transform="rotate(-36 12.5 39.5)" fill="none" stroke="#8e6b4a" stroke-width="1"/><path d="M27 20c3-3 6-4 9-4-1 3-3 6-7 7" fill="#a9d6dc" stroke="#e4fbff" stroke-width="1"/><path d="M31 15c1-4 4-6 8-6-1 4-3 7-7 8" fill="#c2e7ee" opacity=".9"/><path d="M22 26c-4-1-6-3-8-6 4 0 6 1 8 4" fill="#6fa6b4"/><circle cx="35" cy="29" r="1.6" fill="#d6fbff"/><circle cx="18" cy="15" r="1.2" fill="#d6fbff" opacity=".7"/></svg>`,
+  ore: `<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="oreRock" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6e7a7e"/><stop offset="100%" stop-color="#2d363a"/></linearGradient><linearGradient id="oreGem" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e8ffff"/><stop offset="50%" stop-color="#6dd7ec"/><stop offset="100%" stop-color="#237b99"/></linearGradient></defs><path d="M7 36 12 25 21 23 29 14 37 21 42 33 34 40 14 41Z" fill="url(#oreRock)" stroke="#182226" stroke-width="1.2"/><path d="M22 27 27 9 31 22 28 32 24 31Z" fill="url(#oreGem)" stroke="#d4fbff" stroke-width="1"/><path d="M31 25 37 17 39 27 34 33Z" fill="url(#oreGem)" opacity=".85"/><path d="M15 30 18 21 22 28 19 33Z" fill="#69c7dc" opacity=".75"/><path d="M24 31 28 16" stroke="#f2ffff" stroke-width="1" opacity=".6"/><circle cx="38" cy="13" r="1.4" fill="#b9f6ff"/><circle cx="11" cy="17" r="1" fill="#b9f6ff" opacity=".65"/></svg>`,
+  potion: `<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="potionFluid" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff9d7b"/><stop offset="100%" stop-color="#b43c46"/></linearGradient></defs><path d="M20 6h8v4l-2 2v6c5 2 9 6 9 12 0 7-5 12-11 12s-11-5-11-12c0-6 4-10 9-12v-6l-2-2Z" fill="rgba(190,235,227,.16)" stroke="#bfe6df" stroke-width="1.6"/><path d="M15 29c0-5 4-8 9-8s9 3 9 8c0 6-4 10-9 10s-9-4-9-10Z" fill="url(#potionFluid)"/><ellipse cx="21" cy="27" rx="2.6" ry="1.4" fill="#ffd3bd" opacity=".7" transform="rotate(-24 21 27)"/><path d="M17 9h14" stroke="#d0ad64" stroke-width="2.6" stroke-linecap="round"/><circle cx="31" cy="33" r="1.3" fill="#ffe6bd"/><circle cx="19" cy="35" r="1" fill="#ffe6bd" opacity=".8"/></svg>`,
+  oil: `<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="oilFlame" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#ff8b3a"/><stop offset="65%" stop-color="#ffd06b"/><stop offset="100%" stop-color="#fff7d6"/></linearGradient></defs><rect x="17" y="6" width="14" height="5" rx="2" fill="#b69358"/><path d="M19 11h10v6l5 7v11c0 4-4 6-10 6s-10-2-10-6V24l5-7Z" fill="rgba(190,225,220,.14)" stroke="#c9a86c" stroke-width="1.7"/><path d="M18 28c0-2 2-4 6-4s6 2 6 4v6c0 3-2 5-6 5s-6-2-6-5Z" fill="#e6b95d" opacity=".72"/><path d="M24 16c3 4 5 6 5 9a5 5 0 0 1-10 0c0-3 2-5 5-9Z" fill="url(#oilFlame)"/><circle cx="24" cy="26" r="1.6" fill="#fff8de"/><circle cx="35" cy="15" r="1.3" fill="#ffd796"/><circle cx="12" cy="30" r="1" fill="#ffd796" opacity=".7"/></svg>`,
+  charm: `<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="charmGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fbe6b4"/><stop offset="50%" stop-color="#d0ad64"/><stop offset="100%" stop-color="#7c5a2a"/></linearGradient><linearGradient id="charmGem" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#d9fff7"/><stop offset="55%" stop-color="#67d9c6"/><stop offset="100%" stop-color="#1e6e6a"/></linearGradient></defs><path d="M24 4 34 17 24 44 14 17Z" fill="url(#charmGold)" stroke="#6e4e24" stroke-width="1.4"/><path d="M14 17h20" stroke="#7f5c2a" stroke-width="1.4"/><path d="M19 17 24 44 29 17" fill="none" stroke="#8d6a35" stroke-width="1.1" opacity=".8"/><path d="M24 12 29 20 24 28 19 20Z" fill="url(#charmGem)" stroke="#e7fffa" stroke-width="1"/><circle cx="24" cy="20" r="2.1" fill="#fff3c4"/><circle cx="24" cy="7.5" r="1.6" fill="none" stroke="#d0ad64" stroke-width="1.4"/><path d="M38 9l1 2.4L41.4 12.5 39 13.6 38 16l-1-2.4L34.6 12.5 37 11.4Z" fill="#f8e2b2" opacity=".8"/></svg>`,
+};
+
 
 interface IntroLine {
   chapter: string;
@@ -158,6 +266,32 @@ export function createUI(): UISystem {
   const btnContinueExplore = requireElement<HTMLButtonElement>('btn-continue-explore');
   const btnCompleteTitle = requireElement<HTMLButtonElement>('btn-complete-title');
 
+  const btnHudInventory = requireElement<HTMLButtonElement>('btn-hud-inventory');
+  const hudLampStatus = requireElement<HTMLDivElement>('hud-lamp-status');
+  const inventoryScreen = requireElement<HTMLElement>('inventory-screen');
+  const inventoryGrid = requireElement<HTMLDivElement>('inventory-grid');
+  const inventoryCapacityLabel = requireElement<HTMLSpanElement>('inventory-capacity-label');
+  const btnEquipSlot = requireElement<HTMLButtonElement>('btn-equip-slot');
+  const equipSlotIcon = requireElement<HTMLSpanElement>('equip-slot-icon');
+  const equipSlotName = requireElement<HTMLElement>('equip-slot-name');
+  const equipSlotStats = requireElement<HTMLElement>('equip-slot-stats');
+  const inventoryDetail = requireElement<HTMLDivElement>('inventory-detail');
+  const btnInventoryUse = requireElement<HTMLButtonElement>('btn-inventory-use');
+  const btnInventoryEquip = requireElement<HTMLButtonElement>('btn-inventory-equip');
+  const btnInventoryDrop = requireElement<HTMLButtonElement>('btn-inventory-drop');
+  const inventoryStats = requireElement<HTMLDivElement>('inventory-stats');
+  const inventoryFeedback = requireElement<HTMLDivElement>('inventory-feedback');
+  const btnInventoryClose = requireElement<HTMLButtonElement>('btn-inventory-close');
+  const stationScreen = requireElement<HTMLElement>('station-screen');
+  const stationKicker = requireElement<HTMLDivElement>('station-kicker');
+  const stationTitle = requireElement<HTMLHeadingElement>('station-title');
+  const stationSubtitle = requireElement<HTMLDivElement>('station-subtitle');
+  const stationDescription = requireElement<HTMLParagraphElement>('station-description');
+  const stationRecipes = requireElement<HTMLDivElement>('station-recipes');
+  const stationFeedback = requireElement<HTMLDivElement>('station-feedback');
+  const btnStationClose = requireElement<HTMLButtonElement>('btn-station-close');
+  const restFlash = requireElement<HTMLDivElement>('rest-flash');
+
   let hooks: UIHooks | null = null;
   let mode: AppMode = 'loading';
   let introIndex = 0;
@@ -165,6 +299,9 @@ export function createUI(): UISystem {
   let introActive = false;
   let loadingHideTimer: number | null = null;
   let saveFlashTimer: number | null = null;
+  let inventoryVisible = false;
+  let stationVisible = false;
+  let restFlashTimer: number | null = null;
 
   INTRO_LINES.forEach(() => {
     const dot = document.createElement('span');
@@ -214,6 +351,200 @@ export function createUI(): UISystem {
     hooks?.onIntroFinished();
   }
 
+  function renderInventoryView(view: InventoryView): void {
+    inventoryCapacityLabel.textContent = `${view.usedSlots} / ${view.capacity}`;
+    inventoryGrid.replaceChildren();
+    for (const slot of view.slots) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = `inventory-slot${slot.itemId ? '' : ' empty'}${slot.selected ? ' selected' : ''}`;
+      button.dataset.index = String(slot.index);
+      if (slot.itemId) {
+        button.dataset.itemId = slot.itemId;
+        button.dataset.count = String(slot.count);
+        button.setAttribute('role', 'option');
+        button.setAttribute('aria-selected', String(slot.selected));
+        button.setAttribute('aria-label', `${slot.name}，数量 ${slot.count}`);
+        const icon = document.createElement('span');
+        icon.className = 'item-icon';
+        icon.innerHTML = ICON_SVGS[slot.icon as ItemIconId] ?? '';
+        const count = document.createElement('span');
+        count.className = 'slot-count';
+        count.textContent = `×${slot.count}`;
+        const name = document.createElement('span');
+        name.className = 'slot-name';
+        name.textContent = slot.name;
+        button.append(icon, count, name);
+      } else {
+        const mark = document.createElement('span');
+        mark.className = 'slot-empty-mark';
+        mark.textContent = '✧';
+        button.append(mark);
+      }
+      inventoryGrid.append(button);
+    }
+
+    if (view.equipment) {
+      btnEquipSlot.classList.remove('empty');
+      btnEquipSlot.dataset.itemId = view.equipment.name;
+      btnEquipSlot.setAttribute('aria-label', `已装备 ${view.equipment.name}，点击卸下`);
+      equipSlotIcon.innerHTML = ICON_SVGS[view.equipment.icon] ?? '';
+      equipSlotName.textContent = view.equipment.name;
+      equipSlotStats.textContent = `${view.equipment.statsLabel} · 点击卸下`;
+      btnEquipSlot.disabled = false;
+    } else {
+      btnEquipSlot.classList.add('empty');
+      delete btnEquipSlot.dataset.itemId;
+      btnEquipSlot.setAttribute('aria-label', '护符栏为空');
+      equipSlotIcon.innerHTML = '';
+      equipSlotName.textContent = '未佩戴护符';
+      equipSlotStats.textContent = '从行囊中选择基础护符并装备';
+      btnEquipSlot.disabled = true;
+    }
+
+    inventoryDetail.replaceChildren();
+    if (view.selected) {
+      const selected = view.selected;
+      const head = document.createElement('div');
+      head.className = 'item-detail-head';
+      const icon = document.createElement('span');
+      icon.className = 'item-icon';
+      icon.innerHTML = ICON_SVGS[selected.icon as ItemIconId] ?? '';
+      const copy = document.createElement('div');
+      const kicker = document.createElement('div');
+      kicker.className = 'item-detail-kicker';
+      kicker.textContent = selected.categoryLabel;
+      const name = document.createElement('div');
+      name.className = 'item-detail-name';
+      name.textContent = selected.name;
+      copy.append(kicker, name);
+      head.append(icon, copy);
+      const description = document.createElement('p');
+      description.className = 'item-detail-desc';
+      description.textContent = selected.description;
+      inventoryDetail.append(head, description);
+      if (selected.statsLabel) {
+        const stats = document.createElement('div');
+        stats.className = 'item-detail-stats';
+        stats.textContent = selected.statsLabel;
+        inventoryDetail.append(stats);
+      }
+      const meta = document.createElement('div');
+      meta.className = 'item-detail-meta';
+      meta.textContent = `持有 ${selected.count} / 堆叠上限 ${selected.stackLimit}`;
+      inventoryDetail.append(meta);
+    } else {
+      const empty = document.createElement('div');
+      empty.className = 'item-detail-empty';
+      empty.textContent = '选择一件物品查看说明与用途';
+      inventoryDetail.append(empty);
+    }
+
+    btnInventoryUse.disabled = !view.selected?.usable;
+    btnInventoryEquip.disabled = !view.selected?.equippable;
+    btnInventoryDrop.disabled = !view.selected;
+
+    inventoryStats.replaceChildren();
+    const statItems: string[] = [
+      `生命 ${Math.round(view.stats.hp)} / ${view.stats.maxHp}`,
+      `攻击 ${Math.round(view.stats.attack * 10) / 10}`,
+      `防御 ${Math.round(view.stats.defense * 10) / 10}`,
+      `暴击 ${Math.round(view.stats.critChance * 100)}%`,
+    ];
+    for (const text of statItems) {
+      const span = document.createElement('span');
+      span.textContent = text;
+      inventoryStats.append(span);
+    }
+
+    inventoryFeedback.className = `inventory-feedback${view.feedback ? ` ${view.feedback.tone}` : ''}`;
+    inventoryFeedback.textContent = view.feedback?.text ?? '';
+  }
+
+  function renderStationView(view: StationView): void {
+    stationKicker.textContent = view.kicker;
+    stationTitle.textContent = view.title;
+    stationSubtitle.textContent = view.subtitle;
+    stationDescription.textContent = view.description;
+    stationRecipes.replaceChildren();
+    for (const recipe of view.recipes) {
+      const card = document.createElement('div');
+      card.className = `recipe-card${recipe.crafting ? ' crafting' : recipe.canCraft ? ' craftable' : ' blocked'}`;
+      card.dataset.recipeId = recipe.id;
+      const head = document.createElement('div');
+      head.className = 'recipe-head';
+      const icon = document.createElement('span');
+      icon.className = 'item-icon';
+      icon.innerHTML = ICON_SVGS[recipe.icon] ?? '';
+      const titleWrap = document.createElement('div');
+      const name = document.createElement('div');
+      name.className = 'recipe-name';
+      name.textContent = recipe.name;
+      const time = document.createElement('div');
+      time.className = 'recipe-time';
+      time.textContent = `制作耗时 ${(recipe.craftTimeMs / 1000).toFixed(2)} 秒 · 产出 ×${recipe.outputCount}`;
+      titleWrap.append(name, time);
+      head.append(icon, titleWrap);
+      card.append(head);
+
+      const description = document.createElement('p');
+      description.className = 'recipe-desc';
+      description.textContent = recipe.description;
+      card.append(description);
+
+      const ingredients = document.createElement('div');
+      ingredients.className = 'recipe-ingredients';
+      for (const ingredient of recipe.ingredients) {
+        const row = document.createElement('div');
+        row.className = `ingredient-row${ingredient.ok ? '' : ' missing'}`;
+        row.dataset.itemId = ingredient.itemId;
+        const label = document.createElement('span');
+        label.className = 'ingredient-name';
+        const ingIcon = document.createElement('span');
+        ingIcon.className = 'item-icon';
+        ingIcon.innerHTML = ICON_SVGS[ingredient.icon] ?? '';
+        const ingText = document.createElement('span');
+        ingText.textContent = ingredient.name;
+        label.append(ingIcon, ingText);
+        const count = document.createElement('span');
+        count.className = 'ingredient-count';
+        count.textContent = `${ingredient.have} / ${ingredient.need}`;
+        row.append(label, count);
+        ingredients.append(row);
+      }
+      card.append(ingredients);
+
+      if (recipe.crafting) {
+        const progress = document.createElement('div');
+        progress.className = 'recipe-progress';
+        const fill = document.createElement('i');
+        fill.style.width = `${Math.round(recipe.progress * 100)}%`;
+        progress.append(fill);
+        card.append(progress);
+      }
+
+      if (recipe.requirementText) {
+        const requirement = document.createElement('div');
+        requirement.className = 'recipe-requirement';
+        requirement.textContent = recipe.requirementText;
+        card.append(requirement);
+      }
+
+      const craftButton = document.createElement('button');
+      craftButton.type = 'button';
+      craftButton.className = 'btn btn-primary recipe-btn recipe-craft-btn';
+      craftButton.dataset.recipeId = recipe.id;
+      craftButton.disabled = recipe.crafting || view.busy || !recipe.canCraft;
+      craftButton.textContent = recipe.crafting
+        ? `制作中 ${Math.round(recipe.progress * 100)}%`
+        : `制作 · ${recipe.name}`;
+      card.append(craftButton);
+      stationRecipes.append(card);
+    }
+    stationFeedback.className = `station-feedback${view.feedback ? ` ${view.feedback.tone}` : ''}`;
+    stationFeedback.textContent = view.feedback?.text ?? '';
+  }
+
   const system: UISystem = {
     bind(nextHooks) {
       hooks = nextHooks;
@@ -242,6 +573,27 @@ export function createUI(): UISystem {
       };
       btnPauseSound.addEventListener('click', toggleSound);
       btnHudSound.addEventListener('click', toggleSound);
+      btnHudInventory.addEventListener('click', () => hooks?.onToggleInventory());
+      btnInventoryClose.addEventListener('click', () => hooks?.onInventoryClose());
+      btnInventoryUse.addEventListener('click', () => hooks?.onInventoryUse());
+      btnInventoryEquip.addEventListener('click', () => hooks?.onInventoryEquip());
+      btnInventoryDrop.addEventListener('click', () => hooks?.onInventoryDrop());
+      btnEquipSlot.addEventListener('click', () => {
+        if (!btnEquipSlot.disabled) hooks?.onInventoryUnequip();
+      });
+      inventoryGrid.addEventListener('click', (event) => {
+        const target = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('.inventory-slot') : null;
+        if (!target || target.classList.contains('empty')) return;
+        const index = Number(target.dataset.index);
+        if (Number.isInteger(index)) hooks?.onInventorySelect(index);
+      });
+      btnStationClose.addEventListener('click', () => hooks?.onStationClose());
+      stationRecipes.addEventListener('click', (event) => {
+        const target = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('.recipe-craft-btn') : null;
+        if (!target || target.disabled) return;
+        const recipeId = target.dataset.recipeId;
+        if (recipeId) hooks?.onRecipeCraft(recipeId);
+      });
 
       window.addEventListener('keydown', (event) => {
         if (!introActive) return;
@@ -353,6 +705,14 @@ export function createUI(): UISystem {
       hpFill.style.width = `${hpPercent}%`;
       hpFill.classList.toggle('low', hpPercent <= 30);
       hpLabel.textContent = `生命 ${Math.max(0, Math.round(data.hp))} / ${Math.round(data.maxHp)}`;
+      btnHudInventory.textContent = `行囊 ${data.inventoryUsed} / ${data.inventoryCapacity} · B`;
+      if (data.lanternRemainingMs > 0) {
+        hudLampStatus.classList.remove('hidden');
+        hudLampStatus.textContent = `✦ 提灯强化 ${formatDuration(Math.ceil(data.lanternRemainingMs / 1000))}`;
+      } else {
+        hudLampStatus.classList.add('hidden');
+        hudLampStatus.textContent = '';
+      }
     },
 
     updateEnemyBar(data) {
@@ -483,6 +843,55 @@ export function createUI(): UISystem {
       fatalError.classList.remove('hidden');
       loadingScreen.classList.add('hidden');
       titleScreen.classList.add('hidden');
+    },
+
+    showInventory(view) {
+      inventoryVisible = true;
+      inventoryScreen.classList.remove('hidden');
+      renderInventoryView(view);
+    },
+
+    updateInventory(view) {
+      renderInventoryView(view);
+    },
+
+    hideInventory() {
+      inventoryVisible = false;
+      inventoryScreen.classList.add('hidden');
+    },
+
+    isInventoryOpen() {
+      return inventoryVisible;
+    },
+
+    showStation(view) {
+      stationVisible = true;
+      stationScreen.classList.remove('hidden');
+      renderStationView(view);
+    },
+
+    updateStation(view) {
+      renderStationView(view);
+    },
+
+    hideStation() {
+      stationVisible = false;
+      stationScreen.classList.add('hidden');
+    },
+
+    isStationOpen() {
+      return stationVisible;
+    },
+
+    playRestFlash() {
+      restFlash.classList.remove('active');
+      void restFlash.offsetWidth;
+      restFlash.classList.add('active');
+      if (restFlashTimer !== null) window.clearTimeout(restFlashTimer);
+      restFlashTimer = window.setTimeout(() => {
+        restFlash.classList.remove('active');
+        restFlashTimer = null;
+      }, 1250);
     },
   };
 

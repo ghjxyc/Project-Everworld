@@ -17,14 +17,60 @@ import { createInput } from './input';
 import { createAudio } from './audio';
 import { createSaveStorage } from './storage';
 import { createMinimap } from './minimap';
-import { createUI, formatDuration, type AppMode, type HudData } from './ui';
+import {
+  createUI,
+  formatDuration,
+  type AppMode,
+  type EquippedCharmView,
+  type HudData,
+  type InventorySlotView,
+  type InventoryView,
+  type RecipeView,
+  type StationView,
+} from './ui';
 import { createDuskEnvironment } from './environment';
 import {
   PerformanceMonitor,
   type PerfSummary,
 } from '../core/perf';
-import { PLAYER_BASE_ATTRIBUTES, type AttackSpec } from '../core/combat';
+import {
+  PLAYER_BASE_ATTRIBUTES,
+  deriveAttributes,
+  mitigateDamage,
+  type AttackSpec,
+} from '../core/combat';
+import { EcsWorld } from '../core/ecs';
 import { createPlayerCombat } from './playerCombat';
+import { createResourceNodeSystem, type ResourceNodeSystem, type ResourceNodeView } from './resourceNodes';
+import { createLifeStations } from './lifeStations';
+import {
+  addItem,
+  checkCraft,
+  cloneInventory,
+  consumeFromSlot,
+  countItem,
+  countUsedSlots,
+  craftItem,
+  dropFromSlot,
+  equipFromSlot,
+  unequipSlot,
+} from './inventory';
+import {
+  RECIPE_DEFINITIONS,
+  getEquipmentModifiers,
+  getItemDefinition,
+  getRecipeDefinition,
+  type ItemCategory,
+  type RecipeDefinition,
+} from './items';
+import {
+  LANTERN_OIL_DURATION_MS,
+  LIFE_STATIONS,
+  RESOURCE_NODES,
+  getResourceNodeDefinition,
+  getStationDefinition,
+  isResourceNodeReady,
+} from './lifeData';
 import {
   CAMP_CENTER,
   createEnemySystem,
@@ -58,10 +104,33 @@ import { terrainHeightAt } from './terrain';
 import type { StorageBackend } from './storage';
 
 interface DebugInteraction {
-  kind: 'beacon' | 'gate';
+  kind: 'beacon' | 'gate' | 'resource' | 'workbench' | 'rest';
   id: string;
   text: string;
   distance: number;
+}
+
+type LifeFeedbackTone = 'normal' | 'good' | 'warn';
+interface LifeFeedback {
+  text: string;
+  tone: LifeFeedbackTone;
+}
+
+interface GatherChannelState {
+  nodeId: string;
+  elapsed: number;
+  duration: number;
+}
+
+interface RestChannelState {
+  elapsed: number;
+  duration: number;
+}
+
+interface CraftingState {
+  recipeId: string;
+  elapsed: number;
+  duration: number;
 }
 
 interface DebugSnapshot {
@@ -117,6 +186,49 @@ interface DebugSnapshot {
     ecsEntities: number;
     projectiles: number;
   };
+  attributes: {
+    maxHp: number;
+    maxStamina: number;
+    attack: number;
+    defense: number;
+    critChance: number;
+    critMultiplier: number;
+    moveSpeed: number;
+    attackSpeed: number;
+  };
+  inventory: {
+    capacity: number;
+    usedSlots: number;
+    slots: Array<{ itemId: string; count: number } | null>;
+    equipment: { charm: string | null };
+    selectedIndex: number | null;
+    open: boolean;
+  };
+  life: {
+    depletedNodes: Record<string, number>;
+    lanternOilUntil: number;
+    lanternActive: boolean;
+    lanternRemainingMs: number;
+    restCount: number;
+    crafts: number;
+    totalGathered: number;
+  };
+  ui: {
+    inventoryOpen: boolean;
+    stationOpen: boolean;
+    stationId: string | null;
+    gathering: string | null;
+    gatherProgress: number;
+    resting: boolean;
+    restProgress: number;
+    craftingRecipeId: string | null;
+    craftingProgress: number;
+    feedback: string | null;
+  };
+  world: {
+    nodes: ResourceNodeView[];
+    stations: Array<{ id: string; kind: string; name: string; x: number; z: number }>;
+  };
   state: {
     mode: AppMode;
     defeatedEnemyIds: string[];
@@ -149,6 +261,10 @@ interface EverworldDebugApi {
   teleportToGate(): DebugSnapshot;
   teleportToCamp(): DebugSnapshot;
   teleportNearEnemy(id: string, distance?: number): DebugSnapshot;
+  teleportToNode(id: string): DebugSnapshot;
+  teleportToStation(id: string): DebugSnapshot;
+  resetResources(): DebugSnapshot;
+  grantItem(itemId: string, count?: number): DebugSnapshot;
   resetEnemies(): DebugSnapshot;
   setPlayerHp(hp: number): DebugSnapshot;
   damagePlayer(amount: number): DebugSnapshot;
@@ -291,6 +407,24 @@ function boot(ui: ReturnType<typeof createUI>): void {
   let promptVisible = false;
   let destroyed = false;
 
+  // Phase 03-B life-simulation state. All persistent slices live in gameStore;
+  // these locals only hold transient UI selection and timed channels.
+  let selectedSlotIndex: number | null = null;
+  let inventoryOpen = false;
+  let inventoryFeedback: LifeFeedback | null = null;
+  let stationOpenId: string | null = null;
+  let stationFeedback: LifeFeedback | null = null;
+  let stationUiTimer = 0;
+  let craftingState: CraftingState | null = null;
+  let gatherState: GatherChannelState | null = null;
+  let restState: RestChannelState | null = null;
+  const CATEGORY_LABELS: Record<ItemCategory, string> = {
+    material: '材料 · MATERIAL',
+    consumable: '消耗品 · CONSUMABLE',
+    equipment: '装备 · EQUIPMENT',
+  };
+  const gameEcs = new EcsWorld();
+
   function mirrorFromStore(state: GameState): void {
     mode = state.mode;
     progress = state.progress;
@@ -362,8 +496,11 @@ function boot(ui: ReturnType<typeof createUI>): void {
       },
     },
     gameStore.getState().combat.defeatedEnemies,
+    gameEcs,
   );
   world.scene.add(enemySystem.group);
+  const resourceSystem: ResourceNodeSystem = createResourceNodeSystem(world.scene, world.colliders, gameEcs);
+  const lifeStations = createLifeStations(world.scene, world.colliders, gameEcs);
 
   function syncWorldFromProgress(immediate = true): void {
     for (const beacon of BEACONS) {
@@ -410,6 +547,9 @@ function boot(ui: ReturnType<typeof createUI>): void {
 
   function getHudData(): HudData {
     const objective = getObjective(progress);
+    const state = gameStore.getState();
+    const usedSlots = countUsedSlots(state.inventory);
+    const lanternRemainingMs = Math.max(0, state.life.lanternOilUntil - Date.now());
     return {
       objectiveTitle: objective.title,
       objectiveDetail: objective.detail,
@@ -421,12 +561,703 @@ function boot(ui: ReturnType<typeof createUI>): void {
       maxHp: playerCombat.maxHp,
       distance: stats.distanceTraveled,
       wading: player.wading,
+      inventoryUsed: usedSlots,
+      inventoryCapacity: state.inventory.capacity,
+      lanternRemainingMs,
     };
   }
 
   function updateHUDNow(): void {
     ui.updateHUD(getHudData());
     updateEnemyBarNow();
+  }
+
+  // ======================= Phase 03-B: inventory, crafting & life loop =======================
+
+  function getDerivedAttributes() {
+    const inventory = gameStore.getState().inventory;
+    return deriveAttributes(PLAYER_BASE_ATTRIBUTES, getEquipmentModifiers(inventory.equipment));
+  }
+
+  function getLanternBoost(): number {
+    return gameStore.getState().life.lanternOilUntil > Date.now() ? 1 : 0;
+  }
+
+  function syncEquipmentStats(healDelta: boolean): void {
+    const attrs = getDerivedAttributes();
+    const previousMax = playerCombat.maxHp;
+    playerCombat.setMaxHp(attrs.maxHp, healDelta);
+    if (previousMax !== playerCombat.maxHp) {
+      commitState('equipment-max-hp', (state) => ({
+        ...state,
+        combat: {
+          ...state.combat,
+          maxHp: playerCombat.maxHp,
+          playerHp: Math.max(0, Math.round(playerCombat.hp)),
+        },
+      }));
+    }
+    if (mode === 'playing') {
+      hudTimer = 1;
+      updateHUDNow();
+    }
+  }
+
+  function buildInventoryView(): InventoryView {
+    const state = gameStore.getState();
+    const inventory = state.inventory;
+    const attrs = getDerivedAttributes();
+    const slots: InventorySlotView[] = inventory.slots.map((slot, index) => {
+      if (!slot) {
+        return {
+          index,
+          itemId: null,
+          name: '',
+          description: '',
+          icon: '',
+          categoryLabel: '',
+          count: 0,
+          stackLimit: 0,
+          selected: false,
+          usable: false,
+          equippable: false,
+          statsLabel: '',
+        };
+      }
+      const def = getItemDefinition(slot.itemId);
+      return {
+        index,
+        itemId: slot.itemId,
+        name: def?.name ?? slot.itemId,
+        description: def?.description ?? '',
+        icon: def?.icon ?? '',
+        categoryLabel: def ? CATEGORY_LABELS[def.category] : '',
+        count: slot.count,
+        stackLimit: def?.stackLimit ?? 0,
+        selected: selectedSlotIndex === index,
+        usable: def?.usable === true,
+        equippable: def?.equippable === true,
+        statsLabel: def?.statsLabel ?? '',
+      };
+    });
+    const selected = selectedSlotIndex !== null ? slots[selectedSlotIndex] ?? null : null;
+    let equipment: EquippedCharmView | null = null;
+    if (inventory.equipment.charm) {
+      const def = getItemDefinition(inventory.equipment.charm);
+      if (def) {
+        equipment = {
+          name: def.name,
+          description: def.description,
+          statsLabel: def.statsLabel ?? '',
+          icon: def.icon,
+        };
+      }
+    }
+    return {
+      capacity: inventory.capacity,
+      usedSlots: countUsedSlots(inventory),
+      slots,
+      equipment,
+      selectedIndex: selectedSlotIndex,
+      selected,
+      stats: {
+        hp: playerCombat.hp,
+        maxHp: playerCombat.maxHp,
+        attack: attrs.attack,
+        defense: attrs.defense,
+        critChance: attrs.critChance,
+      },
+      feedback: inventoryFeedback ? { ...inventoryFeedback } : null,
+    };
+  }
+
+  function refreshInventoryUI(show = false): void {
+    const view = buildInventoryView();
+    if (show || inventoryOpen) {
+      if (!ui.isInventoryOpen()) ui.showInventory(view);
+      else ui.updateInventory(view);
+    }
+  }
+
+  function setInventoryFeedback(text: string, tone: LifeFeedbackTone): void {
+    inventoryFeedback = { text, tone };
+  }
+
+  function describeCraftFailure(inventory: ReturnType<typeof cloneInventory>, recipe: RecipeDefinition): LifeFeedback {
+    const check = checkCraft(inventory, recipe);
+    if (check.reason === 'missing-materials') {
+      const parts = (check.missing ?? []).map((entry) => {
+        const def = getItemDefinition(entry.itemId);
+        return `${def?.name ?? entry.itemId} 还差 ${entry.need - entry.have}`;
+      });
+      return { text: `材料不足：${parts.join('、')}。`, tone: 'warn' };
+    }
+    if (check.reason === 'inventory-full') {
+      return { text: '行囊已满，成品没有空位可放；材料未扣除。', tone: 'warn' };
+    }
+    return { text: '当前无法制作这件物品。', tone: 'warn' };
+  }
+
+  function buildStationView(): StationView {
+    const state = gameStore.getState();
+    const inventory = state.inventory;
+    const stationDef = stationOpenId ? getStationDefinition(stationOpenId) : undefined;
+    const recipes: RecipeView[] = RECIPE_DEFINITIONS.map((recipe) => {
+      const outputDef = getItemDefinition(recipe.output.itemId);
+      const check = checkCraft(inventory, recipe);
+      const ingredients = recipe.ingredients.map((ingredient) => {
+        const def = getItemDefinition(ingredient.itemId);
+        const have = countItem(inventory, ingredient.itemId);
+        return {
+          itemId: ingredient.itemId,
+          name: def?.name ?? ingredient.itemId,
+          icon: def?.icon ?? 'herb',
+          have,
+          need: ingredient.count,
+          ok: have >= ingredient.count,
+        };
+      });
+      const crafting = craftingState?.recipeId === recipe.id;
+      let requirementText = '';
+      if (!check.ok) {
+        if (check.reason === 'missing-materials') {
+          requirementText = describeCraftFailure(inventory, recipe).text;
+        } else if (check.reason === 'inventory-full') {
+          requirementText = '行囊已满，无法放入成品';
+        } else {
+          requirementText = '需要工作台';
+        }
+      }
+      return {
+        id: recipe.id,
+        name: recipe.name,
+        description: recipe.description,
+        icon: outputDef?.icon ?? 'charm',
+        outputName: outputDef?.name ?? recipe.output.itemId,
+        outputCount: recipe.output.count,
+        craftTimeMs: recipe.craftTimeMs,
+        ingredients,
+        canCraft: check.ok,
+        requirementText,
+        crafting,
+        progress: crafting && craftingState ? Math.min(1, craftingState.elapsed / Math.max(0.01, craftingState.duration)) : 0,
+      };
+    });
+    return {
+      id: stationDef?.id ?? 'workbench',
+      kind: stationDef?.kind ?? 'workbench',
+      kicker: stationDef?.subtitle ?? 'XINGLAN WORKBENCH · 工作台',
+      title: stationDef?.name ?? '星岚工坊',
+      subtitle: stationDef?.subtitle ?? '',
+      description:
+        '星岚驿的老木台上摆着铁砧、玻璃试剂瓶与未卷起的图纸。把采集来的星辉草、沉霜木与星铁矿放上工作台，制作旅途中真正用得上的物品。',
+      recipes,
+      feedback: stationFeedback ? { ...stationFeedback } : null,
+      busy: craftingState !== null,
+    };
+  }
+
+  function refreshStationUI(): void {
+    if (!stationOpenId) return;
+    const view = buildStationView();
+    if (!ui.isStationOpen()) ui.showStation(view);
+    else ui.updateStation(view);
+  }
+
+  function cancelLifeChannel(): void {
+    if (!gatherState && !restState) return;
+    gatherState = null;
+    restState = null;
+    input.clearTransient();
+    hudTimer = 1;
+  }
+
+  function closeLifePanels(): void {
+    if (inventoryOpen) {
+      inventoryOpen = false;
+      ui.hideInventory();
+    }
+    if (stationOpenId) {
+      stationOpenId = null;
+      ui.hideStation();
+    }
+    craftingState = null;
+    stationFeedback = null;
+    inventoryFeedback = null;
+    selectedSlotIndex = null;
+    cancelLifeChannel();
+  }
+
+  function resumeAfterLifeOverlay(): void {
+    if (mode !== 'playing') {
+      input.setEnabled(false);
+      return;
+    }
+    input.setEnabled(true);
+    input.clearTransient();
+    input.requestPointerLock();
+    cameraController.snap();
+    hudTimer = 1;
+    updateHUDNow();
+    updateInteractionPrompt();
+  }
+
+  function canOpenLifePanel(): boolean {
+    return (
+      mode === 'playing' &&
+      !inventoryOpen &&
+      stationOpenId === null &&
+      playerRespawnTimer <= 0 &&
+      playerCombat.phase === 'idle' &&
+      !gatherState &&
+      !restState &&
+      !craftingState
+    );
+  }
+
+  function openInventory(): void {
+    if (mode !== 'playing' || inventoryOpen) return;
+    if (!canOpenLifePanel()) {
+      audio.playDenied();
+      ui.toast('此刻无法打开行囊', '请先脱离战斗、完成当前动作，或等待倒地恢复。', 'warn');
+      return;
+    }
+    inventoryOpen = true;
+    inventoryFeedback = null;
+    const state = gameStore.getState();
+    if (selectedSlotIndex === null || !state.inventory.slots[selectedSlotIndex]) {
+      const first = state.inventory.slots.findIndex((slot) => slot !== null);
+      selectedSlotIndex = first >= 0 ? first : null;
+    }
+    input.setEnabled(false);
+    input.clearTransient();
+    input.releasePointerLock();
+    hideInteractionPrompt();
+    audio.playUiClick();
+    refreshInventoryUI(true);
+  }
+
+  function closeInventory(): void {
+    if (!inventoryOpen) return;
+    inventoryOpen = false;
+    selectedSlotIndex = null;
+    inventoryFeedback = null;
+    ui.hideInventory();
+    resumeAfterLifeOverlay();
+  }
+
+  function selectInventorySlot(index: number): void {
+    const inventory = gameStore.getState().inventory;
+    if (!Number.isInteger(index) || index < 0 || index >= inventory.capacity) return;
+    if (!inventory.slots[index]) return;
+    selectedSlotIndex = index;
+    inventoryFeedback = null;
+    refreshInventoryUI();
+    audio.playUiClick();
+  }
+
+  function failureTextForReason(reason: string | undefined): string {
+    switch (reason) {
+      case 'not-equippable':
+        return '这件物品无法装备。';
+      case 'empty-slot':
+        return '该槽位已经空了。';
+      case 'invalid-slot':
+        return '无效的物品槽位。';
+      case 'inventory-full':
+        return '行囊已满，无法完成这次调整。';
+      case 'empty-equipment':
+        return '当前没有佩戴护符。';
+      case 'unknown-item':
+        return '未知的物品。';
+      default:
+        return '当前无法完成这次操作。';
+    }
+  }
+
+  function finalizeInventoryUse(): void {
+    const inventory = gameStore.getState().inventory;
+    if (selectedSlotIndex !== null && !inventory.slots[selectedSlotIndex]) {
+      const first = inventory.slots.findIndex((slot) => slot !== null);
+      selectedSlotIndex = first >= 0 ? first : null;
+    }
+    hudTimer = 1;
+    updateHUDNow();
+    refreshInventoryUI();
+  }
+
+  function useSelectedItem(): void {
+    if (!inventoryOpen || selectedSlotIndex === null) return;
+    const state = gameStore.getState();
+    const slot = state.inventory.slots[selectedSlotIndex];
+    if (!slot) return;
+    const def = getItemDefinition(slot.itemId);
+    if (!def || !def.usable || !def.useEffect) {
+      setInventoryFeedback('这件物品不能直接使用。', 'warn');
+      audio.playDenied();
+      refreshInventoryUI();
+      return;
+    }
+    if (playerCombat.phase === 'dead' || playerRespawnTimer > 0) {
+      setInventoryFeedback('倒地时无法使用物品。', 'warn');
+      audio.playDenied();
+      refreshInventoryUI();
+      return;
+    }
+    const now = Date.now();
+    if (def.useEffect.kind === 'heal') {
+      if (playerCombat.hp >= playerCombat.maxHp) {
+        setInventoryFeedback('生命已满，无需使用恢复药剂。', 'warn');
+        audio.playDenied();
+        refreshInventoryUI();
+        return;
+      }
+      const consumed = consumeFromSlot(state.inventory, selectedSlotIndex);
+      if (!consumed.ok) return;
+      const amount = def.useEffect.amount ?? 0;
+      const before = playerCombat.hp;
+      const healed = Math.min(playerCombat.maxHp, before + amount);
+      const gained = healed - before;
+      playerCombat.setHp(healed);
+      commitState('use-healing-potion', (current) => ({
+        ...current,
+        inventory: consumed.inventory,
+      }));
+      audio.playItemUse(true);
+      showDamageAt(player.position.x, player.position.y + 2.05, player.position.z, `+${gained}`, 'gain');
+      setInventoryFeedback(`饮用${def.name}，恢复 ${gained} 点生命（生命上限 ${playerCombat.maxHp}）。`, 'good');
+      ui.toast('使用物品', `${def.name} · 生命恢复 ${gained}`, 'good');
+      finalizeInventoryUse();
+      void persistGame('使用药剂', true);
+      return;
+    }
+    if (def.useEffect.kind === 'lantern-oil') {
+      const remaining = state.life.lanternOilUntil - now;
+      if (remaining > 0) {
+        setInventoryFeedback(`提灯仍在燃烧（剩余 ${Math.ceil(remaining / 1000)} 秒），无需添油。`, 'warn');
+        audio.playDenied();
+        refreshInventoryUI();
+        return;
+      }
+      const consumed = consumeFromSlot(state.inventory, selectedSlotIndex);
+      if (!consumed.ok) return;
+      const duration = def.useEffect.durationMs ?? LANTERN_OIL_DURATION_MS;
+      commitState('use-lamp-oil', (current) => ({
+        ...current,
+        inventory: consumed.inventory,
+        life: { ...current.life, lanternOilUntil: now + duration },
+      }));
+      audio.playItemUse(false);
+      setInventoryFeedback(`将${def.name}添入提灯：照明范围与亮度增强 ${Math.round(duration / 1000)} 秒。`, 'good');
+      ui.toast('提灯已添油', '提灯的暖光将照亮更远的路。', 'good');
+      finalizeInventoryUse();
+      void persistGame('使用灯油', true);
+    }
+  }
+
+  function equipSelectedItem(): void {
+    if (!inventoryOpen || selectedSlotIndex === null) return;
+    const state = gameStore.getState();
+    const result = equipFromSlot(state.inventory, selectedSlotIndex);
+    if (!result.ok) {
+      setInventoryFeedback(failureTextForReason(result.reason), 'warn');
+      audio.playDenied();
+      refreshInventoryUI();
+      return;
+    }
+    const equippedSlotIndex = selectedSlotIndex;
+    commitState('equip-item', (current) => ({ ...current, inventory: result.inventory }));
+    if (!result.inventory.slots[equippedSlotIndex]) {
+      const nextIndex = result.inventory.slots.findIndex((slot) => slot !== null);
+      selectedSlotIndex = nextIndex >= 0 ? nextIndex : null;
+    }
+    const def = getItemDefinition('ward-charm');
+    syncEquipmentStats(true);
+    setInventoryFeedback(`已装备${def?.name ?? '护符'}：${def?.statsLabel ?? ''}。`, 'good');
+    audio.playEquip();
+    ui.toast('已装备 · 基础护符', '防御 +3 · 生命上限 +10', 'good');
+    finalizeInventoryUse();
+    void persistGame('装备护符', true);
+  }
+
+  function unequipCharm(): void {
+    if (!inventoryOpen) return;
+    const state = gameStore.getState();
+    const result = unequipSlot(state.inventory);
+    if (!result.ok) {
+      setInventoryFeedback(failureTextForReason(result.reason), 'warn');
+      audio.playDenied();
+      refreshInventoryUI();
+      return;
+    }
+    commitState('unequip-item', (current) => ({ ...current, inventory: result.inventory }));
+    if (selectedSlotIndex === null || !result.inventory.slots[selectedSlotIndex]) {
+      const charmIndex = result.inventory.slots.findIndex((slot) => slot?.itemId === 'ward-charm');
+      if (charmIndex >= 0) selectedSlotIndex = charmIndex;
+    }
+    syncEquipmentStats(false);
+    setInventoryFeedback('已卸下基础护符，防御与生命上限恢复为基础值。', 'normal');
+    audio.playEquip();
+    ui.toast('已卸下护符', '基础护符已返回行囊。', 'normal');
+    finalizeInventoryUse();
+    void persistGame('卸下护符', true);
+  }
+
+  function dropSelectedItem(): void {
+    if (!inventoryOpen || selectedSlotIndex === null) return;
+    const state = gameStore.getState();
+    const slot = state.inventory.slots[selectedSlotIndex];
+    if (!slot) return;
+    const def = getItemDefinition(slot.itemId);
+    const result = dropFromSlot(state.inventory, selectedSlotIndex, 1);
+    if (!result.ok) return;
+    commitState('drop-item', (current) => ({ ...current, inventory: result.inventory }));
+    if (!result.inventory.slots[selectedSlotIndex]) {
+      const first = result.inventory.slots.findIndex((entry) => entry !== null);
+      selectedSlotIndex = first >= 0 ? first : null;
+    }
+    setInventoryFeedback(`丢弃了 1 件${def?.name ?? slot.itemId}。`, 'normal');
+    audio.playUiClick();
+    finalizeInventoryUse();
+    void persistGame('丢弃物品', false);
+  }
+
+  function openWorkbench(): void {
+    const def = getStationDefinition('workbench');
+    if (!def) return;
+    if (!canOpenLifePanel()) {
+      audio.playDenied();
+      ui.toast('此刻无法使用工作台', '请先脱离战斗或完成当前动作。', 'warn');
+      return;
+    }
+    stationOpenId = def.id;
+    stationFeedback = null;
+    craftingState = null;
+    stationUiTimer = 0;
+    input.setEnabled(false);
+    input.clearTransient();
+    input.releasePointerLock();
+    hideInteractionPrompt();
+    audio.playInteract();
+    refreshStationUI();
+  }
+
+  function closeStation(): void {
+    if (!stationOpenId) return;
+    if (craftingState) {
+      stationFeedback = { text: '制作尚未完成，请稍候片刻。', tone: 'normal' };
+      refreshStationUI();
+      return;
+    }
+    stationOpenId = null;
+    stationFeedback = null;
+    craftingState = null;
+    ui.hideStation();
+    resumeAfterLifeOverlay();
+  }
+
+  function beginCraft(recipeId: string): void {
+    if (stationOpenId !== 'workbench' || craftingState) return;
+    const recipe = getRecipeDefinition(recipeId);
+    if (!recipe) return;
+    const state = gameStore.getState();
+    const check = checkCraft(state.inventory, recipe);
+    if (!check.ok) {
+      stationFeedback = describeCraftFailure(state.inventory, recipe);
+      audio.playDenied();
+      refreshStationUI();
+      return;
+    }
+    craftingState = { recipeId, elapsed: 0, duration: recipe.craftTimeMs / 1000 };
+    stationFeedback = { text: `正在制作：${recipe.name}…`, tone: 'normal' };
+    stationUiTimer = 1;
+    audio.playUiClick();
+    refreshStationUI();
+  }
+
+  function finishCraft(recipeId: string): void {
+    craftingState = null;
+    const recipe = getRecipeDefinition(recipeId);
+    if (!recipe) {
+      stationFeedback = { text: '配方不存在，制作已取消。', tone: 'warn' };
+      refreshStationUI();
+      return;
+    }
+    const state = gameStore.getState();
+    const result = craftItem(state.inventory, recipe);
+    if (!result.ok) {
+      stationFeedback = describeCraftFailure(state.inventory, recipe);
+      audio.playDenied();
+      refreshStationUI();
+      return;
+    }
+    commitState('craft-complete', (current) => ({
+      ...current,
+      inventory: result.inventory,
+      life: { ...current.life, crafts: current.life.crafts + 1 },
+    }));
+    const outputDef = getItemDefinition(recipe.output.itemId);
+    stationFeedback = {
+      text: `制作完成：${outputDef?.name ?? recipe.output.itemId} ×${recipe.output.count}，已放入行囊。`,
+      tone: 'good',
+    };
+    audio.playCraft();
+    ui.toast('制作完成', `${outputDef?.name ?? '物品'} 已放入行囊。`, 'good');
+    hudTimer = 1;
+    updateHUDNow();
+    refreshStationUI();
+    void persistGame('制作完成', true);
+  }
+
+  function updateStationOverlay(dt: number): void {
+    if (craftingState) craftingState.elapsed += dt;
+    const progress = craftingState ? Math.min(1, craftingState.elapsed / Math.max(0.01, craftingState.duration)) : 0;
+    character.group.position.copy(player.position);
+    character.group.rotation.y = player.facingYaw;
+    character.update(
+      worldTime,
+      dt,
+      { speed: 0, verticalVelocity: 0, grounded: true, sprinting: false, moving: false },
+      craftingState ? { kind: 'craft', progress, comboIndex: 0 } : null,
+      { weaponDrawn: false, lanternBoost: getLanternBoost() },
+    );
+    cameraController.update(dt, player.position, world.colliders);
+    audio.update(worldTime, dt, { speed: 0, grounded: true, sprinting: false, wading: false });
+    if (craftingState) {
+      stationUiTimer += dt;
+      if (stationUiTimer >= 0.07) {
+        stationUiTimer = 0;
+        refreshStationUI();
+      }
+      if (craftingState.elapsed >= craftingState.duration) {
+        finishCraft(craftingState.recipeId);
+      }
+    }
+  }
+
+  function canStartLifeAction(): boolean {
+    return (
+      mode === 'playing' &&
+      !inventoryOpen &&
+      stationOpenId === null &&
+      !gatherState &&
+      !restState &&
+      !craftingState &&
+      playerRespawnTimer <= 0 &&
+      playerCombat.phase === 'idle'
+    );
+  }
+
+  function facePoint(x: number, z: number): void {
+    const dx = x - player.position.x;
+    const dz = z - player.position.z;
+    if (Math.hypot(dx, dz) > 0.001) {
+      player.facingYaw = Math.atan2(-dx, -dz);
+    }
+  }
+
+  function startGather(nodeId: string): void {
+    if (!canStartLifeAction()) return;
+    const def = getResourceNodeDefinition(nodeId);
+    if (!def) return;
+    const state = gameStore.getState();
+    const now = Date.now();
+    if (!isResourceNodeReady(state.life.depletedNodes, nodeId, now)) return;
+    // Up-front capacity check avoids starting a channel that cannot finish;
+    // finishGather re-validates transactionally against the latest inventory.
+    const preview = addItem(state.inventory, def.itemId, def.yieldCount);
+    if (!preview.ok) {
+      audio.playDenied();
+      ui.toast('背包已满', '行囊里没有空位放下采集到的材料。', 'warn');
+      return;
+    }
+    facePoint(def.x, def.z);
+    gatherState = { nodeId, elapsed: 0, duration: def.gatherTime };
+    input.clearTransient();
+    hideInteractionPrompt();
+    audio.playGatherStart();
+    hudTimer = 1;
+  }
+
+  function startRest(): void {
+    if (!canStartLifeAction()) return;
+    const def = getStationDefinition('rest');
+    if (!def) return;
+    facePoint(def.x, def.z);
+    restState = { elapsed: 0, duration: 1.25 };
+    input.clearTransient();
+    hideInteractionPrompt();
+    audio.playInteract();
+    hudTimer = 1;
+  }
+
+  function finishGather(nodeId: string): void {
+    const def = getResourceNodeDefinition(nodeId);
+    gatherState = null;
+    input.clearTransient();
+    if (!def) return;
+    const state = gameStore.getState();
+    const now = Date.now();
+    if (!isResourceNodeReady(state.life.depletedNodes, nodeId, now)) {
+      hudTimer = 1;
+      updateHUDNow();
+      return;
+    }
+    const result = addItem(state.inventory, def.itemId, def.yieldCount);
+    if (!result.ok) {
+      audio.playDenied();
+      ui.toast('背包已满', '没有空位放下这次采集的收获，节点仍留在原地。', 'warn');
+      hudTimer = 1;
+      updateHUDNow();
+      drawMinimap(worldTime);
+      updateInteractionPrompt();
+      return;
+    }
+    const respawnAt = now + def.respawnSeconds * 1000;
+    commitState('gather-complete', (current) => ({
+      ...current,
+      inventory: result.inventory,
+      life: {
+        ...current.life,
+        depletedNodes: { ...current.life.depletedNodes, [nodeId]: respawnAt },
+        totalGathered: current.life.totalGathered + result.added,
+      },
+    }));
+    audio.playGatherComplete();
+    const node = resourceSystem.getNode(nodeId);
+    if (node) {
+      showDamageAt(node.x, node.y + 1.05, node.z, `+${def.yieldCount} ${def.name}`, 'gain');
+    }
+    ui.toast(`采集 · ${def.name}`, `获得${def.name}×${def.yieldCount}，节点将在 ${def.respawnSeconds} 秒后重生。`, 'good');
+    hudTimer = 1;
+    minimapTimer = 1;
+    updateHUDNow();
+    drawMinimap(worldTime);
+    updateInteractionPrompt();
+    void persistGame(`采集${def.name}`, true);
+  }
+
+  function finishRest(): void {
+    restState = null;
+    input.clearTransient();
+    player.stamina = 100;
+    player.exhausted = false;
+    playerCombat.refillHp();
+    // restCount is the hand-off point for Phase 03-C world time: a future clock
+    // can advance hours here without changing inventory/combat or rest UI.
+    commitState('rest-complete', (current) => ({
+      ...current,
+      life: { ...current.life, restCount: current.life.restCount + 1 },
+    }));
+    audio.playRest();
+    ui.playRestFlash();
+    ui.toast('驿火休憩', '生命与体力已完全恢复，行囊、装备、采集状态与战斗进度已记入存档。', 'good');
+    hudTimer = 1;
+    minimapTimer = 1;
+    updateHUDNow();
+    drawMinimap(worldTime);
+    updateInteractionPrompt();
+    void persistGame('驿火休憩', true);
   }
 
   const projectionScratch = new THREE.Vector3();
@@ -452,7 +1283,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
     y: number,
     z: number,
     text: string,
-    kind: 'normal' | 'crit' | 'hurt' | 'dodge' | 'kill' = 'normal',
+    kind: 'normal' | 'crit' | 'hurt' | 'dodge' | 'kill' | 'gain' = 'normal',
   ): void {
     const projected = projectToScreen(x, y, z);
     if (!projected.visible) return;
@@ -534,20 +1365,26 @@ function boot(ui: ReturnType<typeof createUI>): void {
   }
 
   function applyPlayerDamage(damage: number, sourceX: number, sourceZ: number): PlayerDamageResult {
+    // Defense from the shared attribute pipeline mitigates incoming damage
+    // (base defense 6, ward charm +3 => 14 damage becomes 11 vs 10).
+    const attrs = getDerivedAttributes();
+    const mitigated = Math.max(1, Math.round(mitigateDamage(damage, attrs.defense)));
     const result = playerCombat.takeDamage(
-      damage,
+      mitigated,
       sourceX,
       sourceZ,
       player.position.x,
       player.position.z,
     );
     if (result.dodged) showPlayerStatusText('闪避', 'dodge');
+    else if (result.applied && (gatherState || restState)) cancelLifeChannel();
     return result;
   }
 
   function handlePlayerDeath(): void {
     if (playerRespawnTimer > 0) return;
     playerRespawnTimer = 1.9;
+    cancelLifeChannel();
     input.clearTransient();
     ui.toast('星辉护佑', '你倒下了。星辉会把你带回星岚驿广场。', 'warn');
     hudTimer = 1;
@@ -556,6 +1393,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
 
   function respawnAfterDeath(): void {
     playerRespawnTimer = 0;
+    closeLifePanels();
     resetQaView(START_POSITION.x, START_POSITION.z, START_POSITION.yaw);
     player.stamina = 100;
     player.exhausted = false;
@@ -662,11 +1500,46 @@ function boot(ui: ReturnType<typeof createUI>): void {
       }
     }
 
+    const depletedNodes = gameStore.getState().life.depletedNodes;
+    const now = Date.now();
+    for (const node of RESOURCE_NODES) {
+      if (!isResourceNodeReady(depletedNodes, node.id, now)) continue;
+      const distance = Math.hypot(player.position.x - node.x, player.position.z - node.z);
+      if (distance <= node.interactRadius && distance < bestDistance) {
+        bestDistance = distance;
+        best = {
+          kind: 'resource',
+          id: node.id,
+          text: `采集 · ${node.name}`,
+          distance,
+        };
+      }
+    }
+
+    for (const station of LIFE_STATIONS) {
+      const distance = Math.hypot(player.position.x - station.x, player.position.z - station.z);
+      if (distance <= station.interactRadius && distance < bestDistance) {
+        bestDistance = distance;
+        best = {
+          kind: station.kind === 'workbench' ? 'workbench' : 'rest',
+          id: station.id,
+          text: station.prompt,
+          distance,
+        };
+      }
+    }
+
     return best;
   }
 
   function updateInteractionPrompt(): void {
-    if (mode !== 'playing') {
+    if (
+      mode !== 'playing' ||
+      inventoryOpen ||
+      stationOpenId !== null ||
+      gatherState !== null ||
+      restState !== null
+    ) {
       activeInteraction = null;
       if (promptVisible) {
         ui.hidePrompt();
@@ -748,6 +1621,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
 
   function refreshTitleAfterReturn(): void {
     if (!savedGameCache) return;
+    closeLifePanels();
     hideInteractionPrompt();
     ui.hidePause();
     ui.hideComplete();
@@ -761,6 +1635,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
   }
 
   function applySaveToGame(save: SaveGame): void {
+    closeLifePanels();
     commitState('load-save', (state) => ({
       ...state,
       progress: {
@@ -779,6 +1654,11 @@ function boot(ui: ReturnType<typeof createUI>): void {
         enemiesDefeated: save.combat.enemiesDefeated,
       },
       world: { flags: { ...save.world.flags } },
+      inventory: cloneInventory(save.inventory),
+      life: {
+        ...save.life,
+        depletedNodes: { ...save.life.depletedNodes },
+      },
     }));
     audio.setEnabled(save.settings.soundEnabled);
     updateSoundUI();
@@ -786,6 +1666,8 @@ function boot(ui: ReturnType<typeof createUI>): void {
     player.stamina = 100;
     player.exhausted = false;
     playerRespawnTimer = 0;
+    // Equipment-derived max HP is applied before restoring the saved HP value.
+    syncEquipmentStats(false);
     playerCombat.refillHp();
     playerCombat.setHp(save.combat.playerHp);
     enemySystem.resetAll();
@@ -800,6 +1682,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
   }
 
   function enterPlaying(freshStart: boolean): void {
+    closeLifePanels();
     hideInteractionPrompt();
     ui.hideTitle();
     ui.hidePause();
@@ -826,19 +1709,26 @@ function boot(ui: ReturnType<typeof createUI>): void {
   }
 
   function resetForNewGame(): void {
-    commitState('new-game', (state) => ({
-      mode: state.mode,
-      progress: createInitialGameState().progress,
-      stats: { playTime: 0, distanceTraveled: 0 },
-      settings: { soundEnabled: state.settings.soundEnabled },
-      combat: createInitialGameState().combat,
-      world: { flags: {} },
-    }));
+    closeLifePanels();
+    commitState('new-game', (state) => {
+      const fresh = createInitialGameState();
+      return {
+        mode: state.mode,
+        progress: fresh.progress,
+        stats: { playTime: 0, distanceTraveled: 0 },
+        settings: { soundEnabled: state.settings.soundEnabled },
+        combat: fresh.combat,
+        world: { flags: {} },
+        inventory: cloneInventory(fresh.inventory),
+        life: { ...fresh.life, depletedNodes: {} },
+      };
+    });
     autoSaveTimer = 0;
     player.placeAt(START_POSITION.x, START_POSITION.z, START_POSITION.yaw);
     player.stamina = 100;
     player.exhausted = false;
     playerRespawnTimer = 0;
+    syncEquipmentStats(false);
     playerCombat.refillHp();
     enemySystem.resetAll();
     cameraController.setView(START_POSITION.yaw, 0.24);
@@ -854,6 +1744,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
   function pauseGame(): void {
     if (mode !== 'playing') return;
     pausedAt = performance.now();
+    closeLifePanels();
     hideInteractionPrompt();
     setMode('paused');
     input.setEnabled(false);
@@ -896,6 +1787,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
 
   async function returnToTitle(): Promise<void> {
     if (mode === 'loading' || mode === 'title' || mode === 'intro') return;
+    closeLifePanels();
     hideInteractionPrompt();
     ui.hidePause();
     ui.hideComplete();
@@ -910,6 +1802,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
   }
 
   function showCompletion(): void {
+    closeLifePanels();
     hideInteractionPrompt();
     setMode('complete');
     input.setEnabled(false);
@@ -967,10 +1860,22 @@ function boot(ui: ReturnType<typeof createUI>): void {
 
   function handleInteract(): void {
     if (!activeInteraction) return;
-    if (activeInteraction.kind === 'beacon') {
-      handleBeaconActivation(activeInteraction.id);
-    } else {
-      handleGateInteract();
+    switch (activeInteraction.kind) {
+      case 'beacon':
+        handleBeaconActivation(activeInteraction.id);
+        break;
+      case 'gate':
+        handleGateInteract();
+        break;
+      case 'resource':
+        startGather(activeInteraction.id);
+        break;
+      case 'workbench':
+        openWorkbench();
+        break;
+      case 'rest':
+        startRest();
+        break;
     }
   }
 
@@ -998,6 +1903,12 @@ function boot(ui: ReturnType<typeof createUI>): void {
     const zoom = input.consumeZoom();
     if (zoom !== 0) cameraController.addZoom(zoom);
 
+    if (inventoryOpen || stationOpenId !== null) {
+      // Panels freeze simulation; the workbench still animates the craft gesture.
+      if (stationOpenId === 'workbench') updateStationOverlay(dt);
+      return;
+    }
+
     if (input.consumePause()) {
       pauseGame();
       return;
@@ -1020,7 +1931,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
         dt,
         { speed: 0, verticalVelocity: 0, grounded: true, sprinting: false, moving: false },
         deadFrame.action,
-        { weaponDrawn: false },
+        { weaponDrawn: false, lanternBoost: getLanternBoost() },
       );
       cameraController.update(dt, player.position, world.colliders);
       audio.update(worldTime, dt, {
@@ -1039,6 +1950,84 @@ function boot(ui: ReturnType<typeof createUI>): void {
     }
 
     const axes = input.getMoveAxes();
+    if (gatherState || restState) {
+      const jumpRequested = input.consumeJump();
+      const lightRequested = input.consumeLightAttack();
+      const heavyRequested = input.consumeHeavyAttack();
+      const dodgeRequested = input.consumeDodge();
+      input.consumeInteract(); // discard rapid E presses during timed channels
+      if (
+        Math.abs(axes.x) > 0.05 ||
+        Math.abs(axes.z) > 0.05 ||
+        jumpRequested ||
+        lightRequested ||
+        heavyRequested ||
+        dodgeRequested
+      ) {
+        cancelLifeChannel();
+        updateInteractionPrompt();
+        return;
+      }
+
+      if (gatherState) gatherState.elapsed += dt;
+      if (restState) restState.elapsed += dt;
+
+      // Nearby threats can interrupt; applyPlayerDamage cancels the channel on a landed hit.
+      enemySystem.update(dt, worldTime, {
+        playerX: player.position.x,
+        playerY: player.position.y,
+        playerZ: player.position.z,
+        colliders: world.colliders,
+        hitPlayer: (damage, sourceX, sourceZ) => applyPlayerDamage(damage, sourceX, sourceZ),
+      });
+      if (!gatherState && !restState) {
+        character.group.position.copy(player.position);
+        character.group.rotation.y = player.facingYaw;
+        character.update(
+          worldTime,
+          dt,
+          player.getMotionState(),
+          playerCombat.getAnimationAction(),
+          { weaponDrawn: false, lanternBoost: getLanternBoost() },
+        );
+        cameraController.update(dt, player.position, world.colliders);
+        updateInteractionPrompt();
+        tickPlayingTimers(dt);
+        return;
+      }
+
+      const activeElapsed = gatherState ? gatherState.elapsed : restState ? restState.elapsed : 0;
+      const activeDuration = gatherState ? gatherState.duration : restState ? restState.duration : 1;
+      const channelProgress = Math.min(1, activeElapsed / Math.max(0.05, activeDuration));
+      const isGathering = gatherState !== null;
+      playerCombat.update(dt, {
+        moveX: 0,
+        moveZ: 0,
+        facingYaw: player.facingYaw,
+        playerX: player.position.x,
+        playerZ: player.position.z,
+        spendStamina: () => false,
+      });
+      character.group.position.copy(player.position);
+      character.group.rotation.y = player.facingYaw;
+      character.update(
+        worldTime,
+        dt,
+        { speed: 0, verticalVelocity: 0, grounded: true, sprinting: false, moving: false },
+        { kind: isGathering ? 'gather' : 'rest', progress: channelProgress, comboIndex: 0 },
+        { weaponDrawn: false, lanternBoost: getLanternBoost() },
+      );
+      cameraController.update(dt, player.position, world.colliders);
+      audio.update(worldTime, dt, { speed: 0, grounded: true, sprinting: false, wading: false });
+      if (channelProgress >= 1) {
+        if (gatherState) finishGather(gatherState.nodeId);
+        else finishRest();
+      }
+      updateInteractionPrompt();
+      tickPlayingTimers(dt);
+      return;
+    }
+
     const sprint = input.isSprinting();
     const jump = input.consumeJump();
     const lightRequested = input.consumeLightAttack();
@@ -1110,6 +2099,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
     character.group.rotation.y = player.facingYaw;
     character.update(worldTime, dt, player.getMotionState(), actionAfterUpdate, {
       weaponDrawn: combatFrame.weaponDrawn,
+      lanternBoost: getLanternBoost(),
     });
     cameraController.update(dt, player.position, world.colliders);
     audio.update(worldTime, dt, {
@@ -1181,7 +2171,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
       }
       applySaveToGame(savedGameCache);
       enterPlaying(false);
-      ui.toast('旅程已恢复', '位置、镜头与信标状态均已载入。', 'good');
+      ui.toast('旅程已恢复', '位置、镜头、行囊、装备与采集状态均已载入。', 'good');
     },
     onIntroFinished() {
       enterPlaying(true);
@@ -1205,6 +2195,35 @@ function boot(ui: ReturnType<typeof createUI>): void {
     onContinueExplore() {
       continueExploring();
     },
+    onToggleInventory() {
+      if (mode !== 'playing') return;
+      if (inventoryOpen) closeInventory();
+      else if (stationOpenId === null) openInventory();
+    },
+    onInventorySelect(index) {
+      selectInventorySlot(index);
+    },
+    onInventoryUse() {
+      useSelectedItem();
+    },
+    onInventoryEquip() {
+      equipSelectedItem();
+    },
+    onInventoryUnequip() {
+      unequipCharm();
+    },
+    onInventoryDrop() {
+      dropSelectedItem();
+    },
+    onInventoryClose() {
+      closeInventory();
+    },
+    onRecipeCraft(recipeId) {
+      beginCraft(recipeId);
+    },
+    onStationClose() {
+      closeStation();
+    },
   });
 
   async function saveGameManually(): Promise<void> {
@@ -1224,6 +2243,26 @@ function boot(ui: ReturnType<typeof createUI>): void {
     if (mode === 'paused' && event.code === 'Escape' && performance.now() - pausedAt > 220) {
       event.preventDefault();
       resumeGame();
+      return;
+    }
+    if (mode !== 'playing') return;
+    if (inventoryOpen) {
+      if (event.code === 'Escape' || event.code === 'KeyB') {
+        event.preventDefault();
+        closeInventory();
+      }
+      return;
+    }
+    if (stationOpenId !== null) {
+      if (event.code === 'Escape') {
+        event.preventDefault();
+        closeStation();
+      }
+      return;
+    }
+    if (event.code === 'KeyB') {
+      event.preventDefault();
+      openInventory();
     }
   });
   window.addEventListener('pagehide', () => {
@@ -1238,8 +2277,12 @@ function boot(ui: ReturnType<typeof createUI>): void {
     const camera = cameraController.camera;
     const info = renderer.info;
     const state = gameStore.getState();
+    const attrs = getDerivedAttributes();
+    const now = Date.now();
+    const lanternRemainingMs = Math.max(0, state.life.lanternOilUntil - now);
+    const inventory = state.inventory;
     return {
-      version: 'phase03a-character-combat',
+      version: 'phase03b-inventory-life',
       mode: state.mode,
       player: {
         x: player.position.x,
@@ -1294,6 +2337,57 @@ function boot(ui: ReturnType<typeof createUI>): void {
         ecsEntities: enemySystem.getEcsEntityCount(),
         projectiles: enemySystem.getProjectileCount(),
       },
+      attributes: {
+        maxHp: attrs.maxHp,
+        maxStamina: attrs.maxStamina,
+        attack: attrs.attack,
+        defense: attrs.defense,
+        critChance: attrs.critChance,
+        critMultiplier: attrs.critMultiplier,
+        moveSpeed: attrs.moveSpeed,
+        attackSpeed: attrs.attackSpeed,
+      },
+      inventory: {
+        capacity: inventory.capacity,
+        usedSlots: countUsedSlots(inventory),
+        slots: inventory.slots.map((slot) => (slot ? { itemId: slot.itemId, count: slot.count } : null)),
+        equipment: { ...inventory.equipment },
+        selectedIndex: selectedSlotIndex,
+        open: inventoryOpen,
+      },
+      life: {
+        depletedNodes: { ...state.life.depletedNodes },
+        lanternOilUntil: state.life.lanternOilUntil,
+        lanternActive: lanternRemainingMs > 0,
+        lanternRemainingMs: Math.round(lanternRemainingMs),
+        restCount: state.life.restCount,
+        crafts: state.life.crafts,
+        totalGathered: state.life.totalGathered,
+      },
+      ui: {
+        inventoryOpen,
+        stationOpen: stationOpenId !== null,
+        stationId: stationOpenId,
+        gathering: gatherState?.nodeId ?? null,
+        gatherProgress: gatherState ? Math.min(1, gatherState.elapsed / Math.max(0.05, gatherState.duration)) : 0,
+        resting: restState !== null,
+        restProgress: restState ? Math.min(1, restState.elapsed / Math.max(0.05, restState.duration)) : 0,
+        craftingRecipeId: craftingState?.recipeId ?? null,
+        craftingProgress: craftingState
+          ? Math.min(1, craftingState.elapsed / Math.max(0.01, craftingState.duration))
+          : 0,
+        feedback: stationFeedback?.text ?? inventoryFeedback?.text ?? null,
+      },
+      world: {
+        nodes: resourceSystem.getNodes(),
+        stations: LIFE_STATIONS.map((station) => ({
+          id: station.id,
+          kind: station.kind,
+          name: station.name,
+          x: station.x,
+          z: station.z,
+        })),
+      },
       state: {
         mode: state.mode,
         defeatedEnemyIds: [...state.combat.defeatedEnemies],
@@ -1321,6 +2415,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
   }
 
   function resetQaView(x: number, z: number, yaw: number): void {
+    cancelLifeChannel();
     player.teleport(x, z, yaw);
     player.stamina = 100;
     player.exhausted = false;
@@ -1365,6 +2460,41 @@ function boot(ui: ReturnType<typeof createUI>): void {
       if (mode === 'playing' && target) {
         resetQaView(target.x, target.z + distance, 0);
       }
+      return getSnapshot();
+    },
+    teleportToNode(id: string) {
+      const node = getResourceNodeDefinition(id);
+      if (mode === 'playing' && node) {
+        resetQaView(node.x, node.z + 1.9, 0);
+      }
+      return getSnapshot();
+    },
+    teleportToStation(id: string) {
+      const station = getStationDefinition(id);
+      if (mode === 'playing' && station) {
+        resetQaView(station.x, station.z + station.approachOffset, 0);
+      }
+      return getSnapshot();
+    },
+    resetResources() {
+      commitState('qa-reset-resources', (state) => ({
+        ...state,
+        life: { ...state.life, depletedNodes: {} },
+      }));
+      hudTimer = 1;
+      updateHUDNow();
+      updateInteractionPrompt();
+      return getSnapshot();
+    },
+    grantItem(itemId: string, count = 1) {
+      const result = addItem(gameStore.getState().inventory, itemId, count);
+      if (result.ok) {
+        commitState('qa-grant-item', (state) => ({ ...state, inventory: result.inventory }));
+      }
+      hudTimer = 1;
+      updateHUDNow();
+      if (inventoryOpen) refreshInventoryUI();
+      if (stationOpenId) refreshStationUI();
       return getSnapshot();
     },
     resetEnemies() {
@@ -1459,7 +2589,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
           moving: false,
         },
         playerCombat.getAnimationAction(),
-        { weaponDrawn: false },
+        { weaponDrawn: false, lanternBoost: getLanternBoost() },
       );
       cameraController.update(dt, player.position, world.colliders);
     } else if (mode === 'intro') {
@@ -1489,6 +2619,11 @@ function boot(ui: ReturnType<typeof createUI>): void {
     } else if (mode === 'paused') {
       world.update(worldTime, 0, cameraController.camera, player.position);
     }
+
+    // Life-simulation world visuals: resource nodes show depleted/regrowth
+    // state from the persisted epoch timestamps, stations keep their ember lit.
+    resourceSystem.update(worldTime, visualDt, gameStore.getState().life.depletedNodes, Date.now());
+    lifeStations.update(worldTime, visualDt, restState !== null);
 
     perfUiTimer += dt;
     refreshPerfPanel();
@@ -1544,12 +2679,19 @@ function boot(ui: ReturnType<typeof createUI>): void {
           enemiesDefeated: loaded.combat.enemiesDefeated,
         },
         world: { flags: { ...loaded.world.flags } },
+        inventory: cloneInventory(loaded.inventory),
+        life: {
+          ...loaded.life,
+          depletedNodes: { ...loaded.life.depletedNodes },
+        },
       }));
       audio.setEnabled(loaded.settings.soundEnabled);
       updateSoundUI();
       syncWorldFromProgress(true);
       enemySystem.resetAll();
       enemySystem.restoreDefeated(loaded.combat.defeatedEnemies);
+      // Equipment from the loaded inventory determines max HP before HP is restored.
+      syncEquipmentStats(false);
       playerCombat.setHp(loaded.combat.playerHp);
     }
 
