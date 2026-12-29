@@ -133,9 +133,10 @@
 
 ### 6.1 提交前检查与提交清单
 
-- `git diff --cached --check`：待提交时执行并记录（无输出为通过）。
-- 密钥模式扫描（`ghp_` / `github_pat_` / `sk-` / `AKIA` / `PRIVATE KEY`）：待提交时执行并记录（仅匹配历史测试夹具文本时需确认不误提交；本阶段未见真实凭证）。
-- 提交列表（回填）：见 §8 远程核验记录中的分支 SHA 链。
+- `git diff --cached --check`：退出码 0（仅 CRLF→LF 提示，无空白错误）。
+- 密钥模式扫描（`ghp_` / `github_pat_` / `sk-` / `AKIA` / `PRIVATE KEY`）：暂存区 106 个文件（非 PNG/JSON 全文扫描）**无匹配**；不含 `.env`、令牌或个人凭证。
+- 提交：feature 分支 `caa06de75f2a8b9bb456ef7c5cc8c45183387077`（`feat(phase04a): add Sunken Wetland, unified wading, fourth beacon and save v6`，106 files）；合并 `develop` `14b35a4dc434c81deb4be76727849a6b7e358661`；合并 `main` `91f900a7d7794ce158229e07de23e427228226a5`。
+- 收尾文档/线上探针记录另作纯文档提交（不修改已验证游戏代码/历史证据），其远程 CI 结果见 §8。
 
 ## 7. 已知限制与遗留问题
 
@@ -149,17 +150,20 @@
 
 ## 8. 远程 CI、合并与 GitHub Pages 核验
 
-**状态：待合并推送后回填真实结果**（不预先宣称成功）。
+**状态：已完成并核验（2026-12-29，Asia/Shanghai）**。
 
-- feature `feature/phase04a-wetland` 推送 SHA：待填
-- `feature/phase04a-wetland` → `develop` 合并提交：待填
-- `develop` → `main` 合并提交：待填
-- Actions CI run ID / 结论 / 时长：待填
-- GitHub Pages 部署 run ID / 结论：待填
-- 线上 Pages 实测（`https://ghjxyc.github.io/Project-Everworld/`）：
-  - 探针脚本：待新增/使用 `scripts/pages-phase04a-live-probe.mjs`（新证据前缀 `phase04a-pages-live-*`，不覆盖旧 `phase04-pages-live-*`）
-  - 待验证：标题加载 → 开始游戏进入 playing → 快照 `phase04a-wetland` / `schemaVersion=6` / HUD 0/3 与「唤醒星辉信标（0 / 3）」→ 控制台错误与失败请求记录 → 截图与 JSON 证据。
-- 敏感信息：提交内容不含 API Key/令牌/个人凭证；`.env` 未提交。
+- feature `feature/phase04a-wetland` 推送 SHA：`caa06de75f2a8b9bb456ef7c5cc8c45183387077`（`caa06de`），`git ls-remote` 一致。
+- `feature/phase04a-wetland` → `develop` `--no-ff` 合并提交：`14b35a4dc434c81deb4be76727849a6b7e358661`（`14b35a4`），推送后 `ls-remote` 一致。
+- Actions **CI #31**（run `52511433084`，push，develop `14b35a4`）：**completed / success**，54 s（verify job 8 steps success）。
+- `develop` → `main` `--no-ff` 合并提交：`91f900a7d7794ce158229e07de23e427228226a5`（`91f900a`），推送后 `ls-remote` 一致。
+- Actions **CI #32**（run `52511636765`，push，main `91f900a`）：**completed / success**，32 s。
+- Actions **Deploy to GitHub Pages #4**（run `52511636812`，push，main `91f900a`）：**completed / success**，49 s。
+- 线上 Pages 实测（`https://ghjxyc.github.io/Project-Everworld/`，无头 Edge 1440×900，`scripts/pages-phase04a-live-probe.mjs`，`startedAt=2026-12-29T11:35:56.814Z`）：
+  - `httpStatus=200`，`title="Project Everworld · 星岚驿"`，`consoleErrors=[]`，`failedRequests=[]`；
+  - 标题 → 点击开始 → `mode=playing`，`version=phase04a-wetland`，`schemaVersion=6`，玩家 (0,35)，`activatedBeacons=[]`，`wetland.visited=false`，HUD `#objective-title` =「唤醒星辉信标（0 / 3）」，画布 1440×900；
+  - 9 项检查全部通过 `passed=true`；证据 `docs/evidence/phase04a-pages-live.json` + `phase04a-pages-live-title.png`、`phase04a-pages-live-playing.png`（新前缀，不覆盖旧 `phase04-pages-live-*`）。
+- 敏感信息：提交内容不含 API Key/令牌/个人凭证；`.env` 未提交；REST/ git 操作经本地代理，不泄露 token。
+- 备注：推送后收尾文档/线上探针（`scripts/pages-phase04a-live-probe.mjs`、`docs/evidence/phase04a-pages-live.*`）作为纯文档/探针提交合入 `main` 并快进同步 `develop`；该次提交不修改游戏代码与历史证据，其触发的最终 CI/Pages 结果在最终阶段回复中如实报告。
 
 ## 9. 结论与下一步
 

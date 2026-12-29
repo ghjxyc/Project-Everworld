@@ -1,0 +1,50 @@
+{
+  "phase": "04-A",
+  "url": "https://ghjxyc.github.io/Project-Everworld/",
+  "startedAt": "2026-12-29T11:35:56.814Z",
+  "httpStatus": 200,
+  "title": "Project Everworld · 星岚驿",
+  "titleSnapshot": {
+    "mode": "title",
+    "version": "phase04a-wetland",
+    "schemaVersion": null
+  },
+  "snapshot": {
+    "mode": "playing",
+    "version": "phase04a-wetland",
+    "schemaVersion": 6,
+    "scene": null,
+    "worldDay": 1,
+    "player": {
+      "x": 0,
+      "z": 35
+    },
+    "activatedBeacons": [],
+    "wetland": {
+      "visited": false
+    },
+    "objectiveTitle": "唤醒星辉信标（0 / 3）",
+    "canvas": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  "checks": {
+    "httpOk": true,
+    "noConsoleErrors": true,
+    "noFailedRequests": true,
+    "titleMode": true,
+    "deployedVersion": true,
+    "deployedSchema": true,
+    "playing": true,
+    "gateObjective": true,
+    "wetlandSlicePresent": true
+  },
+  "consoleErrors": [],
+  "failedRequests": [],
+  "screenshots": [
+    "phase04a-pages-live-title.png",
+    "phase04a-pages-live-playing.png"
+  ],
+  "passed": true
+}

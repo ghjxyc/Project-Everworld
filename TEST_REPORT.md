@@ -6,6 +6,8 @@
 - 测试时间：2026-12-29（Asia/Shanghai）；证据 JSON 时间（UTC）：E2E `phase04a-e2e.json` 11:14:54Z、有头性能 11:17:14Z、全量回归 11:22:37Z；最终 `npm run ci` 见下方"最终门禁"
 - 测试环境：Windows 11；PowerShell 7.6.4；Node v22.23.2；npm 10.9.8；Microsoft Edge 159.0.4402.78；NVIDIA GeForce RTX 5060 Laptop GPU（ANGLE D3D11）/ 13th Gen Intel Core i9-13900HX / 15.7 GB RAM；工作目录 `E:\开放世界`
 - 开发分支：`feature/phase04a-wetland`（基于 `develop`；大纲修订提交 `c799ae4` 已先行合并 `develop` `4751768` / `main` `3b9b49f`）
+- 最终本地门禁（文档与 E2E 脚本注释修正后复跑，2026-12-29 19:30 CST）：`npm run ci` 退出码 0 —— ESLint 0 错误 0 警告、`tsc --noEmit` 0、Vitest **19 文件 / 205 项**通过、Vite build 成功（`dist/index.html` 16.59 kB / gzip 4.23；CSS 34.68 / 8.44；app 284.94 / 98.94；three-vendor 594.90 / 146.43，Vite 报告 gzip）。
+- 远程核验（Asia/Shanghai，详见 `PHASE_04A_REPORT.md` §8）：feature `caa06de`；develop `14b35a4` CI #31（run `52511433084`）success 54 s；main `91f900a` CI #32（run `52511636765`）success 32 s；Deploy to GitHub Pages #4（run `52511636812`）success 49 s；线上构建实测无头 Edge 1440×900 `scripts/pages-phase04a-live-probe.mjs` `passed=true`（`phase04a-wetland`、schemaVersion 6、HUD「唤醒星辉信标（0 / 3）」、`consoleErrors=[]`、`failedRequests=[]`），证据 `docs/evidence/phase04a-pages-live.json` + 2 张截图 `phase04a-pages-live-*.png`。
 - 原则：以下结果均为本机实际执行输出；未执行、不可得或不可靠的数据明确标注。历史 Phase 01/02/03-A/B/C/D 证据文件未覆盖、未删除；04-A 新证据统一 `phase04a-*` 前缀。
 
 ### 1. 最终验证结果（本地）
@@ -19,7 +21,7 @@
 | Phase 04-A E2E | `npm run smoke`（`scripts/browser-phase04a-e2e.mjs`） | **PASS** | 无头 Edge 1600×900 **26 / 26** 通过，`consoleErrors=[]`；`docs/evidence/phase04a-e2e.json`；13 张 `phase04a-e2e-*.png` |
 | 全量回归 | `npm run regression`（`scripts/browser-phase04a-regression.mjs`） | **PASS** | 无头 Edge 1440×900 **173 / 173** 通过，`consoleErrors=[]`；`docs/evidence/phase04a-regression.json`；43 张 `phase04a-reg-*.png`；旧 `phase03b/03c/03d-*` 脚本与证据未修改 |
 | 有头 1080p 性能采样 | `npm run perf`（`scripts/perf-phase04a.mjs after`） | **PASS** | GUI Edge 1920×1080、dpr 1、RTX 5060 Laptop；8 阶段（含 `wetlandTraversal` 9 s、`longRun` 62 s）；`docs/evidence/phase04a-perf-after.json` + 9 张截图；`consoleErrors=[]`；`gpuFrameMs=null`、`gpuMemoryMb=null` |
-| 远程 CI / Pages | GitHub Actions | 见 §8 与 `PHASE_04A_REPORT.md` §8 | 推送/合并后按实际核验记录 |
+| 远程 CI / GitHub Pages | **PASS** | CI #31（develop `14b35a4`）success 54 s、CI #32（main `91f900a`）success 32 s、Deploy Pages #4 success 49 s；线上探针 `phase04a-pages-live.json` `passed=true`（见 `PHASE_04A_REPORT.md` §8） |
 
 ### 2. 单元测试（19 文件 / 205 项）
 
