@@ -1,74 +1,75 @@
 # Project Status
 
-- 更新时间：2026-12-29 12:50（Asia/Shanghai）
-- 当前阶段：**Phase 02 — Core Vertical Slice**
-- 阶段状态：**VERIFIED（本地完整验证通过；收尾合并与远程推送执行中）**
-- 当前版本：`0.2.0`
-- 可玩状态：**是**。`npm run dev` / `npm run preview` 可在浏览器游玩“星岚驿”完整核心闭环。
+- 更新时间：2026-12-29 13:55（Asia/Shanghai）
+- 当前阶段：**Phase 03-A — 角色、动画与战斗基础**
+- 阶段状态：**VERIFIED（本地完整验证通过；收尾提交/推送/合并执行中）**
+- 当前版本：`0.3.0`
+- 可玩状态：**是**。`npm run dev` / `npm run preview` 可在浏览器游玩星岚驿探索闭环、第三人称战斗与敌人营地遭遇。
 
-## 本阶段已完成并验证
+## Phase 03-A 已完成并验证
 
 | 项目 | 状态 | 证据 |
 | --- | --- | --- |
-| 五项正式设计写入 GDD | `VERIFIED` | `GAME_DESIGN_DOCUMENT.md`（用户确认 E/E/B/A/D 全文） |
-| GitHub 公开仓库与分支 | `VERIFIED` | <https://github.com/ghjxyc/Project-Everworld>（Public）；`main`/`develop` 追踪 `origin/*` |
-| 程序化 3D 场景“星岚驿” | `VERIFIED` | `src/game/world.ts`、`sky.ts`、`nature.ts`、`structures.ts`、`textures.ts`、`terrain.ts` |
-| 第三人称越肩控制与相机 | `VERIFIED` | `player.ts`、`camera.ts`、`character.ts`；无头 Edge 实测 W 位移、Shift 体力、Space 跳跃、鼠标视角与地形避让 |
-| 碰撞与可行走性 | `VERIFIED` | `core/collision.ts`、`player.ts`；实测信标基座圆形碰撞阻挡（dist 1.42）、127 个碰撞体、边界夹紧 |
-| 交互与游戏状态变化 | `VERIFIED` | `structures.ts`、`app.ts`、`progression.ts`；三座信标唤醒、未集齐星门拒绝、集齐后星门完成与继续漫步 |
-| UI / 序章 / HUD / 舆图 | `VERIFIED` | `ui.ts`、`minimap.ts`、`index.html`、`style.css`；无头 Edge 点击/跳过/暂停/手动存档/声音切换全部实测 |
-| 声音与音乐氛围 | `VERIFIED`（程序化合成） | `audio.ts`；实测 AudioContext `running`、静音切换生效；无外部音频资源 |
-| 存档与刷新恢复 | `VERIFIED` | `storage.ts`、`save.ts`；实测 IndexedDB 写入、刷新后继续旅程恢复位置/镜头/进度/信标与星门视觉 |
-| 单元测试 | `VERIFIED` | 5 个文件、20 个测试通过（Vitest 5.1.2） |
-| 静态检查 / 类型 / 构建 | `VERIFIED` | ESLint 0 错误；`tsc --noEmit` 0；Vite 构建通过（JS 674.23 kB / gzip 176.15 kB） |
-| 真实浏览器端到端冒烟 | `VERIFIED` | `scripts/browser-smoke.mjs`；无头 Edge 1440×900，62/62 检查通过，控制台错误 0 |
-| 远程 CI | `IMPLEMENTED` | `.github/workflows/ci.yml`；推送后核验运行结论（见 TEST_REPORT 与最终汇报） |
+| 统一游戏状态 store 与 GameState | `VERIFIED` | `src/core/store.ts`、`src/game/state.ts`；`app.ts` 写入统一经 store 提交；单测覆盖 |
+| 轻量 ECS 实体/组件/系统 | `VERIFIED` | `src/core/ecs.ts`；`enemySystem.ts` 中 3 个敌人实体与投射物由 ECS 驱动（快照 `ecsEntities: 3` + 投射物） |
+| 属性与战斗计算纯逻辑 | `VERIFIED` | `src/core/combat.ts`；`tests/core.test.ts` 属性修正/减伤/暴击/弧判定/招式表 |
+| 玩家战斗（轻击三连、重击、翻滚、软锁定、受击、死亡/复活） | `VERIFIED` | `playerCombat.ts`、`character.ts`、`player.ts`、`input.ts`；`tests/playerCombat.test.ts` 7 项；浏览器键盘 J/K/F 实测 |
+| 敌人营地（2 苔铠游荡者 + 1 星辉哨兵、AI、投射物、清场） | `VERIFIED` | `enemySystem.ts`；浏览器实测警觉/追击/近战伤害/连招与重击伤害/清场状态 `campCleared=true` |
+| 战斗 UI/反馈/音效 | `VERIFIED` | 血条、敌人血条与状态、伤害数字（普通/暴击/受击/闪避/击破）、F3 性能面板、8 组新增 Web Audio 战斗音效；截图 `phase03a-*.png` |
+| 存档 v2 + v1→v2 迁移 | `VERIFIED` | `src/game/save.ts`、`tests/save.test.ts` 6 项；浏览器实测刷新后恢复 HP 95/120、3 名击败敌人、campCleared |
+| PMREM 暮色环境光 | `VERIFIED` | `src/game/environment.ts` 接入 `world.scene.environment`；无头/有头截图与 0 控制台错误 |
+| 高品质资产管线架构 | `IMPLEMENTED`（未接真实 GLB） | `src/game/assetPipeline.ts`（GLTFLoader/DRACOLoader + AnimationMixer 适配器）、`docs/GRAPHICS_PIPELINE_RESEARCH.md` |
+| 性能监控（真实采样） | `VERIFIED` | `src/core/perf.ts`；`npm run perf` 有头 Edge 1920×1080 采样 `docs/evidence/phase03a-perf-headed.json` |
+| 单元测试 | `VERIFIED` | 7 个文件、41 个测试通过（Vitest 5.1.2） |
+| 静态检查 / 类型 / 构建 | `VERIFIED` | ESLint 0 错误；`tsc --noEmit` 0；Vite 构建通过（JS 730.91 kB / gzip 195.44 kB） |
+| 真实浏览器端到端冒烟 | `VERIFIED` | `scripts/browser-smoke.mjs`；无头 Edge 1440×900，**90/90** 通过（Phase 02 回归 62 + Phase 03-A 28），控制台错误 0；`docs/evidence/phase03a-smoke.json` |
+| 远程 CI / 分支合并 | `IN_PROGRESS` | 收尾步骤：提交、推送 feature 分支、合并 develop/main 并核验 Actions #7+ |
 
-## 关键实测数据（2026-12-29 12:47 冒烟）
+## 关键实测数据
 
-- 渲染环境：`ANGLE (NVIDIA GeForce RTX 5060 Laptop GPU, Direct3D11)`，WebGL 2.0。
-- 进入游戏首帧：466 draw calls、394,886 三角面、293 geometries、22 textures、127 colliders。
-- 帧率：无头环境显示约 120 fps，仅作运行时反馈参考，**不作为真实玩家性能结论**；真实性能与内存曲线待 Phase 06 专业采样。
-- 玩家起点 `(0, 2.17, 35)`，相机 `(0.56, 4.684, 39.225)`，pitch 0.24。
-- 冒烟覆盖：标题 → 序章推进/跳过 → WASD → Shift 疾行/体力 → Space 跳跃/落地 → 鼠标视角 → 信标碰撞 → 东林信标 → 未集齐星门拒绝与提示 → 镜池信标 → 高坡信标 → 星门完成 → 继续漫步 → Esc 暂停 → 手动存档 → 静音/恢复 → 刷新 → 继续旅程恢复。
+### 无头 Edge 1440×900（功能冒烟，不作实机性能结论）
+
+- 渲染环境：ANGLE NVIDIA RTX 5060 Laptop GPU（D3D11），WebGL 2.0。
+- 首帧：596 draw calls、418,460 三角面、136 碰撞体（含营地石碑/旗杆/篝火/木箱 9 个新碰撞体）。
+- 冒烟新增实测：营地 3 敌 `ecsEntities=3`；营地警觉/追击与敌人 HUD 条；真实近战命中玩家 120→109 且 HUD 同步；重击 `heavy` 命中使游荡者 48→18；翻滚无敌帧 `invulnerable=true`、体力 100→82.9、位移 1.28 m；J 连段 `[0,1,2]` 击杀 48 HP 游荡者；击败 3 敌 `campCleared=true`、toast“营地已肃清”、自动存档；QA 伤害 120→95，刷新继续后 HP=95、3 名敌人保持死亡、`campCleared=true`；致死 999 → 倒地 → 2.5 s 后回广场 72 HP、3 敌重置、flag 复位。
+- 无头面板读数（仅链路验证）：231–240 fps（Edge 无头未锁垂直同步，**不得当作实机性能**）。
+
+### 有头 Edge 159、1920×1080、dpr 1（`npm run perf`，Playwright 驱动真实可见窗口）
+
+| 阶段（5–24 s 窗口） | 帧率 | 帧间隔均值 / p95 | CPU 帧内 JS 均值 / p95 | render 调用均值 | Draw calls | 三角面 | JS Heap 末值 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 待机概览 | 238.2 | 4.23 / 4.30 ms | 1.44 / 1.70 ms | 1.27 ms | 584 | 414,594 | 26.78 MB |
+| 疾行探索 | 231.0 | 4.28 / 4.30 ms | 1.03 / 1.30 ms | 0.92 ms | 345 | 397,922 | 28.16 MB |
+| 营地战斗 | 221.3 | 5.04 / 4.30 ms | 1.32 / 1.60 ms | 1.16 ms | 412 | 402,194 | 25.61 MB |
+| 长时混合（24 s，5761 样本） | 240.0 | 4.17 / 4.30 ms | 1.21 / 1.50 ms | 1.05 ms | 365 | 399,766 | 17.32 MB |
+
+- 场景加载（boot 开始至首帧渲染完成）：1825 ms（冷启动，本地 preview）。
+- 长时 JS Heap：24 个 ≥1 s 采样，首 25.61 → 末 23.85 MB，净变化 **−1.76 MB**，区间 16.91–28.69 MB（GC 锯齿，无单调增长信号）；额外 2 s 时间线 11 点见 JSON。
+- GPU 帧时间：`null`（Edge 159/RTX 5060 驱动未暴露 `EXT_disjoint_timer_query_webgl2`，未估算）。
+- GPU 显存：`null`（WebGL 无可靠查询接口，明确标记不可得，不以估算代替）。
+- 结论：在当前开发机 1080p 有头窗口下，帧间隔 p95 4.3 ms 远低于 16.7 ms（60 FPS 预算），CPU/渲染调用均约 1–1.5 ms；但这是 Playwright 脚本驱动、GPU 帧时间不可得的采样，不等于最终复杂场景或人工自由游玩结论。
 
 ## GitHub 状态
 
-- 账户：`ghjxyc`
-- 仓库：`ghjxyc/Project-Everworld`（Public，repo id `1516072932`）
-- 远程：`origin` → `https://github.com/ghjxyc/Project-Everworld.git`
-- 分支：`main`、`develop` 已推送并设置 upstream 追踪；Phase 02 在 `feature/phase02-core-slice` 开发，收尾时合并入 `develop` 与 `main` 并推送
-- 工作流：`.github/workflows/ci.yml`（lint → typecheck → test → build），触发分支 `main`/`develop` 与 PR
-- Actions：<https://github.com/ghjxyc/Project-Everworld/actions>。实测 CI #1–#4（Phase 01 推送与 Phase 02 合并至 `develop`/`main`）均为 `completed successfully`；随后将 `checkout`/`setup-node` 升级到 v5 消除 Node 20 依赖警告并推送复验（最终结论见阶段汇报）
-- 敏感信息：已执行密钥模式扫描，无匹配；未提交 `.env`、令牌、密码或本机凭证
-
-## Git 提交记录（本阶段）
-
-| 提交 | 说明 |
-| --- | --- |
-| `e000684` | `chore: initialize Project Everworld phase 01 baseline` |
-| `3130773` | `docs: record phase 01 git baseline` |
-| `b8edf5a` | `feat: implement Phase 02 core vertical slice and formalize design baseline`（43 files，+10192/-446） |
-| `a276d56` | `docs: record Phase 02 verification, evidence and Phase 03 plan`（12 files，含版本 0.2.0） |
-| `265be15` | `merge: Phase 02 core vertical slice into develop` |
-| `7c94ed9` | `merge: deliver Phase 02 core vertical slice to main` |
-| 收尾 CI 提交 | `chore(ci): update actions to v5` 与对应文档提交，紧随其后推送至 `develop`/`main`；精确哈希以 `git branch -vv` 与远程分支为准 |
+- 账户：`ghjxyc`；仓库：`ghjxyc/Project-Everworld`（Public，repo id `1516072932`）
+- 分支基线：`main` `b901e91`、`develop` `887a255`（Phase 02 已合并推送，Actions #1–#6 success）
+- Phase 03-A 开发分支：`feature/phase03a-character-combat`（起点 `887a255`），收尾时提交、推送并合并入 `develop` → `main`，随后核验 Actions 并记录精确哈希
+- 敏感信息：新增代码/脚本/文档未包含 API Key、密码、令牌或个人凭证
 
 ## 已锁定的项目约束
 
-- 五项正式设计：开场体验 `E` 全面融合、核心体验 `E` 全面融合、首发规模 `B` 完整区域、操作方式 `A` 键鼠优先适合 PC 浏览器、质量目标 `D` 全面高品质。
-- 定位：3D 开放世界动作 RPG + 生活模拟 + 沙盒冒险；原创东西方融合幻想世界；第三人称越肩；浏览器优先 PC；TypeScript + Three.js + WebGL；单人优先预留联机扩展。
-- Phase 02 是技术与体验样板，不提前扩图；所有功能结论必须来自真实测试。
+- 五项正式设计：E/E/B/A/D（全面融合开场、全面融合核心、完整区域首发、键鼠优先 PC 浏览器、全面高品质）。
+- Phase 03 用户长期规范：03-A/B/C/D 子阶段拆分；统一状态/ECS/属性战斗/物品/任务/时间/版本存档；程序化→高品质资产过渡；持续真实性能监控（无头不冒充实机）；长期自主开发流程。
+- 不提前扩图；不为赶进度牺牲画面品质和基础架构；计划中的能力不得写成已完成。
 
-## 本阶段发现并修复的问题
+## Phase 03-A 期间发现并修复的问题
 
-1. GLSL 保留字 `active` 用作星门 portal shader uniform 导致编译失败 → 重命名为 `gatePower`。
-2. `THREE.PCFSoftShadowMap` 在 three r188 已移除 → 改用 `THREE.PCFShadowMap`；移除弃用的 `THREE.Clock`。
-3. `renderer.info` 多 pass 统计被重置 → `autoReset = false` 并在 `composer.render` 前手动重置，使 draw call/三角面统计真实累加。
-4. 起始广场原散落悬空石板、远景为圆锥山、树冠/岩石法线平坦 → 改为圆形星盘石板贴图广场、三层程序化山脊、平滑法线树冠与岩石、更密草丛。
-5. 星门完成状态 Bloom/点光/光晕过曝导致画面发白 → 调整 Bloom（0.34/0.55/0.68）与星门/信标 emissive、点光、光晕强度，完成后符纹与旅者轮廓清晰可辨（见 `phase02-gate-awake.png`）。
-6. `save.ts` 的 camera.pitch 夹取范围为 `[-1.05, 0.35]`，与新相机约定相反 → 改为 `[-0.2, 0.92]` 并同步测试。
+1. `app.ts` 未接入新系统导致 `ui.ts` 新必填字段类型不通过 → 完成 store/战斗/敌人/性能/新 UI 全量整合后 `typecheck`/`lint` 通过。
+2. `enemySystem.resetAll()` 未重置 `attackCooldown / alertFired / hasFiredStrike / waitTimer` 等 AI 计时 → 补齐重置，保证重生/QA 重置后敌人行为确定。
+3. 战斗中敌人警觉 + 蓄力时序：无头脚本按固定 1.6 s 等待可能仍处于 windup → 改为按状态实测等待并确认真实近战命中与 HP HUD 同步。
+4. 性能面板窄宽度下换行 → 调整 `.perf-panel` 宽度 308px 与 `white-space: pre`，1080p 截图清晰可读。
+5. 性能窗口滚动采样无法隔离各阶段 → `PerformanceMonitor.resetSamples()` + QA `resetPerf()`，使有头采样按阶段独立统计。
 
-## 下一步
+## 下一步（Phase 03-B）
 
-进入 **Phase 03 — Core Gameplay**（详见 `PROJECT_ROADMAP.md`）：在保持 60 fps 预算和现有画质的前提下，先做角色/战斗/交互对象与第一层生活模拟闭环，并同步升级程序化角色与植被质量，不提前扩张地图。完整 Phase 02 汇报和风险分析见最终回复与 `TEST_REPORT.md`。
+按用户已确认的拆分进入 **Phase 03-B — 背包、采集、制作与生活模拟**：在星岚驿范围内建立物品定义/背包/装备、星辉草/矿石/木材节点与重生、工作台配方链（药剂/灯油/护符）、休息与生活节奏，存档升至 v3 并提供 v2→v3 迁移；复用统一 store/ECS/属性战斗架构，新增单元测试与真实浏览器覆盖，完成后更新文档、提交推送并汇报。详细规划见 `PROJECT_ROADMAP.md`、`TASK_BOARD.md`。

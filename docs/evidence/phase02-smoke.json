@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-12-29T04:48:02.437Z",
-  "startedAt": "2026-12-29T04:47:29.971Z",
+  "timestamp": "2026-12-29T05:21:53.938Z",
+  "startedAt": "2026-12-29T05:21:18.906Z",
   "url": "http://127.0.0.1:4173/",
   "browser": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
   "viewport": {
@@ -80,9 +80,10 @@
       "name": "initial save written to IndexedDB",
       "passed": true,
       "detail": {
-        "lastSavedAt": "2026-12-29T04:47:34.787Z",
+        "lastSavedAt": "2026-12-29T05:21:24.991Z",
         "backend": "indexeddb",
-        "hasCachedSave": true
+        "hasCachedSave": true,
+        "schemaVersion": 2
       }
     },
     {
@@ -97,13 +98,13 @@
       "name": "world geometry loaded with colliders",
       "passed": true,
       "detail": {
-        "colliders": 127,
+        "colliders": 136,
         "render": {
-          "calls": 466,
-          "triangles": 394886,
+          "calls": 596,
+          "triangles": 418460,
           "points": 260,
-          "geometries": 293,
-          "textures": 22,
+          "geometries": 381,
+          "textures": 24,
           "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
           "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
         }
@@ -114,22 +115,22 @@
       "passed": true,
       "detail": {
         "fromZ": 35,
-        "toZ": 28.56871064848805
+        "toZ": 28.588364737971265
       }
     },
     {
       "name": "walking accumulates distance and play time",
       "passed": true,
       "detail": {
-        "playTime": 2.3915000000000046,
-        "distanceTraveled": 6.43128935151195
+        "playTime": 2.3626000000000045,
+        "distanceTraveled": 6.411635262028735
       }
     },
     {
       "name": "camera follows player",
       "passed": true,
       "detail": {
-        "cameraZ": 32.83050251359906
+        "cameraZ": 32.85732502188502
       }
     },
     {
@@ -138,9 +139,9 @@
       "detail": {
         "x": 0,
         "y": 2.15,
-        "z": 28.56871064848805,
+        "z": 28.588364737971265,
         "yaw": 0,
-        "speed": 0.4985321318392112,
+        "speed": 0.5865871343627114,
         "stamina": 100,
         "exhausted": false,
         "grounded": true,
@@ -152,44 +153,44 @@
       "name": "sprint reaches speed above walking pace",
       "passed": true,
       "detail": {
-        "speed": 7.398883185357595
+        "speed": 7.398752899716489
       }
     },
     {
       "name": "sprint drains stamina",
       "passed": true,
-      "detail": 78.69829999999976
+      "detail": 78.6987499999996
     },
     {
       "name": "sprint covers more ground quickly",
       "passed": true,
       "detail": {
-        "moved": 10.76248090428054
+        "moved": 10.764503562942895
       }
     },
     {
       "name": "stamina regenerates after sprint",
       "passed": true,
       "detail": {
-        "before": 78.69829999999976,
-        "after": 90.15579999999996
+        "before": 78.6987499999996,
+        "after": 90.20874999999971
       }
     },
     {
       "name": "Space launches a jump",
       "passed": true,
       "detail": {
-        "beforeY": 0.6879239260687289,
-        "airY": 1.5011182210687306,
-        "vy": 3.2160499999999854
+        "beforeY": 0.6889404623557484,
+        "airY": 1.5030782223557408,
+        "vy": 3.214199999999981
       }
     },
     {
       "name": "player lands back on terrain",
       "passed": true,
       "detail": {
-        "landedY": 0.687923926068667,
-        "beforeY": 0.6879239260687289
+        "landedY": 0.6889404623556271,
+        "beforeY": 0.6889404623557484
       }
     },
     {
@@ -205,8 +206,8 @@
       "name": "camera stays above terrain after look",
       "passed": true,
       "detail": {
-        "camY": 2.0111154177734063,
-        "playerY": 0.687923926068667
+        "camY": 1.9864602076001434,
+        "playerY": 0.658685344533191
       }
     },
     {
@@ -253,12 +254,12 @@
       "passed": true,
       "detail": {
         "beacons": {
-          "grove": 0.9399008752034248,
+          "grove": 0.9398840450923761,
           "pool": 0,
           "ridge": 0
         },
-        "gateAwake": 0.04663491455808959,
-        "gateUnlock": 0.09326982911617918,
+        "gateAwake": 0.0466330426613378,
+        "gateUnlock": 0.0932660853226756,
         "gateComplete": 0,
         "gateReject": 0
       }
@@ -267,9 +268,10 @@
       "name": "beacon activation auto-saves",
       "passed": true,
       "detail": {
-        "lastSavedAt": "2026-12-29T04:47:44.251Z",
+        "lastSavedAt": "2026-12-29T05:21:35.531Z",
         "backend": "indexeddb",
-        "hasCachedSave": true
+        "hasCachedSave": true,
+        "schemaVersion": 2
       }
     },
     {
@@ -291,7 +293,7 @@
       "name": "locked gate rejects interaction with visible feedback",
       "passed": true,
       "detail": {
-        "reject": 0.5232792597315751,
+        "reject": 0.523279259731576,
         "toast": "星门尚未回应 还需要唤醒 2 座星辉信标，环心才会重新亮起。"
       }
     },
@@ -345,13 +347,13 @@
         "structures": {
           "beacons": {
             "grove": 0.9999609239183243,
-            "pool": 0.9556214928525115,
+            "pool": 0.9551090920372249,
             "ridge": 0
           },
-          "gateAwake": 0.10665283404918494,
-          "gateUnlock": 0.21330566809836987,
+          "gateAwake": 0.10658808972228624,
+          "gateUnlock": 0.21317617944457248,
           "gateComplete": 0,
-          "gateReject": 0.0003303757218833173
+          "gateReject": 0.0003362552546360268
         }
       }
     },
@@ -385,14 +387,14 @@
         },
         "structures": {
           "beacons": {
-            "grove": 0.9999997695518622,
-            "pool": 0.9997382812227628,
-            "ridge": 0.9556214928525111
+            "grove": 0.9999997949475425,
+            "pool": 0.9997644341345095,
+            "ridge": 0.955633917095037
           },
-          "gateAwake": 0.4348224188504794,
-          "gateUnlock": 0.8696448377009588,
+          "gateAwake": 0.43486393639328286,
+          "gateUnlock": 0.8697278727865657,
           "gateComplete": 0,
-          "gateReject": 1.4962405333583665e-7
+          "gateReject": 1.2782035952292592e-7
         }
       }
     },
@@ -431,14 +433,14 @@
       "passed": true,
       "detail": {
         "beacons": {
-          "grove": 0.9999999986876943,
-          "pool": 0.9999985096208391,
-          "ridge": 0.9997472829311637
+          "grove": 0.999999998996729,
+          "pool": 0.999998847434234,
+          "ridge": 0.9997829276825922
         },
         "gateAwake": 1,
-        "gateUnlock": 0.9931995910983924,
-        "gateComplete": 0.736810243668103,
-        "gateReject": 6.429752351293709e-11
+        "gateUnlock": 0.9937684471905713,
+        "gateComplete": 0.7368418245439727,
+        "gateReject": 4.374516602879148e-11
       }
     },
     {
@@ -456,9 +458,9 @@
       "detail": {
         "x": 0,
         "y": 5.51,
-        "z": -32.24219821899054,
+        "z": -32.29654954657551,
         "yaw": 0,
-        "speed": 0.2825427408972842,
+        "speed": 0.2674036494659712,
         "stamina": 100,
         "exhausted": false,
         "grounded": true,
@@ -487,8 +489,8 @@
       "name": "manual save writes newer timestamp",
       "passed": true,
       "detail": {
-        "before": "2026-12-29T04:47:53.854Z",
-        "after": "2026-12-29T04:47:54.836Z"
+        "before": "2026-12-29T05:21:45.258Z",
+        "after": "2026-12-29T05:21:46.237Z"
       }
     },
     {
@@ -519,15 +521,16 @@
       "name": "save survives full page reload",
       "passed": true,
       "detail": {
-        "lastSavedAt": "2026-12-29T04:47:54.836Z",
+        "lastSavedAt": "2026-12-29T05:21:46.237Z",
         "backend": null,
-        "hasCachedSave": true
+        "hasCachedSave": true,
+        "schemaVersion": 2
       }
     },
     {
       "name": "continue button visible with 3/3 summary",
       "passed": true,
-      "detail": "3 / 3 座信标 · 星门已苏醒 · 行程 21 m · 00:17 · 存档 12-29 12:47"
+      "detail": "3 / 3 座信标 · 星门已苏醒 · 行程 22 m · 00:17 · 存档 12-29 13:21"
     },
     {
       "name": "continue restores player position and facing",
@@ -535,11 +538,11 @@
       "detail": {
         "before": {
           "x": 0,
-          "z": -32.24439126451018
+          "z": -32.29858987767054
         },
         "after": {
           "x": 0,
-          "z": -32.24235077918265
+          "z": -32.2968357857878
         }
       }
     },
@@ -550,7 +553,7 @@
         "before": {
           "x": 0.56,
           "y": 8.024006424958035,
-          "z": -28.019071062225542,
+          "z": -28.073269676277192,
           "yaw": 0,
           "pitch": 0.24,
           "distance": 4.35,
@@ -559,7 +562,7 @@
         "after": {
           "x": 0.56,
           "y": 8.024006424958035,
-          "z": -28.017030588576322,
+          "z": -28.07151559518147,
           "yaw": 0,
           "pitch": 0.24,
           "distance": 4.35,
@@ -637,9 +640,9 @@
         "wading": false
       },
       "camera": {
-        "x": -15.357319534392637,
-        "y": 13.455249957125105,
-        "z": -12.39259812632741,
+        "x": -15.377387927656423,
+        "y": 13.45262499464063,
+        "z": -12.412400306567505,
         "yaw": 0,
         "pitch": 0.24,
         "distance": 4.35,
@@ -669,24 +672,25 @@
       "save": {
         "lastSavedAt": null,
         "backend": null,
-        "hasCachedSave": false
+        "hasCachedSave": false,
+        "schemaVersion": null
       },
       "audio": {
         "enabled": true,
         "contextState": "uninitialized"
       },
       "render": {
-        "calls": 314,
-        "triangles": 385878,
+        "calls": 350,
+        "triangles": 395606,
         "points": 260,
-        "geometries": 256,
+        "geometries": 286,
         "textures": 19,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": false,
-      "colliders": 127,
-      "fps": 53.85600000000001
+      "colliders": 136,
+      "fps": 56.800000000000004
     },
     "start": {
       "mode": "playing",
@@ -716,7 +720,7 @@
         "gateCompleted": false
       },
       "stats": {
-        "playTime": 0.6580999999999999,
+        "playTime": 0.6459000000000001,
         "distanceTraveled": 0
       },
       "structures": {
@@ -733,35 +737,36 @@
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T04:47:34.787Z",
+        "lastSavedAt": "2026-12-29T05:21:24.991Z",
         "backend": "indexeddb",
-        "hasCachedSave": true
+        "hasCachedSave": true,
+        "schemaVersion": 2
       },
       "audio": {
         "enabled": true,
         "contextState": "running"
       },
       "render": {
-        "calls": 466,
-        "triangles": 394886,
+        "calls": 596,
+        "triangles": 418460,
         "points": 260,
-        "geometries": 293,
-        "textures": 22,
+        "geometries": 381,
+        "textures": 24,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 127,
-      "fps": 119.99969081913817
+      "colliders": 136,
+      "fps": 119.99958955262328
     },
     "afterWalk": {
       "mode": "playing",
       "player": {
         "x": 0,
         "y": 2.15,
-        "z": 28.56871064848805,
+        "z": 28.588364737971265,
         "yaw": 0,
-        "speed": 0.4985321318392112,
+        "speed": 0.5865871343627114,
         "stamina": 100,
         "exhausted": false,
         "grounded": true,
@@ -770,8 +775,8 @@
       },
       "camera": {
         "x": 0.56,
-        "y": 4.664007830746173,
-        "z": 32.83050251359906,
+        "y": 4.664008433612681,
+        "z": 32.85732502188502,
         "yaw": 0,
         "pitch": 0.24,
         "distance": 4.35,
@@ -782,8 +787,8 @@
         "gateCompleted": false
       },
       "stats": {
-        "playTime": 2.3915000000000046,
-        "distanceTraveled": 6.43128935151195
+        "playTime": 2.3626000000000045,
+        "distanceTraveled": 6.411635262028735
       },
       "structures": {
         "beacons": {
@@ -799,36 +804,37 @@
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T04:47:34.787Z",
+        "lastSavedAt": "2026-12-29T05:21:24.991Z",
         "backend": "indexeddb",
-        "hasCachedSave": true
+        "hasCachedSave": true,
+        "schemaVersion": 2
       },
       "audio": {
         "enabled": true,
         "contextState": "running"
       },
       "render": {
-        "calls": 461,
-        "triangles": 394904,
+        "calls": 527,
+        "triangles": 413958,
         "points": 260,
-        "geometries": 293,
-        "textures": 22,
+        "geometries": 381,
+        "textures": 24,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 127,
+      "colliders": 136,
       "fps": 119.9999999999999
     },
     "sprint": {
       "mode": "playing",
       "player": {
         "x": 0,
-        "y": 0.6885488036565591,
-        "z": 17.80622974420751,
+        "y": 0.6895635804123492,
+        "z": 17.82386117502837,
         "yaw": 0,
-        "speed": 1.06804538108988,
-        "stamina": 78.69829999999976,
+        "speed": 1.069463852278776,
+        "stamina": 78.6987499999996,
         "exhausted": false,
         "grounded": true,
         "verticalVelocity": 0,
@@ -836,8 +842,8 @@
       },
       "camera": {
         "x": 0.56,
-        "y": 3.2067579460221394,
-        "z": 22.111459508241488,
+        "y": 3.207750898156376,
+        "z": 22.129209669753095,
         "yaw": 0,
         "pitch": 0.24,
         "distance": 4.35,
@@ -848,8 +854,8 @@
         "gateCompleted": false
       },
       "stats": {
-        "playTime": 4.062400000000009,
-        "distanceTraveled": 17.19377025579249
+        "playTime": 4.037500000000011,
+        "distanceTraveled": 17.17613882497163
       },
       "structures": {
         "beacons": {
@@ -865,45 +871,46 @@
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T04:47:34.787Z",
+        "lastSavedAt": "2026-12-29T05:21:24.991Z",
         "backend": "indexeddb",
-        "hasCachedSave": true
+        "hasCachedSave": true,
+        "schemaVersion": 2
       },
       "audio": {
         "enabled": true,
         "contextState": "running"
       },
       "render": {
-        "calls": 404,
-        "triangles": 386834,
+        "calls": 450,
+        "triangles": 404402,
         "points": 260,
-        "geometries": 293,
-        "textures": 22,
+        "geometries": 381,
+        "textures": 24,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 127,
-      "fps": 119.9999999934604
+      "colliders": 136,
+      "fps": 119.99999999520583
     },
     "jump": {
       "mode": "playing",
       "player": {
         "x": 0,
-        "y": 1.5011182210687306,
-        "z": 17.795412813494913,
+        "y": 1.5030782223557408,
+        "z": 17.813025012530787,
         "yaw": 0,
-        "speed": 2.282149664906843e-10,
-        "stamina": 96.7708,
+        "speed": 3.879288628884989e-10,
+        "stamina": 96.35624999999969,
         "exhausted": false,
         "grounded": false,
-        "verticalVelocity": 3.2160499999999854,
+        "verticalVelocity": 3.214199999999981,
         "wading": false
       },
       "camera": {
         "x": 0.56,
-        "y": 3.6989684239530884,
-        "z": 22.020733004102084,
+        "y": 3.7009821275845973,
+        "z": 22.03834520313864,
         "yaw": 0,
         "pitch": 0.24,
         "distance": 4.35,
@@ -914,8 +921,8 @@
         "gateCompleted": false
       },
       "stats": {
-        "playTime": 5.5081999999999915,
-        "distanceTraveled": 17.204587186505087
+        "playTime": 5.4501000000000195,
+        "distanceTraveled": 17.186974987469213
       },
       "structures": {
         "beacons": {
@@ -931,45 +938,46 @@
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T04:47:34.787Z",
+        "lastSavedAt": "2026-12-29T05:21:24.991Z",
         "backend": "indexeddb",
-        "hasCachedSave": true
+        "hasCachedSave": true,
+        "schemaVersion": 2
       },
       "audio": {
         "enabled": true,
         "contextState": "running"
       },
       "render": {
-        "calls": 405,
-        "triangles": 386846,
+        "calls": 451,
+        "triangles": 404414,
         "points": 260,
-        "geometries": 293,
-        "textures": 22,
+        "geometries": 381,
+        "textures": 24,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 127,
+      "colliders": 136,
       "fps": 119.9999999999999
     },
     "cameraLook": {
       "mode": "playing",
       "player": {
         "x": 0,
-        "y": 0.687923926068667,
-        "z": 17.795412813494874,
+        "y": 0.658685344533191,
+        "z": 17.311371348579744,
         "yaw": 0,
-        "speed": 1.0582373925772488e-20,
-        "stamina": 100,
+        "speed": 0.8411567256448051,
+        "stamina": 95.96000000000005,
         "exhausted": false,
         "grounded": true,
         "verticalVelocity": 0,
         "wading": false
       },
       "camera": {
-        "x": -2.014379460086784,
-        "y": 2.0111154177734063,
-        "z": 21.686491564453267,
+        "x": -2.0118491008748824,
+        "y": 1.9864602076001434,
+        "z": 21.270256437168477,
         "yaw": -0.6063000000000001,
         "pitch": -0.035999999999999976,
         "distance": 4.35,
@@ -980,8 +988,8 @@
         "gateCompleted": false
       },
       "stats": {
-        "playTime": 6.995599999999987,
-        "distanceTraveled": 17.204587186505126
+        "playTime": 6.879300000000015,
+        "distanceTraveled": 17.688628651420256
       },
       "structures": {
         "beacons": {
@@ -997,26 +1005,27 @@
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T04:47:34.787Z",
+        "lastSavedAt": "2026-12-29T05:21:24.991Z",
         "backend": "indexeddb",
-        "hasCachedSave": true
+        "hasCachedSave": true,
+        "schemaVersion": 2
       },
       "audio": {
         "enabled": true,
         "contextState": "running"
       },
       "render": {
-        "calls": 405,
-        "triangles": 391514,
+        "calls": 456,
+        "triangles": 409094,
         "points": 260,
-        "geometries": 296,
-        "textures": 22,
+        "geometries": 391,
+        "textures": 24,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 127,
-      "fps": 119.9999999999999
+      "colliders": 136,
+      "fps": 119.63387153965402
     },
     "groveBlocked": {
       "mode": "playing",
@@ -1025,7 +1034,7 @@
         "y": 2.89,
         "z": 5.42,
         "yaw": 0,
-        "speed": 2.6176754323179504e-7,
+        "speed": 2.45569040997011e-7,
         "stamina": 100,
         "exhausted": false,
         "grounded": true,
@@ -1034,8 +1043,8 @@
       },
       "camera": {
         "x": 40.56,
-        "y": 5.404006424954947,
-        "z": 9.6453201907452,
+        "y": 5.404006424955227,
+        "z": 9.64532019073345,
         "yaw": 0,
         "pitch": 0.24,
         "distance": 4.35,
@@ -1046,8 +1055,8 @@
         "gateCompleted": false
       },
       "stats": {
-        "playTime": 9.129100000000049,
-        "distanceTraveled": 18.734587186505127
+        "playTime": 8.991800000000087,
+        "distanceTraveled": 19.21958562759578
       },
       "structures": {
         "beacons": {
@@ -1068,26 +1077,27 @@
       },
       "promptVisible": true,
       "save": {
-        "lastSavedAt": "2026-12-29T04:47:34.787Z",
+        "lastSavedAt": "2026-12-29T05:21:24.991Z",
         "backend": "indexeddb",
-        "hasCachedSave": true
+        "hasCachedSave": true,
+        "schemaVersion": 2
       },
       "audio": {
         "enabled": true,
         "contextState": "running"
       },
       "render": {
-        "calls": 299,
-        "triangles": 389244,
+        "calls": 315,
+        "triangles": 403360,
         "points": 260,
-        "geometries": 296,
-        "textures": 22,
+        "geometries": 391,
+        "textures": 24,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 127,
-      "fps": 119.9999999999999
+      "colliders": 136,
+      "fps": 119.97453387205175
     },
     "groveActivated": {
       "mode": "playing",
@@ -1096,7 +1106,7 @@
         "y": 2.89,
         "z": 5.42,
         "yaw": 0,
-        "speed": 2.7543523555881883e-14,
+        "speed": 2.588047159189736e-14,
         "stamina": 100,
         "exhausted": false,
         "grounded": true,
@@ -1119,43 +1129,44 @@
         "gateCompleted": false
       },
       "stats": {
-        "playTime": 10.133300000000098,
-        "distanceTraveled": 18.734587186505127
+        "playTime": 9.995900000000146,
+        "distanceTraveled": 19.21958562759578
       },
       "structures": {
         "beacons": {
-          "grove": 0.9399008752034248,
+          "grove": 0.9398840450923761,
           "pool": 0,
           "ridge": 0
         },
-        "gateAwake": 0.04663491455808959,
-        "gateUnlock": 0.09326982911617918,
+        "gateAwake": 0.0466330426613378,
+        "gateUnlock": 0.0932660853226756,
         "gateComplete": 0,
         "gateReject": 0
       },
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T04:47:44.251Z",
+        "lastSavedAt": "2026-12-29T05:21:35.531Z",
         "backend": "indexeddb",
-        "hasCachedSave": true
+        "hasCachedSave": true,
+        "schemaVersion": 2
       },
       "audio": {
         "enabled": true,
         "contextState": "running"
       },
       "render": {
-        "calls": 300,
-        "triangles": 389280,
+        "calls": 316,
+        "triangles": 403396,
         "points": 260,
-        "geometries": 297,
-        "textures": 22,
+        "geometries": 392,
+        "textures": 24,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 127,
-      "fps": 119.99999993240186
+      "colliders": 136,
+      "fps": 119.99999983060506
     },
     "gateApproach": {
       "mode": "playing",
@@ -1187,17 +1198,17 @@
         "gateCompleted": false
       },
       "stats": {
-        "playTime": 10.845700000000152,
-        "distanceTraveled": 18.734587186505127
+        "playTime": 10.712600000000197,
+        "distanceTraveled": 19.21958562759578
       },
       "structures": {
         "beacons": {
-          "grove": 0.9918234092992845,
+          "grove": 0.991919002814363,
           "pool": 0,
           "ridge": 0
         },
-        "gateAwake": 0.05459135781564928,
-        "gateUnlock": 0.10918271563129855,
+        "gateAwake": 0.05461641958925639,
+        "gateUnlock": 0.10923283917851279,
         "gateComplete": 0,
         "gateReject": 0
       },
@@ -1209,25 +1220,26 @@
       },
       "promptVisible": true,
       "save": {
-        "lastSavedAt": "2026-12-29T04:47:44.251Z",
+        "lastSavedAt": "2026-12-29T05:21:35.531Z",
         "backend": "indexeddb",
-        "hasCachedSave": true
+        "hasCachedSave": true,
+        "schemaVersion": 2
       },
       "audio": {
         "enabled": true,
         "contextState": "running"
       },
       "render": {
-        "calls": 342,
-        "triangles": 388292,
+        "calls": 388,
+        "triangles": 405860,
         "points": 260,
-        "geometries": 297,
-        "textures": 22,
+        "geometries": 392,
+        "textures": 24,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 127,
+      "colliders": 136,
       "fps": 119.9999999999999
     },
     "gateRejected": {
@@ -1260,19 +1272,19 @@
         "gateCompleted": false
       },
       "stats": {
-        "playTime": 10.99990000000016,
-        "distanceTraveled": 18.734587186505127
+        "playTime": 10.866800000000211,
+        "distanceTraveled": 19.21958562759578
       },
       "structures": {
         "beacons": {
-          "grove": 0.9946904064982426,
+          "grove": 0.9947524816008186,
           "pool": 0,
           "ridge": 0
         },
-        "gateAwake": 0.05540950542506122,
-        "gateUnlock": 0.11081901085012244,
+        "gateAwake": 0.055429087678541225,
+        "gateUnlock": 0.11085817535708245,
         "gateComplete": 0,
-        "gateReject": 0.5232792597315751
+        "gateReject": 0.523279259731576
       },
       "interaction": {
         "kind": "gate",
@@ -1282,25 +1294,26 @@
       },
       "promptVisible": true,
       "save": {
-        "lastSavedAt": "2026-12-29T04:47:44.251Z",
+        "lastSavedAt": "2026-12-29T05:21:35.531Z",
         "backend": "indexeddb",
-        "hasCachedSave": true
+        "hasCachedSave": true,
+        "schemaVersion": 2
       },
       "audio": {
         "enabled": true,
         "contextState": "running"
       },
       "render": {
-        "calls": 342,
-        "triangles": 388292,
+        "calls": 388,
+        "triangles": 405860,
         "points": 260,
-        "geometries": 297,
-        "textures": 22,
+        "geometries": 392,
+        "textures": 24,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 127,
+      "colliders": 136,
       "fps": 119.9999999999999
     },
     "poolActivated": {
@@ -1334,43 +1347,44 @@
         "gateCompleted": false
       },
       "stats": {
-        "playTime": 12.754100000000275,
-        "distanceTraveled": 18.734587186505127
+        "playTime": 12.616800000000339,
+        "distanceTraveled": 19.21958562759578
       },
       "structures": {
         "beacons": {
           "grove": 0.9999609239183243,
-          "pool": 0.9556214928525115,
+          "pool": 0.9551090920372249,
           "ridge": 0
         },
-        "gateAwake": 0.10665283404918494,
-        "gateUnlock": 0.21330566809836987,
+        "gateAwake": 0.10658808972228624,
+        "gateUnlock": 0.21317617944457248,
         "gateComplete": 0,
-        "gateReject": 0.0003303757218833173
+        "gateReject": 0.0003362552546360268
       },
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T04:47:46.763Z",
+        "lastSavedAt": "2026-12-29T05:21:38.047Z",
         "backend": "indexeddb",
-        "hasCachedSave": true
+        "hasCachedSave": true,
+        "schemaVersion": 2
       },
       "audio": {
         "enabled": true,
         "contextState": "running"
       },
       "render": {
-        "calls": 326,
-        "triangles": 383242,
+        "calls": 372,
+        "triangles": 400810,
         "points": 260,
-        "geometries": 298,
-        "textures": 22,
+        "geometries": 393,
+        "textures": 24,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 127,
-      "fps": 119.9999999999999
+      "colliders": 136,
+      "fps": 119.99999999743649
     },
     "ridgeActivated": {
       "mode": "playing",
@@ -1404,42 +1418,43 @@
         "gateCompleted": false
       },
       "stats": {
-        "playTime": 14.58740000000039,
-        "distanceTraveled": 18.734587186505127
+        "playTime": 14.491800000000474,
+        "distanceTraveled": 19.21958562759578
       },
       "structures": {
         "beacons": {
-          "grove": 0.9999997695518622,
-          "pool": 0.9997382812227628,
-          "ridge": 0.9556214928525111
+          "grove": 0.9999997949475425,
+          "pool": 0.9997644341345095,
+          "ridge": 0.955633917095037
         },
-        "gateAwake": 0.4348224188504794,
-        "gateUnlock": 0.8696448377009588,
+        "gateAwake": 0.43486393639328286,
+        "gateUnlock": 0.8697278727865657,
         "gateComplete": 0,
-        "gateReject": 1.4962405333583665e-7
+        "gateReject": 1.2782035952292592e-7
       },
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T04:47:48.597Z",
+        "lastSavedAt": "2026-12-29T05:21:39.918Z",
         "backend": "indexeddb",
-        "hasCachedSave": true
+        "hasCachedSave": true,
+        "schemaVersion": 2
       },
       "audio": {
         "enabled": true,
         "contextState": "running"
       },
       "render": {
-        "calls": 421,
-        "triangles": 387358,
+        "calls": 552,
+        "triangles": 410952,
         "points": 260,
-        "geometries": 302,
-        "textures": 22,
+        "geometries": 397,
+        "textures": 24,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 127,
+      "colliders": 136,
       "fps": 119.9999999999999
     },
     "complete": {
@@ -1474,52 +1489,53 @@
         "gateCompleted": true
       },
       "stats": {
-        "playTime": 15.324900000000424,
-        "distanceTraveled": 18.734587186505127
+        "playTime": 15.28340000000053,
+        "distanceTraveled": 19.21958562759578
       },
       "structures": {
         "beacons": {
-          "grove": 0.9999999986876943,
-          "pool": 0.9999985096208391,
-          "ridge": 0.9997472829311637
+          "grove": 0.999999998996729,
+          "pool": 0.999998847434234,
+          "ridge": 0.9997829276825922
         },
         "gateAwake": 1,
-        "gateUnlock": 0.9931995910983924,
-        "gateComplete": 0.736810243668103,
-        "gateReject": 6.429752351293709e-11
+        "gateUnlock": 0.9937684471905713,
+        "gateComplete": 0.7368418245439727,
+        "gateReject": 4.374516602879148e-11
       },
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T04:47:50.443Z",
+        "lastSavedAt": "2026-12-29T05:21:41.818Z",
         "backend": "indexeddb",
-        "hasCachedSave": true
+        "hasCachedSave": true,
+        "schemaVersion": 2
       },
       "audio": {
         "enabled": true,
         "contextState": "running"
       },
       "render": {
-        "calls": 344,
-        "triangles": 388364,
+        "calls": 390,
+        "triangles": 405932,
         "points": 260,
-        "geometries": 302,
-        "textures": 22,
+        "geometries": 397,
+        "textures": 24,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": false,
-      "colliders": 127,
-      "fps": 119.9999999999999
+      "colliders": 136,
+      "fps": 119.99999999883889
     },
     "paused": {
       "mode": "paused",
       "player": {
         "x": 0,
         "y": 5.51,
-        "z": -32.24235077918265,
+        "z": -32.2968357857878,
         "yaw": 0,
-        "speed": 0.26739099583817855,
+        "speed": 0.2380550079233821,
         "stamina": 100,
         "exhausted": false,
         "grounded": true,
@@ -1529,7 +1545,7 @@
       "camera": {
         "x": 0.56,
         "y": 8.024006424958035,
-        "z": -27.998789711378357,
+        "z": -28.055500341178412,
         "yaw": 0,
         "pitch": 0.24,
         "distance": 4.35,
@@ -1544,52 +1560,53 @@
         "gateCompleted": true
       },
       "stats": {
-        "playTime": 17.412200000000464,
-        "distanceTraveled": 21.476937965687778
+        "playTime": 17.400100000000528,
+        "distanceTraveled": 22.01642141338358
       },
       "structures": {
         "beacons": {
-          "grove": 0.9999999999979052,
-          "pool": 0.9999999976207489,
-          "ridge": 0.9999995965607826
+          "grove": 0.9999999999985245,
+          "pool": 0.9999999983044859,
+          "ridge": 0.9999996806697492
         },
         "gateAwake": 1,
-        "gateUnlock": 0.9998284734574051,
-        "gateComplete": 0.9833422549076114,
-        "gateReject": 4.101186798655961e-15
+        "gateUnlock": 0.9998499961698919,
+        "gateComplete": 0.9839177644796989,
+        "gateReject": 2.468217906544457e-15
       },
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T04:47:53.854Z",
+        "lastSavedAt": "2026-12-29T05:21:45.258Z",
         "backend": "indexeddb",
-        "hasCachedSave": true
+        "hasCachedSave": true,
+        "schemaVersion": 2
       },
       "audio": {
         "enabled": true,
         "contextState": "running"
       },
       "render": {
-        "calls": 339,
-        "triangles": 388312,
+        "calls": 385,
+        "triangles": 405880,
         "points": 260,
-        "geometries": 302,
-        "textures": 22,
+        "geometries": 397,
+        "textures": 24,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": false,
-      "colliders": 127,
-      "fps": 119.9999999999999
+      "colliders": 136,
+      "fps": 119.99998798779984
     },
     "resumed": {
       "mode": "playing",
       "player": {
         "x": 0,
         "y": 5.51,
-        "z": -32.2443908067328,
+        "z": -32.29858945397027,
         "yaw": 0,
-        "speed": 0.0002547577531583032,
+        "speed": 0.00023835514103201367,
         "stamina": 100,
         "exhausted": false,
         "grounded": true,
@@ -1599,7 +1616,7 @@
       "camera": {
         "x": 0.56,
         "y": 8.024006424958035,
-        "z": -28.019064624813854,
+        "z": -28.073263721260375,
         "yaw": 0,
         "pitch": 0.24,
         "distance": 4.35,
@@ -1614,42 +1631,43 @@
         "gateCompleted": true
       },
       "stats": {
-        "playTime": 17.878900000000474,
-        "distanceTraveled": 21.47897799323793
+        "playTime": 17.862700000000505,
+        "distanceTraveled": 22.018175081566053
       },
       "structures": {
         "beacons": {
-          "grove": 0.9999999999994332,
-          "pool": 0.9999999993559465,
-          "ridge": 0.9999998907907421
+          "grove": 0.9999999999995962,
+          "pool": 0.9999999995357319,
+          "ridge": 0.9999999125606127
         },
         "gateAwake": 1,
-        "gateUnlock": 0.9999187104052957,
-        "gateComplete": 0.9904853256145314,
-        "gateReject": 5.776058258844891e-16
+        "gateUnlock": 0.9999284425353843,
+        "gateComplete": 0.9907687425071339,
+        "gateReject": 3.53658470164237e-16
       },
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T04:47:54.836Z",
+        "lastSavedAt": "2026-12-29T05:21:46.237Z",
         "backend": "indexeddb",
-        "hasCachedSave": true
+        "hasCachedSave": true,
+        "schemaVersion": 2
       },
       "audio": {
         "enabled": true,
         "contextState": "running"
       },
       "render": {
-        "calls": 339,
-        "triangles": 388312,
+        "calls": 385,
+        "triangles": 405880,
         "points": 260,
-        "geometries": 302,
-        "textures": 22,
+        "geometries": 397,
+        "textures": 24,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 127,
+      "colliders": 136,
       "fps": 119.9999999999999
     },
     "beforeReload": {
@@ -1657,9 +1675,9 @@
       "player": {
         "x": 0,
         "y": 5.51,
-        "z": -32.24439126451018,
+        "z": -32.29858987767054,
         "yaw": 0,
-        "speed": 9.983342330371354e-7,
+        "speed": 9.314162488888045e-7,
         "stamina": 100,
         "exhausted": false,
         "grounded": true,
@@ -1669,7 +1687,7 @@
       "camera": {
         "x": 0.56,
         "y": 8.024006424958035,
-        "z": -28.019071062225542,
+        "z": -28.073269676277192,
         "yaw": 0,
         "pitch": 0.24,
         "distance": 4.35,
@@ -1684,42 +1702,43 @@
         "gateCompleted": true
       },
       "stats": {
-        "playTime": 18.233000000000473,
-        "distanceTraveled": 21.478978451015305
+        "playTime": 18.216900000000493,
+        "distanceTraveled": 22.018175505266317
       },
       "structures": {
         "beacons": {
-          "grove": 0.9999999999997898,
-          "pool": 0.9999999997610387,
-          "ridge": 0.9999999594803987
+          "grove": 0.9999999999998505,
+          "pool": 0.9999999998277921,
+          "ridge": 0.9999999675666944
         },
         "gateAwake": 1,
-        "gateUnlock": 0.9999538702525894,
-        "gateComplete": 0.9937790957189954,
-        "gateReject": 1.3053895316292162e-16
+        "gateUnlock": 0.9999593994818913,
+        "gateComplete": 0.9939651241722717,
+        "gateReject": 7.989327439062047e-17
       },
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T04:47:54.836Z",
+        "lastSavedAt": "2026-12-29T05:21:46.237Z",
         "backend": "indexeddb",
-        "hasCachedSave": true
+        "hasCachedSave": true,
+        "schemaVersion": 2
       },
       "audio": {
         "enabled": true,
         "contextState": "running"
       },
       "render": {
-        "calls": 339,
-        "triangles": 388312,
+        "calls": 385,
+        "triangles": 405880,
         "points": 260,
-        "geometries": 302,
-        "textures": 22,
+        "geometries": 397,
+        "textures": 24,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 127,
+      "colliders": 136,
       "fps": 119.9999999999999
     },
     "reloadTitle": {
@@ -1737,9 +1756,9 @@
         "wading": false
       },
       "camera": {
-        "x": -14.878769324739919,
-        "y": 13.516864356877726,
-        "z": -11.932729240118011,
+        "x": -14.931789696939243,
+        "y": 13.510131889953115,
+        "z": -11.982539195656386,
         "yaw": 0,
         "pitch": 0.24,
         "distance": 4.35,
@@ -1754,8 +1773,8 @@
         "gateCompleted": true
       },
       "stats": {
-        "playTime": 0,
-        "distanceTraveled": 0
+        "playTime": 17.400100000000528,
+        "distanceTraveled": 22.01642141338358
       },
       "structures": {
         "beacons": {
@@ -1771,33 +1790,34 @@
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T04:47:54.836Z",
+        "lastSavedAt": "2026-12-29T05:21:46.237Z",
         "backend": null,
-        "hasCachedSave": true
+        "hasCachedSave": true,
+        "schemaVersion": 2
       },
       "audio": {
         "enabled": true,
         "contextState": "uninitialized"
       },
       "render": {
-        "calls": 316,
-        "triangles": 385538,
+        "calls": 351,
+        "triangles": 395690,
         "points": 260,
-        "geometries": 259,
-        "textures": 19,
+        "geometries": 289,
+        "textures": 20,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": false,
-      "colliders": 127,
-      "fps": 119.99999999834087
+      "colliders": 136,
+      "fps": 119.99999997093926
     },
     "restored": {
       "mode": "playing",
       "player": {
         "x": 0,
         "y": 5.51,
-        "z": -32.24235077918265,
+        "z": -32.2968357857878,
         "yaw": 0,
         "speed": 0,
         "stamina": 100,
@@ -1809,7 +1829,7 @@
       "camera": {
         "x": 0.56,
         "y": 8.024006424958035,
-        "z": -28.017030588576322,
+        "z": -28.07151559518147,
         "yaw": 0,
         "pitch": 0.24,
         "distance": 4.35,
@@ -1824,8 +1844,8 @@
         "gateCompleted": true
       },
       "stats": {
-        "playTime": 18.35400000000067,
-        "distanceTraveled": 21.476937965687778
+        "playTime": 18.37910000000072,
+        "distanceTraveled": 22.01642141338358
       },
       "structures": {
         "beacons": {
@@ -1841,26 +1861,27 @@
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T04:47:54.836Z",
+        "lastSavedAt": "2026-12-29T05:21:46.237Z",
         "backend": null,
-        "hasCachedSave": true
+        "hasCachedSave": true,
+        "schemaVersion": 2
       },
       "audio": {
         "enabled": true,
         "contextState": "running"
       },
       "render": {
-        "calls": 339,
-        "triangles": 388312,
+        "calls": 385,
+        "triangles": 405880,
         "points": 260,
-        "geometries": 272,
-        "textures": 21,
+        "geometries": 310,
+        "textures": 22,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 127,
-      "fps": 119.99999992503798
+      "colliders": 136,
+      "fps": 119.99999974575317
     }
   },
   "consoleErrors": [],
