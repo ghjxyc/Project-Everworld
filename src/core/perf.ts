@@ -17,7 +17,15 @@ export interface PerfSummary {
   elapsedSeconds: number;
   fps: number;
   frameMsAvg: number;
+  frameMsP50: number;
   frameMsP95: number;
+  frameMsP99: number;
+  frameMsMax: number;
+  /** Frames slower than the 60 FPS budget (16.67 ms) and 30 FPS budget (33.33 ms). */
+  framesOver16_67: number;
+  framesOver33_33: number;
+  framesOver16_67Ratio: number;
+  framesOver33_33Ratio: number;
   cpuFrameMsAvg: number;
   cpuFrameMsP95: number;
   renderMsAvg: number;
@@ -247,12 +255,23 @@ export class PerformanceMonitor {
           }
         : null;
 
+    const frameCount = frameValues.length;
+    const framesOver16_67 = frameValues.filter((value) => value > 16.67).length;
+    const framesOver33_33 = frameValues.filter((value) => value > 33.33).length;
+    const ratio = (count: number): number => (frameCount > 0 ? Number((count / frameCount).toFixed(4)) : 0);
     return {
       sampleCount: this.frameCount,
       elapsedSeconds: Number(this.elapsedSeconds.toFixed(2)),
       fps: this.elapsedSeconds > 0 ? Number((this.frameCount / this.elapsedSeconds).toFixed(1)) : 0,
       frameMsAvg: Number(average(frameValues).toFixed(2)),
+      frameMsP50: Number(percentile(frameValues, 50).toFixed(2)),
       frameMsP95: Number(percentile(frameValues, 95).toFixed(2)),
+      frameMsP99: Number(percentile(frameValues, 99).toFixed(2)),
+      frameMsMax: frameCount > 0 ? Number(Math.max(...frameValues).toFixed(2)) : 0,
+      framesOver16_67,
+      framesOver33_33,
+      framesOver16_67Ratio: ratio(framesOver16_67),
+      framesOver33_33Ratio: ratio(framesOver33_33),
       cpuFrameMsAvg: Number(average(cpuValues).toFixed(2)),
       cpuFrameMsP95: Number(percentile(cpuValues, 95).toFixed(2)),
       renderMsAvg: Number(average(renderValues).toFixed(2)),

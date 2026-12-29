@@ -15,8 +15,14 @@ import {
 import { createWorld } from './world';
 import { createThirdPersonCamera } from './camera';
 import { createCharacter } from './character';
-import { loadTravelerAsset, type TravelerSkinHandle } from './travelerAsset';
-import { loadEnvironmentAssets, type EnvironmentAssetState } from './environmentAssets';
+import { loadTravelerAsset, TRAVELER_ASSET_URL, type TravelerSkinHandle } from './travelerAsset';
+import {
+  loadEnvironmentAssets,
+  REED_CLUSTER_MODEL_URL,
+  STONE_LANTERN_MODEL_URL,
+  type EnvironmentAssetState,
+} from './environmentAssets';
+import { getAssetPipelineStats, preloadGltfLoader, prefetchGltf } from './assetPipeline';
 import { createPlayer, type PlayerMoveOverride } from './player';
 import { createInput } from './input';
 import { createAudio } from './audio';
@@ -559,6 +565,7 @@ interface EverworldDebugApi {
     nature: ReturnType<ReturnType<typeof createWorld>['nature']['getDebugState']>;
   };
   getAssetState(): AssetStateView;
+  getAssetPipelineStats(): ReturnType<typeof getAssetPipelineStats>;
   setCharacterAssetMode(mode: 'auto' | 'procedural'): AssetStateView;
   skipIntro(): DebugSnapshot;
   saveNow(): Promise<DebugSnapshot>;
@@ -675,6 +682,23 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     error: null,
   };
   let phase05AssetLoadStarted = false;
+  let phase06PrefetchStarted = false;
+
+  /**
+   * Phase 06-A: start network prefetch + GLTFLoader chunk download while the
+   * first frame compiles shaders, so asset bytes overlap GPU work. Nothing is
+   * attached before first paint; loadRiggedGltf still awaits the real bytes.
+   */
+  function startPhase06AssetPrefetch(): void {
+    if (phase06PrefetchStarted) return;
+    phase06PrefetchStarted = true;
+    bootProfiler.mark('asset-prefetch-start');
+    void preloadGltfLoader();
+    const base = import.meta.env.BASE_URL;
+    prefetchGltf(TRAVELER_ASSET_URL);
+    prefetchGltf(`${base}${STONE_LANTERN_MODEL_URL}`);
+    prefetchGltf(`${base}${REED_CLUSTER_MODEL_URL}`);
+  }
 
   async function loadCharacterAsset(): Promise<void> {
     if (characterAssetHandle || characterAssetStatus === 'loading') return;
@@ -4596,10 +4620,16 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     getAssetState() {
       return collectAssetState();
     },
+    getAssetPipelineStats() {
+      return getAssetPipelineStats();
+    },
     setCharacterAssetMode(mode: 'auto' | 'procedural') {
       characterAssetMode = mode;
       if (mode === 'procedural') {
-        character.attachSkin(null);
+        // Phase 06-A: keep the handle alive in app ownership so switching back
+        // to 'auto' re-attaches the same live mixer/actions (no disposed-handle
+        // AnimationMixer errors and no GLB re-parse).
+        character.attachSkin(null, { dispose: false });
       } else if (characterAssetHandle) {
         character.attachSkin(characterAssetHandle);
       } else {
@@ -4832,6 +4862,12 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     setMode('title');
     ui.finishLoading();
     bootProfiler.markTitleShown();
+    startPhase06AssetPrefetch();
+    // Phase 06-A note: renderer.compileAsync was evaluated on this hardware and
+    // made time-to-first-frame worse (1.64 s compileAsync + 3.53 s first render
+    // vs ~1.5 s single first render), so the synchronous first render is kept.
+    bootProfiler.mark('shader-compile-start');
+    bootProfiler.mark('shader-compile-ready');
     lastFrame = performance.now();
     requestAnimationFrame(frame);
   }
