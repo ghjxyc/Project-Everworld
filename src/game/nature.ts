@@ -192,7 +192,21 @@ function createRockGeometry(seed: number): THREE.BufferGeometry {
 }
 
 export interface NatureSystem {
-  update(time: number): void;
+  update(time: number, focusX?: number, focusZ?: number): void;
+  /**
+   * Phase 05-B: swap the instanced wetland reed geometry/material for the
+   * original GLB clump. Keeps all 680 instance matrices and the Phase 05-A
+   * near-range shadow hysteresis. Returns false (and keeps procedural reeds)
+   * if the geometry is unusable.
+   */
+  applyReedAsset(geometry: THREE.BufferGeometry, material: THREE.Material): boolean;
+  getDebugState(): {
+    wetlandReedsCastShadow: boolean;
+    wetlandReedInstances: number;
+    wetlandSedgeInstances: number;
+    reedSource: 'procedural' | 'glb';
+    reedTrianglesPerClump: number;
+  };
 }
 
 export function createNature(scene: THREE.Scene, colliders: Collider[]): NatureSystem {
@@ -592,9 +606,76 @@ export function createNature(scene: THREE.Scene, colliders: Collider[]): NatureS
   wetlandGrass.name = 'wetland-sedge';
   scene.add(wetlandGrass);
 
+  // Phase 05-A LOD (KI-32): reeds keep their relaxed no-shadow baseline at
+  // range, but near the player they cast contact shadows so the reed bed sits
+  // in the light instead of floating. Hysteresis avoids shadow flicker at the
+  // boundary (same idea as enemy/NPC show/hide gates).
+  const REED_SHADOW_SHOW_DISTANCE = 26;
+  const REED_SHADOW_HIDE_DISTANCE = 34;
+  let reedsShadowWanted = false;
+  const reedBedCenters: ReadonlyArray<{ x: number; z: number }> = [
+    { x: WETLAND_SPOTS.reeds.x, z: WETLAND_SPOTS.reeds.z },
+    { x: WETLAND_SPOTS.westPool.x, z: WETLAND_SPOTS.westPool.z },
+  ];
+  const distanceToReedBeds = (x: number, z: number): number => {
+    let best = Number.POSITIVE_INFINITY;
+    for (const center of reedBedCenters) {
+      const distance = Math.hypot(x - center.x, z - center.z);
+      if (distance < best) best = distance;
+    }
+    return best;
+  };
+
+  let reedSource: 'procedural' | 'glb' = 'procedural';
+  const reedTriangleCount = (geometry: THREE.BufferGeometry): number => {
+    const index = geometry.getIndex();
+    const position = geometry.getAttribute('position');
+    return Math.floor((index ? index.count : position ? position.count : 0) / 3);
+  };
+  let reedTrianglesPerClump = reedTriangleCount(wetlandReedGeometry);
+
   return {
-    update(time) {
+    applyReedAsset(geometry, material) {
+      const position = geometry.getAttribute('position');
+      if (!position || position.count < 3) {
+        geometry.dispose();
+        material.dispose();
+        return false;
+      }
+      const previousGeometry = wetlandReeds.geometry;
+      const previousMaterial = wetlandReeds.material;
+      wetlandReeds.geometry = geometry;
+      wetlandReeds.material = material as THREE.MeshStandardMaterial;
+      wetlandReeds.computeBoundingSphere();
+      previousGeometry.dispose();
+      if (Array.isArray(previousMaterial)) previousMaterial.forEach((item) => item.dispose());
+      else previousMaterial.dispose();
+      reedSource = 'glb';
+      reedTrianglesPerClump = reedTriangleCount(geometry);
+      return true;
+    },
+    update(time, focusX, focusZ) {
       windUniform.value = time;
+      if (focusX !== undefined && focusZ !== undefined) {
+        const bedDistance = distanceToReedBeds(focusX, focusZ);
+        const previous = reedsShadowWanted;
+        reedsShadowWanted =
+          previous
+            ? bedDistance <= REED_SHADOW_HIDE_DISTANCE
+            : bedDistance <= REED_SHADOW_SHOW_DISTANCE;
+        if (reedsShadowWanted !== previous) {
+          wetlandReeds.castShadow = reedsShadowWanted;
+        }
+      }
+    },
+    getDebugState() {
+      return {
+        wetlandReedsCastShadow: wetlandReeds.castShadow,
+        wetlandReedInstances: wetlandReedEntries.length,
+        wetlandSedgeInstances: wetlandGrassEntries.length,
+        reedSource,
+        reedTrianglesPerClump,
+      };
     },
   };
 }

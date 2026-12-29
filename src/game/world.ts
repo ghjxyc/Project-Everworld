@@ -209,18 +209,23 @@ function createDistantPeaks(scene: THREE.Scene): void {
   });
 }
 
-export function createWorld(): WorldSystem {
+export function createWorld(onStage?: (stage: string) => void): WorldSystem {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#1a2c3c');
 
   const colliders: Collider[] = [];
   const terrain = createTerrainMesh();
   scene.add(terrain);
+  onStage?.('terrain');
   createDistantPeaks(scene);
+  onStage?.('peaks');
 
   const sky = createSkyAndAtmosphere(scene);
+  onStage?.('sky');
   const nature = createNature(scene, colliders);
+  onStage?.('nature');
   const structures = createStructures(scene, colliders);
+  onStage?.('structures');
 
   return {
     scene,
@@ -230,7 +235,7 @@ export function createWorld(): WorldSystem {
     structures,
     update(time, dt, camera, focus, dayNight) {
       sky.update(time, camera, focus, structures.getGateAwakeLevel(), dayNight);
-      nature.update(time);
+      nature.update(time, focus.x, focus.z);
       structures.update(time, dt, dayNight.lampFactor);
     },
   };

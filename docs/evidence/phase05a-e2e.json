@@ -1,0 +1,701 @@
+{
+  "phase": "05-A",
+  "startedAt": "2026-12-29T15:04:32.696Z",
+  "finishedAt": "2026-12-29T15:04:59.781Z",
+  "passed": true,
+  "passedCount": 44,
+  "totalCount": 44,
+  "fatal": null,
+  "bootProfile": {
+    "stages": [
+      {
+        "name": "entry",
+        "atMs": 122.1,
+        "deltaMs": 122.1
+      },
+      {
+        "name": "ui-init",
+        "atMs": 122.5,
+        "deltaMs": 0.4
+      },
+      {
+        "name": "renderer-init",
+        "atMs": 556.7,
+        "deltaMs": 434.2
+      },
+      {
+        "name": "world:terrain",
+        "atMs": 737.4,
+        "deltaMs": 180.7
+      },
+      {
+        "name": "world:peaks",
+        "atMs": 739.5,
+        "deltaMs": 2.1
+      },
+      {
+        "name": "world:sky",
+        "atMs": 741.3,
+        "deltaMs": 1.8
+      },
+      {
+        "name": "world:nature",
+        "atMs": 836.8,
+        "deltaMs": 95.5
+      },
+      {
+        "name": "world:structures",
+        "atMs": 859.8,
+        "deltaMs": 23
+      },
+      {
+        "name": "world-create",
+        "atMs": 859.8,
+        "deltaMs": 0
+      },
+      {
+        "name": "environment-pmrem",
+        "atMs": 1018,
+        "deltaMs": 158.2
+      },
+      {
+        "name": "character-create",
+        "atMs": 1028,
+        "deltaMs": 10
+      },
+      {
+        "name": "enemies-create",
+        "atMs": 1166.6,
+        "deltaMs": 138.6
+      },
+      {
+        "name": "npcs-create",
+        "atMs": 1179.5,
+        "deltaMs": 12.9
+      },
+      {
+        "name": "systems-init",
+        "atMs": 1179.5,
+        "deltaMs": 0
+      },
+      {
+        "name": "save-load",
+        "atMs": 1200.1,
+        "deltaMs": 20.6
+      },
+      {
+        "name": "title-shown",
+        "atMs": 1200.3,
+        "deltaMs": 0.2
+      },
+      {
+        "name": "first-frame",
+        "atMs": 2684.9,
+        "deltaMs": 1484.6
+      }
+    ],
+    "navigation": {
+      "domInteractiveMs": 115.8,
+      "domContentLoadedMs": 1180,
+      "loadEventEndMs": 1181.1,
+      "responseEndMs": 8.8
+    },
+    "resources": [
+      {
+        "name": "index-CnzLQXAa.js",
+        "initiatorType": "script",
+        "durationMs": 28.3,
+        "transferSize": 119901,
+        "encodedBodySize": 119601
+      },
+      {
+        "name": "index-e1GGJlkE.css",
+        "initiatorType": "link",
+        "durationMs": 16.4,
+        "transferSize": 8898,
+        "encodedBodySize": 8598
+      },
+      {
+        "name": "three-vendor-8R4d_FIc.js",
+        "initiatorType": "other",
+        "durationMs": 33.4,
+        "transferSize": 155771,
+        "encodedBodySize": 155471
+      }
+    ],
+    "firstFrameMs": 2684.9,
+    "titleShownMs": 1200.3,
+    "sceneLoadMs": 2684.9,
+    "uiInitMs": 0.4,
+    "rendererInitMs": 434.2,
+    "worldCreateMs": 303.1,
+    "environmentMs": 158.2,
+    "systemsInitMs": 161.5,
+    "saveLoadMs": 20.6,
+    "firstRenderMs": 1484.6
+  },
+  "checks": [
+    {
+      "name": "boot stage recorded: entry",
+      "passed": true,
+      "detail": [
+        "entry",
+        "ui-init",
+        "renderer-init",
+        "world:terrain",
+        "world:peaks",
+        "world:sky",
+        "world:nature",
+        "world:structures",
+        "world-create",
+        "environment-pmrem",
+        "character-create",
+        "enemies-create",
+        "npcs-create",
+        "systems-init",
+        "save-load",
+        "title-shown",
+        "first-frame"
+      ]
+    },
+    {
+      "name": "boot stage recorded: ui-init",
+      "passed": true,
+      "detail": [
+        "entry",
+        "ui-init",
+        "renderer-init",
+        "world:terrain",
+        "world:peaks",
+        "world:sky",
+        "world:nature",
+        "world:structures",
+        "world-create",
+        "environment-pmrem",
+        "character-create",
+        "enemies-create",
+        "npcs-create",
+        "systems-init",
+        "save-load",
+        "title-shown",
+        "first-frame"
+      ]
+    },
+    {
+      "name": "boot stage recorded: renderer-init",
+      "passed": true,
+      "detail": [
+        "entry",
+        "ui-init",
+        "renderer-init",
+        "world:terrain",
+        "world:peaks",
+        "world:sky",
+        "world:nature",
+        "world:structures",
+        "world-create",
+        "environment-pmrem",
+        "character-create",
+        "enemies-create",
+        "npcs-create",
+        "systems-init",
+        "save-load",
+        "title-shown",
+        "first-frame"
+      ]
+    },
+    {
+      "name": "boot stage recorded: world-create",
+      "passed": true,
+      "detail": [
+        "entry",
+        "ui-init",
+        "renderer-init",
+        "world:terrain",
+        "world:peaks",
+        "world:sky",
+        "world:nature",
+        "world:structures",
+        "world-create",
+        "environment-pmrem",
+        "character-create",
+        "enemies-create",
+        "npcs-create",
+        "systems-init",
+        "save-load",
+        "title-shown",
+        "first-frame"
+      ]
+    },
+    {
+      "name": "boot stage recorded: environment-pmrem",
+      "passed": true,
+      "detail": [
+        "entry",
+        "ui-init",
+        "renderer-init",
+        "world:terrain",
+        "world:peaks",
+        "world:sky",
+        "world:nature",
+        "world:structures",
+        "world-create",
+        "environment-pmrem",
+        "character-create",
+        "enemies-create",
+        "npcs-create",
+        "systems-init",
+        "save-load",
+        "title-shown",
+        "first-frame"
+      ]
+    },
+    {
+      "name": "boot stage recorded: systems-init",
+      "passed": true,
+      "detail": [
+        "entry",
+        "ui-init",
+        "renderer-init",
+        "world:terrain",
+        "world:peaks",
+        "world:sky",
+        "world:nature",
+        "world:structures",
+        "world-create",
+        "environment-pmrem",
+        "character-create",
+        "enemies-create",
+        "npcs-create",
+        "systems-init",
+        "save-load",
+        "title-shown",
+        "first-frame"
+      ]
+    },
+    {
+      "name": "boot stage recorded: save-load",
+      "passed": true,
+      "detail": [
+        "entry",
+        "ui-init",
+        "renderer-init",
+        "world:terrain",
+        "world:peaks",
+        "world:sky",
+        "world:nature",
+        "world:structures",
+        "world-create",
+        "environment-pmrem",
+        "character-create",
+        "enemies-create",
+        "npcs-create",
+        "systems-init",
+        "save-load",
+        "title-shown",
+        "first-frame"
+      ]
+    },
+    {
+      "name": "boot stage recorded: title-shown",
+      "passed": true,
+      "detail": [
+        "entry",
+        "ui-init",
+        "renderer-init",
+        "world:terrain",
+        "world:peaks",
+        "world:sky",
+        "world:nature",
+        "world:structures",
+        "world-create",
+        "environment-pmrem",
+        "character-create",
+        "enemies-create",
+        "npcs-create",
+        "systems-init",
+        "save-load",
+        "title-shown",
+        "first-frame"
+      ]
+    },
+    {
+      "name": "boot stage recorded: first-frame",
+      "passed": true,
+      "detail": [
+        "entry",
+        "ui-init",
+        "renderer-init",
+        "world:terrain",
+        "world:peaks",
+        "world:sky",
+        "world:nature",
+        "world:structures",
+        "world-create",
+        "environment-pmrem",
+        "character-create",
+        "enemies-create",
+        "npcs-create",
+        "systems-init",
+        "save-load",
+        "title-shown",
+        "first-frame"
+      ]
+    },
+    {
+      "name": "boot metric finite: uiInitMs",
+      "passed": true,
+      "detail": 0.4
+    },
+    {
+      "name": "boot metric finite: rendererInitMs",
+      "passed": true,
+      "detail": 434.2
+    },
+    {
+      "name": "boot metric finite: worldCreateMs",
+      "passed": true,
+      "detail": 303.1
+    },
+    {
+      "name": "boot metric finite: environmentMs",
+      "passed": true,
+      "detail": 158.2
+    },
+    {
+      "name": "boot metric finite: systemsInitMs",
+      "passed": true,
+      "detail": 161.5
+    },
+    {
+      "name": "boot metric finite: saveLoadMs",
+      "passed": true,
+      "detail": 20.6
+    },
+    {
+      "name": "boot metric finite: titleShownMs",
+      "passed": true,
+      "detail": 1200.3
+    },
+    {
+      "name": "boot metric finite: firstFrameMs",
+      "passed": true,
+      "detail": 2684.9
+    },
+    {
+      "name": "boot metric finite: firstRenderMs",
+      "passed": true,
+      "detail": 1484.6
+    },
+    {
+      "name": "boot stage ordering is monotonic",
+      "passed": true
+    },
+    {
+      "name": "boot resource timing includes app and three-vendor scripts",
+      "passed": true,
+      "detail": [
+        "index-CnzLQXAa.js:28.3",
+        "index-e1GGJlkE.css:16.4",
+        "three-vendor-8R4d_FIc.js:33.4"
+      ]
+    },
+    {
+      "name": "combat threat detected near mire-1",
+      "passed": true,
+      "detail": {
+        "threatDistance": 3.07,
+        "target": "herb-4"
+      }
+    },
+    {
+      "name": "service interaction blocked under threat",
+      "passed": true,
+      "detail": {
+        "allowed": false,
+        "blockReason": "combat"
+      }
+    },
+    {
+      "name": "HUD prompt matches evaluated blocked target",
+      "passed": true,
+      "detail": {
+        "text": "采集 · 芦苇星辉草（战斗中不可用）",
+        "visible": true
+      }
+    },
+    {
+      "name": "E does not start gathering while blocked",
+      "passed": true,
+      "detail": {
+        "totalGatheredBefore": 0,
+        "after": 0,
+        "overlayTop": null
+      }
+    },
+    {
+      "name": "lore prompt allowed during threat with no block suffix",
+      "passed": true,
+      "detail": {
+        "prompt": "细看 · 观测塔铭牌",
+        "allowed": true,
+        "inCombatThreat": true
+      }
+    },
+    {
+      "name": "lore opens via E during combat threat (not mid-action)",
+      "passed": true,
+      "detail": {
+        "attempts": 1
+      }
+    },
+    {
+      "name": "service interaction allowed once threat clears",
+      "passed": true,
+      "detail": {
+        "allowed": true,
+        "threatDistance": null
+      }
+    },
+    {
+      "name": "E gathers successfully after combat clears",
+      "passed": true,
+      "detail": {
+        "before": 0,
+        "after": 2
+      }
+    },
+    {
+      "name": "mire-1 present for LOD test",
+      "passed": true,
+      "detail": {
+        "x": 17.12,
+        "z": 90.58
+      }
+    },
+    {
+      "name": "enemy hidden beyond hide distance (64 m)",
+      "passed": true,
+      "detail": {
+        "id": "mire-1",
+        "visible": false,
+        "scale": 0,
+        "wantedVisible": false,
+        "shadowTier": "hidden"
+      }
+    },
+    {
+      "name": "hysteresis: enemy stays hidden at ~54 m (between show 48 and hide 58)",
+      "passed": true,
+      "detail": {
+        "dist": 53.85,
+        "lod": {
+          "id": "mire-1",
+          "visible": false,
+          "scale": 0,
+          "wantedVisible": false,
+          "shadowTier": "hidden"
+        }
+      }
+    },
+    {
+      "name": "enemy appears within show distance (~42 m) with eased scale",
+      "passed": true,
+      "detail": {
+        "dist": 41.21,
+        "lod": {
+          "id": "mire-1",
+          "visible": true,
+          "scale": 1,
+          "wantedVisible": true,
+          "shadowTier": "reduced"
+        }
+      }
+    },
+    {
+      "name": "enemy shadow tier reduced between 36 m and 44 m",
+      "passed": true,
+      "detail": {
+        "id": "mire-1",
+        "visible": true,
+        "scale": 1,
+        "wantedVisible": true,
+        "shadowTier": "reduced"
+      }
+    },
+    {
+      "name": "hysteresis: enemy remains visible at ~54 m once shown",
+      "passed": true,
+      "detail": {
+        "dist": 53.3,
+        "lod": {
+          "id": "mire-1",
+          "visible": true,
+          "scale": 1,
+          "wantedVisible": true,
+          "shadowTier": "hidden"
+        }
+      }
+    },
+    {
+      "name": "enemy shadow casting disabled beyond 44 m while still visible",
+      "passed": true,
+      "detail": {
+        "id": "mire-1",
+        "visible": true,
+        "scale": 1,
+        "wantedVisible": true,
+        "shadowTier": "hidden"
+      }
+    },
+    {
+      "name": "enemy shadow tier restored to full within 36 m",
+      "passed": true,
+      "detail": {
+        "id": "mire-1",
+        "visible": true,
+        "scale": 1,
+        "wantedVisible": true,
+        "shadowTier": "full"
+      }
+    },
+    {
+      "name": "enemy hides again beyond 58 m (eased shrink)",
+      "passed": true,
+      "detail": {
+        "id": "mire-1",
+        "visible": false,
+        "scale": 0,
+        "wantedVisible": false,
+        "shadowTier": "hidden"
+      }
+    },
+    {
+      "name": "NPC LOD states exposed for all 3 NPCs",
+      "passed": true,
+      "detail": [
+        {
+          "id": "keeper",
+          "visible": false,
+          "scale": 0,
+          "wantedVisible": false,
+          "shadowTier": "hidden"
+        },
+        {
+          "id": "artisan",
+          "visible": false,
+          "scale": 0,
+          "wantedVisible": false,
+          "shadowTier": "hidden"
+        },
+        {
+          "id": "ranger",
+          "visible": false,
+          "scale": 0,
+          "wantedVisible": false,
+          "shadowTier": "hidden"
+        }
+      ]
+    },
+    {
+      "name": "NPCs hidden beyond 60 m (from 40,90)",
+      "passed": true,
+      "detail": [
+        {
+          "id": "keeper",
+          "visible": false,
+          "scale": 0,
+          "wantedVisible": false,
+          "shadowTier": "hidden"
+        },
+        {
+          "id": "artisan",
+          "visible": false,
+          "scale": 0,
+          "wantedVisible": false,
+          "shadowTier": "hidden"
+        },
+        {
+          "id": "ranger",
+          "visible": false,
+          "scale": 0,
+          "wantedVisible": false,
+          "shadowTier": "hidden"
+        }
+      ]
+    },
+    {
+      "name": "NPCs visible again in square",
+      "passed": true,
+      "detail": [
+        {
+          "id": "keeper",
+          "visible": true,
+          "scale": 1,
+          "wantedVisible": true,
+          "shadowTier": "full"
+        },
+        {
+          "id": "artisan",
+          "visible": true,
+          "scale": 1,
+          "wantedVisible": true,
+          "shadowTier": "full"
+        },
+        {
+          "id": "ranger",
+          "visible": true,
+          "scale": 1,
+          "wantedVisible": true,
+          "shadowTier": "full"
+        }
+      ]
+    },
+    {
+      "name": "reeds do not cast shadows far from the bed",
+      "passed": true,
+      "detail": {
+        "wetlandReedsCastShadow": false,
+        "wetlandReedInstances": 680,
+        "wetlandSedgeInstances": 3600,
+        "reedSource": "glb",
+        "reedTrianglesPerClump": 98
+      }
+    },
+    {
+      "name": "reeds cast shadows near the bed (hysteresis enter < 26 m)",
+      "passed": true,
+      "detail": {
+        "wetlandReedsCastShadow": true,
+        "wetlandReedInstances": 680,
+        "wetlandSedgeInstances": 3600,
+        "reedSource": "glb",
+        "reedTrianglesPerClump": 98
+      }
+    },
+    {
+      "name": "reeds shadow turns off again far from the bed (> 34 m)",
+      "passed": true,
+      "detail": {
+        "wetlandReedsCastShadow": false,
+        "wetlandReedInstances": 680,
+        "wetlandSedgeInstances": 3600,
+        "reedSource": "glb",
+        "reedTrianglesPerClump": 98
+      }
+    },
+    {
+      "name": "no console errors during Phase 05-A E2E",
+      "passed": true,
+      "detail": []
+    }
+  ],
+  "screenshots": [
+    "phase05a-boot-title.png",
+    "phase05a-combat-blocked.png",
+    "phase05a-combat-lore.png",
+    "phase05a-reeds-near.png"
+  ],
+  "consoleErrors": [],
+  "serverLogTail": "  \u001b[32m➜\u001b[39m  \u001b[1mLocal\u001b[22m:   \u001b[36mhttp://127.0.0.1:\u001b[1m4173\u001b[22m/\u001b[39m\n"
+}

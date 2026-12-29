@@ -24,6 +24,24 @@ export interface CharacterViewState {
   lanternBoost?: number;
 }
 
+/**
+ * Phase 05-B: optional external skin (rigged GLB) mounted over the procedural
+ * traveler. The procedural CharacterSystem stays authoritative for movement,
+ * combat timing, lantern light and fallback; the skin only renders the model
+ * and consumes the same state/action/view inputs each frame.
+ */
+export interface CharacterSkin {
+  readonly root: THREE.Object3D;
+  update(
+    time: number,
+    dt: number,
+    state: CharacterMotionState,
+    action?: CharacterActionState | null,
+    view?: CharacterViewState,
+  ): void;
+  dispose(): void;
+}
+
 export interface CharacterSystem {
   group: THREE.Group;
   update(
@@ -34,6 +52,9 @@ export interface CharacterSystem {
     view?: CharacterViewState,
   ): void;
   getPosition(): THREE.Vector3;
+  /** Phase 05-B: attach a rigged GLB skin (pass null to restore procedural). */
+  attachSkin(skin: CharacterSkin | null): void;
+  getSkinMode(): 'procedural' | 'external';
 }
 
 const PALETTE = {
@@ -717,11 +738,52 @@ export function createCharacter(): CharacterSystem {
   let weaponBlend = 0;
   let trailFlash = 0;
   let lanternBoostSmoothed = 0;
+  let externalSkin: CharacterSkin | null = null;
+  const hiddenRigChildren = new Map<THREE.Object3D, boolean>();
+  const hiddenLanternChildren = new Map<THREE.Object3D, boolean>();
+
+  const restoreProceduralVisibility = (): void => {
+    for (const [child, visible] of hiddenRigChildren) child.visible = visible;
+    hiddenRigChildren.clear();
+    for (const [child, visible] of hiddenLanternChildren) child.visible = visible;
+    hiddenLanternChildren.clear();
+  };
+
+  const detachExternalSkin = (): void => {
+    if (!externalSkin) return;
+    group.remove(externalSkin.root);
+    externalSkin.dispose();
+    externalSkin = null;
+    restoreProceduralVisibility();
+  };
 
   return {
     group,
     getPosition() {
       return group.position;
+    },
+    attachSkin(skin) {
+      if (skin === externalSkin) return;
+      detachExternalSkin();
+      if (!skin) return;
+      externalSkin = skin;
+      group.add(skin.root);
+      // Hide the procedural body meshes but keep the lantern point light alive.
+      for (const child of rig.children) {
+        if (child === lanternGroup) {
+          for (const lanternChild of lanternGroup.children) {
+            if ((lanternChild as THREE.Light).isLight) continue;
+            hiddenLanternChildren.set(lanternChild, lanternChild.visible);
+            lanternChild.visible = false;
+          }
+        } else {
+          hiddenRigChildren.set(child, child.visible);
+          child.visible = false;
+        }
+      }
+    },
+    getSkinMode() {
+      return externalSkin ? 'external' : 'procedural';
     },
     update(time, dt, state, action = null, view = { weaponDrawn: false }) {
       const speedNorm = clamp(state.speed / 7.4, 0, 1);
@@ -1004,6 +1066,9 @@ export function createCharacter(): CharacterSystem {
       const lying = action?.kind === 'dead' ? 1 : 0;
       shadow.material.opacity = lerp(0.82, 0.35, jumpBlend) * (1 - lying * 0.45);
       shadow.scale.setScalar(1 - jumpBlend * 0.18);
+
+      // Phase 05-B: drive the optional rigged GLB skin with the same gameplay state.
+      if (externalSkin) externalSkin.update(time, dt, state, action, view);
     },
   };
 }

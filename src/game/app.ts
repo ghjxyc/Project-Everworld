@@ -15,6 +15,8 @@ import {
 import { createWorld } from './world';
 import { createThirdPersonCamera } from './camera';
 import { createCharacter } from './character';
+import { loadTravelerAsset, type TravelerSkinHandle } from './travelerAsset';
+import { loadEnvironmentAssets, type EnvironmentAssetState } from './environmentAssets';
 import { createPlayer, type PlayerMoveOverride } from './player';
 import { createInput } from './input';
 import { createAudio } from './audio';
@@ -152,6 +154,15 @@ import {
   type InteractionTarget,
 } from './interactables';
 import {
+  INTERACTION_THREAT_RADIUS,
+  describeInteractionBlock,
+  evaluateInteractionCombat,
+  formatInteractionPrompt,
+  type InteractionBlockReason,
+  type InteractionCombatContext,
+} from './interactionRules';
+import { createBootProfiler, type BootProfile, type BootProfiler } from './bootProfile';
+import {
   DAILY_QUESTS,
   LORE_ENTRIES,
   NPC_MILESTONE_META,
@@ -224,7 +235,14 @@ import {
   type DayNightSample,
 } from './timeOfDay';
 
-type DebugInteraction = InteractionTarget;
+type DebugInteraction = InteractionTarget & {
+  /** Base prompt before combat gating. */
+  baseText: string;
+  /** Whether E currently executes this interaction (same evaluation as the HUD prompt). */
+  allowed: boolean;
+  blockReason: InteractionBlockReason;
+  inCombatThreat: boolean;
+};
 
 type LifeFeedbackTone = 'normal' | 'good' | 'warn';
 interface LifeFeedback {
@@ -308,6 +326,7 @@ interface DebugSnapshot {
     enemies: EnemySnapshot[];
     ecsEntities: number;
     projectiles: number;
+    threatDistance: number | null;
   };
   attributes: {
     maxHp: number;
@@ -489,6 +508,22 @@ interface RenderBreakdown {
   };
 }
 
+interface AssetStateView {
+  character: {
+    status: 'idle' | 'loading' | 'loaded' | 'fallback';
+    mode: 'procedural' | 'external';
+    preference: 'auto' | 'procedural';
+    clips: string[];
+    missingClips: string[];
+    triangles: number;
+    meshes: number;
+    loadMs: number;
+    activeClip: string;
+    error: string | null;
+  };
+  environment: EnvironmentAssetState;
+}
+
 interface EverworldDebugApi {
   getSnapshot(): DebugSnapshot;
   teleport(x: number, z: number, yaw?: number): DebugSnapshot;
@@ -516,6 +551,15 @@ interface EverworldDebugApi {
   getPerf(): PerfSummary;
   getRenderBreakdown(): RenderBreakdown;
   resetPerf(keepHeap?: boolean): PerfSummary;
+  getBootProfile(): BootProfile;
+  getRendererMemory(): { geometries: number; textures: number; programs: number };
+  getLodStates(): {
+    enemies: ReturnType<EnemySystem['getLodStates']>;
+    npcs: ReturnType<ReturnType<typeof createNpcSystem>['getLodStates']>;
+    nature: ReturnType<ReturnType<typeof createWorld>['nature']['getDebugState']>;
+  };
+  getAssetState(): AssetStateView;
+  setCharacterAssetMode(mode: 'auto' | 'procedural'): AssetStateView;
   skipIntro(): DebugSnapshot;
   saveNow(): Promise<DebugSnapshot>;
   clearSave(): Promise<DebugSnapshot>;
@@ -538,10 +582,13 @@ function formatSavedAtLabel(iso: string): string {
 }
 
 export function startApp(): void {
+  const bootProfiler = createBootProfiler();
+  bootProfiler.mark('entry');
   let ui: ReturnType<typeof createUI> | null = null;
   try {
     ui = createUI();
-    boot(ui);
+    bootProfiler.mark('ui-init');
+    boot(ui, bootProfiler);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     if (ui) {
@@ -559,7 +606,7 @@ export function startApp(): void {
   }
 }
 
-function boot(ui: ReturnType<typeof createUI>): void {
+function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void {
   const bootStartedAt = performance.now();
   const canvas = document.getElementById('game-canvas');
   const minimapCanvas = document.getElementById('minimap');
@@ -590,19 +637,112 @@ function boot(ui: ReturnType<typeof createUI>): void {
   let pixelRatio = Math.min(window.devicePixelRatio || 1, maxPixelRatio);
   renderer.setPixelRatio(pixelRatio);
   renderer.setSize(window.innerWidth, window.innerHeight, false);
+  bootProfiler.mark('renderer-init');
 
-  const world = createWorld();
+  const world = createWorld((stage) => bootProfiler.mark(`world:${stage}`));
+  bootProfiler.mark('world-create');
   const environmentTexture = createDuskEnvironment(renderer);
   if (environmentTexture) {
     world.scene.environment = environmentTexture;
     world.scene.environmentIntensity = 0.42;
   }
+  bootProfiler.mark('environment-pmrem');
   const cameraController = createThirdPersonCamera();
   const character = createCharacter();
+  bootProfiler.mark('character-create');
   world.scene.add(character.group);
   const player = createPlayer(START_POSITION.x, START_POSITION.z, START_POSITION.yaw);
   character.group.position.copy(player.position);
   character.group.rotation.y = player.facingYaw;
+
+  // Phase 05-B asset lifecycle: GLBs load asynchronously after the first
+  // rendered frame so title/first-frame timings are not regressed; any
+  // failure keeps the procedural traveler/reeds and fallback lanterns.
+  let characterAssetStatus: 'idle' | 'loading' | 'loaded' | 'fallback' = 'idle';
+  let characterAssetError: string | null = null;
+  let characterAssetLoadMs = 0;
+  let characterAssetHandle: TravelerSkinHandle | null = null;
+  let characterAssetMode: 'auto' | 'procedural' = 'auto';
+  let environmentAssetState: EnvironmentAssetState = {
+    status: 'idle',
+    reedStatus: 'idle',
+    lanternStatus: 'idle',
+    lanternCount: 0,
+    lanternInstancedMeshes: 0,
+    reedSource: world.nature.getDebugState().reedSource,
+    reedTrianglesPerClump: world.nature.getDebugState().reedTrianglesPerClump,
+    loadMs: 0,
+    error: null,
+  };
+  let phase05AssetLoadStarted = false;
+
+  async function loadCharacterAsset(): Promise<void> {
+    if (characterAssetHandle || characterAssetStatus === 'loading') return;
+    characterAssetStatus = 'loading';
+    const startedAt = performance.now();
+    try {
+      const handle = await loadTravelerAsset();
+      characterAssetHandle = handle;
+      characterAssetLoadMs = Math.round((performance.now() - startedAt) * 10) / 10;
+      characterAssetStatus = 'loaded';
+      characterAssetError = null;
+      if (characterAssetMode === 'auto') character.attachSkin(handle);
+    } catch (error) {
+      characterAssetStatus = 'fallback';
+      characterAssetError = error instanceof Error ? error.message : String(error);
+      console.warn('[Everworld] Traveler GLB skin unavailable — keeping procedural traveler:', characterAssetError);
+    }
+  }
+
+  function startPhase05AssetLoad(): void {
+    if (phase05AssetLoadStarted) return;
+    phase05AssetLoadStarted = true;
+    void loadCharacterAsset();
+    void loadEnvironmentAssets({
+      scene: world.scene,
+      nature: world.nature,
+      colliders: world.colliders,
+      baseUrl: import.meta.env.BASE_URL,
+    })
+      .then((state) => {
+        environmentAssetState = state;
+        if (state.status === 'fallback') {
+          console.warn('[Everworld] Environment GLB assets unavailable — using fallback:', state.error);
+        }
+      })
+      .catch((error: unknown) => {
+        environmentAssetState = {
+          ...environmentAssetState,
+          status: 'fallback',
+          reedStatus: 'fallback',
+          lanternStatus: 'fallback',
+          error: error instanceof Error ? error.message : String(error),
+        };
+        console.warn('[Everworld] Environment asset load failed:', error);
+      });
+  }
+
+  function collectAssetState(): AssetStateView {
+    return {
+      character: {
+        status: characterAssetStatus,
+        mode: character.getSkinMode(),
+        preference: characterAssetMode,
+        clips: characterAssetHandle?.clipNames ?? [],
+        missingClips: characterAssetHandle?.missingClips ?? [],
+        triangles: characterAssetHandle?.triangles ?? 0,
+        meshes: characterAssetHandle?.meshes ?? 0,
+        loadMs: characterAssetLoadMs,
+        activeClip: characterAssetHandle?.activeClip ?? 'none',
+        error: characterAssetError,
+      },
+      environment: {
+        ...environmentAssetState,
+        reedSource: world.nature.getDebugState().reedSource,
+        reedTrianglesPerClump: world.nature.getDebugState().reedTrianglesPerClump,
+      },
+    };
+  }
 
   const input = createInput(canvas);
   const audio = createAudio();
@@ -773,10 +913,13 @@ function boot(ui: ReturnType<typeof createUI>): void {
     gameEcs,
   );
   world.scene.add(enemySystem.group);
+  bootProfiler.mark('enemies-create');
   const resourceSystem: ResourceNodeSystem = createResourceNodeSystem(world.scene, world.colliders, gameEcs);
   const lifeStations = createLifeStations(world.scene, world.colliders, gameEcs);
   const npcSystem: NpcSystem = createNpcSystem(world.scene, world.colliders, gameEcs);
   npcSystem.snapToSchedule(gameStore.getState().worldTime.minuteOfDay);
+  bootProfiler.mark('npcs-create');
+  bootProfiler.mark('systems-init');
 
   function syncWorldFromProgress(immediate = true): void {
     for (const beacon of BEACONS) {
@@ -2860,11 +3003,34 @@ function boot(ui: ReturnType<typeof createUI>): void {
       );
     }
 
-    const target = resolveInteractionTarget(candidates);
-    return target;
+    const resolved = resolveInteractionTarget(candidates);
+    if (!resolved) return null;
+    // Phase 05-A (KI-33): combat rules are evaluated on the resolved target so
+    // distance/priority/id ordering from Phase 04-C is untouched.
+    const rule = evaluateInteractionCombat(resolved.kind, currentInteractionContext());
+    return {
+      ...resolved,
+      baseText: resolved.text,
+      text: formatInteractionPrompt(resolved.text, rule),
+      allowed: rule.allowed,
+      blockReason: rule.reason,
+      inCombatThreat: rule.inCombatThreat,
+    };
   }
 
-  function updateInteractionPrompt(): void {
+  function currentInteractionContext(): InteractionCombatContext {
+    return {
+      playerPhase: playerCombat.phase,
+      threatDistance: enemySystem.getThreatDistance(
+        player.position.x,
+        player.position.z,
+        INTERACTION_THREAT_RADIUS,
+      ),
+      threatRadius: INTERACTION_THREAT_RADIUS,
+    };
+  }
+
+  function updateInteractionPrompt(): DebugInteraction | null {
     if (
       mode !== 'playing' ||
       overlays.size() > 0 ||
@@ -2876,7 +3042,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
         ui.hidePrompt();
         promptVisible = false;
       }
-      return;
+      return null;
     }
     const target = findInteractionTarget();
     activeInteraction = target;
@@ -2885,10 +3051,11 @@ function boot(ui: ReturnType<typeof createUI>): void {
         ui.hidePrompt();
         promptVisible = false;
       }
-      return;
+      return null;
     }
     ui.showPrompt(target.text);
     promptVisible = true;
+    return target;
   }
 
   function hideInteractionPrompt(): void {
@@ -3252,17 +3419,23 @@ function boot(ui: ReturnType<typeof createUI>): void {
     handleLightFerryLamp();
   }
 
-  function handleInteract(): void {
-    if (!activeInteraction) return;
-    switch (activeInteraction.kind) {
+  function handleInteract(target: DebugInteraction): void {
+    if (!target.allowed) {
+      audio.playDenied();
+      if (target.blockReason === 'combat') {
+        ui.toast('战斗中无法交互', describeInteractionBlock('combat'), 'warn');
+      }
+      return;
+    }
+    switch (target.kind) {
       case 'beacon':
-        handleBeaconActivation(activeInteraction.id);
+        handleBeaconActivation(target.id);
         break;
       case 'gate':
         handleGateInteract();
         break;
       case 'resource':
-        startGather(activeInteraction.id);
+        startGather(target.id);
         break;
       case 'workbench':
         openWorkbench();
@@ -3271,13 +3444,13 @@ function boot(ui: ReturnType<typeof createUI>): void {
         startRest();
         break;
       case 'npc':
-        openDialogue(activeInteraction.id as NpcId);
+        openDialogue(target.id as NpcId);
         break;
       case 'chest':
-        handleOpenWetlandChest(activeInteraction.id);
+        handleOpenWetlandChest(target.id);
         break;
       case 'lore':
-        openLore(activeInteraction.id);
+        openLore(target.id);
         break;
       case 'ferry-lamp':
         handleFerryLampInteract();
@@ -3585,9 +3758,12 @@ function boot(ui: ReturnType<typeof createUI>): void {
       wading: player.wading,
     });
 
-    updateInteractionPrompt();
-    if (input.consumeInteract() && playerCombat.phase === 'idle') {
-      handleInteract();
+    const interactionTarget = updateInteractionPrompt();
+    if (input.consumeInteract() && interactionTarget) {
+      // HUD target and executed target come from the same evaluation, so
+      // combat state changes can never execute a stale interaction or lie in
+      // the prompt.
+      handleInteract(interactionTarget);
     }
     if (mode !== 'playing') return;
 
@@ -3901,7 +4077,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
     const lanternRemainingMs = Math.max(0, state.life.lanternOilUntil - now);
     const inventory = state.inventory;
     return {
-      version: 'phase04c-wetland',
+      version: 'phase05-visual',
       mode: state.mode,
       player: {
         x: player.position.x,
@@ -3955,6 +4131,11 @@ function boot(ui: ReturnType<typeof createUI>): void {
         enemies: enemySystem.getEnemies(),
         ecsEntities: enemySystem.getEcsEntityCount(),
         projectiles: enemySystem.getProjectileCount(),
+        threatDistance: enemySystem.getThreatDistance(
+          player.position.x,
+          player.position.z,
+          INTERACTION_THREAT_RADIUS,
+        ),
       },
       attributes: {
         maxHp: attrs.maxHp,
@@ -4395,6 +4576,37 @@ function boot(ui: ReturnType<typeof createUI>): void {
     getRenderBreakdown() {
       return getRenderBreakdown();
     },
+    getBootProfile() {
+      return bootProfiler.getProfile();
+    },
+    getRendererMemory() {
+      return {
+        geometries: renderer.info.memory.geometries,
+        textures: renderer.info.memory.textures,
+        programs: renderer.info.programs?.length ?? 0,
+      };
+    },
+    getLodStates() {
+      return {
+        enemies: enemySystem.getLodStates(),
+        npcs: npcSystem.getLodStates(),
+        nature: world.nature.getDebugState(),
+      };
+    },
+    getAssetState() {
+      return collectAssetState();
+    },
+    setCharacterAssetMode(mode: 'auto' | 'procedural') {
+      characterAssetMode = mode;
+      if (mode === 'procedural') {
+        character.attachSkin(null);
+      } else if (characterAssetHandle) {
+        character.attachSkin(characterAssetHandle);
+      } else {
+        void loadCharacterAsset();
+      }
+      return collectAssetState();
+    },
     resetPerf(keepHeap = false) {
       perf.resetSamples({ keepHeap });
       return perf.getSummary();
@@ -4539,6 +4751,10 @@ function boot(ui: ReturnType<typeof createUI>): void {
     if (!sceneLoadRecorded) {
       sceneLoadRecorded = true;
       perf.setSceneLoadMs(performance.now() - bootStartedAt);
+      bootProfiler.markFirstFrame();
+      bootProfiler.finalize();
+      // Defer GLB asset loading to the frame after first paint.
+      window.setTimeout(startPhase05AssetLoad, 0);
     }
   }
 
@@ -4549,6 +4765,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
     cameraController.camera.updateProjectionMatrix();
 
     const loaded: SaveGame | null = parseSaveGame(await storage.load().catch(() => null));
+    bootProfiler.mark('save-load');
 
     if (loaded) {
       savedGameCache = loaded;
@@ -4614,6 +4831,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
     });
     setMode('title');
     ui.finishLoading();
+    bootProfiler.markTitleShown();
     lastFrame = performance.now();
     requestAnimationFrame(frame);
   }

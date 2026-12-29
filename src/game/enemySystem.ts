@@ -11,6 +11,13 @@ import {
 import { isInPlayableRegion, clampToPlayableRegion, walkableHeightAt, waterDepthAt } from './terrain';
 import { createGlowTexture } from './textures';
 import { bakeStaticGroup } from './renderBatch';
+import { createLodEnvelope, nextHysteresisVisibility, type LodEnvelope, type VisibilityHysteresis } from './lod';
+import { createShadowLodController, type ShadowLodController } from './lodScene';
+
+/** Enemies are visible up to `hideDistance` once shown, and reappear at `showDistance`. */
+export const ENEMY_LOD_HYSTERESIS: VisibilityHysteresis = { showDistance: 48, hideDistance: 58 };
+/** Near/mid shadow tier: shadow casting turns off beyond 44 m and back on within 36 m. */
+export const ENEMY_SHADOW_LOD = { fullUntil: 36, reducedUntil: 44, hysteresis: 0 };
 
 export type EnemyKind = 'marauder' | 'sentinel' | 'mire-marauder' | 'sentinel-captain';
 export type EnemyGroup = 'old-camp' | 'wetland-camp' | 'wetland-wild' | 'tower-front' | 'captain';
@@ -91,6 +98,20 @@ export interface EnemySystem {
   ): PlayerHitInfo[];
   getEnemies(): EnemySnapshot[];
   getNearestEnemy(x: number, z: number, maxDistance: number): EnemySnapshot | null;
+  /**
+   * Phase 05-A: distance to the nearest alive enemy that is actively hostile
+   * (aggro or in alert/chase/windup/recover/stagger) within `radius`, else null.
+   * Used by the combat-aware interaction rules.
+   */
+  getThreatDistance(x: number, z: number, radius: number): number | null;
+  /** Phase 05-A: QA/debug view of LOD state for automated hysteresis checks. */
+  getLodStates(): Array<{
+    id: string;
+    visible: boolean;
+    scale: number;
+    wantedVisible: boolean;
+    shadowTier: 'full' | 'reduced' | 'hidden';
+  }>;
   getHudTarget(x: number, z: number): EnemySnapshot | null;
   getEnemyColliders(): Collider[];
   restoreDefeated(ids: readonly string[]): void;
@@ -271,6 +292,11 @@ interface EnemyEntity {
   visual: EnemyVisual;
   root: THREE.Group;
   hasFiredStrike: boolean;
+  /** Base scale authored by the visual (mire 0.9 / captain 1.22 / default 1). */
+  baseScale: number;
+  lodEnvelope: LodEnvelope;
+  lodWantedVisible: boolean;
+  shadowLod: ShadowLodController;
 }
 
 interface EnemyVisualUpdate {
@@ -915,6 +941,10 @@ export function createEnemySystem(
       visual,
       root,
       hasFiredStrike: false,
+      baseScale: root.scale.x,
+      lodEnvelope: createLodEnvelope(),
+      lodWantedVisible: true,
+      shadowLod: createShadowLodController(root, ENEMY_SHADOW_LOD),
     };
     ecs.addComponent(entityId, 'ai', { state: enemy.state, homeX: enemy.homeX, homeZ: enemy.homeZ });
     enemies.push(enemy);
@@ -948,6 +978,9 @@ export function createEnemySystem(
     entity.knockVz = 0;
     entity.deadTimer = 0;
     entity.respawnTimer = 0;
+    entity.lodWantedVisible = true;
+    entity.lodEnvelope.snap(true);
+    entity.root.scale.setScalar(entity.baseScale);
     entity.root.visible = true;
     entity.root.rotation.set(0, 0, 0);
     entity.root.position.set(entity.x, entity.y, entity.z);
@@ -978,8 +1011,20 @@ export function createEnemySystem(
     const dxPlayer = context.playerX - entity.x;
     const dzPlayer = context.playerZ - entity.z;
     const distPlayer = Math.hypot(dxPlayer, dzPlayer);
-    // Distance-cull far enemy visuals (Phase 04-B perf budget); gameplay AI/ECS stays fully simulated.
-    entity.root.visible = distPlayer <= 55 && (entity.state !== 'dead' || entity.deadTimer < 0.9);
+    // Phase 05-A LOD (KI-32): hysteresis show/hide + smooth scale envelope +
+    // shadow tiering replace the Phase 04-B hard 55 m visibility cut.
+    entity.lodWantedVisible = nextHysteresisVisibility(
+      entity.lodWantedVisible,
+      distPlayer,
+      ENEMY_LOD_HYSTERESIS,
+    );
+    const deadHidden = entity.state === 'dead' && entity.deadTimer >= 0.9;
+    const showVisual = entity.lodEnvelope.update(dt, entity.lodWantedVisible && !deadHidden);
+    entity.root.visible = showVisual;
+    if (showVisual) {
+      entity.root.scale.setScalar(entity.baseScale * entity.lodEnvelope.scale);
+      entity.shadowLod.update(distPlayer);
+    }
     const distHome = Math.hypot(entity.x - entity.homeX, entity.z - entity.homeZ);
     entity.stateTime += dt;
     entity.attackCooldown = Math.max(0, entity.attackCooldown - dt);
@@ -1333,6 +1378,8 @@ export function createEnemySystem(
       enemy.state = 'dead';
       enemy.deadTimer = 5;
       enemy.aggro = false;
+      enemy.lodWantedVisible = false;
+      enemy.lodEnvelope.snap(false);
       enemy.root.visible = false;
       ecs.addComponent(enemy.entityId, 'health', { hp: 0, maxHp: enemy.def.maxHp });
     }
@@ -1450,6 +1497,33 @@ export function createEnemySystem(
         }
       }
       return best ? snapshot(best) : null;
+    },
+    getThreatDistance(x, z, radius) {
+      let best: number | null = null;
+      for (const enemy of enemies) {
+        if (enemy.state === 'dead') continue;
+        const hostile =
+          enemy.aggro ||
+          enemy.state === 'alert' ||
+          enemy.state === 'chase' ||
+          enemy.state === 'windup' ||
+          enemy.state === 'recover' ||
+          enemy.state === 'stagger';
+        if (!hostile) continue;
+        const distance = Math.hypot(enemy.x - x, enemy.z - z);
+        if (distance > radius) continue;
+        if (best === null || distance < best) best = distance;
+      }
+      return best;
+    },
+    getLodStates() {
+      return enemies.map((enemy) => ({
+        id: enemy.id,
+        visible: enemy.root.visible,
+        scale: enemy.lodEnvelope.scale,
+        wantedVisible: enemy.lodWantedVisible,
+        shadowTier: enemy.shadowLod.tier,
+      }));
     },
     getHudTarget(x, z) {
       let best: EnemyEntity | null = null;

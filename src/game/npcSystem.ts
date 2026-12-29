@@ -13,6 +13,18 @@ import {
 } from './npcData';
 import type { TimePhase } from './worldTime';
 import { bakeStaticGroup } from './renderBatch';
+import { createLodEnvelope, nextHysteresisVisibility, type LodEnvelope, type VisibilityHysteresis } from './lod';
+import { createShadowLodController, type ShadowLodController } from './lodScene';
+
+/** NPCs stay visible up to 60 m once shown and reappear within 50 m (KI-32 hysteresis). */
+export const NPC_LOD_HYSTERESIS: VisibilityHysteresis = { showDistance: 50, hideDistance: 60 };
+export const NPC_SHADOW_LOD = { fullUntil: 32, reducedUntil: 46, hysteresis: 0 };
+
+interface NpcLodState {
+  envelope: LodEnvelope;
+  wantedVisible: boolean;
+  shadowLod: ShadowLodController;
+}
 
 export interface NpcSnapshot {
   id: NpcId;
@@ -46,6 +58,14 @@ export interface NpcSystem {
   getNearest(playerX: number, playerZ: number): NpcSnapshot | null;
   getColliders(): Collider[];
   getEcsEntityIds(): number[];
+  /** Phase 05-A: QA/debug view of LOD state for automated hysteresis checks. */
+  getLodStates(): Array<{
+    id: NpcId;
+    visible: boolean;
+    scale: number;
+    wantedVisible: boolean;
+    shadowTier: 'full' | 'reduced' | 'hidden';
+  }>;
 }
 
 interface NpcRuntime {
@@ -72,6 +92,7 @@ interface NpcRuntime {
   moving: boolean;
   walkPhase: number;
   idlePhase: number;
+  lod: NpcLodState;
 }
 
 function shadowMesh(
@@ -311,6 +332,11 @@ export function createNpcSystem(
       moving: false,
       walkPhase: 0,
       idlePhase: runtimes.length * 1.7 + 0.4,
+      lod: {
+        envelope: createLodEnvelope(),
+        wantedVisible: true,
+        shadowLod: createShadowLodController(model.root, NPC_SHADOW_LOD),
+      },
     };
     runtimes.push(runtime);
   }
@@ -396,8 +422,20 @@ export function createNpcSystem(
       idlePhaseClock += dt;
       for (const runtime of runtimes) {
         applyPose(runtime, minuteOfDay, false, simulationActive ? dt : 0);
-        // Distant NPC models are hidden (LOD); schedules and interaction logic keep running.
-        runtime.root.visible = Math.hypot(runtime.x - px, runtime.z - pz) <= 58;
+        // Phase 05-A LOD (KI-32): hysteresis + smooth scale envelope + shadow tiering
+        // replace the hard 58 m visibility cut; schedules and interaction logic keep running.
+        const lodDistance = Math.hypot(runtime.x - px, runtime.z - pz);
+        runtime.lod.wantedVisible = nextHysteresisVisibility(
+          runtime.lod.wantedVisible,
+          lodDistance,
+          NPC_LOD_HYSTERESIS,
+        );
+        const showNpc = runtime.lod.envelope.update(dt, runtime.lod.wantedVisible);
+        runtime.root.visible = showNpc;
+        if (showNpc) {
+          runtime.root.scale.setScalar(runtime.lod.envelope.scale);
+          runtime.lod.shadowLod.update(lodDistance);
+        }
         if (runtime.lanternMaterial) {
           runtime.lanternMaterial.emissiveIntensity = 0.7 + clamp(nightFactor, 0, 1) * 2.8;
         }
@@ -474,6 +512,15 @@ export function createNpcSystem(
     },
     getEcsEntityIds() {
       return runtimes.map((runtime) => runtime.entityId);
+    },
+    getLodStates() {
+      return runtimes.map((runtime) => ({
+        id: runtime.def.id,
+        visible: runtime.root.visible,
+        scale: runtime.lod.envelope.scale,
+        wantedVisible: runtime.lod.wantedVisible,
+        shadowTier: runtime.lod.shadowLod.tier,
+      }));
     },
   };
 

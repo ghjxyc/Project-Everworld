@@ -13,7 +13,13 @@ export default defineConfig({
           groups: [
             {
               name: 'three-vendor',
-              test: /node_modules[\\/]three/,
+              // Phase 05-B: keep GLTFLoader out of the initial vendor chunk; it
+              // is only imported dynamically after first paint.
+              test: /node_modules[\\/]three(?![\\/]examples[\\/]jsm[\\/]loaders[\\/]GLTFLoader)/,
+            },
+            {
+              name: 'gltf-loader',
+              test: /node_modules[\\/]three[\\/]examples[\\/]jsm[\\/]loaders[\\/]GLTFLoader\.js/,
             },
           ],
         },
