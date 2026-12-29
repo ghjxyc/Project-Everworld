@@ -1,0 +1,393 @@
+{
+  "timestamp": "2026-12-29T05:32:24.345Z",
+  "startedAt": "2026-12-29T05:31:34.783Z",
+  "passed": true,
+  "headless": false,
+  "benchmarkKind": "headed-gui-playwright-controlled",
+  "url": "http://127.0.0.1:4173/",
+  "browser": "159.0.4402.78",
+  "executablePath": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "deviceScaleFactor": 1,
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+  "sceneLoadMs": 1825,
+  "performanceTarget": "1080p 60 FPS",
+  "monitorNotes": [
+    "fps = frameCount / elapsedSeconds over the rolling window (up to 600 frame samples).",
+    "cpuFrameMs = JS work inside the rAF callback (gameplay + world + UI updates + composer.render call).",
+    "renderMs = wall time of composer.render(dt) call.",
+    "gpuFrameMs uses EXT_disjoint_timer_query_webgl2 when available; otherwise null (not estimated).",
+    "gpuMemoryMb is always null: WebGL cannot reliably report VRAM usage.",
+    "jsHeapMb uses Chromium performance.memory (non-standard); heapTrendMb tracks samples taken at >=1s intervals.",
+    "Sampling is a headed Edge window driven by Playwright scripts on the local Windows desktop; it is not a human free-play session."
+  ],
+  "gpuTimerSupported": false,
+  "gpuMemoryMb": null,
+  "phases": {
+    "idleOverview": {
+      "requestedDurationMs": 5000,
+      "measuredDurationMs": 5021,
+      "summary": {
+        "sampleCount": 1195,
+        "elapsedSeconds": 5.02,
+        "fps": 238.2,
+        "frameMsAvg": 4.23,
+        "frameMsP95": 4.3,
+        "cpuFrameMsAvg": 1.44,
+        "cpuFrameMsP95": 1.7,
+        "renderMsAvg": 1.27,
+        "renderMsP95": 1.5,
+        "drawCalls": 584,
+        "triangles": 414594,
+        "points": 260,
+        "geometries": 396,
+        "textures": 24,
+        "jsHeapMb": 26.78,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 6,
+        "heapTrendMb": {
+          "first": 24.42,
+          "last": 26.78,
+          "min": 17.35,
+          "max": 26.78,
+          "delta": 2.36
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 1825,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "snapshot": {
+        "mode": "playing",
+        "player": {
+          "x": 0,
+          "y": 2.17,
+          "z": 34.48222889835284,
+          "yaw": 0,
+          "speed": 3.6893680221774905e-7,
+          "stamina": 100,
+          "exhausted": false,
+          "grounded": true,
+          "verticalVelocity": 0,
+          "wading": false
+        },
+        "render": {
+          "calls": 584,
+          "triangles": 414594,
+          "geometries": 396,
+          "textures": 24
+        },
+        "combat": {
+          "playerHp": 120,
+          "phase": "idle",
+          "aliveEnemies": 3,
+          "projectiles": 0
+        }
+      }
+    },
+    "exploration": {
+      "requestedDurationMs": 6000,
+      "measuredDurationMs": 6015,
+      "summary": {
+        "sampleCount": 1388,
+        "elapsedSeconds": 6.01,
+        "fps": 231,
+        "frameMsAvg": 4.28,
+        "frameMsP95": 4.3,
+        "cpuFrameMsAvg": 1.03,
+        "cpuFrameMsP95": 1.3,
+        "renderMsAvg": 0.92,
+        "renderMsP95": 1.1,
+        "drawCalls": 345,
+        "triangles": 397922,
+        "points": 260,
+        "geometries": 396,
+        "textures": 24,
+        "jsHeapMb": 28.16,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 6,
+        "heapTrendMb": {
+          "first": 26.78,
+          "last": 22.04,
+          "min": 17.5,
+          "max": 26.78,
+          "delta": -4.74
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 1825,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "snapshot": {
+        "mode": "playing",
+        "player": {
+          "x": -0.10658560040960267,
+          "y": 2.17,
+          "z": 37.014023751241865,
+          "yaw": -2.930501176792326,
+          "speed": 3.948765428009243e-9,
+          "stamina": 98.97705000000009,
+          "exhausted": false,
+          "grounded": true,
+          "verticalVelocity": 0,
+          "wading": false
+        },
+        "render": {
+          "calls": 345,
+          "triangles": 397922,
+          "geometries": 396,
+          "textures": 24
+        },
+        "combat": {
+          "playerHp": 120,
+          "phase": "idle",
+          "aliveEnemies": 3,
+          "projectiles": 0
+        }
+      }
+    },
+    "combat": {
+      "requestedDurationMs": 7000,
+      "measuredDurationMs": 7008,
+      "summary": {
+        "sampleCount": 1550,
+        "elapsedSeconds": 7,
+        "fps": 221.3,
+        "frameMsAvg": 5.04,
+        "frameMsP95": 4.3,
+        "cpuFrameMsAvg": 1.32,
+        "cpuFrameMsP95": 1.6,
+        "renderMsAvg": 1.16,
+        "renderMsP95": 1.4,
+        "drawCalls": 412,
+        "triangles": 402194,
+        "points": 260,
+        "geometries": 397,
+        "textures": 25,
+        "jsHeapMb": 25.61,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 7,
+        "heapTrendMb": {
+          "first": 22.09,
+          "last": 23.28,
+          "min": 18.71,
+          "max": 30.71,
+          "delta": 1.19
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 1825,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "snapshot": {
+        "mode": "playing",
+        "player": {
+          "x": -18.86833118202622,
+          "y": 0.14751434296128732,
+          "z": 10.93089288950813,
+          "yaw": 1.8205582535993856,
+          "speed": 4.286063301986841,
+          "stamina": 21.135000000000005,
+          "exhausted": true,
+          "grounded": true,
+          "verticalVelocity": 0,
+          "wading": false
+        },
+        "render": {
+          "calls": 412,
+          "triangles": 402194,
+          "geometries": 397,
+          "textures": 25
+        },
+        "combat": {
+          "playerHp": 111,
+          "phase": "idle",
+          "aliveEnemies": 0,
+          "projectiles": 0
+        }
+      }
+    },
+    "longRun": {
+      "requestedDurationMs": 24000,
+      "measuredDurationMs": 24005,
+      "summary": {
+        "sampleCount": 5761,
+        "elapsedSeconds": 24,
+        "fps": 240,
+        "frameMsAvg": 4.17,
+        "frameMsP95": 4.3,
+        "cpuFrameMsAvg": 1.21,
+        "cpuFrameMsP95": 1.5,
+        "renderMsAvg": 1.05,
+        "renderMsP95": 1.3,
+        "drawCalls": 365,
+        "triangles": 399766,
+        "points": 260,
+        "geometries": 397,
+        "textures": 25,
+        "jsHeapMb": 17.32,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 24,
+        "heapTrendMb": {
+          "first": 25.61,
+          "last": 23.85,
+          "min": 16.91,
+          "max": 28.69,
+          "delta": -1.76
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 1825,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "snapshot": {
+        "mode": "playing",
+        "player": {
+          "x": -16.16332745285452,
+          "y": 0.716619275307555,
+          "z": 21.79960410623506,
+          "yaw": 3.0030254613070126,
+          "speed": 1.7027929940443942,
+          "stamina": 13.448350000001794,
+          "exhausted": false,
+          "grounded": true,
+          "verticalVelocity": 0,
+          "wading": false
+        },
+        "render": {
+          "calls": 365,
+          "triangles": 399766,
+          "geometries": 397,
+          "textures": 25
+        },
+        "combat": {
+          "playerHp": 57,
+          "phase": "idle",
+          "aliveEnemies": 1,
+          "projectiles": 0
+        }
+      }
+    }
+  },
+  "longRunTimeline": [
+    {
+      "atSeconds": 2,
+      "heapMb": 23.59,
+      "fps": 240.5,
+      "frameMsAvg": 4.17,
+      "drawCalls": 527,
+      "triangles": 411452
+    },
+    {
+      "atSeconds": 4.1,
+      "heapMb": 28.34,
+      "fps": 240.2,
+      "frameMsAvg": 4.17,
+      "drawCalls": 459,
+      "triangles": 405444
+    },
+    {
+      "atSeconds": 6.1,
+      "heapMb": 20.18,
+      "fps": 240.2,
+      "frameMsAvg": 4.17,
+      "drawCalls": 440,
+      "triangles": 406376
+    },
+    {
+      "atSeconds": 8.2,
+      "heapMb": 19.07,
+      "fps": 240.1,
+      "frameMsAvg": 4.17,
+      "drawCalls": 534,
+      "triangles": 411830
+    },
+    {
+      "atSeconds": 10.2,
+      "heapMb": 18.71,
+      "fps": 240.1,
+      "frameMsAvg": 4.17,
+      "drawCalls": 391,
+      "triangles": 399046
+    },
+    {
+      "atSeconds": 12.2,
+      "heapMb": 28.31,
+      "fps": 240.1,
+      "frameMsAvg": 4.17,
+      "drawCalls": 398,
+      "triangles": 399252
+    },
+    {
+      "atSeconds": 14.2,
+      "heapMb": 24.47,
+      "fps": 240.1,
+      "frameMsAvg": 4.17,
+      "drawCalls": 394,
+      "triangles": 401494
+    },
+    {
+      "atSeconds": 16.2,
+      "heapMb": 20.7,
+      "fps": 240.1,
+      "frameMsAvg": 4.17,
+      "drawCalls": 357,
+      "triangles": 399504
+    },
+    {
+      "atSeconds": 18.3,
+      "heapMb": 21.27,
+      "fps": 240.1,
+      "frameMsAvg": 4.17,
+      "drawCalls": 390,
+      "triangles": 401830
+    },
+    {
+      "atSeconds": 20.3,
+      "heapMb": 21.16,
+      "fps": 240,
+      "frameMsAvg": 4.17,
+      "drawCalls": 355,
+      "triangles": 399002
+    },
+    {
+      "atSeconds": 22.3,
+      "heapMb": 17.57,
+      "fps": 240,
+      "frameMsAvg": 4.17,
+      "drawCalls": 392,
+      "triangles": 402042
+    }
+  ],
+  "consoleErrors": [],
+  "evidence": [
+    "docs/evidence/phase03a-perf-1080p.png",
+    "docs/evidence/phase03a-headed-combat.png",
+    "docs/evidence/phase03a-headed-explore.png"
+  ]
+}

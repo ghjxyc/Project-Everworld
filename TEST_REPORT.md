@@ -1,131 +1,168 @@
 # Test Report
 
-- 测试对象：Project Everworld Phase 02 — Core Vertical Slice（v0.2.0）
-- 测试时间：2026-12-29 12:45–12:48（Asia/Shanghai）
-- 测试环境：Windows；PowerShell 7.6.4；Node v22.23.2；npm 10.9.8；Microsoft Edge 159.0.4402.78；NVIDIA RTX 5060 Laptop GPU / i9-13900HX / 15.7 GB RAM
+- 测试对象：Project Everworld Phase 03-A — 角色、动画与战斗基础（v0.3.0）
+- 测试时间：2026-12-29 13:05–13:48（Asia/Shanghai）
+- 测试环境：Windows；PowerShell 7.6.4；Node v22.23.2；npm 10.9.8；Microsoft Edge 159.0.4402.78；NVIDIA GeForce RTX 5060 Laptop GPU / 13th Gen Intel Core i9-13900HX / 15.7 GB RAM（系统识别可用 4.0 GB JS Heap 上限）
 - 工作目录：`E:\开放世界`
-- 代码提交：`b8edf5a`（`feat: implement Phase 02 core vertical slice and formalize design baseline`）
+- 开发分支：`feature/phase03a-character-combat`（起点 `develop` `887a255`）；代码提交哈希见 `PROJECT_STATUS.md` / 阶段汇报
+- 原则：以下所有结果均为本机实际执行输出；未执行或不可靠的数据明确标注
 
 ## 1. 最终验证结果
 
-执行命令：`npm run ci` 与 `npm run smoke`，退出码均为 **0**（`verify` 等价于二者串联）。
+| 步骤 | 命令 | 结果 | 实测证据 |
+| --- | --- | --- | --- |
+| ESLint | `npm run lint`（`npm run ci` 内） | **PASS** | 0 错误、0 警告 |
+| TypeScript | `npm run typecheck` | **PASS** | `tsc --noEmit` 退出码 0 |
+| Vitest | `npm run test` | **PASS** | 7 个测试文件、41 / 41 通过 |
+| Vite build | `npm run build` | **PASS** | 构建成功；主 JS 730.91 kB（gzip 195.44 kB）；Vite 对 >500 kB chunk 提示仍在（非错误） |
+| 无头 Edge 端到端冒烟 | `npm run smoke` | **PASS** | 90 / 90 检查通过；console errors 0；page errors 0 |
+| 有头 1080p 性能采样 | `npm run perf` | **PASS** | 4 阶段 + 24 s 长时；数据见 §4；`docs/evidence/phase03a-perf-headed.json` |
+| 远程 CI | GitHub Actions | 见 §7 | 工作流未改；推送/合并后核验 |
 
-| 步骤 | 结果 | 实测证据 |
-| --- | --- | --- |
-| ESLint | **PASS** | `eslint .` 无报错、无警告 |
-| TypeScript | **PASS** | `tsc --noEmit` 退出码 0 |
-| Vitest | **PASS** | 5 个测试文件、20 / 20 测试通过（658 ms） |
-| Vite build | **PASS** | 38 modules transformed；构建 342 ms |
-| 无头 Edge 端到端冒烟 | **PASS** | 62 / 62 检查通过；控制台错误 0；页面错误 0 |
-
-### 构建产物
+### 构建产物（关键）
 
 | 文件 | 大小 | gzip |
 | --- | ---: | ---: |
-| `dist/index.html` | 7.81 kB | 2.42 kB |
-| `dist/assets/index-CmmyabNR.css` | 17.72 kB | 4.81 kB |
-| `dist/assets/index-DG5v2OkE.js` | 674.23 kB | 176.15 kB |
-| `dist/assets/index-DG5v2OkE.js.map` | 3,412.77 kB | — |
-| `dist/favicon.svg` | 957 B | — |
+| `dist/assets/index-*.js` | 730.91 kB | 195.44 kB |
 
-说明：Vite 对 >500 kB 的单个 chunk 给出分包建议，这是提示不是错误；代码拆分列入 Phase 03/06 性能优化。
+说明：JS 体积较 Phase 02（674.23 kB）增加约 56.7 kB，来自战斗/ECS/敌人/性能/存档 v2/新界面逻辑；代码拆分与按需初始化仍列入 Phase 03-D。
 
-## 2. 单元测试（20 / 20）
+## 2. 单元测试（41 / 41）
 
 | 文件 | 数量 | 覆盖内容 |
 | --- | ---: | --- |
-| `tests/environment.test.ts` | 3 | WebGL2 检测、WebGPU API 存在性（不夸大适配器）、非浏览器安全默认值 |
+| `tests/environment.test.ts` | 3 | WebGL2 检测、WebGPU API 存在性、非浏览器安全默认值 |
 | `tests/collision.test.ts` | 4 | 无碰撞直行、圆-AABB 推出、滑移、世界边界夹紧 |
-| `tests/terrain.test.ts` | 5 | 地形确定性、可行走高度与水深、路径/桥/广场高度、结构平台高度（广场 +0.02、星门 +0.46、亭 +0.42、信标台 +0.28 且水深 0） |
+| `tests/terrain.test.ts` | 5 | 地形确定性、可行走高度与水深、路径/桥/广场高度、结构平台高度 |
 | `tests/progression.test.ts` | 4 | 目标文案与完成条件、重复激活去重、未集齐拒绝、集齐后完成 |
-| `tests/save.test.ts` | 4 | 存档序列化往返、损坏/非法字段拒绝、相机 pitch 夹取 0.92、旧版本兼容入口 |
+| `tests/save.test.ts` | 6 | 存档序列化往返、损坏/非法字段拒绝、pitch 夹取 0.92、v2 默认字段、v1→v2 迁移、其他版本拒绝与字段清洗 |
+| `tests/core.test.ts`（新增） | 12 | store 订阅/不可变提交/reset；ECS 实体、组件附加/移除、query、system 更新与实体销毁；属性 Modifier 计算、减伤公式（100/(100+def×4)，最低 1）、暴击与伤害计算、攻击弧内外判定；玩家轻击/重击/翻滚招式表常量校验 |
+| `tests/playerCombat.test.ts`（新增） | 7 | 初始状态与 `canAct`；轻击三段连招推进/体力扣除/冷却保护；连击 grace 超时后重置；重击阶段耗时与较大体力消耗；翻滚无敌帧、强制位移与体力不足拒绝；受击扣血/硬直/受击保护与死亡切换；`revive`/`refillHp` 复活与动作状态映射（attack/heavy/dodge/hurt/dead/idle） |
+| **合计** | **41** | 较 Phase 02（20）增加 21 项 |
 
-## 3. 真实浏览器端到端冒烟（62 / 62）
+## 3. 真实浏览器端到端冒烟（无头 Edge，90 / 90）
 
 脚本：`scripts/browser-smoke.mjs`
-证据：`docs/evidence/phase02-smoke.json`（完整快照与逐项明细）、`docs/evidence/phase02-*.png`（13 张截图）
-浏览器：Playwright Core 1.66.1 驱动本机 Edge 159.0.4402.78，headless，1440×900
-渲染环境（snapshot 实测）：`ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)`，`WebGL 2.0 (OpenGL ES 3.0 Chromium)`
+证据：`docs/evidence/phase03a-smoke.json`（逐项 checks、failures、keySnapshots、consoleErrors）、`docs/evidence/phase03a-*.png`
+浏览器：Playwright Core 1.66.1 启动本机 Edge 159.0.4402.78，headless，1440×900，启动参数 `--use-angle=d3d11 --enable-gpu --ignore-gpu-blocklist --enable-webgl --enable-unsafe-swiftshader`
+渲染环境（快照实测）：ANGLE NVIDIA GeForce RTX 5060 Laptop GPU（D3D11），WebGL 2.0
 
-### 3.1 覆盖链路与结果
+### 3.1 Phase 02 回归（62 / 62 通过）
 
-| 阶段 | 断言数 | 关键实测 |
-| --- | ---: | --- |
-| 启动与标题 | 4 | 进入 `title`；标题可见；无存档时隐藏“继续”；页面标题 `Project Everworld · 星岚驿` |
-| 电影化序章 | 3 | 点击开始进入 `intro`；点击推进文本变化；跳过进入 `playing` |
-| 起始状态 | 8 | HUD 可见；玩家 `(0, 2.17, 35)` 落地；相机 `(0.56, 4.684, 39.225)` 位于身后上方；IndexedDB 自动存档；AudioContext `running`；127 colliders；首帧 466 calls / 394,886 三角面 |
-| WASD 行走 | 4 | 1.5 s 内 z 35 → 28.57（位移 6.43 m）；行程/用时累计；相机跟随；保持贴地 |
-| Shift 疾行与体力 | 4 | 速度 7.40；体力 100 → 78.97；1.45 s 位移 10.73 m；停止后恢复至 90.43 |
-| 跳跃与落地 | 2 | y 0.69 → 1.49（离地，vy 3.29）；落回 0.69 且 grounded |
-| 鼠标视角 | 2 | 拖拽/指针锁后 yaw Δ -0.606、pitch Δ -0.276；相机保持高于地形 |
-| 碰撞与东林信标 | 6 | 前进被基座阻挡（距中心 1.42 m）；仍在交互半径内；E 激活 `grove`；视觉 level 0.94；自动存档时间戳更新；HUD 1/3 |
-| 未集齐星门拒绝 | 4 | 提示“还需 2 座星标”；E 后 `gateReject=0.52`、toast“星门尚未回应 还需要唤醒 2 座星辉信标…”；进度不变 |
-| 镜池信标 | 3 | 玩家 `y=1.0` 且未涉水；E 激活 `pool`（2/3，视觉 0.95） |
-| 高坡信标 | 4 | 高坡 `y=4.48` 落地；E 激活 `ridge`（3/3）；gateUnlock 0.87；HUD 指引“回到北侧星门” |
-| 星门完成与继续 | 6 | 提示“触碰 · 星门”；E 进入 `complete`；gateAwake 1；完成界面含 3/3；继续漫步恢复 `playing`；可再次行走 1.0 m+ 且 HUD 显示“星门已苏醒” |
-| 暂停/存档/声音 | 7 | Esc 暂停并释放指针锁（`pointerLocked:false`）；手动存档时间戳更新并弹 toast；静音/恢复切换生效；继续恢复 `playing` |
-| 刷新与继续旅程 | 7 | 刷新后 `hasCachedSave:true`；继续按钮可见且摘要含“3 / 3 座信标 · 星门已苏醒”；位置误差 <0.01 m；相机 pitch/yaw 误差 0；进度与信门/信标视觉恢复为 1；HUD 4 个进度点全亮 |
-| 控制台健康 | 1 | console errors 数组为空、无 pageerror |
+完整覆盖标签→序章 5 段→实机探索→WASD/疾行/体力/跳跃/鼠标视角→东林信标碰撞与激活→星门拒绝→镜池信标→高坡信标→星门完成/继续漫步→暂停/手动存档/声音开关→刷新继续旅程恢复→控制台健康。全部原有断言保持通过；因新环境光与 HUD 变化，`phase02-*.png` 已由本次构建重跑更新（视觉为 Phase 03-A 状态，流程回归结论不变）。
 
-### 3.2 截图证据清单
+### 3.2 Phase 03-A 新增检查（28 / 28 通过）
+
+| 类别 | 实测结论 |
+| --- | --- |
+| 架构与初始状态 | 快照 `version=phase03a-character-combat`；ECS 营地实体 3 个；玩家 HP=120/120；初始血条 HUD 可见 |
+| F3 性能面板链路 | 按 F3 面板可见且含真实指标（draw calls/三角面/Heap/load 等）；GPU 显存显示 `n/a` 并有不可得注记；再按 F3 关闭 |
+| 营地接近与警觉 | 传送到营地触发敌人警觉/aggro；敌人血条与名称/状态显示“苔铠游荡者 · 追击” |
+| 真实近战命中玩家 | 敌人近战真实命中：玩家 HP 120→109，HUD 血条同步，受击数字/反馈出现（截图 `phase03a-enemy-strike.png`） |
+| 重击 | 按 K 触发 `attackSpecId=heavy`、体力扣除；命中游荡者 48→18（重击伤害验证） |
+| 翻滚 | 按 F 进入 `dodge`、`invulnerable=true`；体力 100→约 83；实际位移 >1 m |
+| 轻击连杀 | 连续按 J 触发 `light-1/2/3`（comboIndex 0→1→2），真实击杀 48 HP 满血苔铠游荡者；出现伤害飘字 |
+| 清场 | 击杀 marauder-1、marauder-2、sentinel-1（后者结合 QA 关门距离 + 真实 J 键攻击）；`campCleared=true`；`defeatedEnemyIds` 3 个；`enemiesDefeated=3` |
+| 清场反馈与存档 | “营地已肃清”toast + 音效触发 + 自动存档；存档 `schemaVersion=2` |
+| 玩家受伤与存档 | QA `damagePlayer(25)`：HP 120→95；保存后 refresh，标题摘要 hydrate 出“已击败 3 名敌人”；继续旅程恢复 HP=95/120、`defeatedEnemyIds` 3、`campCleared=true`、存活敌人 0 |
+| 死亡与重生 | `damagePlayer(999)` → `dead` + toast；约 2.5 s 后重生回起点、HP=72、3 名敌人存活、`campCleared` 清除（截图 `phase03a-death.png`、`phase03a-respawn.png`） |
+| 控制台健康 | `consoleErrors=[]`，无 pageerror |
+
+补充：无头性能面板出现过 221–240 fps，这是本机无头/未锁帧的 rAF 轮询速率，**仅用于验证监控链路，不作为实机性能结论**（JSON 中 `performanceSampleNote` 已标注）。
+
+### 3.3 截图证据清单（Phase 03-A，共 14 张）
 
 | 文件 | 内容 |
 | --- | --- |
-| `phase02-title.png` | 标题界面：星岚驿标题、星门环绕运镜、暮色山脊与树群 |
-| `phase02-intro.png` | 电影化序章首段 |
-| `phase02-explore.png` | 实机探索：越肩旅者、圆形星盘广场、草丛/树/远山、星门、HUD、小地图、声音按钮 |
-| `phase02-beacon-grove-approach.png` | 东林信标接近与交互提示 |
-| `phase02-beacon-grove.png` | 东林信标唤醒后晶体/光柱/符文变化与 1/3 HUD |
-| `phase02-gate-locked.png` | 未集齐时星门拒绝反馈（变红抖动 + toast） |
-| `phase02-beacon-pool.png` | 镜池小岛信标唤醒 |
-| `phase02-beacon-ridge.png` | 残垣高坡信标唤醒与 3/3 HUD |
-| `phase02-complete.png` | 星门完成界面（3/3、用时、行程、继续漫步/返回标题） |
-| `phase02-gate-awake.png` | 完成后星门苏醒实机画面（符文与角色轮廓可读） |
-| `phase02-title-continue.png` | 刷新后的标题与“继续旅程”存档摘要 |
-| `phase02-restored.png` | 继续旅程恢复后的实机画面与“旅程已恢复”提示 |
-| `phase02-title-continue.png` / `phase02-restored.png` 等 | 均由无头 Edge 真实渲染直接截取 |
+| `phase03a-camp-alert.png` | 营地遭遇：符文石/破旗/篝火/木箱、苔铠游荡者与星辉哨兵、敌人条“苔铠游荡者 · 追击”、HP 条与战斗键提示 |
+| `phase03a-combat-strike.png` | J 轻击命中瞬间：剑光与敌人受击 |
+| `phase03a-heavy-attack.png` | K 重击起手：角色举剑、体力 76% |
+| `phase03a-dodge.png` | F 翻滚中：角色蜷身翻滚、体力 82%、受击 -11 飘字 |
+| `phase03a-enemy-strike.png` | 敌人近战命中玩家、HP 下降与受击反馈 |
+| `phase03a-enemy-defeated.png` | 击败苔铠游荡者后的画面 |
+| `phase03a-camp-cleared.png` | 三敌全灭：“营地已肃清”toast、伤害数字与击破反馈、右下存档时间 |
+| `phase03a-restored-combat.png` | 刷新继续后恢复战斗 HP/营地肃清状态 |
+| `phase03a-death.png` | 玩家致死倒地 / “星辉护佑”提示 |
+| `phase03a-respawn.png` | 重生回星岚驿广场、HP 72 |
+| `phase03a-perf-panel.png` | 无头冒烟中的 F3 性能面板（早期窄列版本；随后 CSS 已加宽，见 1080p 截图） |
+| `phase03a-perf-1080p.png` | 有头 1920×1080 长跑后 F3 面板：单行清晰可读 |
+| `phase03a-headed-explore.png` | 有头 1080p 探索阶段实机画面 |
+| `phase03a-headed-combat.png` | 有头 1080p 战斗阶段实机画面 |
 
-### 3.3 关键快照数据
+## 4. 有头真实渲染性能采样（`npm run perf`）
 
-- 起始 `render`：`calls 466, triangles 394886, points 260, geometries 293, textures 22`。
-- 完成界面时 `render`：`calls 344, triangles 388364, points 260, geometries 302, textures 22`。
-- 快照 `fps`：约 120（无头环境 rAF 计时，仅说明循环正常运行，**不作为真实玩家帧率或性能结论**）。
+- 方式：Playwright Core 启动**可见** Edge 窗口（`headless: false`），viewport 1920×1080，deviceScaleFactor 1，窗口位于 (0,0)；GPU 参数 `--use-angle=d3d11 --enable-gpu --ignore-gpu-blocklist --enable-webgl`，并禁用背景节流；单次运行约 50 s。
+- 脚本：`scripts/perf-sample.mjs`；原始数据：`docs/evidence/phase03a-perf-headed.json`（含 phases、longRunTimeline、gpu、notes）。
+- 采样方法：每阶段开始调用 `resetPerf(false)` 隔离统计；开头预热；结果取 `PerformanceMonitor` 汇总；`fps` 为该机 240 Hz 窗口下 rAF 驱动速率（脚本驱动输入，F3 未打开直到结束截屏）。
+- GPU：`ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)`，WebGL 2.0。
 
-## 4. 首次失败与修复记录（Phase 02）
+### 4.1 首帧与能力
 
-| 现象 | 原因 | 修复与复验 |
+| 指标 | 实测值 | 说明 |
 | --- | --- | --- |
-| 星门 portal 大量 `useProgram: program not valid` 控制台错误 | 星门自定义 shader 使用 `uniform float active;`，`active` 为 GLSL 保留字 | 重命名 `gatePower`，TS 赋值同步；复跑控制台错误 0 |
-| 控制台告警 `PCFSoftShadowMap` 已弃用/移除；`THREE.Clock` 弃用 | three r188 API 变化 | 改用 `THREE.PCFShadowMap`；移除 `THREE.Clock` 改用时间累加 |
-| draw calls/三角面只显示最后一个 pass | EffectComposer 多 pass 下 `renderer.info` 自动重置 | `renderer.info.autoReset=false`，每帧 `composer.render` 前手动 `reset()` |
-| 起始广场散落悬空石板、远山为三角锥、树冠/岩石偏平面低模 | 初版几何/布局问题 | 圆形星盘贴图广场、三层程序化山脊、平滑法线树冠/岩石、加密草丛；截图复核通过 |
-| 星门完成时整屏泛白、符纹不可辨 | Bloom/点光/光晕/自发光叠加过曝 | 下调 Bloom 与星门/信标发光、点光、光晕后复跑 62/62，并人工查看 `phase02-gate-awake.png` |
-| `save.ts` 读档后 pitch 被夹到 0.35 上限 | 夹取范围与新相机（pitch 正值为相机升高）相反 | 改为 `[-0.2, 0.92]`，`tests/save.test.ts` 断言同步，20 测试通过 |
-| 第一次 lint 失败 | 临时探索脚本 `scripts/explore-phase02.mjs` 与冒烟脚本存在空 catch/未使用变量 | 删除临时脚本、重写正式 `browser-smoke.mjs`，lint 通过；临时 `explore-*.png` 一并清理 |
+| 场景加载 `sceneLoadMs` | 1825 ms | `boot()` 开始至首帧 `composer.render` 完成（冷启动本地 preview） |
+| GPU 帧时间 | `null` | Edge 159 未暴露 `EXT_disjoint_timer_query_webgl2`（`gpuTimerSupported=false`），不估算 |
+| GPU 显存 | `null` | WebGL 无可靠显存查询接口；`notes` 中明确标记 |
+| JS Heap 上限 | 4192 MB | 浏览器 `performance.memory.jsHeapSizeLimit` |
 
-## 5. 未验证 / 不可夸大项
+### 4.2 分阶段结果
+
+| 阶段（时长） | 采样帧/样本 | fps | 帧间隔 均值 / p95 | CPU JS 均值 / p95 | render 调用均值 | Draw calls | 三角面 | Points | Geometries | Textures | Heap 末值（MB） |
+| --- | ---: | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| idleOverview（5 s，广场待机） | 1184 帧 | 238.2 | 4.23 / 4.3 ms | 1.44 / 1.7 ms | 1.27 ms | 584 | 414,594 | 260 | 396 | 24 | 26.78 |
+| exploration（6 s，Shift+W 2.3 s → S 1.9 s） | 1404 帧 | 231.0 | 4.28 / 4.3 ms | 1.03 / 1.3 ms | 0.92 ms | 345 | 397,922 | 260 | 396 | 24 | 28.16 |
+| combat（7 s，近身对 marauder-1，J/K/F 循环） | 1588 帧 | 221.3 | 5.04 / 4.3 ms | 1.32 / 1.6 ms | 1.16 ms | 412 | 402,194 | 260 | 397 | 25 | 25.61 |
+| longRun（24 s，冲刺/攻击/翻滚混合） | 5761 帧（24 点时间线） | 240.0 | 4.17 / 4.3 ms | 1.21 / 1.5 ms | 1.05 ms | 365 | 399,766 | 260 | 397 | 25 | 17.32 |
+
+- combat 阶段结束状态：存活敌人 0（marauder-1 被击败）、玩家 HP 111/120；`geometries` 397、`textures` 25（新增哨兵投射物/战斗相关对象）。
+- 帧间隔 p95 恒为 4.3 ms（240 Hz 垂直同步节拍），远低于 60 FPS 预算 16.7 ms；CPU JS P95 1.3–1.7 ms，渲染调用均值 0.92–1.27 ms；Draw calls 345–584，三角面 39.8–41.5 万，处于当前预算内（目标 <1500 calls、<1.5M tris）。
+- 注意：本机为 RTX 5060 + i9-13900HX 高性能独显环境，以上不能外推到低端核显；F3 面板关闭期间采样，面板本身对帧时间影响未单独量化。
+
+### 4.3 长时运行内存（24 s，longRun）
+
+| 指标 | 值（MB） |
+| --- | ---: |
+| 首个 ≥1 s 采样 | 25.61 |
+| 末尾采样 | 23.85 |
+| 最小值 | 16.91 |
+| 最大值 | 28.69 |
+| 净变化 | **−1.76 MB**（无单调增长信号） |
+
+- 24 个 ≥1 s 采样；额外 2 s 时间线 11 点约在 17.6–28.3 MB 之间锯齿波动（GC 回收特征）。
+- 局限：仅 24 s；60 s / 分钟级稳定性与真实人工自由游玩内存需 Phase 03-D 延长采样。已排除背景标签节流与 Windows 遮挡节流参数。
+
+## 5. 首次失败、根因与修复记录
+
+| 现象 | 根因 | 修复与复验 |
+| --- | --- | --- |
+| `typecheck` 不通过：`ui.ts` 新增必填字段未传入 | `app.ts` 尚未完成 Phase 03-A 集成 | 完成 store/战斗/敌人/UI/性能整合；41 单测 + 90 冒烟 + perf 通过 |
+| 冒烟中按 K/J 偶发不触发攻击 | 前序测试残留 hurt/无敌/近战状态 | 新增 `prepareFreshFight`（resetEnemies + teleport + setPlayerHp）、`approachAliveEnemy`（不重置）与 50 ms 等待，确保从 idle 发起 |
+| 重置敌人后行为时序漂移 | `enemySystem.resetAll()` 漏重置 attackCooldown/alertFired/hasFiredStrike 等 | 补齐全部 AI 计时字段重置并回归 90/90 |
+| 哨兵近战后撤导致连招测试打空 | 哨兵 AI 在 <4.4 m 后撤 | 轻击击杀测试在哨兵 idle 且距离 >2.2 m 时 QA 传送至 1.5 m 后继续真实 J 攻击 |
+| 真实敌人命中测试等待不足 | cooldown 重置 0.7–1.3 s + alert 0.42 s + windup 0.62 s | 等待由 1.6 s 调至 2.45 s，实测 120→109 |
+| 性能面板文字在窄列换行 | `.perf-panel` 宽度与默认换行 | 宽度 308px + `white-space: pre`，有头 1080p 截图确认单行清晰 |
+| 性能各阶段无法隔离统计 | 监控窗口跨阶段累计 | 新增 `resetSamples({keepHeap?})` 与 QA `resetPerf()`；每阶段重新采样 |
+| 误将 `playerCombat.hitsLanded` getter 改为属性 | 编辑误覆盖 | 恢复 getter（`const` 以满足 prefer-const）；单测/冒烟通过 |
+| 早期 `spec` 字段/路径误用 | 快照字段名 `state.defeatedEnemyIds`、`attackSpecId` 为 `light-1/2/3` | 冒烟脚本按真实快照结构修正后 90/90 |
+| `app.ts` 缺少 `createInitialGameState` import 等 Lint 报错 | 新模块集成遗漏 | 补齐 import、清理未使用变量与 inline import type；lint 0 |
+
+## 6. 未验证 / 不可夸大项
 
 | 项目 | 状态 | 说明 |
 | --- | --- | --- |
-| 远景层叠山形是否为最终美术 | 未定 | 当前为程序化山脊，属 Phase 05 可继续提质范围 |
-| 真实玩家手感、乐趣与美术观感 | 待用户体验 | 自动化测试只能证明流程与状态正确，不能替代主观体验结论 |
-| Firefox / Safari / 移动浏览器 | 未验证 | 本阶段只验证 Windows 无头 Edge；WebGL2 为硬门槛 |
-| 真实长时帧率、GPU 显存与内存曲线 | 未验证 | 快照 fps 来自无头 rAF 计时，不作为性能承诺；Phase 03 起做专业采样 |
-| GitHub Pages 在线部署 | 未验证 | 尚未配置 Pages；属 Phase 07（或 Phase 03 末经确认提前） |
-| 战斗、NPC、任务、制造、联机 | 未实现 | Phase 03/04 范围，不在本阶段宣称完成 |
+| GPU 帧时间 | 不可得（`null`） | 驱动未暴露 `EXT_disjoint_timer_query_webgl2`；未用估算替代 |
+| GPU 显存 | 不可得（`null`） | WebGL 无可靠接口 |
+| 低端硬件/核显 1080p 60 FPS | 未验证 | 仅 RTX 5060 Laptop 实测；需更多设备矩阵 |
+| 60 s+ 长时内存与真实人工游玩性能 | 未验证 | 已做 24 s 有头采样（无单调增长）；03-D 延长 |
+| 角色/敌人/植被是否达最终美术 | 否 | 程序化样板；敌人偏方块；GLB 管线未接真实资产（见 `docs/GRAPHICS_PIPELINE_RESEARCH.md`） |
+| 手感/乐趣/难度平衡 | 待用户体验 | 自动化只证明规则与状态正确；数值为首版基线（见 GDD §7） |
+| Firefox / Safari / 移动端 / 触控 | 未验证 | 本阶段只验证 Windows Edge 159 无头+有头 |
+| 物品/背包/制作/采集（03-B）、NPC/任务/昼夜（03-C）、成长与最终优化（03-D） | 未实现 | 后续子阶段范围，不宣称完成 |
+| GitHub Pages 在线部署 | 未配置 | 待用户确认是否提前（Phase 07 或 03 末） |
 
-## 6. GitHub 与 Actions 核验
+## 7. GitHub 与 Actions 核验
 
-- 仓库：`ghjxyc/Project-Everworld`（Public，id `1516072932`），创建时使用现有本地工程与提交历史，未重新初始化或覆盖。
-- 首次推送（Phase 01 收尾）：`main`、`develop` 均推至 `3130773` 并设置 upstream；当时 Actions 页面看到 run `52448736334`（main，CI #1）与 `52448736430`（develop，CI #2）为 In progress。
-- Phase 02 合并推送后 Actions 页面实测：
-  - `CI #3`（main，`7c94ed9`，run `52452158919`）：**completed successfully**，耗时 24 s（verify job 17 s）。
-  - `CI #4`（develop，`265be15`，run `52452159056`）：**completed successfully**，耗时 20 s。
-  - `CI #1`（main，`3130773`，run `52448736334`）与 `CI #2`（develop，`3130773`，run `52448736430`）：**completed successfully**，耗时 47 s / 23 s。
-  - 发现 1 条 annotation 警告：`actions/checkout@v4`、`actions/setup-node@v4` 仍目标 Node.js 20 并被强制运行在 Node.js 24；已升级为 `actions/checkout@v5` 与 `actions/setup-node@v5` 并推送复验（最终运行结论见阶段汇报及 Actions 页面）。
+- 仓库：`ghjxyc/Project-Everworld`（Public，id `1516072932`）。
+- 历史：Phase 02 收尾时 Actions `#1–#6` 均 completed successfully（`main` `b901e91`、`develop` `887a255`）。
+- Phase 03-A：开发分支 `feature/phase03a-character-combat` 基于 `887a255`；推送后合并 `develop` → `main` 并核验远程 Actions（结论见阶段汇报与本节后续记录）。
 - 敏感信息：提交前执行 `git diff --cached --check` 与密钥模式扫描（`sk-*`、`ghp_*`、`github_pat_*`、`AKIA*`、`PRIVATE KEY`），无匹配；未提交 `.env`、令牌、密码或本机凭证。
-
-### Actions 最终核验
-
-- Phase 01 与 Phase 02 的四次运行（#1–#4）均为 `completed successfully`，说明 lint / typecheck / test / build 在 GitHub 托管 runner 上正常执行。
-- 工作流升级 v5 后再次推送 `develop` / `main`，最终分支头与对应运行状态以本次阶段汇报记录的实测结果为准。

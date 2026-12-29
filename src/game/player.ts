@@ -14,6 +14,16 @@ const SNAP_DOWN = 0.46;
 const MAX_WADE_DEPTH = 0.88;
 const STAMINA_MAX = 100;
 
+export interface PlayerMoveOverride {
+  /** Multiplier applied to normal input speed (0 while dead/staggered). */
+  speedScale?: number;
+  /** Forces horizontal velocity for dodge rolls and attack lunges. */
+  forcedVx?: number;
+  forcedVz?: number;
+  /** Prevents input from turning the character (dodge/attack facing lock). */
+  lockFacing?: boolean;
+}
+
 export interface PlayerController {
   position: THREE.Vector3;
   facingYaw: number;
@@ -33,7 +43,9 @@ export interface PlayerController {
     jumpRequested: boolean,
     cameraYaw: number,
     colliders: Collider[],
+    override?: PlayerMoveOverride,
   ): void;
+  spendStamina(amount: number): boolean;
   teleport(x: number, z: number, yaw?: number): void;
   placeAt(x: number, z: number, yaw: number): void;
   getMotionState(): CharacterMotionState;
@@ -56,8 +68,10 @@ export function createPlayer(startX: number, startZ: number, startYaw: number): 
     exhausted: false,
     distanceTraveled: 0,
 
-    update(dt, axes, sprintHeld, jumpRequested, cameraYaw, colliders) {
+    update(dt, axes, sprintHeld, jumpRequested, cameraYaw, colliders, override) {
       const safeDt = Math.min(dt, 0.05);
+      const speedScale = clamp(override?.speedScale ?? 1, 0, 1);
+      const forced = override?.forcedVx !== undefined && override?.forcedVz !== undefined;
       const forwardX = -Math.sin(cameraYaw);
       const forwardZ = -Math.cos(cameraYaw);
       const rightX = Math.cos(cameraYaw);
@@ -68,22 +82,26 @@ export function createPlayer(startX: number, startZ: number, startYaw: number): 
         0,
         forwardZ * axes.z + rightZ * axes.x,
       );
-      const inputMagnitude = Math.min(1, moveDir.length());
-      if (inputMagnitude > 0.001) moveDir.normalize();
+      const inputMagnitude = forced ? 1 : Math.min(1, moveDir.length());
+      if (inputMagnitude > 0.001 && !forced) moveDir.normalize();
 
       const depthAtCurrent = waterDepthAt(position.x, position.z);
       const speedMultiplier = 1 - clamp(depthAtCurrent / 0.95, 0, 1) * 0.58;
       const wantsSprint =
+        !forced &&
+        speedScale > 0.5 &&
         sprintHeld &&
         inputMagnitude > 0.1 &&
         !controller.exhausted &&
         controller.stamina > 0.5 &&
         depthAtCurrent < 0.35;
-      const targetSpeed = (wantsSprint ? SPRINT_SPEED : WALK_SPEED) * inputMagnitude * speedMultiplier;
+      const targetSpeed = forced
+        ? 1
+        : (wantsSprint ? SPRINT_SPEED : WALK_SPEED) * inputMagnitude * speedMultiplier * speedScale;
 
-      const acceleration = inputMagnitude > 0.01 ? 14 : 18;
-      const targetVx = moveDir.x * targetSpeed;
-      const targetVz = moveDir.z * targetSpeed;
+      const acceleration = forced ? 32 : inputMagnitude > 0.01 ? 14 : 18;
+      const targetVx = forced ? override!.forcedVx! : moveDir.x * targetSpeed;
+      const targetVz = forced ? override!.forcedVz! : moveDir.z * targetSpeed;
       const velocityX = damp(horizontalVelocity.x, targetVx, acceleration, safeDt);
       const velocityZ = damp(horizontalVelocity.z, targetVz, acceleration, safeDt);
       horizontalVelocity.set(velocityX, 0, velocityZ);
@@ -166,7 +184,7 @@ export function createPlayer(startX: number, startZ: number, startYaw: number): 
         }
       }
 
-      if (jumpRequested && controller.grounded) {
+      if (jumpRequested && controller.grounded && speedScale > 0.5 && !forced) {
         controller.grounded = false;
         controller.verticalVelocity = JUMP_SPEED;
         position.y += controller.verticalVelocity * safeDt;
@@ -202,11 +220,19 @@ export function createPlayer(startX: number, startZ: number, startYaw: number): 
       if (controller.stamina <= 0.2) controller.exhausted = true;
       if (controller.exhausted && controller.stamina >= 26) controller.exhausted = false;
 
-      if (inputMagnitude > 0.08 && controller.moving) {
+      if (inputMagnitude > 0.08 && controller.moving && !override?.lockFacing && speedScale > 0.25) {
         const desiredYaw = Math.atan2(-moveDir.x, -moveDir.z);
         const turnRate = controller.sprinting ? 14 : 12;
         controller.facingYaw = dampAngle(controller.facingYaw, desiredYaw, turnRate, safeDt);
       }
+    },
+
+    spendStamina(amount) {
+      if (!Number.isFinite(amount) || amount <= 0) return true;
+      if (controller.exhausted || controller.stamina < amount) return false;
+      controller.stamina = Math.max(0, controller.stamina - amount);
+      if (controller.stamina <= 0.2) controller.exhausted = true;
+      return true;
     },
 
     teleport(x, z, yaw) {

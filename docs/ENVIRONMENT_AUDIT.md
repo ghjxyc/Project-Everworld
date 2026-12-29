@@ -104,3 +104,13 @@ Phase 01 **环境审计与本地工程初始化已完成并验证**；远程 Git
 - 用户已恢复五项设计正式释义（E/E/B/A/D），完整记录于 `GAME_DESIGN_DOCUMENT.md`，不再阻塞内容设计。
 - Phase 02 已实现并在本机无头 Edge 159 实测：WebGL2（ANGLE D3D11，RTX 5060 Laptop GPU）、Pointer Lock、IndexedDB、AudioContext 均正常；具体断言与证据见 `TEST_REPORT.md`。
 - 第 5 节关于“仓库创建前未执行写操作/可见性待确认/Actions 无法查询”的记录为 Phase 01 审计时的历史状态，已被本节替代；Actions 仍无 MCP 工具，收尾通过读取 GitHub Actions 页面 HTML 核验。
+
+## 9. Phase 03-A 更新（2026-12-29）
+
+- **有头浏览器验证能力**：Playwright Core 1.66.1 可启动本机可见 Edge 159 窗口（1920×1080，dpr 1，窗口位于 0,0），完成约 50 s 的真实渲染性能采样（`npm run perf`）；采样期间窗口确实可见、GPU 为 `ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)`、WebGL 2.0。
+- **GPU 计时扩展**：本机 Edge 159 + RTX 5060 Laptop 未暴露 `EXT_disjoint_timer_query_webgl2`，`gpuFrameMs` 记录为 `null`、`gpuTimerSupported=false`；未使用估算值替代。
+- **GPU 显存**：WebGL 无可靠显存查询接口，`gpuMemoryMb` 恒为 `null` 并在 JSON/面板注明。
+- **JS Heap**：有头运行 `performance.memory` 可用，`jsHeapSizeLimit≈4192 MB`，可用于长时趋势采样。
+- **显示环境**：有头窗口 rAF 节拍约 240 Hz（帧间隔约 4.17–4.23 ms，p95 4.3 ms）；该数值反映本机显示刷新节拍，不代表所有设备。
+- **依赖环境**：Node v22.23.2、npm 10.9.8、three 0.188.0、vite 8.4.6、typescript 6.0.3、eslint 10.17.0、vitest 5.1.2、Playwright Core 1.66.1；无 Chrome、无 `gh` CLI；GitHub 仓库 Public，Actions 仍通过网页 HTML 核验。
+- 说明：本机性能数据为高端独显环境实测，低端核显/其他浏览器尚未审计；详细数据见 `TEST_REPORT.md` §4 与 `docs/evidence/phase03a-perf-headed.json`。

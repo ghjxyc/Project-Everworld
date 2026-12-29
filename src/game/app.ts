@@ -12,17 +12,30 @@ import {
 import { createWorld } from './world';
 import { createThirdPersonCamera } from './camera';
 import { createCharacter } from './character';
-import { createPlayer } from './player';
+import { createPlayer, type PlayerMoveOverride } from './player';
 import { createInput } from './input';
 import { createAudio } from './audio';
 import { createSaveStorage } from './storage';
 import { createMinimap } from './minimap';
 import { createUI, formatDuration, type AppMode, type HudData } from './ui';
+import { createDuskEnvironment } from './environment';
+import {
+  PerformanceMonitor,
+  type PerfSummary,
+} from '../core/perf';
+import { PLAYER_BASE_ATTRIBUTES, type AttackSpec } from '../core/combat';
+import { createPlayerCombat } from './playerCombat';
+import {
+  CAMP_CENTER,
+  createEnemySystem,
+  type EnemySnapshot,
+  type EnemySystem,
+  type PlayerDamageResult,
+} from './enemySystem';
 import {
   activateBeacon,
   areAllBeaconsActivated,
   completeGate,
-  createInitialProgress,
   getActivatedBeaconCount,
   getBeaconById,
   getObjective,
@@ -30,10 +43,17 @@ import {
   type GameProgress,
 } from './progression';
 import {
-  createSaveGame,
   parseSaveGame,
   type SaveGame,
 } from './save';
+import {
+  addPlayStats,
+  createGameStateStore,
+  createInitialGameState,
+  saveFromState,
+  setModeState,
+  type GameState,
+} from './state';
 import { terrainHeightAt } from './terrain';
 import type { StorageBackend } from './storage';
 
@@ -80,7 +100,29 @@ interface DebugSnapshot {
     lastSavedAt: string | null;
     backend: StorageBackend | null;
     hasCachedSave: boolean;
+    schemaVersion: number | null;
   };
+  combat: {
+    playerHp: number;
+    playerMaxHp: number;
+    phase: string;
+    invulnerable: boolean;
+    attackSpecId: string | null;
+    comboIndex: number;
+    attackCount: number;
+    dodgeCount: number;
+    enemiesDefeated: number;
+    campCleared: boolean;
+    enemies: EnemySnapshot[];
+    ecsEntities: number;
+    projectiles: number;
+  };
+  state: {
+    mode: AppMode;
+    defeatedEnemyIds: string[];
+    worldFlags: Record<string, boolean>;
+  };
+  perf: PerfSummary;
   audio: {
     enabled: boolean;
     contextState: string;
@@ -105,6 +147,13 @@ interface EverworldDebugApi {
   teleport(x: number, z: number, yaw?: number): DebugSnapshot;
   teleportToBeacon(id: string): DebugSnapshot;
   teleportToGate(): DebugSnapshot;
+  teleportToCamp(): DebugSnapshot;
+  teleportNearEnemy(id: string, distance?: number): DebugSnapshot;
+  resetEnemies(): DebugSnapshot;
+  setPlayerHp(hp: number): DebugSnapshot;
+  damagePlayer(amount: number): DebugSnapshot;
+  getPerf(): PerfSummary;
+  resetPerf(keepHeap?: boolean): PerfSummary;
   skipIntro(): DebugSnapshot;
   saveNow(): Promise<DebugSnapshot>;
   clearSave(): Promise<DebugSnapshot>;
@@ -149,6 +198,7 @@ export function startApp(): void {
 }
 
 function boot(ui: ReturnType<typeof createUI>): void {
+  const bootStartedAt = performance.now();
   const canvas = document.getElementById('game-canvas');
   const minimapCanvas = document.getElementById('minimap');
   if (!(canvas instanceof HTMLCanvasElement) || !(minimapCanvas instanceof HTMLCanvasElement)) {
@@ -180,6 +230,11 @@ function boot(ui: ReturnType<typeof createUI>): void {
   renderer.setSize(window.innerWidth, window.innerHeight, false);
 
   const world = createWorld();
+  const environmentTexture = createDuskEnvironment(renderer);
+  if (environmentTexture) {
+    world.scene.environment = environmentTexture;
+    world.scene.environmentIntensity = 0.42;
+  }
   const cameraController = createThirdPersonCamera();
   const character = createCharacter();
   world.scene.add(character.group);
@@ -191,6 +246,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
   const audio = createAudio();
   const storage = createSaveStorage();
   const minimap = createMinimap(minimapCanvas);
+  const perf = new PerformanceMonitor(gl as WebGL2RenderingContext);
 
   const composer = new EffectComposer(renderer);
   composer.setPixelRatio(pixelRatio);
@@ -207,9 +263,13 @@ function boot(ui: ReturnType<typeof createUI>): void {
   composer.addPass(bloomPass);
   composer.addPass(outputPass);
 
-  let mode: AppMode = 'loading';
-  let progress: GameProgress = createInitialProgress();
-  const stats = { playTime: 0, distanceTraveled: 0 };
+  // Unified state store. `mode`, `progress` and `stats` below are synchronized
+  // mirrors for legacy call-sites; every write funnels through the helpers
+  // below so the store stays the single source of truth for persistence.
+  const gameStore = createGameStateStore(null);
+  let mode: AppMode = gameStore.getState().mode;
+  let progress: GameProgress = gameStore.getState().progress;
+  const stats = { ...gameStore.getState().stats };
   let savedGameCache: SaveGame | null = null;
   let lastSaveBackend: StorageBackend | null = null;
   let lastSaveLabel = '尚未存档';
@@ -218,6 +278,11 @@ function boot(ui: ReturnType<typeof createUI>): void {
   let autoSaveTimer = 0;
   let hudTimer = 0;
   let minimapTimer = 0;
+  let perfUiTimer = 0;
+  let perfVisible = false;
+  let sceneLoadRecorded = false;
+  let lastStaminaNoticeAt = -9999;
+  let playerRespawnTimer = 0;
   let worldTime = 0;
   let lastFrame = performance.now();
   let fps = 60;
@@ -226,14 +291,79 @@ function boot(ui: ReturnType<typeof createUI>): void {
   let promptVisible = false;
   let destroyed = false;
 
+  function mirrorFromStore(state: GameState): void {
+    mode = state.mode;
+    progress = state.progress;
+    stats.playTime = state.stats.playTime;
+    stats.distanceTraveled = state.stats.distanceTraveled;
+  }
+
+  function commitState(reason: string, mutator: (state: GameState) => GameState): GameState {
+    const next = gameStore.setState(mutator, reason);
+    mirrorFromStore(next);
+    return next;
+  }
+
   const gateGround = terrainHeightAt(ASTRAL_GATE.x, ASTRAL_GATE.z);
   const gateFocus = new THREE.Vector3(ASTRAL_GATE.x, gateGround + 4.6, ASTRAL_GATE.z);
   const cinematicLook = new THREE.Vector3(ASTRAL_GATE.x, gateGround + 5.2, ASTRAL_GATE.z + 0.6);
 
   function setMode(nextMode: AppMode): void {
-    mode = nextMode;
+    setModeState(gameStore, nextMode);
+    mirrorFromStore(gameStore.getState());
     ui.setMode(nextMode);
   }
+
+  const playerCombat = createPlayerCombat(
+    PLAYER_BASE_ATTRIBUTES.maxHp,
+    {
+      onAttackStart: (_spec, _comboIndex, heavy) => {
+        audio.playSwing(heavy);
+      },
+      onAttackHit: (spec) => {
+        handlePlayerAttackHit(spec);
+      },
+      onDodge: () => {
+        audio.playDodge();
+      },
+      onStaminaDenied: () => {
+        handleStaminaDenied();
+      },
+      onHurt: (amount) => {
+        audio.playPlayerHurt();
+        showDamageAt(player.position.x, player.position.y + 2.0, player.position.z, `-${amount}`, 'hurt');
+        hudTimer = 1;
+      },
+      onDeath: () => {
+        handlePlayerDeath();
+      },
+      onHpChanged: (hp) => {
+        handlePlayerHpChanged(hp);
+      },
+    },
+    gameStore.getState().combat.playerHp,
+  );
+
+  const enemySystem: EnemySystem = createEnemySystem(
+    world.colliders,
+    {
+      onAlert: () => {
+        audio.playEnemyAlert();
+        hudTimer = 1;
+      },
+      onDefeated: (enemy) => {
+        handleEnemyDefeated(enemy);
+      },
+      onCampCleared: () => {
+        handleCampCleared();
+      },
+      onProjectileImpact: (_hit, dodged) => {
+        if (dodged) showPlayerStatusText('闪避', 'dodge');
+      },
+    },
+    gameStore.getState().combat.defeatedEnemies,
+  );
+  world.scene.add(enemySystem.group);
 
   function syncWorldFromProgress(immediate = true): void {
     for (const beacon of BEACONS) {
@@ -247,6 +377,37 @@ function boot(ui: ReturnType<typeof createUI>): void {
     ui.updateSound(audio.isEnabled());
   }
 
+  const ENEMY_STATE_LABELS: Record<string, string> = {
+    idle: '游荡',
+    patrol: '巡行',
+    alert: '警觉',
+    chase: '追击',
+    windup: '蓄力',
+    recover: '收招',
+    stagger: '失衡',
+    return: '退却',
+    dead: '倒下',
+  };
+
+  function updateEnemyBarNow(): void {
+    if (mode !== 'playing') {
+      ui.updateEnemyBar(null);
+      return;
+    }
+    const target = enemySystem.getHudTarget(player.position.x, player.position.z);
+    if (!target) {
+      ui.updateEnemyBar(null);
+      return;
+    }
+    ui.updateEnemyBar({
+      name: target.name,
+      hp: target.hp,
+      maxHp: target.maxHp,
+      stateLabel: ENEMY_STATE_LABELS[target.state] ?? target.state,
+      aggro: target.aggro,
+    });
+  }
+
   function getHudData(): HudData {
     const objective = getObjective(progress);
     return {
@@ -256,6 +417,8 @@ function boot(ui: ReturnType<typeof createUI>): void {
       gateCompleted: progress.gateCompleted,
       stamina: player.stamina,
       exhausted: player.exhausted,
+      hp: playerCombat.hp,
+      maxHp: playerCombat.maxHp,
       distance: stats.distanceTraveled,
       wading: player.wading,
     };
@@ -263,6 +426,179 @@ function boot(ui: ReturnType<typeof createUI>): void {
 
   function updateHUDNow(): void {
     ui.updateHUD(getHudData());
+    updateEnemyBarNow();
+  }
+
+  const projectionScratch = new THREE.Vector3();
+
+  function projectToScreen(x: number, y: number, z: number): { x: number; y: number; visible: boolean } {
+    const camera = cameraController.camera;
+    camera.updateMatrixWorld();
+    projectionScratch.set(x, y, z).project(camera);
+    const visible =
+      projectionScratch.z > -1 &&
+      projectionScratch.z < 1 &&
+      Math.abs(projectionScratch.x) <= 1.15 &&
+      Math.abs(projectionScratch.y) <= 1.15;
+    return {
+      x: (projectionScratch.x * 0.5 + 0.5) * window.innerWidth,
+      y: (-projectionScratch.y * 0.5 + 0.5) * window.innerHeight,
+      visible,
+    };
+  }
+
+  function showDamageAt(
+    x: number,
+    y: number,
+    z: number,
+    text: string,
+    kind: 'normal' | 'crit' | 'hurt' | 'dodge' | 'kill' = 'normal',
+  ): void {
+    const projected = projectToScreen(x, y, z);
+    if (!projected.visible) return;
+    ui.spawnDamageText(text, projected.x, projected.y, kind);
+  }
+
+  function showPlayerStatusText(text: string, kind: 'dodge'): void {
+    showDamageAt(player.position.x, player.position.y + 2.15, player.position.z, text, kind);
+  }
+
+  function handleStaminaDenied(): void {
+    const now = performance.now();
+    if (now - lastStaminaNoticeAt < 1400) return;
+    lastStaminaNoticeAt = now;
+    ui.toast('体力不足', '放慢动作，片刻后会重新恢复。', 'warn');
+  }
+
+  function handlePlayerHpChanged(hp: number): void {
+    commitState('player-hp', (state) => ({
+      ...state,
+      combat: { ...state.combat, playerHp: Math.max(0, Math.round(hp)) },
+    }));
+    if (mode === 'playing') hudTimer = 1;
+  }
+
+  function handlePlayerAttackHit(spec: AttackSpec): void {
+    const hits = enemySystem.applyPlayerHit(
+      spec,
+      { x: player.position.x, z: player.position.z, yaw: player.facingYaw },
+      PLAYER_BASE_ATTRIBUTES,
+      Math.random,
+    );
+    if (hits.length === 0) return;
+    audio.playHit(hits.some((hit) => hit.critical));
+    for (const hit of hits) {
+      showDamageAt(
+        hit.x,
+        hit.y,
+        hit.z,
+        hit.critical ? `${hit.damage}!` : String(hit.damage),
+        hit.critical ? 'crit' : 'normal',
+      );
+      if (hit.killed) {
+        showDamageAt(hit.x, hit.y + 0.45, hit.z, '击破', 'kill');
+      }
+    }
+    hudTimer = 1;
+  }
+
+  function handleEnemyDefeated(enemy: EnemySnapshot): void {
+    commitState('enemy-defeated', (state) => {
+      const already = state.combat.defeatedEnemies.includes(enemy.id);
+      const defeatedEnemies = already
+        ? state.combat.defeatedEnemies
+        : [...state.combat.defeatedEnemies, enemy.id];
+      return {
+        ...state,
+        combat: {
+          ...state.combat,
+          defeatedEnemies,
+          enemiesDefeated: state.combat.enemiesDefeated + (already ? 0 : 1),
+        },
+      };
+    });
+    audio.playEnemyDeath();
+    hudTimer = 1;
+  }
+
+  function handleCampCleared(): void {
+    commitState('camp-cleared', (state) => ({
+      ...state,
+      world: { flags: { ...state.world.flags, campCleared: true } },
+      combat: { ...state.combat, playerHp: playerCombat.hp },
+    }));
+    audio.playCampCleared();
+    ui.toast('营地已肃清', '残火渐息，这片高地的星光重新安静下来。', 'good');
+    hudTimer = 1;
+    void persistGame('营地已肃清', true);
+  }
+
+  function applyPlayerDamage(damage: number, sourceX: number, sourceZ: number): PlayerDamageResult {
+    const result = playerCombat.takeDamage(
+      damage,
+      sourceX,
+      sourceZ,
+      player.position.x,
+      player.position.z,
+    );
+    if (result.dodged) showPlayerStatusText('闪避', 'dodge');
+    return result;
+  }
+
+  function handlePlayerDeath(): void {
+    if (playerRespawnTimer > 0) return;
+    playerRespawnTimer = 1.9;
+    input.clearTransient();
+    ui.toast('星辉护佑', '你倒下了。星辉会把你带回星岚驿广场。', 'warn');
+    hudTimer = 1;
+    minimapTimer = 1;
+  }
+
+  function respawnAfterDeath(): void {
+    playerRespawnTimer = 0;
+    resetQaView(START_POSITION.x, START_POSITION.z, START_POSITION.yaw);
+    player.stamina = 100;
+    player.exhausted = false;
+    playerCombat.revive(Math.round(playerCombat.maxHp * 0.6));
+    enemySystem.resetAll();
+    commitState('respawn', (state) => ({
+      ...state,
+      combat: {
+        ...state.combat,
+        playerHp: playerCombat.hp,
+        defeatedEnemies: [],
+      },
+      world: { flags: { ...state.world.flags, campCleared: false } },
+    }));
+    ui.toast('重新站起', '生命恢复至六成，继续前行。', 'good');
+    hudTimer = 1;
+  }
+
+  function formatPerfText(): string {
+    const summary = perf.getSummary();
+    const heap = summary.jsHeapMb === null ? 'n/a' : `${summary.jsHeapMb.toFixed(1)} / ${summary.jsHeapLimitMb ?? '?'} MB`;
+    const trend = summary.heapTrendMb
+      ? `${summary.heapTrendMb.delta >= 0 ? '+' : ''}${summary.heapTrendMb.delta.toFixed(2)} MB (${summary.heapSamples} samples)`
+      : 'n/a';
+    return [
+      `PERF · ${summary.fps.toFixed(1)} fps (loop) · window ${summary.elapsedSeconds.toFixed(1)}s`,
+      `frame ${summary.frameMsAvg.toFixed(2)}ms p95 ${summary.frameMsP95.toFixed(2)}ms`,
+      `cpu   ${summary.cpuFrameMsAvg.toFixed(2)}ms p95 ${summary.cpuFrameMsP95.toFixed(2)}ms`,
+      `render ${summary.renderMsAvg.toFixed(2)}ms p95 ${summary.renderMsP95.toFixed(2)}ms`,
+      `gpu   ${summary.gpuFrameMs === null ? 'n/a (timer ext unavailable)' : `${summary.gpuFrameMs.toFixed(2)}ms`}`,
+      `calls ${summary.drawCalls} · tris ${summary.triangles} · pts ${summary.points}`,
+      `geo ${summary.geometries} · tex ${summary.textures}`,
+      `heap ${heap} · Δ ${trend}`,
+      `vram  n/a (WebGL cannot report reliably)`,
+      `load  ${summary.sceneLoadMs === null ? '...' : `${summary.sceneLoadMs.toFixed(0)}ms`} · F3 toggle`,
+    ].join('\n');
+  }
+
+  function refreshPerfPanel(force = false): void {
+    if (!perfVisible) return;
+    if (!force && perfUiTimer < 0.25) return;
+    perfUiTimer = 0;
+    ui.updatePerf(formatPerfText());
   }
 
   function drawMinimap(time: number): void {
@@ -362,26 +698,30 @@ function boot(ui: ReturnType<typeof createUI>): void {
   function persistGame(reason: string, flash = true): Promise<SaveGame | null> {
     const run = async (): Promise<SaveGame | null> => {
       try {
-        const save = createSaveGame({
-          player: {
-            x: player.position.x,
-            y: player.position.y,
-            z: player.position.z,
-            yaw: player.facingYaw,
+        const current = gameStore.getState();
+        const save = saveFromState(
+          {
+            ...current,
+            settings: { soundEnabled: audio.isEnabled() },
+            combat: {
+              ...current.combat,
+              playerHp: Math.max(1, Math.round(playerCombat.hp)),
+              maxHp: playerCombat.maxHp,
+            },
           },
-          camera: {
-            yaw: cameraController.yaw,
-            pitch: cameraController.pitch,
+          {
+            player: {
+              x: player.position.x,
+              y: player.position.y,
+              z: player.position.z,
+              yaw: player.facingYaw,
+            },
+            camera: {
+              yaw: cameraController.yaw,
+              pitch: cameraController.pitch,
+            },
           },
-          progress,
-          stats: {
-            playTime: stats.playTime,
-            distanceTraveled: stats.distanceTraveled,
-          },
-          settings: {
-            soundEnabled: audio.isEnabled(),
-          },
-        });
+        );
         const backend = await storage.save(save);
         savedGameCache = save;
         lastSaveBackend = backend;
@@ -421,15 +761,35 @@ function boot(ui: ReturnType<typeof createUI>): void {
   }
 
   function applySaveToGame(save: SaveGame): void {
-    progress = {
-      activatedBeacons: [...save.progress.activatedBeacons],
-      gateCompleted: save.progress.gateCompleted,
-    };
-    stats.playTime = save.stats.playTime;
-    stats.distanceTraveled = save.stats.distanceTraveled;
+    commitState('load-save', (state) => ({
+      ...state,
+      progress: {
+        activatedBeacons: [...save.progress.activatedBeacons],
+        gateCompleted: save.progress.gateCompleted,
+      },
+      stats: {
+        playTime: save.stats.playTime,
+        distanceTraveled: save.stats.distanceTraveled,
+      },
+      settings: { soundEnabled: save.settings.soundEnabled },
+      combat: {
+        playerHp: save.combat.playerHp,
+        maxHp: save.combat.maxHp,
+        defeatedEnemies: [...save.combat.defeatedEnemies],
+        enemiesDefeated: save.combat.enemiesDefeated,
+      },
+      world: { flags: { ...save.world.flags } },
+    }));
     audio.setEnabled(save.settings.soundEnabled);
     updateSoundUI();
     player.placeAt(save.player.x, save.player.z, save.player.yaw);
+    player.stamina = 100;
+    player.exhausted = false;
+    playerRespawnTimer = 0;
+    playerCombat.refillHp();
+    playerCombat.setHp(save.combat.playerHp);
+    enemySystem.resetAll();
+    enemySystem.restoreDefeated(save.combat.defeatedEnemies);
     cameraController.setView(save.camera.yaw, save.camera.pitch);
     cameraController.setDistance(4.35);
     syncWorldFromProgress(true);
@@ -466,13 +826,21 @@ function boot(ui: ReturnType<typeof createUI>): void {
   }
 
   function resetForNewGame(): void {
-    progress = createInitialProgress();
-    stats.playTime = 0;
-    stats.distanceTraveled = 0;
+    commitState('new-game', (state) => ({
+      mode: state.mode,
+      progress: createInitialGameState().progress,
+      stats: { playTime: 0, distanceTraveled: 0 },
+      settings: { soundEnabled: state.settings.soundEnabled },
+      combat: createInitialGameState().combat,
+      world: { flags: {} },
+    }));
     autoSaveTimer = 0;
     player.placeAt(START_POSITION.x, START_POSITION.z, START_POSITION.yaw);
     player.stamina = 100;
     player.exhausted = false;
+    playerRespawnTimer = 0;
+    playerCombat.refillHp();
+    enemySystem.resetAll();
     cameraController.setView(START_POSITION.yaw, 0.24);
     cameraController.setDistance(4.35);
     character.group.position.copy(player.position);
@@ -497,6 +865,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
       distance: stats.distanceTraveled,
       playTime: stats.playTime,
       saveStatus: lastSaveLabel,
+      defeatedEnemies: gameStore.getState().combat.enemiesDefeated,
     });
     void persistGame('暂停存档', false);
   }
@@ -555,7 +924,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
     if (!beacon) return;
     const result = activateBeacon(progress, beaconId);
     if (!result.changed) return;
-    progress = result.progress;
+    commitState('beacon-activated', (state) => ({ ...state, progress: result.progress }));
     world.structures.setBeaconActivated(beaconId, true);
     audio.playBeaconChime(beacon.order);
     const count = getActivatedBeaconCount(progress);
@@ -583,7 +952,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
     }
     const result = completeGate(progress);
     if (!result.changed) return;
-    progress = result.progress;
+    commitState('gate-completed', (state) => ({ ...state, progress: result.progress }));
     world.structures.setGateCompleted(true);
     audio.playGateComplete();
     updateWorldStateAfterProgress();
@@ -605,6 +974,24 @@ function boot(ui: ReturnType<typeof createUI>): void {
     }
   }
 
+  function tickPlayingTimers(dt: number): void {
+    autoSaveTimer += dt;
+    if (autoSaveTimer >= 20) {
+      autoSaveTimer = 0;
+      void persistGame('自动存档', true);
+    }
+    hudTimer += dt;
+    minimapTimer += dt;
+    if (hudTimer >= 0.08) {
+      hudTimer = 0;
+      updateHUDNow();
+    }
+    if (minimapTimer >= 0.05) {
+      minimapTimer = 0;
+      drawMinimap(worldTime);
+    }
+  }
+
   function stepPlaying(dt: number): void {
     const look = input.consumeLook();
     if (look.x !== 0 || look.y !== 0) cameraController.applyLook(look.x, look.y);
@@ -616,26 +1003,114 @@ function boot(ui: ReturnType<typeof createUI>): void {
       return;
     }
 
+    if (playerRespawnTimer > 0) {
+      playerRespawnTimer = Math.max(0, playerRespawnTimer - dt);
+      const deadFrame = playerCombat.update(dt, {
+        moveX: 0,
+        moveZ: 0,
+        facingYaw: player.facingYaw,
+        playerX: player.position.x,
+        playerZ: player.position.z,
+        spendStamina: () => false,
+      });
+      character.group.position.copy(player.position);
+      character.group.rotation.y = player.facingYaw;
+      character.update(
+        worldTime,
+        dt,
+        { speed: 0, verticalVelocity: 0, grounded: true, sprinting: false, moving: false },
+        deadFrame.action,
+        { weaponDrawn: false },
+      );
+      cameraController.update(dt, player.position, world.colliders);
+      audio.update(worldTime, dt, {
+        speed: 0,
+        grounded: true,
+        sprinting: false,
+        wading: false,
+      });
+      updateInteractionPrompt();
+      if (playerRespawnTimer <= 0) {
+        respawnAfterDeath();
+      } else {
+        tickPlayingTimers(dt);
+      }
+      return;
+    }
+
     const axes = input.getMoveAxes();
     const sprint = input.isSprinting();
     const jump = input.consumeJump();
+    const lightRequested = input.consumeLightAttack();
+    const heavyRequested = input.consumeHeavyAttack();
+    const dodgeRequested = input.consumeDodge();
+    if (lightRequested) playerCombat.requestLight();
+    if (heavyRequested) playerCombat.requestHeavy();
+    if (dodgeRequested) playerCombat.requestDodge();
+
+    const cameraYaw = cameraController.yaw;
+    const worldMoveX = -Math.sin(cameraYaw) * axes.z + Math.cos(cameraYaw) * axes.x;
+    const worldMoveZ = -Math.cos(cameraYaw) * axes.z - Math.sin(cameraYaw) * axes.x;
+
+    const combatFrame = playerCombat.update(dt, {
+      moveX: worldMoveX,
+      moveZ: worldMoveZ,
+      facingYaw: player.facingYaw,
+      playerX: player.position.x,
+      playerZ: player.position.z,
+      findSoftTarget: () => {
+        const target = enemySystem.getNearestEnemy(player.position.x, player.position.z, 3.9);
+        return target ? { x: target.x, z: target.z } : null;
+      },
+      faceYaw: (yaw) => {
+        player.facingYaw = yaw;
+      },
+      spendStamina: (amount) => player.spendStamina(amount),
+    });
+
+    const override: PlayerMoveOverride = {
+      speedScale: combatFrame.speedScale,
+      forcedVx: combatFrame.forcedVx,
+      forcedVz: combatFrame.forcedVz,
+      lockFacing: combatFrame.lockFacing,
+    };
+
     const wasGrounded = player.grounded;
     const previousVerticalVelocity = player.verticalVelocity;
     const oldX = player.position.x;
     const oldZ = player.position.z;
 
-    player.update(dt, axes, sprint, jump, cameraController.yaw, world.colliders);
+    const moveAllowed = combatFrame.phase !== 'dead';
+    if (moveAllowed) {
+      const moveColliders = world.colliders.concat(enemySystem.getEnemyColliders());
+      player.update(dt, axes, sprint, jump, cameraYaw, moveColliders, override);
+    }
 
     const moved = Math.hypot(player.position.x - oldX, player.position.z - oldZ);
-    stats.distanceTraveled += moved;
-    stats.playTime += dt;
+    addPlayStats(gameStore, dt, moved);
+    const nextStats = gameStore.getState().stats;
+    stats.playTime = nextStats.playTime;
+    stats.distanceTraveled = nextStats.distanceTraveled;
 
-    if (jump && wasGrounded && !player.grounded) audio.playJump();
-    if (!wasGrounded && player.grounded) audio.playLand(Math.abs(previousVerticalVelocity));
+    if (moveAllowed && jump && wasGrounded && !player.grounded) audio.playJump();
+    if (moveAllowed && !wasGrounded && player.grounded) {
+      audio.playLand(Math.abs(previousVerticalVelocity));
+    }
 
+    enemySystem.update(dt, worldTime, {
+      playerX: player.position.x,
+      playerY: player.position.y,
+      playerZ: player.position.z,
+      colliders: world.colliders,
+      hitPlayer: (damage, sourceX, sourceZ) => applyPlayerDamage(damage, sourceX, sourceZ),
+    });
+
+    const actionAfterUpdate = playerCombat.getAnimationAction();
     character.group.position.copy(player.position);
     character.group.rotation.y = player.facingYaw;
-    character.update(worldTime, dt, player.getMotionState());
+    character.update(worldTime, dt, player.getMotionState(), actionAfterUpdate, {
+      weaponDrawn: combatFrame.weaponDrawn,
+    });
     cameraController.update(dt, player.position, world.colliders);
     audio.update(worldTime, dt, {
       speed: player.speed,
@@ -644,28 +1119,13 @@ function boot(ui: ReturnType<typeof createUI>): void {
       wading: player.wading,
     });
 
-    autoSaveTimer += dt;
-    if (autoSaveTimer >= 20) {
-      autoSaveTimer = 0;
-      void persistGame('自动存档', true);
-    }
-
     updateInteractionPrompt();
-    if (input.consumeInteract()) {
+    if (input.consumeInteract() && playerCombat.phase === 'idle') {
       handleInteract();
     }
     if (mode !== 'playing') return;
 
-    hudTimer += dt;
-    minimapTimer += dt;
-    if (hudTimer >= 0.08) {
-      hudTimer = 0;
-      updateHUDNow();
-    }
-    if (minimapTimer >= 0.05) {
-      minimapTimer = 0;
-      drawMinimap(worldTime);
-    }
+    tickPlayingTimers(dt);
   }
 
   function updateCinematicCamera(time: number, intro: boolean): void {
@@ -777,9 +1237,10 @@ function boot(ui: ReturnType<typeof createUI>): void {
   function getSnapshot(): DebugSnapshot {
     const camera = cameraController.camera;
     const info = renderer.info;
+    const state = gameStore.getState();
     return {
-      version: 'phase02-core-slice',
-      mode,
+      version: 'phase03a-character-combat',
+      mode: state.mode,
       player: {
         x: player.position.x,
         y: player.position.y,
@@ -816,7 +1277,29 @@ function boot(ui: ReturnType<typeof createUI>): void {
         lastSavedAt: lastSaveAt ?? savedGameCache?.savedAt ?? null,
         backend: lastSaveBackend,
         hasCachedSave: savedGameCache !== null,
+        schemaVersion: savedGameCache?.version ?? null,
       },
+      combat: {
+        playerHp: playerCombat.hp,
+        playerMaxHp: playerCombat.maxHp,
+        phase: playerCombat.phase,
+        invulnerable: playerCombat.getInvulnerable(),
+        attackSpecId: playerCombat.attackSpec?.id ?? null,
+        comboIndex: playerCombat.comboIndex,
+        attackCount: playerCombat.attackCount,
+        dodgeCount: playerCombat.dodgeCount,
+        enemiesDefeated: state.combat.enemiesDefeated,
+        campCleared: state.world.flags.campCleared === true,
+        enemies: enemySystem.getEnemies(),
+        ecsEntities: enemySystem.getEcsEntityCount(),
+        projectiles: enemySystem.getProjectileCount(),
+      },
+      state: {
+        mode: state.mode,
+        defeatedEnemyIds: [...state.combat.defeatedEnemies],
+        worldFlags: { ...state.world.flags },
+      },
+      perf: perf.getSummary(),
       audio: {
         enabled: audio.isEnabled(),
         contextState: audio.getContextState(),
@@ -871,6 +1354,50 @@ function boot(ui: ReturnType<typeof createUI>): void {
       }
       return getSnapshot();
     },
+    teleportToCamp() {
+      if (mode === 'playing') {
+        resetQaView(CAMP_CENTER.x, CAMP_CENTER.z + 6.2, 0);
+      }
+      return getSnapshot();
+    },
+    teleportNearEnemy(id: string, distance = 1.9) {
+      const target = enemySystem.getEnemies().find((enemy) => enemy.id === id && enemy.alive);
+      if (mode === 'playing' && target) {
+        resetQaView(target.x, target.z + distance, 0);
+      }
+      return getSnapshot();
+    },
+    resetEnemies() {
+      enemySystem.resetAll();
+      commitState('qa-reset-enemies', (state) => ({
+        ...state,
+        combat: { ...state.combat, defeatedEnemies: [], enemiesDefeated: 0 },
+        world: { flags: { ...state.world.flags, campCleared: false } },
+      }));
+      hudTimer = 1;
+      updateHUDNow();
+      return getSnapshot();
+    },
+    setPlayerHp(hp: number) {
+      playerRespawnTimer = 0;
+      playerCombat.revive(Math.max(1, Math.min(playerCombat.maxHp, Math.round(hp))));
+      hudTimer = 1;
+      updateHUDNow();
+      return getSnapshot();
+    },
+    damagePlayer(amount: number) {
+      playerCombat.forceDamage(amount);
+      hudTimer = 1;
+      updateHUDNow();
+      return getSnapshot();
+    },
+    getPerf() {
+      return perf.getSummary();
+    },
+    resetPerf(keepHeap = false) {
+      perf.resetSamples({ keepHeap });
+      return perf.getSummary();
+    },
     skipIntro() {
       if (ui.isIntroActive()) ui.skipIntro();
       return getSnapshot();
@@ -893,10 +1420,25 @@ function boot(ui: ReturnType<typeof createUI>): void {
     if (destroyed) return;
     requestAnimationFrame(frame);
 
-    const rawDt = (now - lastFrame) / 1000;
+    perf.beginFrame(now);
+    const frameWorkStart = performance.now();
+    const rawFrameMs = Math.max(0, now - lastFrame);
+    const rawDt = rawFrameMs / 1000;
     lastFrame = now;
     const dt = Math.min(Math.max(Number.isFinite(rawDt) ? rawDt : 0.016, 0), 0.05);
     if (dt > 0) fps = fps * 0.92 + Math.min(120, 1 / dt) * 0.08;
+
+    if (input.consumePerfToggle()) {
+      if (mode === 'playing') {
+        perfVisible = !perfVisible;
+        ui.setPerfVisible(perfVisible);
+        perfUiTimer = 1;
+        if (perfVisible) refreshPerfPanel(true);
+      } else if (perfVisible) {
+        perfVisible = false;
+        ui.setPerfVisible(false);
+      }
+    }
 
     const visualDt = mode === 'paused' ? 0 : dt;
     if (mode !== 'paused') worldTime += dt;
@@ -906,13 +1448,19 @@ function boot(ui: ReturnType<typeof createUI>): void {
     } else if (mode === 'complete') {
       const look = input.consumeLook();
       void look;
-      character.update(worldTime, dt, {
-        speed: 0,
-        verticalVelocity: 0,
-        grounded: true,
-        sprinting: false,
-        moving: false,
-      });
+      character.update(
+        worldTime,
+        dt,
+        {
+          speed: 0,
+          verticalVelocity: 0,
+          grounded: true,
+          sprinting: false,
+          moving: false,
+        },
+        playerCombat.getAnimationAction(),
+        { weaponDrawn: false },
+      );
       cameraController.update(dt, player.position, world.colliders);
     } else if (mode === 'intro') {
       updateCinematicCamera(worldTime, true);
@@ -942,8 +1490,28 @@ function boot(ui: ReturnType<typeof createUI>): void {
       world.update(worldTime, 0, cameraController.camera, player.position);
     }
 
+    perfUiTimer += dt;
+    refreshPerfPanel();
+
     renderer.info.reset();
+    perf.beginGpuTimer();
+    const renderStartedAt = performance.now();
     composer.render(dt);
+    const renderMs = performance.now() - renderStartedAt;
+    perf.endGpuTimer();
+    const cpuMs = renderStartedAt - frameWorkStart + renderMs;
+    const info = renderer.info;
+    perf.endFrame(Math.min(rawFrameMs, 1000), cpuMs, renderMs, {
+      calls: info.render.calls,
+      triangles: info.render.triangles,
+      points: info.render.points,
+      geometries: info.memory.geometries,
+      textures: info.memory.textures,
+    });
+    if (!sceneLoadRecorded) {
+      sceneLoadRecorded = true;
+      perf.setSceneLoadMs(performance.now() - bootStartedAt);
+    }
   }
 
   async function initialize(): Promise<void> {
@@ -958,13 +1526,31 @@ function boot(ui: ReturnType<typeof createUI>): void {
       savedGameCache = loaded;
       lastSaveAt = loaded.savedAt;
       lastSaveLabel = `上次旅程 · ${formatSavedAtLabel(loaded.savedAt)}`;
-      progress = {
-        activatedBeacons: [...loaded.progress.activatedBeacons],
-        gateCompleted: loaded.progress.gateCompleted,
-      };
+      commitState('hydrate-save', (state) => ({
+        ...state,
+        progress: {
+          activatedBeacons: [...loaded.progress.activatedBeacons],
+          gateCompleted: loaded.progress.gateCompleted,
+        },
+        stats: {
+          playTime: loaded.stats.playTime,
+          distanceTraveled: loaded.stats.distanceTraveled,
+        },
+        settings: { soundEnabled: loaded.settings.soundEnabled },
+        combat: {
+          playerHp: loaded.combat.playerHp,
+          maxHp: loaded.combat.maxHp,
+          defeatedEnemies: [...loaded.combat.defeatedEnemies],
+          enemiesDefeated: loaded.combat.enemiesDefeated,
+        },
+        world: { flags: { ...loaded.world.flags } },
+      }));
       audio.setEnabled(loaded.settings.soundEnabled);
       updateSoundUI();
       syncWorldFromProgress(true);
+      enemySystem.resetAll();
+      enemySystem.restoreDefeated(loaded.combat.defeatedEnemies);
+      playerCombat.setHp(loaded.combat.playerHp);
     }
 
     ui.showTitle({

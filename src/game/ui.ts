@@ -9,6 +9,16 @@ export interface HudData {
   exhausted: boolean;
   distance: number;
   wading: boolean;
+  hp: number;
+  maxHp: number;
+}
+
+export interface EnemyBarData {
+  name: string;
+  hp: number;
+  maxHp: number;
+  stateLabel: string;
+  aggro: boolean;
 }
 
 export interface TitleData {
@@ -21,6 +31,7 @@ export interface PauseData {
   distance: number;
   playTime: number;
   saveStatus: string;
+  defeatedEnemies: number;
 }
 
 export interface UIHooks {
@@ -47,6 +58,11 @@ export interface UISystem {
   isIntroActive(): boolean;
   showHUD(visible: boolean): void;
   updateHUD(data: HudData): void;
+  updateEnemyBar(data: EnemyBarData | null): void;
+  spawnDamageText(text: string, x: number, y: number, kind?: 'normal' | 'crit' | 'hurt' | 'dodge' | 'kill'): void;
+  updatePerf(text: string): void;
+  setPerfVisible(visible: boolean): void;
+  isPerfVisible(): boolean;
   showPrompt(text: string): void;
   hidePrompt(): void;
   toast(title: string, message?: string, tone?: 'normal' | 'good' | 'warn'): void;
@@ -110,6 +126,16 @@ export function createUI(): UISystem {
   const objectivePips = Array.from(document.querySelectorAll<HTMLElement>('.pip'));
   const staminaFill = requireElement<HTMLDivElement>('stamina-fill');
   const staminaLabel = requireElement<HTMLSpanElement>('stamina-label');
+  const hpFill = requireElement<HTMLDivElement>('hp-fill');
+  const hpLabel = requireElement<HTMLSpanElement>('hp-label');
+  const enemyBar = requireElement<HTMLDivElement>('enemy-bar');
+  const enemyName = requireElement<HTMLSpanElement>('enemy-name');
+  const enemyState = requireElement<HTMLSpanElement>('enemy-state');
+  const enemyFill = requireElement<HTMLDivElement>('enemy-fill');
+  const damageLayer = requireElement<HTMLDivElement>('damage-layer');
+  const perfPanel = requireElement<HTMLPreElement>('perf-panel');
+  let perfVisible = false;
+  let lastEnemyVisible: boolean | null = null;
   const travelDistance = requireElement<HTMLDivElement>('travel-distance');
   const interactionPrompt = requireElement<HTMLDivElement>('interaction-prompt');
   const interactionText = requireElement<HTMLSpanElement>('interaction-text');
@@ -124,6 +150,7 @@ export function createUI(): UISystem {
   const pauseObjective = requireElement<HTMLElement>('pause-objective');
   const pauseDistance = requireElement<HTMLElement>('pause-distance');
   const pauseTime = requireElement<HTMLElement>('pause-time');
+  const pauseDefeated = requireElement<HTMLElement>('pause-defeated');
   const pauseSaveStatus = requireElement<HTMLDivElement>('pause-save-status');
 
   const completeTime = requireElement<HTMLElement>('complete-time');
@@ -300,6 +327,7 @@ export function createUI(): UISystem {
       hud.classList.toggle('hidden', !visible);
       if (!visible) {
         system.hidePrompt();
+        system.updateEnemyBar(null);
       }
     },
 
@@ -321,6 +349,55 @@ export function createUI(): UISystem {
         ? '体力耗尽 · 恢复中'
         : `体力 ${Math.round(staminaPercent)}%`;
       travelDistance.textContent = `已行走 ${Math.round(data.distance)} m${data.wading ? ' · 涉水中' : ''}`;
+      const hpPercent = Math.max(0, Math.min(100, (data.hp / Math.max(1, data.maxHp)) * 100));
+      hpFill.style.width = `${hpPercent}%`;
+      hpFill.classList.toggle('low', hpPercent <= 30);
+      hpLabel.textContent = `生命 ${Math.max(0, Math.round(data.hp))} / ${Math.round(data.maxHp)}`;
+    },
+
+    updateEnemyBar(data) {
+      if (!data) {
+        if (lastEnemyVisible !== false) {
+          enemyBar.classList.add('hidden');
+          lastEnemyVisible = false;
+        }
+        return;
+      }
+      if (lastEnemyVisible !== true) {
+        enemyBar.classList.remove('hidden');
+        lastEnemyVisible = true;
+      }
+      if (enemyName.textContent !== data.name) enemyName.textContent = data.name;
+      if (enemyState.textContent !== data.stateLabel) enemyState.textContent = data.stateLabel;
+      enemyBar.classList.toggle('aggro', data.aggro);
+      const percent = Math.max(0, Math.min(100, (data.hp / Math.max(1, data.maxHp)) * 100));
+      enemyFill.style.width = `${percent}%`;
+    },
+
+    spawnDamageText(text, x, y, kind = 'normal') {
+      const element = document.createElement('div');
+      element.className = `damage-text ${kind}`;
+      element.textContent = text;
+      element.style.left = `${x}px`;
+      element.style.top = `${y}px`;
+      damageLayer.appendChild(element);
+      while (damageLayer.children.length > 18) {
+        damageLayer.firstElementChild?.remove();
+      }
+      window.setTimeout(() => element.remove(), 1100);
+    },
+
+    updatePerf(text) {
+      if (perfPanel.textContent !== text) perfPanel.textContent = text;
+    },
+
+    setPerfVisible(visible) {
+      perfVisible = visible;
+      perfPanel.classList.toggle('hidden', !visible);
+    },
+
+    isPerfVisible() {
+      return perfVisible;
     },
 
     showPrompt(text) {
@@ -360,6 +437,7 @@ export function createUI(): UISystem {
       pauseObjective.textContent = data.objectiveTitle;
       pauseDistance.textContent = `${Math.round(data.distance)} m`;
       pauseTime.textContent = formatDuration(data.playTime);
+      pauseDefeated.textContent = String(data.defeatedEnemies);
       pauseSaveStatus.textContent = `上次存档：${data.saveStatus}`;
       pauseScreen.classList.remove('hidden');
     },
