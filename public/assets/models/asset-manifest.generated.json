@@ -62,6 +62,23 @@
       "bytes": 479976,
       "sha256": "3ed1a088160fe94ecfffe3d01af93393c1c7c1f084a92ef8bb181c1de2c03a43"
     },
+    "npc-artisan.glb": {
+      "triangles": 3044,
+      "vertices": 9132,
+      "primitives": 10,
+      "materials": 10,
+      "bones": 23,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Talk",
+        "Turn",
+        "Rest",
+        "Work"
+      ],
+      "bytes": 529204,
+      "sha256": "e4d1b936c1c307faee14c76ea96e5fc37a5c5a32402f0f5d741ade2111ff81f0"
+    },
     "mire-marauder.glb": {
       "triangles": 2320,
       "vertices": 6960,

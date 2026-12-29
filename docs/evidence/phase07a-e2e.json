@@ -1,0 +1,119 @@
+{
+  "phase": "07-A",
+  "timestamp": "2026-12-29T17:57:49.007Z",
+  "checks": [
+    {
+      "name": "artisan GLB loaded/glb with 6 clips and no missing clips",
+      "ok": true,
+      "detail": "{\"status\":\"loaded\",\"mode\":\"glb\",\"clips\":[\"Idle\",\"Walk\",\"Talk\",\"Turn\",\"Rest\",\"Work\"],\"tris\":3044}"
+    },
+    {
+      "name": "artisan dawn patrol at water path",
+      "ok": true,
+      "detail": "{\"id\":\"artisan\",\"name\":\"闻砚\",\"role\":\"星岚工坊匠人\",\"x\":-2.417991244218284,\"z\":34.477406129047196,\"activity\":\"patrol\",\"activityLabel\":\"去工坊西侧井台打水\",\"phase\":\"dawn\",\"moving\":true,\"entityId\":23}"
+    },
+    {
+      "name": "artisan daytime works at forge with work clip",
+      "ok": true,
+      "detail": "{\"npc\":{\"id\":\"artisan\",\"name\":\"闻砚\",\"role\":\"星岚工坊匠人\",\"x\":-2.6,\"z\":34.35,\"activity\":\"work\",\"activityLabel\":\"在星岚工坊炉前忙碌\",\"phase\":\"day\",\"moving\":false,\"entityId\":23},\"clip\":\"work\"}"
+    },
+    {
+      "name": "artisan dusk carries tools along east corridor",
+      "ok": true,
+      "detail": "{\"id\":\"artisan\",\"name\":\"闻砚\",\"role\":\"星岚工坊匠人\",\"x\":6.68,\"z\":29.88,\"activity\":\"patrol\",\"activityLabel\":\"把工具收回东廊工坊间\",\"phase\":\"dusk\",\"moving\":false,\"entityId\":23}"
+    },
+    {
+      "name": "artisan night rests at east gallery (not keeper) with rest clip",
+      "ok": true,
+      "detail": "{\"npc\":{\"id\":\"artisan\",\"name\":\"闻砚\",\"role\":\"星岚工坊匠人\",\"x\":8.6,\"z\":28.6,\"activity\":\"rest\",\"activityLabel\":\"在东廊工坊间歇息\",\"phase\":\"night\",\"moving\":false,\"entityId\":23},\"clip\":\"rest\"}"
+    },
+    {
+      "name": "accept side sets stage craft",
+      "ok": true,
+      "detail": "{\"sideStage\":\"craft\",\"giftPoints\":0,\"giftDay\":0,\"giftCount\":0,\"giftLastItem\":\"\",\"commissionDay\":1,\"commissionAccepted\":false,\"commissionCompleted\":false}"
+    },
+    {
+      "name": "real workbench craft advances side quest to travel",
+      "ok": true,
+      "detail": "travel"
+    },
+    {
+      "name": "entering wetland advances side quest to return",
+      "ok": true,
+      "detail": "return"
+    },
+    {
+      "name": "side quest turn-in grants lamp-oil x1 and healing-potion x2 once",
+      "ok": true,
+      "detail": "{\"sideStage\":\"completed\",\"giftPoints\":0,\"giftDay\":0,\"giftCount\":0,\"giftLastItem\":\"\",\"commissionDay\":1,\"commissionAccepted\":false,\"commissionCompleted\":false}"
+    },
+    {
+      "name": "repeat side turn-in grants nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "first gift consumes one star-ore and adds 2 affection points",
+      "ok": true,
+      "detail": "{\"sideStage\":\"completed\",\"giftPoints\":2,\"giftDay\":1,\"giftCount\":1,\"giftLastItem\":\"star-ore\",\"commissionDay\":1,\"commissionAccepted\":false,\"commissionCompleted\":false}"
+    },
+    {
+      "name": "second gift same day rejected without consuming item",
+      "ok": true,
+      "detail": "{\"sideStage\":\"completed\",\"giftPoints\":2,\"giftDay\":1,\"giftCount\":1,\"giftLastItem\":\"star-ore\",\"commissionDay\":1,\"commissionAccepted\":false,\"commissionCompleted\":false}"
+    },
+    {
+      "name": "non-giftable charm rejected atomically",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "day 1 commission accepted (flue-ore, star-ore x2)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "day 1 commission turn-in consumes 2 star-ore and grants 1 lamp-oil",
+      "ok": true,
+      "detail": "{\"sideStage\":\"completed\",\"giftPoints\":2,\"giftDay\":1,\"giftCount\":1,\"giftLastItem\":\"star-ore\",\"commissionDay\":1,\"commissionAccepted\":true,\"commissionCompleted\":true}"
+    },
+    {
+      "name": "repeat commission turn-in grants nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "day 2 gift allowed, affection persists and increments",
+      "ok": true,
+      "detail": "{\"sideStage\":\"completed\",\"giftPoints\":3,\"giftDay\":2,\"giftCount\":1,\"giftLastItem\":\"starlight-grass\",\"commissionDay\":2,\"commissionAccepted\":false,\"commissionCompleted\":false}"
+    },
+    {
+      "name": "day 2 commission rolls to herb-bundle and resets acceptance",
+      "ok": true,
+      "detail": "{\"sideStage\":\"completed\",\"giftPoints\":3,\"giftDay\":2,\"giftCount\":1,\"giftLastItem\":\"starlight-grass\",\"commissionDay\":2,\"commissionAccepted\":false,\"commissionCompleted\":false}"
+    },
+    {
+      "name": "save/reload restores side quest, gift points/day and commission",
+      "ok": true,
+      "detail": "{\"sideStage\":\"completed\",\"giftPoints\":3,\"giftDay\":2,\"giftCount\":1,\"giftLastItem\":\"starlight-grass\",\"commissionDay\":2,\"commissionAccepted\":false,\"commissionCompleted\":false}"
+    },
+    {
+      "name": "blocked artisan GLB falls back to procedural without breaking state",
+      "ok": true,
+      "detail": "{\"status\":\"fallback\",\"mode\":\"procedural\",\"preference\":\"auto\",\"clips\":[],\"missingClips\":[],\"triangles\":0,\"meshes\":0,\"loadMs\":0,\"activeClip\":\"none\",\"error\":\"Failed to fetch\"}"
+    },
+    {
+      "name": "fallback artisan still shows talk prompt and opens dialogue",
+      "ok": true,
+      "detail": "{\"interactionBeforeTalk\":{\"kind\":\"npc\",\"id\":\"artisan\",\"x\":-2.6,\"z\":34.35,\"radius\":2.5,\"distance\":1.4500000000000028,\"text\":\"交谈 · 闻砚（星岚工坊匠人）\",\"priority\":20,\"tied\":false,\"baseText\":\"交谈 · 闻砚（星岚工坊匠人）\",\"allowed\":true,\"blockReason\":null,\"inCombatThreat\":false},\"dialogue\":{\"open\":true,\"npcId\":\"artisan\",\"nodeId\":\"start\",\"lineIndex\":0,\"text\":\"灯漆的旧模已经复成了。今日就照常看看炉子——熟识。\",\"isLastLine\":false,\"choices\":[]}}"
+    }
+  ],
+  "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED"
+  ],
+  "expectedAbortConsoleErrors": 2,
+  "unexpectedConsoleErrors": [],
+  "pageErrors": [],
+  "passed": true
+}

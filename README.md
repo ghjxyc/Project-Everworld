@@ -5,6 +5,8 @@
 > **当前状态：Phase 06 — 资产管线扩展与性能稳定化（v0.9.0，存档 v6）已完成并发布。** 在 v0.8.0（旅者/芦苇/石灯 3 GLB）基础上：**06-A 性能余量与加载优化**完成树/花减面、湿地芦苇 6-tri 交叉卡片阴影代理、GLB 单飞预取缓存（16 项 / 24 MiB）、帧时间 p50/p99/>16.67ms 分布；**06-B NPC 真实 3D 资产**新增原创 **岑岚 `npc-keeper.glb`**（2,788 tris / 23 骨骼 / 5 clip：Idle,Walk,Talk,Turn,Rest）并接入四时段日常/对话/任务，保留回退；**06-C 敌人真实 3D 资产**新增原创 **湿地游荡者 `mire-marauder.glb`**（2,320 tris / 23 骨骼 / 8 clip）与 4 实例战斗 AI/动画同步（Attack 与判定同进度、Stagger/Death/距离降频、fallback）；**06-D 整合验收**完成 173 项全量回归、有头 1080p 13 阶段 + 185 s 长跑（湿地战斗 654 calls / 699,028 tris，余量 178,972，10% 余量目标通过）、视觉补拍、文档与 GitHub Pages 发布。详见 `PHASE_06_AUDIT.md`、`PHASE_06_A_REPORT.md`、`PHASE_06_B_REPORT.md`、`PHASE_06_C_REPORT.md`、`PHASE_06_FINAL_REPORT.md` 与 `ART_PIPELINE.md`。
 
 - 公开仓库：<https://github.com/ghjxyc/Project-Everworld>
+
+> **Phase 07 进行中（v1.0.0 候选）**：07-A 星岚生活圈扩展已落地——第二位原创 GLB 常驻 NPC **闻砚 `npc-artisan.glb`**（3,044 tris / 23 骨骼 / 6 clip：Idle,Walk,Talk,Turn,Rest,Work）、四时段独立日程、支线「旧模的余温」、6 种日常物品赠礼（每日 1 次、原子）、3 日轮换每日委托；`SAVE_VERSION = 6` 保持兼容。详见 `PHASE_07_AUDIT.md`、`PHASE_07_A_REPORT.md`；07-B/C/D 与最终状态以各阶段报告及 `PHASE_07_FINAL_REPORT.md` 为准。
 - 远程 CI：<https://github.com/ghjxyc/Project-Everworld/actions>
 - 在线游玩（GitHub Pages）：<https://ghjxyc.github.io/Project-Everworld/>（随 `main` 更新自动部署；线上存档与本地存档互不影响）
 

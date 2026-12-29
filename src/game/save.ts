@@ -39,6 +39,11 @@ import {
   type NpcChoices,
   type SaveDaily,
 } from './wetlandStory';
+import {
+  createInitialArtisan,
+  sanitizeArtisan,
+  type SaveArtisan,
+} from './artisanStory';
 
 export interface SaveNpcs {
   talked: Record<string, number>;
@@ -173,6 +178,8 @@ export interface SaveGame {
   daily: SaveDaily;
   /** Phase 04-C one-time NPC branch choices (whitelisted keys/options). */
   npcChoices: NpcChoices;
+  /** Phase 07-A artisan 闻砚 relationship, side story and daily commission (additive in save v6). */
+  artisan: SaveArtisan;
 }
 
 export function createInitialEquipmentUpgrades(): Record<string, number> {
@@ -316,6 +323,7 @@ export function createSaveGame(input: {
   equipmentUpgrades?: Record<string, number>;
   daily?: SaveDaily;
   npcChoices?: NpcChoices;
+  artisan?: SaveArtisan;
   savedAt?: string;
 }): SaveGame {
   return {
@@ -367,6 +375,9 @@ export function createSaveGame(input: {
       ? sanitizeDaily(input.daily, input.worldTime?.day ?? input.daily.day)
       : createInitialDaily(input.worldTime?.day ?? 1),
     npcChoices: input.npcChoices ? sanitizeNpcChoices(input.npcChoices) : {},
+    artisan: input.artisan
+      ? sanitizeArtisan(input.artisan, input.worldTime?.day ?? 1)
+      : createInitialArtisan(input.worldTime?.day ?? 1),
   };
 }
 
@@ -444,6 +455,7 @@ function parseCommon(raw: Record<string, unknown>, now: number): SaveGame | null
     equipmentUpgrades: sanitizeEquipmentUpgrades(raw.equipmentUpgrades),
     daily: sanitizeDaily(raw.daily, worldTime.day),
     npcChoices: sanitizeNpcChoices(raw.npcChoices),
+    artisan: sanitizeArtisan(raw.artisan, worldTime.day),
   };
 }
 

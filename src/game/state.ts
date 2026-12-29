@@ -34,6 +34,12 @@ import {
   type NpcChoices,
   type SaveDaily,
 } from './wetlandStory';
+import {
+  cloneArtisan,
+  createInitialArtisan,
+  normalizeArtisan,
+  type SaveArtisan,
+} from './artisanStory';
 
 /**
  * Single source of truth for cross-system game state. Rendering, UI, combat,
@@ -62,6 +68,7 @@ export interface GameState {
   equipmentUpgrades: Record<string, number>;
   daily: SaveDaily;
   npcChoices: NpcChoices;
+  artisan: SaveArtisan;
 }
 
 export function createInitialGameState(): GameState {
@@ -87,6 +94,7 @@ export function createInitialGameState(): GameState {
     equipmentUpgrades: {},
     daily: createInitialDaily(),
     npcChoices: {},
+    artisan: createInitialArtisan(),
   };
 }
 
@@ -125,6 +133,7 @@ export function createGameStateStore(initial?: SaveGame | null): Store<GameState
     equipmentUpgrades: sanitizeEquipmentUpgrades(initial.equipmentUpgrades),
     daily: sanitizeDaily(initial.daily, initial.worldTime.day),
     npcChoices: sanitizeNpcChoices(initial.npcChoices),
+    artisan: normalizeArtisan(initial.artisan, initial.worldTime.day),
   });
 }
 
@@ -151,6 +160,7 @@ export function saveFromState(state: GameState, input: {
     equipmentUpgrades: state.equipmentUpgrades,
     daily: state.daily,
     npcChoices: state.npcChoices,
+    artisan: cloneArtisan(state.artisan),
     savedAt: input.savedAt,
   });
 }
