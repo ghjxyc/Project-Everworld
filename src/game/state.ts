@@ -27,6 +27,13 @@ import {
 } from './quests';
 import { createInitialWorldTime, type WorldTimeState } from './worldTime';
 import { cloneProficiency, createInitialProficiency, type ProficiencyState } from './proficiency';
+import {
+  createInitialDaily,
+  sanitizeDaily,
+  sanitizeNpcChoices,
+  type NpcChoices,
+  type SaveDaily,
+} from './wetlandStory';
 
 /**
  * Single source of truth for cross-system game state. Rendering, UI, combat,
@@ -53,6 +60,8 @@ export interface GameState {
   proficiency: ProficiencyState;
   wetland: SaveWetland;
   equipmentUpgrades: Record<string, number>;
+  daily: SaveDaily;
+  npcChoices: NpcChoices;
 }
 
 export function createInitialGameState(): GameState {
@@ -76,6 +85,8 @@ export function createInitialGameState(): GameState {
     proficiency: createInitialProficiency(),
     wetland: createInitialWetland(),
     equipmentUpgrades: {},
+    daily: createInitialDaily(),
+    npcChoices: {},
   };
 }
 
@@ -112,6 +123,8 @@ export function createGameStateStore(initial?: SaveGame | null): Store<GameState
       dailyDrops: { ...initial.wetland.dailyDrops },
     },
     equipmentUpgrades: sanitizeEquipmentUpgrades(initial.equipmentUpgrades),
+    daily: sanitizeDaily(initial.daily, initial.worldTime.day),
+    npcChoices: sanitizeNpcChoices(initial.npcChoices),
   });
 }
 
@@ -136,6 +149,8 @@ export function saveFromState(state: GameState, input: {
     proficiency: state.proficiency,
     wetland: state.wetland,
     equipmentUpgrades: state.equipmentUpgrades,
+    daily: state.daily,
+    npcChoices: state.npcChoices,
     savedAt: input.savedAt,
   });
 }

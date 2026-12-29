@@ -1,0 +1,11 @@
+idleOverview: fps=224 frame=4.17ms p95=4.3ms cpu=3.21ms render=2.9ms calls=836 tris=673486 heap=26.65MB samples=1122
+exploration: fps=236.3 frame=4.17ms p95=4.3ms cpu=1.75ms render=1.47ms calls=394 tris=381006 heap=35.01MB samples=1422
+wetlandTraversal: fps=179.4 frame=4.17ms p95=4.3ms cpu=1.32ms render=1.04ms calls=282 tris=299134 heap=38.5MB samples=2058
+combat: fps=156.9 frame=6.54ms p95=4.3ms cpu=5.28ms render=4.98ms calls=307 tris=368008 heap=39.04MB samples=1196
+wetlandCombat: fps=190.5 frame=4.81ms p95=4.3ms cpu=3.04ms render=2.7ms calls=776 tris=737892 heap=40.06MB samples=1335
+workbenchEnhance: fps=198.7 frame=4.73ms p95=4.3ms cpu=2.59ms render=2.3ms calls=760 tris=668334 heap=35.75MB samples=895
+lifeSimulation: fps=222 frame=4.17ms p95=4.3ms cpu=1.91ms render=1.64ms calls=454 tris=380566 heap=44.02MB samples=2220
+dayNightCycle: fps=231.1 frame=4.73ms p95=4.3ms cpu=1.78ms render=1.52ms calls=413 tris=384648 heap=51.38MB samples=2083
+npcDialogue: fps=230.3 frame=4.19ms p95=4.3ms cpu=1.51ms render=1.23ms calls=250 tris=362978 heap=51MB samples=1845
+lorePanel: fps=221.4 frame=4.17ms p95=4.3ms cpu=2.67ms render=2.37ms calls=637 tris=726028 heap=48.69MB samples=1109
+longRun: fps=237.6 frame=4.17ms p95=4.3ms cpu=3.25ms render=2.92ms calls=799 tris=741934 heap=31.2MB samples=43953

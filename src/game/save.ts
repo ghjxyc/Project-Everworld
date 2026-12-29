@@ -31,6 +31,14 @@ import {
   sanitizeProficiency,
   type ProficiencyState,
 } from './proficiency';
+import {
+  createInitialDaily,
+  sanitizeDaily,
+  sanitizeLoreRead,
+  sanitizeNpcChoices,
+  type NpcChoices,
+  type SaveDaily,
+} from './wetlandStory';
 
 export interface SaveNpcs {
   talked: Record<string, number>;
@@ -67,7 +75,6 @@ export function createInitialWetland(): SaveWetland {
   };
 }
 
-const WETLAND_LORE_IDS: readonly string[] = [];
 const WETLAND_CHEST_IDS: readonly string[] = ['wetland-camp', 'captain-cache'];
 
 function sanitizeStringList(value: unknown, whitelist: readonly string[], limit: number): string[] {
@@ -88,7 +95,7 @@ export function sanitizeWetland(value: unknown, currentDay = 0): SaveWetland {
   if (!value || typeof value !== 'object') return result;
   const raw = value as Record<string, unknown>;
   result.visited = raw.visited === true;
-  result.loreRead = sanitizeStringList(raw.loreRead, WETLAND_LORE_IDS, 32);
+  result.loreRead = sanitizeLoreRead(raw.loreRead);
   result.campCleared = raw.campCleared === true;
   result.captainDefeated = raw.captainDefeated === true;
   result.openedChests = sanitizeStringList(raw.openedChests, WETLAND_CHEST_IDS, 16);
@@ -162,6 +169,10 @@ export interface SaveGame {
   wetland: SaveWetland;
   /** Per equipment-type upgrade levels keyed by `getEquipmentTypeId()` (0–3 omitted when 0). */
   equipmentUpgrades: Record<string, number>;
+  /** Phase 04-C daily commissions, reset by `worldTime.day` (still save v6). */
+  daily: SaveDaily;
+  /** Phase 04-C one-time NPC branch choices (whitelisted keys/options). */
+  npcChoices: NpcChoices;
 }
 
 export function createInitialEquipmentUpgrades(): Record<string, number> {
@@ -303,6 +314,8 @@ export function createSaveGame(input: {
   proficiency?: ProficiencyState;
   wetland?: SaveWetland;
   equipmentUpgrades?: Record<string, number>;
+  daily?: SaveDaily;
+  npcChoices?: NpcChoices;
   savedAt?: string;
 }): SaveGame {
   return {
@@ -350,6 +363,10 @@ export function createSaveGame(input: {
     equipmentUpgrades: input.equipmentUpgrades
       ? sanitizeEquipmentUpgrades(input.equipmentUpgrades)
       : createInitialEquipmentUpgrades(),
+    daily: input.daily
+      ? sanitizeDaily(input.daily, input.worldTime?.day ?? input.daily.day)
+      : createInitialDaily(input.worldTime?.day ?? 1),
+    npcChoices: input.npcChoices ? sanitizeNpcChoices(input.npcChoices) : {},
   };
 }
 
@@ -425,6 +442,8 @@ function parseCommon(raw: Record<string, unknown>, now: number): SaveGame | null
     proficiency: sanitizeProficiency(raw.proficiency, worldTime.day),
     wetland: sanitizeWetland(raw.wetland, worldTime.day),
     equipmentUpgrades: sanitizeEquipmentUpgrades(raw.equipmentUpgrades),
+    daily: sanitizeDaily(raw.daily, worldTime.day),
+    npcChoices: sanitizeNpcChoices(raw.npcChoices),
   };
 }
 

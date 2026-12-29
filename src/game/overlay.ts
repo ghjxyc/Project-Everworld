@@ -1,4 +1,4 @@
-export type OverlayKind = 'inventory' | 'station' | 'dialogue' | 'questLog';
+export type OverlayKind = 'inventory' | 'station' | 'dialogue' | 'questLog' | 'lore';
 
 export interface OverlayEntry {
   kind: OverlayKind;

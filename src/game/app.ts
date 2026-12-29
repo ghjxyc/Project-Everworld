@@ -10,6 +10,7 @@ import {
   PLAYABLE_RADIUS,
   START_POSITION,
   WETLAND_BOUNDS,
+  WETLAND_SPOTS,
 } from './config';
 import { createWorld } from './world';
 import { createThirdPersonCamera } from './camera';
@@ -143,6 +144,37 @@ import {
   type PlayerDamageResult,
 } from './enemySystem';
 import { createWetlandChests } from './wetlandChests';
+import { createWetlandLampGlow } from './wetlandLamp';
+import {
+  createInteractionCandidate,
+  resolveInteractionTarget,
+  type InteractionCandidate,
+  type InteractionTarget,
+} from './interactables';
+import {
+  DAILY_QUESTS,
+  LORE_ENTRIES,
+  NPC_MILESTONE_META,
+  acceptDaily,
+  dailyEquals,
+  getFerryLampStatus,
+  getLoreEntry,
+  getShallowSampleStatus,
+  isLoreId,
+  lightFerryLamp,
+  normalizeDaily,
+  parseNpcChoiceAction,
+  readWetlandLore,
+  resolveMinimapObjective,
+  sanitizeDaily,
+  setNpcChoice,
+  turnInFerryLamp,
+  turnInShallowSample,
+  type DailyFailureReason,
+  type LoreEntry,
+  type MinimapObjective,
+  type SaveDaily,
+} from './wetlandStory';
 import {
   WETLAND_CHESTS,
   applyWetlandDailyDrop,
@@ -153,9 +185,7 @@ import {
   openWetlandChest,
 } from './wetlandDrops';
 import {
-  GATE_BEACONS,
   activateBeacon,
-  areAllBeaconsActivated,
   completeGate,
   getActivatedBeaconCount,
   getBeaconById,
@@ -194,12 +224,7 @@ import {
   type DayNightSample,
 } from './timeOfDay';
 
-interface DebugInteraction {
-  kind: 'beacon' | 'gate' | 'resource' | 'workbench' | 'rest' | 'npc' | 'chest';
-  id: string;
-  text: string;
-  distance: number;
-}
+type DebugInteraction = InteractionTarget;
 
 type LifeFeedbackTone = 'normal' | 'good' | 'warn';
 interface LifeFeedback {
@@ -367,6 +392,21 @@ interface DebugSnapshot {
     feedback: string | null;
   };
   equipmentUpgrades: Record<string, number>;
+  daily: SaveDaily;
+  npcChoices: Record<string, string>;
+  dailyStatus: { ferryLamp: string; shallowSample: string };
+  lore: { open: boolean; id: string | null; title: string; category: string };
+  ferryLamp: { lit: boolean; glowVisible: boolean; x: number; z: number };
+  minimapObjective: MinimapObjective;
+  loreEntries: Array<{
+    id: string;
+    title: string;
+    category: string;
+    x: number;
+    z: number;
+    read: boolean;
+    eventId: string;
+  }>;
   wetlandChests: Array<{
     id: string;
     key: string;
@@ -388,6 +428,8 @@ interface DebugSnapshot {
     proficiency: ProficiencyState;
     wetland: SaveWetland;
     equipmentUpgrades: Record<string, number>;
+    daily: SaveDaily;
+    npcChoices: Record<string, string>;
   };
   proficiency: ProficiencyState & {
     views: Array<{
@@ -458,6 +500,8 @@ interface EverworldDebugApi {
   teleportToStation(id: string): DebugSnapshot;
   teleportToNpc(id: string): DebugSnapshot;
   teleportToChest(id: string): DebugSnapshot;
+  teleportToLore(id: string): DebugSnapshot;
+  teleportToFerryLamp(): DebugSnapshot;
   setProficiencyLevel(track: ProficiencyTrack, level: number): DebugSnapshot;
   setCaptainRespawnRemaining(seconds: number): DebugSnapshot;
   resetResources(): DebugSnapshot;
@@ -707,6 +751,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
     world.colliders,
     gameStore.getState().wetland.openedChests,
   );
+  const wetlandLamp = createWetlandLampGlow(world.scene);
   const enemySystem: EnemySystem = createEnemySystem(
     world.colliders,
     {
@@ -1570,6 +1615,232 @@ function boot(ui: ReturnType<typeof createUI>): void {
     resumeAfterLifeOverlay();
   }
 
+  function isDailyLampLit(daily: SaveDaily): boolean {
+    return daily.lit.ferryLamp || daily.completed.ferryLamp;
+  }
+
+  function hasCraftedEquipmentNow(state: GameState): boolean {
+    if (state.world.flags.craftedEquipment === true) return true;
+    if (Object.keys(state.equipmentUpgrades).length > 0) return true;
+    if (Object.values(state.inventory.equipment).some((itemId) => typeof itemId === 'string' && itemId.length > 0)) {
+      return true;
+    }
+    return state.inventory.slots.some(
+      (slot) => slot !== null && getItemDefinition(slot.itemId)?.category === 'equipment',
+    );
+  }
+
+  /** Resets daily flags when the world day changes and keeps lamp glow in sync. */
+  function syncDailyState(): boolean {
+    const state = gameStore.getState();
+    const normalized = sanitizeDaily(state.daily, state.worldTime.day);
+    if (!dailyEquals(normalized, state.daily)) {
+      commitState('daily-reset', (current) => ({ ...current, daily: normalized }));
+    }
+    const latest = gameStore.getState();
+    const lit = isDailyLampLit(latest.daily);
+    if (wetlandLamp.isLit() !== lit) wetlandLamp.setLit(lit);
+    return !dailyEquals(normalized, state.daily);
+  }
+
+  function dailyFailureText(reason: DailyFailureReason | undefined): string {
+    if (reason === 'not-visited') return '先踏入沉星渡湿地，委托才会出现。';
+    if (reason === 'not-accepted') return '还没有接取这条委托。';
+    if (reason === 'already-completed') return '今天的这份委托已经交付过了，明日再来。';
+    if (reason === 'already-lit') return '灯芯今日已经添过油了。';
+    if (reason === 'not-lit') return '还需要先去古渡口旧灯柱添灯。';
+    if (reason === 'missing-materials') return '材料不足，未扣除任何物品。';
+    if (reason === 'inventory-full') return '行囊已满，腾出空位后再来交付；本次未扣料、未发奖。';
+    return '当前无法完成这条委托。';
+  }
+
+  function handleAcceptDaily(questId: 'ferry-lamp' | 'shallow-sample'): boolean {
+    const state = gameStore.getState();
+    const result = acceptDaily(state.daily, state.worldTime.day, state.wetland.visited, questId);
+    if (!result.ok) {
+      audio.playDenied();
+      ui.toast('无法接取委托', dailyFailureText(result.reason), 'warn');
+      return false;
+    }
+    if (!dailyEquals(result.daily, state.daily)) {
+      commitState('daily-accept', (current) => ({ ...current, daily: result.daily }));
+      void persistGame('接取日常委托', true);
+    }
+    audio.playInteract();
+    const def = DAILY_QUESTS[questId];
+    ui.toast(`接取委托 · ${def.title}`, def.objective, 'good');
+    hudTimer = 1;
+    updateHUDNow();
+    updateInteractionPrompt();
+    return true;
+  }
+
+  function handleLightFerryLamp(): void {
+    const state = gameStore.getState();
+    const result = lightFerryLamp(state.daily, state.inventory, state.worldTime.day, state.wetland.visited);
+    if (!result.ok) {
+      audio.playDenied();
+      ui.toast('渡口旧灯柱', dailyFailureText(result.reason), 'warn');
+      updateInteractionPrompt();
+      return;
+    }
+    commitState('daily-light-ferry-lamp', (current) => ({
+      ...current,
+      daily: result.daily,
+      inventory: result.inventory,
+    }));
+    wetlandLamp.setLit(true);
+    audio.playCraft();
+    ui.toast('添灯 · 渡口旧灯柱', '灯油 ×1 已添入。回星岚驿向岑岚交付。', 'good');
+    hudTimer = 1;
+    updateHUDNow();
+    updateInteractionPrompt();
+    void persistGame('渡口添灯', true);
+  }
+
+  function handleTurnInDailyFerryLamp(): boolean {
+    const state = gameStore.getState();
+    const result = turnInFerryLamp(state.daily, state.inventory, state.proficiency, state.worldTime.day);
+    if (!result.ok) {
+      audio.playDenied();
+      ui.toast('无法交付 · 渡口换灯', dailyFailureText(result.reason), 'warn');
+      return false;
+    }
+    commitState('daily-turnin-ferry-lamp', (current) => ({
+      ...current,
+      daily: result.daily,
+      inventory: result.inventory,
+      proficiency: result.proficiency ?? current.proficiency,
+    }));
+    const def = DAILY_QUESTS['ferry-lamp'];
+    audio.playEquip();
+    ui.toast('完成委托 · 渡口换灯', `奖励：${def.rewardText}。`, 'good');
+    hudTimer = 1;
+    updateHUDNow();
+    updateInteractionPrompt();
+    void persistGame('交付渡口换灯', true);
+    return true;
+  }
+
+  function handleTurnInShallowSample(): boolean {
+    const state = gameStore.getState();
+    const result = turnInShallowSample(state.daily, state.inventory, state.proficiency, state.worldTime.day);
+    if (!result.ok) {
+      audio.playDenied();
+      ui.toast('无法交付 · 浅滩取样', dailyFailureText(result.reason), 'warn');
+      return false;
+    }
+    commitState('daily-turnin-shallow-sample', (current) => ({
+      ...current,
+      daily: result.daily,
+      inventory: result.inventory,
+      proficiency: result.proficiency ?? current.proficiency,
+    }));
+    const def = DAILY_QUESTS['shallow-sample'];
+    audio.playEquip();
+    ui.toast('完成委托 · 浅滩取样', `奖励：${def.rewardText}。`, 'good');
+    hudTimer = 1;
+    updateHUDNow();
+    updateInteractionPrompt();
+    void persistGame('交付浅滩取样', true);
+    return true;
+  }
+
+  function handleNpcChoiceAction(key: string, option: string): boolean {
+    const state = gameStore.getState();
+    const result = setNpcChoice(state.npcChoices, key, option);
+    if (!result.ok) {
+      audio.playDenied();
+      return false;
+    }
+    commitState('npc-choice', (current) => ({ ...current, npcChoices: result.choices }));
+    void persistGame('对话分支选择', true);
+    return true;
+  }
+
+  function handleNpcMilestoneAction(npcId: NpcId): boolean {
+    const meta = NPC_MILESTONE_META[npcId];
+    if (!meta) return false;
+    const state = gameStore.getState();
+    const award = awardProficiency(state.proficiency, meta.eventId, state.worldTime.day);
+    if (!award.changed && award.awarded === 0) {
+      return false;
+    }
+    commitState('npc-milestone', (current) => ({ ...current, proficiency: award.state }));
+    audio.playEquip();
+    const xpText = award.awarded > 0 ? `熟练度 +${award.awarded}` : '已领取过这份见闻';
+    ui.toast('人物见闻', xpText, 'good');
+    hudTimer = 1;
+    updateHUDNow();
+    void persistGame('人物见闻', true);
+    return true;
+  }
+
+  function buildLoreDialogueView(entry: LoreEntry) {
+    return {
+      npcId: entry.id,
+      speakerName: entry.title,
+      speakerRole: `${entry.category} · 沉星渡湿地`,
+      text: entry.body,
+      lineIndex: 0,
+      lineCount: 1,
+      isLastLine: true,
+      showChoices: false,
+      choices: [],
+      panelKind: 'lore' as const,
+      loreId: entry.id,
+    };
+  }
+
+  function openLore(loreId: string): void {
+    if (!isLoreId(loreId)) return;
+    if (mode !== 'playing' || overlays.isOpen()) return;
+    if (!canOpenLifePanel()) {
+      audio.playDenied();
+      ui.toast('此刻无法细看', '请先脱离战斗或完成当前动作。', 'warn');
+      return;
+    }
+    const entry = getLoreEntry(loreId);
+    if (!entry) return;
+    const state = gameStore.getState();
+    const currentDaily = normalizeDaily(state.daily, state.worldTime.day);
+    if (!dailyEquals(currentDaily, state.daily)) syncDailyState();
+    const latest = gameStore.getState();
+    const read = readWetlandLore(entry.id, latest.wetland.loreRead, latest.proficiency, latest.worldTime.day);
+    if (!read.ok) return;
+    if (read.firstRead || read.proficiency !== latest.proficiency) {
+      commitState('read-lore', (current) => ({
+        ...current,
+        wetland: { ...current.wetland, loreRead: read.loreRead },
+        proficiency: read.proficiency,
+      }));
+    }
+    overlays.open('lore', entry.id);
+    syncOverlayMirrors();
+    input.setEnabled(false);
+    input.clearTransient();
+    input.releasePointerLock();
+    hideInteractionPrompt();
+    audio.playInteract();
+    ui.showDialogue(buildLoreDialogueView(entry));
+    if (read.firstRead || read.awarded > 0) {
+      ui.toast(`环境叙事 · ${entry.title}`, read.awarded > 0 ? `首次阅读 · 探索熟练度 +${read.awarded}` : '已记录', 'good');
+      void persistGame(`阅读${entry.title}`, true);
+    }
+    hudTimer = 1;
+    updateHUDNow();
+  }
+
+  function closeLore(): void {
+    if (overlays.top()?.kind !== 'lore') return;
+    overlays.closeTop();
+    syncOverlayMirrors();
+    ui.hideDialogue();
+    resumeAfterLifeOverlay();
+    hudTimer = 1;
+    updateHUDNow();
+  }
+
   function getDialogueContext(): DialogueContext {
     const state = gameStore.getState();
     const quests = state.quests;
@@ -1582,6 +1853,26 @@ function boot(ui: ReturnType<typeof createUI>): void {
       lanternActive: state.life.lanternOilUntil > Date.now(),
       campCleared: isCampClearedNow(state),
       patrolVisited: countPatrolVisited(quests),
+      wetlandVisited: state.wetland.visited,
+      daily: state.daily,
+      npcChoices: state.npcChoices,
+      currentDay: state.worldTime.day,
+      levels: {
+        exploration: trackLevel(state.proficiency, 'exploration'),
+        combat: trackLevel(state.proficiency, 'combat'),
+        life: trackLevel(state.proficiency, 'life'),
+      },
+      wetlandProgress: {
+        campCleared: state.wetland.campCleared,
+        captainDefeated: state.wetland.captainDefeated,
+      },
+      materials: {
+        lampOil: countItem(state.inventory, 'lamp-oil'),
+        sunkenSand: countItem(state.inventory, 'sunken-sand'),
+        starlightGrass: countItem(state.inventory, 'starlight-grass'),
+      },
+      craftedEquipment: hasCraftedEquipmentNow(state),
+      claimedEvents: [...state.proficiency.claimedEvents],
     };
   }
 
@@ -1659,6 +1950,15 @@ function boot(ui: ReturnType<typeof createUI>): void {
     if (action === 'turnin-quest-ember') return handleTurnInQuest('ember');
     if (action === 'turnin-quest-highland') return handleTurnInQuest('highland');
     if (action === 'turnin-quest-night') return handleTurnInQuest('night');
+    if (action === 'accept-daily-ferry-lamp') return handleAcceptDaily('ferry-lamp');
+    if (action === 'accept-daily-shallow-sample') return handleAcceptDaily('shallow-sample');
+    if (action === 'turnin-daily-ferry-lamp') return handleTurnInDailyFerryLamp();
+    if (action === 'turnin-daily-shallow-sample') return handleTurnInShallowSample();
+    if (action === 'npc-milestone:keeper') return handleNpcMilestoneAction('keeper');
+    if (action === 'npc-milestone:artisan') return handleNpcMilestoneAction('artisan');
+    if (action === 'npc-milestone:ranger') return handleNpcMilestoneAction('ranger');
+    const npcChoice = parseNpcChoiceAction(action);
+    if (npcChoice) return handleNpcChoiceAction(npcChoice.key, npcChoice.option);
     return true;
   }
 
@@ -1734,6 +2034,10 @@ function boot(ui: ReturnType<typeof createUI>): void {
   }
 
   function handleDialogueAdvance(): void {
+    if (overlays.top()?.kind === 'lore') {
+      closeLore();
+      return;
+    }
     if (!dialogueTree || !dialogueState || overlays.top()?.kind !== 'dialogue') return;
     if (getVisibleDialogueChoices(dialogueTree, dialogueState).length > 0) return;
     const result = advanceDialogue(dialogueTree, dialogueState);
@@ -1911,12 +2215,16 @@ function boot(ui: ReturnType<typeof createUI>): void {
       refreshStationUI();
       return;
     }
+    const outputDef = getItemDefinition(recipe.output.itemId);
+    const craftedEquipment = outputDef?.category === 'equipment';
     commitState('craft-complete', (current) => ({
       ...current,
       inventory: result.inventory,
       life: { ...current.life, crafts: current.life.crafts + 1 },
+      world: craftedEquipment
+        ? { flags: { ...current.world.flags, craftedEquipment: true } }
+        : current.world,
     }));
-    const outputDef = getItemDefinition(recipe.output.itemId);
     stationFeedback = {
       text: `制作完成：${outputDef?.name ?? recipe.output.itemId} ×${recipe.output.count}，已放入行囊。`,
       tone: 'good',
@@ -1982,6 +2290,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
       ...current,
       inventory: result.inventory,
       equipmentUpgrades: result.upgrades,
+      world: { flags: { ...current.world.flags, craftedEquipment: true } },
     }));
     syncEquipmentStats(true);
     stationFeedback = {
@@ -2399,21 +2708,28 @@ function boot(ui: ReturnType<typeof createUI>): void {
     ui.updatePerf(formatPerfText());
   }
 
-  function drawMinimap(time: number): void {
-    let objectiveX: number | null = null;
-    let objectiveZ: number | null = null;
-    if (!progress.gateCompleted) {
-      if (areAllBeaconsActivated(progress)) {
-        objectiveX = ASTRAL_GATE.x;
-        objectiveZ = ASTRAL_GATE.z;
-      } else {
-        const nextBeacon = GATE_BEACONS.find((beacon) => !progress.activatedBeacons.includes(beacon.id));
-        if (nextBeacon) {
-          objectiveX = nextBeacon.x;
-          objectiveZ = nextBeacon.z;
-        }
-      }
+  function computeMinimapObjective(): MinimapObjective {
+    const state = gameStore.getState();
+    const npcPositions: Partial<Record<NpcId, { x: number; z: number }>> = {};
+    for (const npc of npcSystem.getNpcs()) {
+      npcPositions[npc.id as NpcId] = { x: npc.x, z: npc.z };
     }
+    return resolveMinimapObjective({
+      playerX: player.position.x,
+      playerZ: player.position.z,
+      activatedBeacons: progress.activatedBeacons,
+      gateCompleted: progress.gateCompleted,
+      daily: state.daily,
+      currentDay: state.worldTime.day,
+      wetlandVisited: state.wetland.visited,
+      npcPositions,
+    });
+  }
+
+  function drawMinimap(time: number): void {
+    const objective = computeMinimapObjective();
+    const objectiveX = objective.x;
+    const objectiveZ = objective.z;
     minimap.draw(
       {
         playerX: player.position.x,
@@ -2429,96 +2745,123 @@ function boot(ui: ReturnType<typeof createUI>): void {
     );
   }
 
+  /**
+   * Phase 04-C unified E-key interaction resolution. Every interactable enters
+   * the same candidate list and goes through resolveInteractionTarget(); the
+   * HUD prompt and handleInteract() both use the returned single target.
+   */
   function findInteractionTarget(): DebugInteraction | null {
-    let best: DebugInteraction | null = null;
-    let bestDistance = Number.POSITIVE_INFINITY;
+    const state = gameStore.getState();
+    const px = player.position.x;
+    const pz = player.position.z;
+    const candidates: InteractionCandidate[] = [];
+    const push = (
+      kind: InteractionCandidate['kind'],
+      id: string,
+      x: number,
+      z: number,
+      radius: number,
+      text: string,
+      enabled = true,
+    ): void => {
+      candidates.push(
+        createInteractionCandidate({
+          kind,
+          id,
+          x,
+          z,
+          radius,
+          distance: Math.hypot(px - x, pz - z),
+          text,
+          enabled,
+        }),
+      );
+    };
 
     for (const beacon of BEACONS) {
-      if (isBeaconActivated(progress, beacon.id)) continue;
-      const distance = Math.hypot(player.position.x - beacon.x, player.position.z - beacon.z);
-      if (distance <= beacon.interactRadius && distance < bestDistance) {
-        bestDistance = distance;
-        best = {
-          kind: 'beacon',
-          id: beacon.id,
-          text: `唤醒 · ${beacon.name}`,
-          distance,
-        };
-      }
+      const active = isBeaconActivated(progress, beacon.id);
+      push('beacon', beacon.id, beacon.x, beacon.z, beacon.interactRadius, `唤醒 · ${beacon.name}`, !active);
     }
 
     if (!progress.gateCompleted) {
-      const distance = Math.hypot(player.position.x - ASTRAL_GATE.x, player.position.z - ASTRAL_GATE.z);
-      if (distance <= ASTRAL_GATE.interactRadius && distance < bestDistance) {
-        const remaining = GATE_BEACON_COUNT - getActivatedBeaconCount(progress);
-        best = {
-          kind: 'gate',
-          id: ASTRAL_GATE.id,
-          text: remaining === 0 ? '触碰 · 星门' : `触碰 · 星门（还需 ${remaining} 座星标）`,
-          distance,
-        };
-      }
+      const remaining = GATE_BEACON_COUNT - getActivatedBeaconCount(progress);
+      push(
+        'gate',
+        ASTRAL_GATE.id,
+        ASTRAL_GATE.x,
+        ASTRAL_GATE.z,
+        ASTRAL_GATE.interactRadius,
+        remaining === 0 ? '触碰 · 星门' : `触碰 · 星门（还需 ${remaining} 座星标）`,
+      );
     }
 
-    const depletedNodes = gameStore.getState().life.depletedNodes;
+    const depletedNodes = state.life.depletedNodes;
     const now = Date.now();
     for (const node of RESOURCE_NODES) {
-      if (!isResourceNodeReady(depletedNodes, node.id, now)) continue;
-      const distance = Math.hypot(player.position.x - node.x, player.position.z - node.z);
-      if (distance <= node.interactRadius && distance < bestDistance) {
-        bestDistance = distance;
-        best = {
-          kind: 'resource',
-          id: node.id,
-          text: `采集 · ${node.name}`,
-          distance,
-        };
-      }
+      const ready = isResourceNodeReady(depletedNodes, node.id, now);
+      push('resource', node.id, node.x, node.z, node.interactRadius, `采集 · ${node.name}`, ready);
     }
 
     for (const chest of WETLAND_CHESTS) {
-      const wetland = gameStore.getState().wetland;
-      if (wetland.openedChests.includes(chest.key)) continue;
-      const distance = Math.hypot(player.position.x - chest.x, player.position.z - chest.z);
-      if (distance <= 2.15 && distance < bestDistance) {
-        const access = canOpenWetlandChest(chest, wetland);
-        bestDistance = distance;
-        best = {
-          kind: 'chest',
-          id: chest.id,
-          text: access.allowed ? `开启 · ${chest.name}` : `查看 · ${chest.name}（未解锁）`,
-          distance,
-        };
+      if (state.wetland.openedChests.includes(chest.key)) {
+        push('chest', chest.id, chest.x, chest.z, 2.15, `开启 · ${chest.name}`, false);
+        continue;
       }
+      const access = canOpenWetlandChest(chest, state.wetland);
+      push(
+        'chest',
+        chest.id,
+        chest.x,
+        chest.z,
+        2.15,
+        access.allowed ? `开启 · ${chest.name}` : `查看 · ${chest.name}（未解锁）`,
+      );
     }
 
     for (const station of LIFE_STATIONS) {
-      const distance = Math.hypot(player.position.x - station.x, player.position.z - station.z);
-      if (distance <= station.interactRadius && distance < bestDistance) {
-        bestDistance = distance;
-        best = {
-          kind: station.kind === 'workbench' ? 'workbench' : 'rest',
-          id: station.id,
-          text: station.prompt,
-          distance,
-        };
-      }
+      push(
+        station.kind === 'workbench' ? 'workbench' : 'rest',
+        station.id,
+        station.x,
+        station.z,
+        station.interactRadius,
+        station.prompt,
+      );
     }
 
     for (const npc of npcSystem.getNpcs()) {
-      const distance = Math.hypot(player.position.x - npc.x, player.position.z - npc.z);
-      if (distance <= npc.interactRadius && distance < bestDistance) {
-        bestDistance = distance;
-        best = {
-          kind: 'npc',
-          id: npc.id,
-          text: `交谈 · ${npc.name}（${npc.role}）`,
-          distance,
-        };
-      }
+      push('npc', npc.id, npc.x, npc.z, npc.interactRadius, `交谈 · ${npc.name}（${npc.role}）`);
     }
 
-    return best;
+    for (const entry of LORE_ENTRIES) {
+      push('lore', entry.id, entry.x, entry.z, entry.radius, `细看 · ${entry.title}`);
+    }
+
+    const daily = normalizeDaily(state.daily, state.worldTime.day);
+    const ferryStatus = getFerryLampStatus(daily, state.worldTime.day, state.wetland.visited);
+    const lamp = WETLAND_SPOTS.ferryLamp;
+    if (ferryStatus === 'accepted') {
+      push(
+        'ferry-lamp',
+        'ferry-lamp-post',
+        lamp.x,
+        lamp.z,
+        1.5,
+        '添灯 · 渡口旧灯柱（灯油 ×1）',
+      );
+    } else if (ferryStatus === 'ready') {
+      push(
+        'ferry-lamp',
+        'ferry-lamp-post',
+        lamp.x,
+        lamp.z,
+        1.5,
+        '查看 · 渡口旧灯柱（灯已添油）',
+      );
+    }
+
+    const target = resolveInteractionTarget(candidates);
+    return target;
   }
 
   function updateInteractionPrompt(): void {
@@ -2662,8 +3005,11 @@ function boot(ui: ReturnType<typeof createUI>): void {
         dailyDrops: { ...save.wetland.dailyDrops },
       },
       equipmentUpgrades: { ...save.equipmentUpgrades },
+      daily: sanitizeDaily(save.daily, save.worldTime.day),
+      npcChoices: { ...save.npcChoices },
     }));
     wetlandChests.update(0, save.wetland.openedChests);
+    wetlandLamp.setLit(isDailyLampLit(gameStore.getState().daily));
     lastWorldPhase = getTimePhase(save.worldTime.minuteOfDay);
     refreshDayNightEnvironment();
     npcSystem.snapToSchedule(save.worldTime.minuteOfDay);
@@ -2690,6 +3036,8 @@ function boot(ui: ReturnType<typeof createUI>): void {
   }
 
   function enterPlaying(freshStart: boolean): void {
+    syncDailyState();
+    if (freshStart) wetlandLamp.setLit(isDailyLampLit(gameStore.getState().daily));
     closeLifePanels();
     hideInteractionPrompt();
     ui.hideTitle();
@@ -2735,9 +3083,12 @@ function boot(ui: ReturnType<typeof createUI>): void {
         proficiency: createInitialProficiency(1),
         wetland: fresh.wetland,
         equipmentUpgrades: {},
+        daily: fresh.daily,
+        npcChoices: {},
       };
     });
     wetlandChests.update(0, []);
+    wetlandLamp.setLit(false);
     questSyncAccumulator = 0;
     lastWorldPhase = getTimePhase(gameStore.getState().worldTime.minuteOfDay);
     refreshDayNightEnvironment();
@@ -2885,6 +3236,22 @@ function boot(ui: ReturnType<typeof createUI>): void {
     updateHUDNow();
   }
 
+  function handleFerryLampInteract(): void {
+    syncDailyState();
+    const state = gameStore.getState();
+    const daily = normalizeDaily(state.daily, state.worldTime.day);
+    const status = getFerryLampStatus(daily, state.worldTime.day, state.wetland.visited);
+    if (status === 'ready') {
+      ui.toast('渡口旧灯柱', '今日已添灯。回星岚驿向岑岚交付。', 'normal');
+      return;
+    }
+    if (status === 'completed') {
+      ui.toast('渡口旧灯柱', '今日的灯已经换过了，明日再来。', 'normal');
+      return;
+    }
+    handleLightFerryLamp();
+  }
+
   function handleInteract(): void {
     if (!activeInteraction) return;
     switch (activeInteraction.kind) {
@@ -2908,6 +3275,12 @@ function boot(ui: ReturnType<typeof createUI>): void {
         break;
       case 'chest':
         handleOpenWetlandChest(activeInteraction.id);
+        break;
+      case 'lore':
+        openLore(activeInteraction.id);
+        break;
+      case 'ferry-lamp':
+        handleFerryLampInteract();
         break;
     }
   }
@@ -3188,6 +3561,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
     }
 
     wetlandChests.update(worldTime, gameStore.getState().wetland.openedChests);
+    wetlandLamp.update(worldTime);
     enemySystem.update(dt, worldTime, {
       playerX: player.position.x,
       playerY: player.position.y,
@@ -3350,7 +3724,8 @@ function boot(ui: ReturnType<typeof createUI>): void {
       handleDialogueChoice(index);
     },
     onDialogueClose() {
-      closeDialogue();
+      if (overlays.top()?.kind === 'lore') closeLore();
+      else closeDialogue();
     },
   });
 
@@ -3387,6 +3762,18 @@ function boot(ui: ReturnType<typeof createUI>): void {
         if (event.code === 'Escape') {
           event.preventDefault();
           closeStation();
+        }
+        return;
+      }
+      if (top?.kind === 'lore') {
+        if (
+          event.code === 'Escape' ||
+          event.code === 'KeyE' ||
+          event.code === 'Space' ||
+          event.code === 'Enter'
+        ) {
+          event.preventDefault();
+          closeLore();
         }
         return;
       }
@@ -3514,7 +3901,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
     const lanternRemainingMs = Math.max(0, state.life.lanternOilUntil - now);
     const inventory = state.inventory;
     return {
-      version: 'phase04a-wetland',
+      version: 'phase04c-wetland',
       mode: state.mode,
       player: {
         x: player.position.x,
@@ -3676,6 +4063,40 @@ function boot(ui: ReturnType<typeof createUI>): void {
         feedback: stationFeedback?.text ?? inventoryFeedback?.text ?? null,
       },
       equipmentUpgrades: { ...state.equipmentUpgrades },
+      daily: {
+        day: state.daily.day,
+        accepted: { ...state.daily.accepted },
+        lit: { ...state.daily.lit },
+        completed: { ...state.daily.completed },
+      },
+      npcChoices: { ...state.npcChoices },
+      dailyStatus: {
+        ferryLamp: getFerryLampStatus(state.daily, state.worldTime.day, state.wetland.visited),
+        shallowSample: getShallowSampleStatus(state.daily, state.worldTime.day, state.wetland.visited),
+      },
+      lore: (() => {
+        const top = overlays.top();
+        const entry = top?.kind === 'lore' && top.id ? getLoreEntry(top.id) : null;
+        return entry
+          ? { open: true, id: entry.id, title: entry.title, category: entry.category }
+          : { open: false, id: null, title: '', category: '' };
+      })(),
+      ferryLamp: {
+        lit: isDailyLampLit(state.daily),
+        glowVisible: wetlandLamp.isLit(),
+        x: WETLAND_SPOTS.ferryLamp.x,
+        z: WETLAND_SPOTS.ferryLamp.z,
+      },
+      minimapObjective: computeMinimapObjective(),
+      loreEntries: LORE_ENTRIES.map((entry) => ({
+        id: entry.id,
+        title: entry.title,
+        category: entry.category,
+        x: entry.x,
+        z: entry.z,
+        read: state.wetland.loreRead.includes(entry.id),
+        eventId: entry.eventId,
+      })),
       wetlandChests: WETLAND_CHESTS.map((chest) => ({
         id: chest.id,
         key: chest.key,
@@ -3716,6 +4137,13 @@ function boot(ui: ReturnType<typeof createUI>): void {
           dailyDrops: { ...state.wetland.dailyDrops },
         },
         equipmentUpgrades: { ...state.equipmentUpgrades },
+        daily: {
+          day: state.daily.day,
+          accepted: { ...state.daily.accepted },
+          lit: { ...state.daily.lit },
+          completed: { ...state.daily.completed },
+        },
+        npcChoices: { ...state.npcChoices },
       },
       proficiency: {
         exploration: { ...state.proficiency.exploration },
@@ -3834,6 +4262,26 @@ function boot(ui: ReturnType<typeof createUI>): void {
       }
       return getSnapshot();
     },
+    teleportToLore(id: string) {
+      if (mode !== 'playing' || !isLoreId(id)) return getSnapshot();
+      const anchors: Record<string, { x: number; z: number }> = {
+        'lore-ferry-stone': { x: -22.6, z: 86.6 },
+        'lore-ferry-log': { x: -18.6, z: 87.5 },
+        'lore-tower-plate': { x: 34.25, z: 103.2 },
+        'lore-tower-page': { x: 34.5, z: 113.0 },
+        'lore-reed-post': { x: 22.3, z: 95.55 },
+      };
+      const anchor = anchors[id];
+      if (anchor) resetQaView(anchor.x, anchor.z, 0);
+      return getSnapshot();
+    },
+    teleportToFerryLamp() {
+      if (mode === 'playing') {
+        const lamp = WETLAND_SPOTS.ferryLamp;
+        resetQaView(lamp.x - 1.15, lamp.z, 0);
+      }
+      return getSnapshot();
+    },
     setProficiencyLevel(track: ProficiencyTrack, level: number) {
       const safeLevel = Math.max(1, Math.min(10, Math.floor(level)));
       const targetXp = PROFICIENCY_LEVEL_THRESHOLDS[safeLevel - 1] ?? 0;
@@ -3917,6 +4365,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
       hudTimer = 1;
       updateHUDNow();
       if (dialogueOpen) refreshOpenDialogueAfterStateChange();
+      syncDailyState();
       return getSnapshot();
     },
     setTimeScale(scale: number) {
@@ -3937,6 +4386,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
       hudTimer = 1;
       updateHUDNow();
       if (dialogueOpen) refreshOpenDialogueAfterStateChange();
+      syncDailyState();
       return getSnapshot();
     },
     getPerf() {
@@ -4027,9 +4477,11 @@ function boot(ui: ReturnType<typeof createUI>): void {
     questSyncAccumulator -= dt;
     if (questSyncAccumulator <= 0) {
       questSyncAccumulator = 0.2;
+      if (mode === 'playing' || mode === 'paused' || mode === 'complete') syncDailyState();
       syncQuestWorld();
       syncLandmarks();
     }
+    wetlandLamp.update(worldTime);
     dayNightSampleTimer += dt;
     if (dayNightSampleTimer >= 0.15) {
       dayNightSampleTimer = 0;
@@ -4138,8 +4590,11 @@ function boot(ui: ReturnType<typeof createUI>): void {
           dailyDrops: { ...loaded.wetland.dailyDrops },
         },
         equipmentUpgrades: { ...loaded.equipmentUpgrades },
+        daily: sanitizeDaily(loaded.daily, loaded.worldTime.day),
+        npcChoices: { ...loaded.npcChoices },
       }));
       wetlandChests.update(0, loaded.wetland.openedChests);
+      wetlandLamp.setLit(isDailyLampLit(gameStore.getState().daily));
       lastWorldPhase = getTimePhase(loaded.worldTime.minuteOfDay);
       refreshDayNightEnvironment();
       npcSystem.snapToSchedule(loaded.worldTime.minuteOfDay);
