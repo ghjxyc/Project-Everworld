@@ -2,7 +2,7 @@
 
 - 更新时间：2026-12-30（Asia/Shanghai）
 - 当前阶段：**Phase 06 — 资产管线扩展与性能稳定化（v0.9.0）**
-- 阶段状态：**本地完整验证完成（VERIFIED）；发布/部署记录见 `PHASE_06_FINAL_REPORT.md` §9**：26 测试文件 / 276 单测 / 06-B E2E 12/12 / 06-C E2E 15/15 / 全量回归 173/173 / 有头 1080p 13 阶段 + 185 s 长跑 `passed=true / budgetPassed=true`（wetlandCombat 654 calls / 699,028 tris，预算 933 / 878,000，10% 余量目标 ≤790,200 通过；idleOverview 735 / 542,764；npcGathering 364 / 295,304；longRun 662 / 700,768）/ 视觉补拍 2 张 / 5 个原创 GLB 全加载（预取 5/5 命中）
+- 阶段状态：**VERIFIED / RELEASED（本地完整验证 + 远程 CI/Pages + 线上探针通过）**：26 测试文件 / 276 单测 / 06-B E2E 12/12 / 06-C E2E 15/15 / 全量回归 173/173 / 有头 1080p 13 阶段 + 185 s 长跑 `passed=true / budgetPassed=true`（wetlandCombat 654 calls / 699,028 tris，预算 933 / 878,000，10% 余量目标 ≤790,200 通过；idleOverview 735 / 542,764；npcGathering 364 / 295,304；longRun 662 / 700,768）/ 视觉补拍 2 张 / 5 个原创 GLB 全加载（预取 5/5 命中）；发布提交 `ccfe01e` → develop `b45556c` → main `2916db8` + tag `v0.9.0`；CI #52/#53 success、Deploy Pages #13 success，线上探针 16/16 `passed=true`（详见 `PHASE_06_FINAL_REPORT.md` §9）
 - 当前版本：`0.9.0` ｜ 存档：`SAVE_VERSION = 6`（**未升版**） ｜ 快照版本：`phase06-visual`
 - 可玩状态：**是**。`npm run dev` / `npm run preview` / GitHub Pages 可游玩星岚驿 + 沉星渡湿地全部既有内容，并新增：原创岑岚 NPC GLB（5 clip）与四时段日常/对话/任务、原创湿地游荡者敌人 GLB（4 实例 / 8 clip）与真实战斗 AI/动画同步、GLB 预取缓存与性能余量优化、全资产程序化回退（均保留）。
 

@@ -1,7 +1,7 @@
 # Task Board
 
 - 更新时间：2026-12-30（Asia/Shanghai）
-- 当前阶段：**Phase 06 — 资产管线扩展与性能稳定化（v0.9.0）**（本地 `VERIFIED`；CI / Deploy Pages / 线上探针与发布记录见 `PHASE_06_FINAL_REPORT.md` §9；文档 `PHASE_06_AUDIT.md`、`PHASE_06_A_REPORT.md`、`PHASE_06_B_REPORT.md`、`PHASE_06_C_REPORT.md`、`PHASE_06_FINAL_REPORT.md`、`ART_PIPELINE.md`）→ 下一阶段建议见 `PHASE_06_FINAL_REPORT.md` §11（待用户确认后启动，不视为已批准）
+- 当前阶段：**Phase 06 — 资产管线扩展与性能稳定化（v0.9.0）**（`VERIFIED / RELEASED`；`ccfe01e` → develop `b45556c` → main `2916db8` + tag `v0.9.0`；CI #52/#53 success、Deploy Pages #13 success；线上探针 16/16 `passed=true`；详见 `PHASE_06_FINAL_REPORT.md` §9；文档 `PHASE_06_AUDIT.md`、`PHASE_06_A_REPORT.md`、`PHASE_06_B_REPORT.md`、`PHASE_06_C_REPORT.md`、`PHASE_06_FINAL_REPORT.md`、`ART_PIPELINE.md`）→ 下一阶段建议见 `PHASE_06_FINAL_REPORT.md` §11（待用户确认后启动，不视为已批准）
 
 ## Phase 06（v0.9.0）
 
@@ -14,7 +14,7 @@
 | P06-C1 | 原创湿地游荡者 `mire-marauder.glb`（2,320 tris / 23 骨骼 / 8 clip）4 实例 + 战斗 AI/动画同步 + 距离降频 + 回退 | `VERIFIED` | `enemyAsset.ts`、`enemySystem.ts`、`tests/phase06c.test.ts`、`browser-phase06c-e2e.mjs` 15/15；提交 `18819a2` → develop `9faeea3` |
 | P06-D1 | 版本 0.9.0 / 快照 `phase06-visual`、173 项全量回归、有头 1080p 13 阶段 + 185 s 长跑 | `VERIFIED` | `phase06-regression.json`（173/173）、`phase06-perf-after.json`（wetlandCombat 654 / 699,028，10% 余量通过） |
 | P06-D2 | 视觉补拍、文档与阶段报告、资产来源更新 | `VERIFIED` | `phase06-visual.json` + 2 截图、`PHASE_06_FINAL_REPORT.md`、`ASSET_SOURCES.md`、`ART_PIPELINE.md` |
-| P06-D3 | 提交/合并 develop→main、CI、Deploy Pages、线上探针 | `IN_REVIEW` | 发布记录回填 `PHASE_06_FINAL_REPORT.md` §9 |
+| P06-D3 | 提交/合并 develop→main、CI、Deploy Pages、线上探针 | `VERIFIED` | `ccfe01e` → develop `b45556c` → main `2916db8` + tag `v0.9.0`；CI #52/#53 success、Deploy Pages #13 success；线上探针 16/16 `passed=true`（`docs/evidence/phase06-pages-live.json`） |
 
 ## Phase 05（v0.8.0，已发布）
 
