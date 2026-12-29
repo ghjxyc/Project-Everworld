@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Project Everworld">
+  <defs>
+    <linearGradient id="bg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#12382e"/>
+      <stop offset="1" stop-color="#07110f"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="16" y1="14" x2="48" y2="50" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#e6ca8d"/>
+      <stop offset="1" stop-color="#8ad6b0"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#bg)"/>
+  <circle cx="32" cy="32" r="19" fill="none" stroke="url(#ring)" stroke-width="2.5"/>
+  <path d="M32 13c7 5.2 10.4 11.5 10.4 19S39 45.8 32 51c-7-5.2-10.4-11.5-10.4-19S25 18.2 32 13Z" fill="none" stroke="#e6ca8d" stroke-opacity=".72" stroke-width="2"/>
+  <path d="M13 32h38" stroke="#8ad6b0" stroke-opacity=".78" stroke-width="2"/>
+  <circle cx="32" cy="32" r="3.4" fill="#e6ca8d"/>
+</svg>

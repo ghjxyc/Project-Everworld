@@ -1,0 +1,20 @@
+{
+  "timestamp": "2026-12-29T04:14:01.508Z",
+  "url": "http://127.0.0.1:4173/",
+  "browser": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "title": "Project Everworld · 启动基线",
+  "boot": "ok",
+  "bootText": "BOOT OK / v0.1.0",
+  "smoke": {
+    "booted": true,
+    "phase": "01",
+    "capabilities": {
+      "webgl2": true,
+      "webgpuApi": true,
+      "threeRevision": "188"
+    }
+  },
+  "consoleErrors": [],
+  "screenshot": "docs/evidence/phase01-smoke.png",
+  "passed": true
+}
