@@ -25,7 +25,7 @@
 - Phase 04-B E2E（无头 Edge 1600×900）：**39/39** 通过，`consoleErrors=[]`；覆盖新敌/强化/营地清场/两箱/队长重生/每日与跨日/渡灯坠 +3/丢失重制继承/唯一拒绝/04-A v6 旧档/v5 旧档迁移/刷新恢复/`beacon:wetland` +50 保持。
 - 全量回归（无头 Edge 1440×900）：**173/173** 通过，`consoleErrors=[]`。
 - 有头性能（GUI Edge 159.0.4402.78、1920×1080、dpr 1、RTX 5060 Laptop ANGLE D3D11）：`budgetPassed=true`；idleOverview **836 calls / 673,486 tris**、wetlandCombat **754 / 736,288**、wetlandTraversal 282 / 299,134（上限 933 / 878,000）；185 s 长跑 90 样本 Heap 初始 45.50→结束 34.82 MB，前半 41.29→后半 40.19 MB（−1.10 MB），45 次 ≥0.25 MB 回落（最大 22.98 MB），无单调增长但不宣称无泄漏；`gpuFrameMs/gpuMemoryMb=null`。
-- 远程 CI / GitHub Pages 与线上探针结果见 `PHASE_04B_REPORT.md` §8（合并后回填）。
+- 远程 CI / GitHub Pages：feature `454fb45` → develop 合并 `a8858b8`（CI #35 run `52528749472` success）→ main 合并 `a896f53`（CI #36 run `52528999939` success；Deploy Pages #6 run `52528999745` success）；线上探针 `scripts/pages-phase04b-live-probe.mjs` `passed=true`（`docs/evidence/phase04b-pages-live.json` + 2 张截图，9 敌 5 组、`equipmentUpgrades={}`、`dailyDrops`、HUD 0/3、控制台 0 错）；详见 `PHASE_04B_REPORT.md` §8。
 
 ### Not Included
 

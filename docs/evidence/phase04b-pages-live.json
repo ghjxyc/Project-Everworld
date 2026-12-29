@@ -1,0 +1,80 @@
+{
+  "phase": "04-B",
+  "url": "https://ghjxyc.github.io/Project-Everworld/",
+  "startedAt": "2026-12-29T13:19:37.783Z",
+  "httpStatus": 200,
+  "title": "Project Everworld · 星岚驿",
+  "titleSnapshot": {
+    "mode": "title",
+    "version": "phase04a-wetland",
+    "schemaVersion": null
+  },
+  "snapshot": {
+    "mode": "playing",
+    "version": "phase04a-wetland",
+    "schemaVersion": 6,
+    "scene": null,
+    "worldDay": 1,
+    "player": {
+      "x": 0,
+      "z": 35
+    },
+    "activatedBeacons": [],
+    "wetland": {
+      "visited": false,
+      "campCleared": false,
+      "captainDefeated": false,
+      "openedChests": [],
+      "dailyDrops": {
+        "day": 0,
+        "mireKills": 0,
+        "captainDay": 0
+      }
+    },
+    "equipmentUpgrades": {},
+    "enemyIds": [
+      "marauder-1",
+      "marauder-2",
+      "sentinel-1",
+      "mire-1",
+      "mire-2",
+      "mire-3",
+      "sentinel-2",
+      "captain-1",
+      "mire-4"
+    ],
+    "enemyGroups": [
+      "old-camp",
+      "wetland-wild",
+      "wetland-camp",
+      "captain",
+      "tower-front"
+    ],
+    "objectiveTitle": "唤醒星辉信标（0 / 3）",
+    "canvas": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  "checks": {
+    "httpOk": true,
+    "noConsoleErrors": true,
+    "noFailedRequests": true,
+    "titleMode": true,
+    "deployedVersion": true,
+    "deployedSchema": true,
+    "playing": true,
+    "gateObjective": true,
+    "wetlandSlicePresent": true,
+    "wetlandEnemiesSpawned": true,
+    "upgradeLedgerPresent": true,
+    "wetlandDailyDropsPresent": true
+  },
+  "consoleErrors": [],
+  "failedRequests": [],
+  "screenshots": [
+    "phase04b-pages-live-title.png",
+    "phase04b-pages-live-playing.png"
+  ],
+  "passed": true
+}

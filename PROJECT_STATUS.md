@@ -2,7 +2,7 @@
 
 - 更新时间：2026-12-29（Asia/Shanghai）
 - 当前阶段：**Phase 04-B — 沉星渡湿地循环（Phase 04 第 2 子阶段）**
-- 阶段状态：**VERIFIED（本地完整验证：224 单测 / E2E 39/39 / 回归 173/173 / 有头 1080p 性能达标 / 185 s Heap 长跑；远程 CI/Pages 与线上探针见 `PHASE_04B_REPORT.md` §8，合并后回填）**
+- 阶段状态：**VERIFIED（本地完整验证：224 单测 / E2E 39/39 / 回归 173/173 / 有头 1080p 性能达标 / 185 s Heap 长跑；已合并 develop/main，远程 CI #35/#36、Deploy Pages #6 成功，线上探针 `passed=true`；详见 `PHASE_04B_REPORT.md` §8）**
 - 当前版本：`0.6.0` ｜ 存档：`SAVE_VERSION = 6` ｜ 快照版本：`phase04a-wetland`（Phase 04 全部完成后统一升 `0.7.0`）
 - 可玩状态：**是**。`npm run dev` / `npm run preview` / GitHub Pages 可游玩旧区完整垂直切片 + 沉星渡湿地：04-A 地形/浅滩/水面/建筑/芦苇/古渡口/残塔/第四信标/采集/舆图/碰撞/存档 v6，以及 04-B 湿地敌人变体与 6 布点、营地清场与两只旧箱、每日战斗 XP 与每日沉星砂、工坊强化 0–3、唯一护符渡灯坠及重制继承强化、9 条熟练度里程碑、存档 v6 `equipmentUpgrades` 增量兼容；04-C（NPC 分支/日常委托/环境叙事交互）未实施。
 
@@ -24,7 +24,7 @@
 | 有头 1080p 性能采样（10 阶段 + 185 s 长跑） | `VERIFIED`（单硬件） | `scripts/perf-phase04b.mjs`；`budgetPassed=true`；idle **836 calls / 673,486 tris**、wetlandCombat **754 / 736,288**、wetlandTraversal 282 / 299,134（上限 933 / 878,000）；185 s Heap 90 样本前半 41.29→后半 40.19 MB（−1.10），45 次回落（最大 22.98 MB）；`gpuFrameMs/gpuMemoryMb=null`；`phase04b-perf-after.json` + 11 张截图（12:54:19Z→12:58:46Z UTC） |
 | 首轮超限与优化（如实记录） | `VERIFIED` | 初版首轮湿地战斗约 1,042 calls / 955,442 tris 超限（首轮 JSON 被复跑覆盖未保留）；经敌人 >55 m 与 NPC >58 m 视觉剔除、草叶 4→3、野花低面数化、`wetland-reeds` 关闭投影后复测达标；未增加新敌模型复杂度、未改玩法方向 |
 | 文档 | `VERIFIED`（本地；远程回填见 §8） | `PHASE_04B_PLAN.md`、`PHASE_04B_REPORT.md`、GDD §13/版本适用说明、README、CHANGELOG、`docs/SAVE_SYSTEM.md`、`docs/PERFORMANCE.md` §0、TEST_REPORT、KNOWN_ISSUES、PROJECT_STATUS、TASK_BOARD；`.github/workflows/pages.yml` 注释 224 单测 |
-| 远程 CI / GitHub Pages | `PENDING_REMOTE` | 合并后回填：feature → develop（CI）→ main（CI + Deploy Pages）→ `scripts/pages-phase04b-live-probe.mjs` 线上探针 `docs/evidence/phase04b-pages-live.json` + 2 张截图 |
+| 远程 CI / GitHub Pages | `VERIFIED` | feature `454fb45`；develop 合并 `a8858b8`（CI #35 run `52528749472` success 42 s）；main 合并 `a896f53`（CI #36 run `52528999939` success 52 s；Deploy Pages #6 run `52528999745` success 71 s）；线上探针 `docs/evidence/phase04b-pages-live.json` + 2 张截图 `passed=true`（`phase04a-wetland` / schema 6 / 9 敌 5 组 / `equipmentUpgrades={}` / `dailyDrops` 默认 / HUD 0/3 / 控制台 0 错） |
 
 ## 关键实测数据（Phase 04-B）
 
@@ -52,9 +52,12 @@
 
 - 账户：`ghjxyc`；仓库：`ghjxyc/Project-Everworld`（Public）；Pages：`https://ghjxyc.github.io/Project-Everworld/`
 - Phase 04-A 归档：feature `caa06de` → develop `14b35a4`（CI #31 success）→ main `91f900a`（CI #32 success；Deploy Pages #4 success）；线上探针 `phase04a-pages-live.json` `passed=true`。
-- Phase 04-B 分支：`feature/phase04b-wetland-loops`（基于 develop `9c874bf`）；方案提交 `bf104f6`；收尾提交/合并/CI/Deploy Pages/线上探针结果见 `PHASE_04B_REPORT.md` §8（本文件在合并后回填最终 SHA/运行编号）。
+- feature 推送 `454fb45`（`454fb45d11772256b574ee425203c56216f09945`），`ls-remote` 一致。
+- 合并 `feature/phase04b-wetland-loops` → `develop`：`--no-ff` 合并提交 `a8858b8`（`a8858b8c258877dd8563465a02fdfff4cd7ef946`）；**CI #35**（run `52528749472`）**success**（13:16:36Z→13:17:18Z）。
+- 合并 `develop` → `main`：`--no-ff` 合并提交 `a896f53`（`a896f534c71e7c3c5cc8482148c9d40ec04ae2cc`）；**CI #36**（run `52528999939`）**success**（13:18:03Z→13:18:55Z）；**Deploy to GitHub Pages #6**（run `52528999745`）**success**（13:18:03Z→13:19:14Z）。
+- GitHub Pages 线上探针（无头 Edge 1440×900，`scripts/pages-phase04b-live-probe.mjs`，startedAt 13:19:37Z）：http 200、页面与进入 playing 均 `phase04a-wetland` / schema 6、9 敌 5 组、`equipmentUpgrades={}`、`dailyDrops` 默认、HUD「唤醒星辉信标（0 / 3）」、`consoleErrors=[]`、`failedRequests=[]`、`passed=true`；证据 `phase04b-pages-live.json` + 2 张截图 `phase04b-pages-live-{title,playing}.png`（旧 `phase04-pages-live-*` 未覆盖）。
 - 本机直连 github.com:443 超时，git push/ls-remote 与 REST API 经本地代理 `http://127.0.0.1:10808`；不使用强制推送。
-- 敏感信息：新增代码/脚本/证据/文档不含 API Key、密码、令牌或个人凭证；提交前执行 `git diff --cached --check`（退出 0）与密钥模式扫描（无匹配）；`.env` 未提交。
+- 敏感信息：新增代码/脚本/证据/文档不含 API Key、密码、令牌或个人凭证；提交前执行 `git diff --cached --check`（退出 0；CRLF 提示）与密钥模式扫描（clean）；`.env` 未提交。
 
 ## Phase 04-A 历史摘要（v0.6.0，存档 v6，已归档）
 

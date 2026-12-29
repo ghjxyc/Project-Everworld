@@ -1,7 +1,7 @@
 # Task Board
 
 - 更新时间：2026-12-29（Asia/Shanghai）
-- 当前阶段：**Phase 04-B — 沉星渡湿地循环**（`VERIFIED` 本地；v0.6.0 / 存档 v6 / 快照 `phase04a-wetland`；远程 CI/Pages 核验与阶段报告见 `PHASE_04B_REPORT.md` §8）→ 等待用户确认后进入 Phase 04-C
+- 当前阶段：**Phase 04-B — 沉星渡湿地循环**（`VERIFIED`，v0.6.0 / 存档 v6 / 快照 `phase04a-wetland`；已合并 develop/main，CI #35/#36 与 Deploy Pages #6 成功，线上探针通过，详见 `PHASE_04B_REPORT.md` §8）→ 等待用户确认后进入 Phase 04-C
 
 ## Phase 01
 
@@ -115,7 +115,7 @@
 | P04B-08 | 性能预算与优化：idle 836 calls / 673,486 tris、湿地战斗 754 calls / 736,288 tris（上限 933 / 878,000）；敌人 >55 m、NPC >58 m 视觉剔除；草叶 4→3、野花低面数、芦苇不投影；185 s Heap 长跑前后半 −1.10 MB（45 次回落） | `VERIFIED`（单硬件有头） | `scripts/perf-phase04b.mjs`；`docs/evidence/phase04b-perf-after.json` + 11 张截图；`docs/PERFORMANCE.md` §0；首轮超限与优化如实记录 |
 | P04B-09 | 测试与证据：单元 20 文件/224 项、E2E `scripts/browser-phase04b-e2e.mjs` 39/39、回归 `scripts/browser-phase04b-regression.mjs` 173/173、E2E 控制台错误 0、旧脚本/证据未改 | `VERIFIED` | `docs/evidence/phase04b-e2e.json` + 11 张截图、`phase04b-regression.json` + 43 张截图；`TEST_REPORT.md` |
 | P04B-10 | 文档同步：GDD §13/版本适用说明、README、CHANGELOG、SAVE_SYSTEM、PERFORMANCE、KNOWN_ISSUES、TEST_REPORT、PROJECT_STATUS、TASK_BOARD、`PHASE_04B_REPORT.md`；`package.json` 门禁切到 04-B；`.github/workflows/pages.yml` 注释 224 单测 | `VERIFIED`（本地） | 本仓库文档与脚本 |
-| P04B-11 | 代码审查、feature 提交推送、合并 develop/main、CI 与 Deploy Pages、线上探针、收尾文档 | `VERIFIED`（待远程回填） | 详见 `PHASE_04B_REPORT.md` §8（合并/CI/Pages 结果在合并后回填） |
+| P04B-11 | 代码审查、feature 提交推送、合并 develop/main、CI 与 Deploy Pages、线上探针、收尾文档 | `VERIFIED` | feature `454fb45`；develop 合并 `a8858b8`（CI #35 run `52528749472` success 42 s）；main 合并 `a896f53`（CI #36 run `52528999939` success 52 s；Deploy Pages #6 run `52528999745` success 71 s）；线上探针 `phase04b-pages-live.json` + 2 张截图 `passed=true`；详见 `PHASE_04B_REPORT.md` §8 |
 
 ## 阻塞与待用户输入
 

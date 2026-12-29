@@ -154,11 +154,24 @@ Phase 04-B 六模块已全部实现并通过本地真实执行验证：`npm run 
 
 ## 8. 远程 CI、GitHub Pages 与线上探针
 
-- 合并/推送/CI/Deploy Pages/线上探针结果：**待合并后回填**（见最终回复与 `PROJECT_STATUS.md` 更新）。
-- 计划流程：feature 提交并推送 → `--no-ff` 合并 `develop` → CI 核验 → `--no-ff` 合并 `main` → CI + Deploy Pages 核验 → `scripts/pages-phase04b-live-probe.mjs` 线上探针（`docs/evidence/phase04b-pages-live.json` + 2 张截图）→ 收尾文档提交 main → develop 同步。
-- 敏感信息：新增代码/脚本/证据/文档不含 API Key、密码、令牌或个人凭证；提交前执行 `git diff --cached --check` 与密钥模式扫描。
+- 远程仓库：`ghjxyc/Project-Everworld`；线上地址：`https://ghjxyc.github.io/Project-Everworld/`；本机直连 GitHub 超时，git push/ls-remote 与 REST API 均经本地代理 `http://127.0.0.1:10808`（未使用强制推送）。
+- 敏感信息：提交前已执行 `git diff --cached --check`（仅有 CRLF 提示、退出 0）与密钥模式扫描（`sk-`/`ghp_`/`AIza`/`XING_VIDEO_API_KEY=`，`secret_scan=clean`）；`.env` 未提交；新增代码/脚本/证据/文档不含 API Key、密码、令牌或个人凭证。
+
+| 步骤 | 提交 / 运行 | 结果 |
+| --- | --- | --- |
+| feature 推送 | `feature/phase04b-wetland-loops` → `454fb45d11772256b574ee425203c56216f09945` | `ls-remote` 一致；含方案 `bf104f6` 与完整实现/文档 `454fb45` |
+| 合并 feature → develop | `--no-ff` 合并提交 `a8858b8c258877dd8563465a02fdfff4cd7ef946` | 已推送，`ls-remote` 一致 |
+| develop 远程 CI | **CI #35**，run `52528749472` | **success**，run_started_at 13:16:36Z → updated 13:17:18Z（约 42 s） |
+| 合并 develop → main | `--no-ff` 合并提交 `a896f534c71e7c3c5cc8482148c9d40ec04ae2cc` | 已推送，`ls-remote` 一致 |
+| main 远程 CI | **CI #36**，run `52528999939` | **success**，13:18:03Z → 13:18:55Z（约 52 s） |
+| GitHub Pages 部署 | **Deploy to GitHub Pages #6**，run `52528999745` | **success**，13:18:03Z → 13:19:14Z（约 71 s） |
+| 线上探针 | `scripts/pages-phase04b-live-probe.mjs`（无头 Edge 1440×900），startedAt `2026-12-29T13:19:37.783Z` | **passed=true**；证据 `docs/evidence/phase04b-pages-live.json` + 2 张截图 `phase04b-pages-live-title.png`、`phase04b-pages-live-playing.png`（旧 `phase04-pages-live-*` 未覆盖） |
+
+**线上探针实测要点**：httpStatus 200；标题 `Project Everworld · 星岚驿`；进入 `playing`；`version=phase04a-wetland`（Phase 04 快照名按约定在全部完成时升级）、`schemaVersion=6`；HUD 目标「唤醒星辉信标（0 / 3）」；湿地切片存在且 `dailyDrops` 默认结构正确；`equipmentUpgrades={}`；9 个敌人全部在列（`marauder-1/2`、`sentinel-1`、`mire-1/2/3/4`、`sentinel-2`、`captain-1`）与 5 个分组；`checks` 全部 true（含 `wetlandEnemiesSpawned`/`upgradeLedgerPresent`/`wetlandDailyDropsPresent`）；`consoleErrors=[]`、`failedRequests=[]`。证明线上部署的构建已包含 04-B 代码（非仅 04-A 构建）。
 
 ## 9. Phase 04-C 具体实施建议、风险与请求确认
+
+> 说明：§8 远程 CI/Pages 完成后，随后以收尾文档提交 main 并 `develop --ff-only main` 同步；本报告 §9 仍仅作方案建议，未启动任何 04-C 开发。
 
 > 以下仅为方案建议，**未启动任何 04-C 开发**；等待用户确认后进入。
 

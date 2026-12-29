@@ -19,7 +19,7 @@
 | Phase 04-B E2E | `npm run smoke`（`scripts/browser-phase04b-e2e.mjs`） | **PASS** | 无头 Edge 1600×900 **39 / 39** 通过，`consoleErrors=[]`；`docs/evidence/phase04b-e2e.json`；11 张 `phase04b-e2e-*.png` |
 | 全量回归 | `npm run regression`（`scripts/browser-phase04b-regression.mjs`） | **PASS** | 无头 Edge 1440×900 **173 / 173** 通过，`consoleErrors=[]`；`docs/evidence/phase04b-regression.json`；43 张 `phase04b-reg-*.png`；旧 `phase03b/03c/03d/04a-*` 脚本与证据未修改 |
 | 有头 1080p 性能采样 | `npm run perf`（`scripts/perf-phase04b.mjs after`） | **PASS** | 有头 GUI Edge 1920×1080、dpr 1、RTX 5060 Laptop；10 阶段（含 `wetlandCombat` 7 s、`workbenchEnhance` 4.5 s、`longRun` 185 s）；`budgetPassed=true`；`docs/evidence/phase04b-perf-after.json` + 11 张截图；`consoleErrors=[]`；`gpuFrameMs=null`、`gpuMemoryMb=null` |
-| 远程 CI / GitHub Pages | 推送与线上探针 | **见 §8 / `PHASE_04B_REPORT.md` §8** | 合并后回填运行编号与结果；探针 `scripts/pages-phase04b-live-probe.mjs` → `docs/evidence/phase04b-pages-live.json` |
+| 远程 CI / GitHub Pages | **PASS** | feature `454fb45`；develop 合并 `a8858b8` CI #35（run `52528749472`）success 42 s；main 合并 `a896f53` CI #36（run `52528999939`）success 52 s、Deploy Pages #6（run `52528999745`）success 71 s；线上探针 `phase04b-pages-live.json` `passed=true`（`phase04a-wetland` / schema 6 / 9 敌 5 组 / `equipmentUpgrades={}` / `dailyDrops` / HUD 0/3 / 控制台 0 错），证据 2 张 `phase04b-pages-live-*.png`；详见 `PHASE_04B_REPORT.md` §8 |
 
 ### 2. 单元测试（20 文件 / 224 项）
 
