@@ -36,6 +36,14 @@
               <span class="pip gate-pip" data-beacon="gate"></span>
             </div>
           </div>
+
+          <div id="enemy-bar" class="enemy-bar hidden">
+            <div class="enemy-bar-head">
+              <span id="enemy-name" class="enemy-name">苔铠游荡者</span>
+              <span id="enemy-state" class="enemy-state">警戒</span>
+            </div>
+            <div class="enemy-track"><div id="enemy-fill" class="enemy-fill"></div></div>
+          </div>
         </div>
 
         <div class="hud-right">
@@ -50,8 +58,10 @@
           <div class="vital-card">
             <div class="vital-head">
               <span class="traveler-badge">旅者</span>
+              <span id="hp-label">生命 120 / 120</span>
               <span id="stamina-label">体力 100%</span>
             </div>
+            <div class="hp-track"><div id="hp-fill" class="hp-fill"></div></div>
             <div class="stamina-track"><div id="stamina-fill" class="stamina-fill"></div></div>
             <div id="travel-distance" class="vital-meta">已行走 0 m</div>
           </div>
@@ -59,6 +69,9 @@
             <span><kbd>WASD</kbd> 移动</span>
             <span><kbd>Shift</kbd> 疾行</span>
             <span><kbd>Space</kbd> 跳跃</span>
+            <span><kbd>左键</kbd>/<kbd>J</kbd> 轻击</span>
+            <span><kbd>右键</kbd>/<kbd>K</kbd> 重击</span>
+            <span><kbd>F</kbd> 翻滚</span>
             <span><kbd>E</kbd> 互动</span>
             <span><kbd>鼠标</kbd> 观察</span>
             <span><kbd>Esc</kbd> 暂停</span>
@@ -70,8 +83,10 @@
           <span id="interaction-text">互动</span>
         </div>
 
+        <div id="damage-layer" class="damage-layer" aria-hidden="true"></div>
         <div id="toast-layer" class="toast-layer" aria-live="polite"></div>
         <div id="save-indicator" class="save-indicator">已存档</div>
+        <pre id="perf-panel" class="perf-panel hidden" aria-label="性能监控"></pre>
       </div>
 
       <section id="loading-screen" class="screen loading-screen">
@@ -101,7 +116,7 @@
           </button>
         </div>
         <div class="title-footer">
-          <span>第三章序 · Core Vertical Slice</span>
+          <span>Phase 03-A · 角色、动画与战斗基础</span>
           <span>键鼠操作 · PC 浏览器 · 单人</span>
         </div>
         <div class="title-ornament bottom-line"></div>
@@ -128,6 +143,7 @@
             <div><span>当前指引</span><strong id="pause-objective">—</strong></div>
             <div><span>已行走</span><strong id="pause-distance">0 m</strong></div>
             <div><span>用时</span><strong id="pause-time">00:00</strong></div>
+            <div><span>击败敌人</span><strong id="pause-defeated">0</strong></div>
           </div>
           <div class="modal-actions">
             <button id="btn-resume" class="btn btn-primary" type="button">继续探索</button>

@@ -1,0 +1,95 @@
+import { createStore, type Store } from '../core/store';
+import { PLAYER_BASE_ATTRIBUTES } from '../core/combat';
+import type { AppMode } from './ui';
+import { createInitialProgress, type GameProgress } from './progression';
+import { createSaveGame, type SaveCombat, type SaveGame, type SaveWorld } from './save';
+
+/**
+ * Single source of truth for cross-system game state. Rendering, UI, combat,
+ * quests and save/load read from and write through this store instead of
+ * keeping independent copies of persistent fields.
+ */
+export interface GameState {
+  mode: AppMode;
+  progress: GameProgress;
+  stats: {
+    playTime: number;
+    distanceTraveled: number;
+  };
+  settings: {
+    soundEnabled: boolean;
+  };
+  combat: SaveCombat;
+  world: SaveWorld;
+}
+
+export function createInitialGameState(): GameState {
+  return {
+    mode: 'loading',
+    progress: createInitialProgress(),
+    stats: { playTime: 0, distanceTraveled: 0 },
+    settings: { soundEnabled: true },
+    combat: {
+      playerHp: PLAYER_BASE_ATTRIBUTES.maxHp,
+      maxHp: PLAYER_BASE_ATTRIBUTES.maxHp,
+      defeatedEnemies: [],
+      enemiesDefeated: 0,
+    },
+    world: { flags: {} },
+  };
+}
+
+export function createGameStateStore(initial?: SaveGame | null): Store<GameState> {
+  const base = createInitialGameState();
+  if (!initial) return createStore(base);
+  return createStore({
+    ...base,
+    progress: {
+      activatedBeacons: [...initial.progress.activatedBeacons],
+      gateCompleted: initial.progress.gateCompleted,
+    },
+    stats: { ...initial.stats },
+    settings: { ...initial.settings },
+    combat: {
+      playerHp: initial.combat.playerHp,
+      maxHp: initial.combat.maxHp,
+      defeatedEnemies: [...initial.combat.defeatedEnemies],
+      enemiesDefeated: initial.combat.enemiesDefeated,
+    },
+    world: { flags: { ...initial.world.flags } },
+  });
+}
+
+export function saveFromState(state: GameState, input: {
+  player: SaveGame['player'];
+  camera: SaveGame['camera'];
+  savedAt?: string;
+}): SaveGame {
+  return createSaveGame({
+    player: input.player,
+    camera: input.camera,
+    progress: state.progress,
+    stats: state.stats,
+    settings: state.settings,
+    combat: state.combat,
+    world: state.world,
+    savedAt: input.savedAt,
+  });
+}
+
+export function setModeState(store: Store<GameState>, mode: AppMode): void {
+  store.setState((previous) => (previous.mode === mode ? previous : { ...previous, mode }), 'mode');
+}
+
+export function addPlayStats(store: Store<GameState>, dt: number, moved: number): void {
+  store.setState(
+    (previous) => ({
+      ...previous,
+      stats: {
+        playTime: previous.stats.playTime + dt,
+        distanceTraveled: previous.stats.distanceTraveled + moved,
+      },
+    }),
+    'stats',
+  );
+}

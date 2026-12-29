@@ -10,6 +10,10 @@ export interface InputController {
   consumeJump(): boolean;
   consumeInteract(): boolean;
   consumePause(): boolean;
+  consumeLightAttack(): boolean;
+  consumeHeavyAttack(): boolean;
+  consumeDodge(): boolean;
+  consumePerfToggle(): boolean;
   consumeLook(): { x: number; y: number };
   consumeZoom(): number;
   clearTransient(): void;
@@ -25,6 +29,10 @@ export function createInput(canvas: HTMLCanvasElement): InputController {
   let jumpQueued = false;
   let interactQueued = false;
   let pauseQueued = false;
+  let lightQueued = false;
+  let heavyQueued = false;
+  let dodgeQueued = false;
+  let perfToggleQueued = false;
   let lookX = 0;
   let lookY = 0;
   let zoom = 0;
@@ -116,6 +124,26 @@ export function createInput(canvas: HTMLCanvasElement): InputController {
       pauseQueued = false;
       return result;
     },
+    consumeLightAttack() {
+      const result = lightQueued;
+      lightQueued = false;
+      return result;
+    },
+    consumeHeavyAttack() {
+      const result = heavyQueued;
+      heavyQueued = false;
+      return result;
+    },
+    consumeDodge() {
+      const result = dodgeQueued;
+      dodgeQueued = false;
+      return result;
+    },
+    consumePerfToggle() {
+      const result = perfToggleQueued;
+      perfToggleQueued = false;
+      return result;
+    },
     consumeLook() {
       const result = { x: lookX, y: lookY };
       lookX = 0;
@@ -130,6 +158,9 @@ export function createInput(canvas: HTMLCanvasElement): InputController {
     clearTransient() {
       jumpQueued = false;
       interactQueued = false;
+      lightQueued = false;
+      heavyQueued = false;
+      dodgeQueued = false;
       lookX = 0;
       lookY = 0;
       zoom = 0;
@@ -137,6 +168,11 @@ export function createInput(canvas: HTMLCanvasElement): InputController {
   };
 
   function onKeyDown(event: KeyboardEvent): void {
+    if (event.code === 'F3') {
+      event.preventDefault();
+      if (!event.repeat) perfToggleQueued = true;
+      return;
+    }
     if (event.code === 'Escape') {
       if (enabled) pauseQueued = true;
       return;
@@ -159,6 +195,9 @@ export function createInput(canvas: HTMLCanvasElement): InputController {
     if (event.repeat) return;
     if (event.code === 'Space') jumpQueued = true;
     if (event.code === 'KeyE') interactQueued = true;
+    if (event.code === 'KeyJ') lightQueued = true;
+    if (event.code === 'KeyK') heavyQueued = true;
+    if (event.code === 'KeyF') dodgeQueued = true;
   }
 
   function onKeyUp(event: KeyboardEvent): void {
@@ -172,6 +211,11 @@ export function createInput(canvas: HTMLCanvasElement): InputController {
 
   function onPointerDown(event: PointerEvent): void {
     if (!enabled) return;
+    if (document.pointerLockElement === canvas) {
+      if (event.button === 0) lightQueued = true;
+      if (event.button === 2) heavyQueued = true;
+      return;
+    }
     if (event.button !== 0) return;
     dragging = true;
     lastPointerX = event.clientX;
