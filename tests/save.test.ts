@@ -1,14 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import { createInitialProgress } from '../src/game/progression';
 import {
+  INVENTORY_CAPACITY,
+  addItem,
+  createInventory,
+} from '../src/game/inventory';
+import {
   SAVE_VERSION,
   createSaveGame,
   migrateSaveGame,
   parseSaveGame,
 } from '../src/game/save';
+import { MAX_LANTERN_OIL_MS, MAX_RESOURCE_RESPAWN_MS } from '../src/game/lifeData';
 
-const makeSave = () =>
-  createSaveGame({
+const makeSave = () => {
+  const inventory = createInventory();
+  const withItems = addItem(addItem(inventory, 'starlight-grass', 3).inventory, 'lamp-oil', 1).inventory;
+  return createSaveGame({
     player: { x: 4, y: 2.5, z: 12, yaw: 0.5 },
     camera: { yaw: 0.25, pitch: -0.2 },
     progress: { activatedBeacons: ['grove'], gateCompleted: false },
@@ -21,16 +29,29 @@ const makeSave = () =>
       enemiesDefeated: 1,
     },
     world: { flags: { campCleared: false, gateAwakened: true } },
+    inventory: { ...withItems, equipment: { charm: 'ward-charm' } },
+    life: {
+      depletedNodes: { 'herb-1': 1_800_000_020_000 },
+      lanternOilUntil: 0,
+      restCount: 2,
+      crafts: 3,
+      totalGathered: 7,
+    },
     savedAt: '2026-12-29T05:00:00.000Z',
   });
+};
 
 describe('save data codec', () => {
-  it('round-trips a valid v2 save', () => {
+  it('round-trips a valid v3 save including inventory and life slices', () => {
     const save = makeSave();
-    const parsed = parseSaveGame(JSON.parse(JSON.stringify(save)));
+    const parsed = parseSaveGame(JSON.parse(JSON.stringify(save)), 1_800_000_000_000);
 
     expect(parsed).toEqual(save);
-    expect(SAVE_VERSION).toBe(2);
+    expect(SAVE_VERSION).toBe(3);
+    expect(parsed!.inventory.slots[0]).toEqual({ itemId: 'starlight-grass', count: 3 });
+    expect(parsed!.inventory.equipment.charm).toBe('ward-charm');
+    expect(parsed!.life.restCount).toBe(2);
+    expect(parsed!.life.crafts).toBe(3);
   });
 
   it('rejects unsupported versions and malformed input', () => {
@@ -61,6 +82,9 @@ describe('save data codec', () => {
     expect(parsed!.combat.playerHp).toBe(120);
     expect(parsed!.combat.defeatedEnemies).toEqual([]);
     expect(parsed!.world.flags).toEqual({});
+    expect(parsed!.inventory.slots.every((slot) => slot === null)).toBe(true);
+    expect(parsed!.inventory.capacity).toBe(INVENTORY_CAPACITY);
+    expect(parsed!.life).toEqual({ depletedNodes: {}, lanternOilUntil: 0, restCount: 0, crafts: 0, totalGathered: 0 });
   });
 
   it('handles an empty initial progress object', () => {
@@ -104,7 +128,7 @@ describe('save data codec', () => {
     expect(parsed!.world.flags).toEqual({ campCleared: true });
   });
 
-  it('migrates Phase 02 v1 saves into v2 with default combat/world slices', () => {
+  it('migrates Phase 02 v1 saves into v3 with default combat/world/inventory/life slices', () => {
     const v1 = {
       version: 1,
       savedAt: '2026-12-29T04:47:00.000Z',
@@ -117,11 +141,143 @@ describe('save data codec', () => {
     const migrated = migrateSaveGame(v1);
     expect(migrated).not.toBeNull();
     expect(migrated!.fromVersion).toBe(1);
-    expect(migrated!.save.version).toBe(2);
+    expect(migrated!.save.version).toBe(3);
     expect(migrated!.save.progress.activatedBeacons).toEqual(['grove', 'pool']);
     expect(migrated!.save.combat.playerHp).toBe(120);
     expect(migrated!.save.combat.defeatedEnemies).toEqual([]);
     expect(migrated!.save.world.flags).toEqual({});
     expect(migrated!.save.settings.soundEnabled).toBe(false);
+    expect(migrated!.save.inventory.slots).toHaveLength(INVENTORY_CAPACITY);
+    expect(migrated!.save.life).toEqual({ depletedNodes: {}, lanternOilUntil: 0, restCount: 0, crafts: 0, totalGathered: 0 });
+  });
+
+  it('migrates Phase 03-A v2 saves preserving combat/world and adding empty inventory/life', () => {
+    const v2 = {
+      version: 2,
+      savedAt: '2026-12-29T13:25:00.000Z',
+      player: { x: -3, y: 2.2, z: 30, yaw: 0.4 },
+      camera: { yaw: 0.4, pitch: 0.24 },
+      progress: { activatedBeacons: ['grove', 'pool', 'ridge'], gateCompleted: true },
+      stats: { playTime: 120, distanceTraveled: 88 },
+      settings: { soundEnabled: true },
+      combat: {
+        playerHp: 95,
+        maxHp: 120,
+        defeatedEnemies: ['marauder-1', 'marauder-2', 'sentinel-1'],
+        enemiesDefeated: 3,
+      },
+      world: { flags: { campCleared: true } },
+    };
+    const migrated = migrateSaveGame(v2, 1_800_000_000_000);
+    expect(migrated).not.toBeNull();
+    expect(migrated!.fromVersion).toBe(2);
+    expect(migrated!.save.version).toBe(3);
+    expect(migrated!.save.combat.playerHp).toBe(95);
+    expect(migrated!.save.combat.defeatedEnemies).toHaveLength(3);
+    expect(migrated!.save.world.flags).toEqual({ campCleared: true });
+    expect(migrated!.save.progress.gateCompleted).toBe(true);
+    expect(migrated!.save.inventory.slots.every((slot) => slot === null)).toBe(true);
+    expect(migrated!.save.inventory.equipment).toEqual({ charm: null });
+    expect(migrated!.save.life).toEqual({ depletedNodes: {}, lanternOilUntil: 0, restCount: 0, crafts: 0, totalGathered: 0 });
+  });
+
+  it('sanitizes v3 inventory: drops unknown items, clamps counts, merges stacks, validates equipment', () => {
+    const parsed = parseSaveGame({
+      version: 3,
+      savedAt: '2026-12-29T05:00:00.000Z',
+      player: { x: 0, y: 2, z: 35, yaw: 0 },
+      camera: { yaw: 0, pitch: 0.2 },
+      progress: createInitialProgress(),
+      stats: { playTime: 1, distanceTraveled: 2 },
+      settings: { soundEnabled: true },
+      inventory: {
+        capacity: 999,
+        slots: [
+          { itemId: 'starlight-grass', count: 999 },
+          { itemId: 'starlight-grass', count: 3 },
+          { itemId: 'not-a-real-item', count: 4 },
+          { itemId: 'ward-charm', count: 7 },
+          { itemId: 'healing-potion', count: -2 },
+          { count: 3 },
+          null,
+          { itemId: 'star-ore', count: 2.9 },
+        ],
+        equipment: { charm: 'starlight-grass' },
+      },
+    });
+    expect(parsed).not.toBeNull();
+    const inventory = parsed!.inventory;
+    expect(inventory.capacity).toBe(INVENTORY_CAPACITY);
+    expect(inventory.slots).toHaveLength(INVENTORY_CAPACITY);
+    // starlight-grass clamps to 20 then merges 3 → 23 splits across two stacks.
+    const grassStacks = inventory.slots.filter((slot) => slot?.itemId === 'starlight-grass');
+    expect(grassStacks.reduce((sum, slot) => sum + (slot?.count ?? 0), 0)).toBe(23);
+    expect(grassStacks.every((slot) => (slot?.count ?? 0) <= 20)).toBe(true);
+    // ward-charm clamps to stackLimit 1.
+    const charms = inventory.slots.filter((slot) => slot?.itemId === 'ward-charm');
+    expect(charms).toHaveLength(1);
+    expect(charms[0]!.count).toBe(1);
+    // Non-equippable item in equipment slot is rejected.
+    expect(inventory.equipment.charm).toBeNull();
+    // Fractional count floors to 2.
+    expect(inventory.slots.find((slot) => slot?.itemId === 'star-ore')?.count).toBe(2);
+    expect(inventory.slots.find((slot) => slot?.itemId === 'healing-potion')).toBeUndefined();
+  });
+
+  it('sanitizes v3 life timestamps and counters against tampering and time travel', () => {
+    const now = 1_800_000_000_000;
+    const parsed = parseSaveGame(
+      {
+        version: 3,
+        savedAt: '2026-12-29T05:00:00.000Z',
+        player: { x: 0, y: 2, z: 35, yaw: 0 },
+        camera: { yaw: 0, pitch: 0.2 },
+        progress: createInitialProgress(),
+        stats: { playTime: 1, distanceTraveled: 2 },
+        settings: { soundEnabled: true },
+        life: {
+          depletedNodes: {
+            'herb-1': now + 5_000,
+            'ore-1': now + 999_999_999, // absurd future → clamped
+            'herb-2': now - 10_000, // expired → ready
+            unknown: now + 5_000,
+            'wood-1': 'soon',
+          },
+          lanternOilUntil: now + 999_999_999,
+          restCount: -4,
+          crafts: 12.9,
+          totalGathered: 'many',
+        },
+      },
+      now,
+    );
+    expect(parsed).not.toBeNull();
+    expect(parsed!.life.depletedNodes['herb-1']).toBe(now + 5_000);
+    expect(parsed!.life.depletedNodes['ore-1']).toBe(now + MAX_RESOURCE_RESPAWN_MS);
+    expect(parsed!.life.depletedNodes['herb-2']).toBeUndefined();
+    expect(parsed!.life.depletedNodes.unknown).toBeUndefined();
+    expect(parsed!.life.depletedNodes['wood-1']).toBeUndefined();
+    expect(parsed!.life.lanternOilUntil).toBe(now + MAX_LANTERN_OIL_MS);
+    expect(parsed!.life.restCount).toBe(0);
+    expect(parsed!.life.crafts).toBe(12);
+    expect(parsed!.life.totalGathered).toBe(0);
+  });
+
+  it('falls back to safe defaults when inventory/life are corrupt while keeping valid progress', () => {
+    const parsed = parseSaveGame({
+      version: 3,
+      savedAt: '2026-12-29T05:00:00.000Z',
+      player: { x: 2, y: 2, z: 31, yaw: 0.1 },
+      camera: { yaw: 0.1, pitch: 0.2 },
+      progress: { activatedBeacons: ['grove'], gateCompleted: false },
+      stats: { playTime: 9, distanceTraveled: 4 },
+      settings: { soundEnabled: true },
+      inventory: 'corrupted',
+      life: [1, 2, 3],
+    });
+    expect(parsed).not.toBeNull();
+    expect(parsed!.progress.activatedBeacons).toEqual(['grove']);
+    expect(parsed!.inventory.slots.every((slot) => slot === null)).toBe(true);
+    expect(parsed!.life).toEqual({ depletedNodes: {}, lanternOilUntil: 0, restCount: 0, crafts: 0, totalGathered: 0 });
   });
 });

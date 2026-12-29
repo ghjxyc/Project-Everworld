@@ -29,6 +29,13 @@ export interface AudioSystem {
   playEnemyDeath(): void;
   playProjectile(): void;
   playCampCleared(): void;
+  playGatherStart(): void;
+  playGatherComplete(): void;
+  playCraft(): void;
+  playItemUse(healing?: boolean): void;
+  playEquip(): void;
+  playRest(): void;
+  playDenied(): void;
   dispose(): void;
 }
 
@@ -399,6 +406,49 @@ export function createAudio(): AudioSystem {
         playTone(freq, i * 0.13, 1.1, 'sine', 0.07, master, 0, true);
         playTone(freq * 2, i * 0.13 + 0.02, 0.7, 'triangle', 0.025, master, 0, true);
       });
+    },
+    playGatherStart() {
+      playNoiseBurst(0, 0.16, 'bandpass', 1350, 0.65, 0.045);
+      playNoiseBurst(0.07, 0.12, 'highpass', 2100, 0.5, 0.022);
+    },
+    playGatherComplete() {
+      playTone(587.33, 0, 0.16, 'triangle', 0.065, sfxBus, 0, true);
+      playTone(739.99, 0.07, 0.2, 'triangle', 0.06, sfxBus, 0, true);
+      playTone(987.77, 0.15, 0.34, 'sine', 0.055, sfxBus, 0, true);
+      playNoiseBurst(0.01, 0.18, 'bandpass', 1800, 0.7, 0.03);
+    },
+    playCraft() {
+      playTone(168, 0, 0.12, 'triangle', 0.075, sfxBus);
+      playNoiseBurst(0, 0.1, 'bandpass', 900, 0.8, 0.05);
+      playTone(659.25, 0.11, 0.28, 'sine', 0.055, sfxBus, 0, true);
+      playTone(880, 0.2, 0.4, 'sine', 0.05, sfxBus, 0, true);
+    },
+    playItemUse(healing = false) {
+      if (healing) {
+        playTone(440, 0, 0.32, 'sine', 0.06, sfxBus, 0, true);
+        playTone(659.25, 0.08, 0.42, 'sine', 0.055, sfxBus, 0, true);
+        playTone(880, 0.16, 0.46, 'triangle', 0.035, sfxBus, 0, true);
+      } else {
+        playTone(392, 0, 0.2, 'triangle', 0.06, sfxBus, 0, true);
+        playTone(587.33, 0.06, 0.24, 'sine', 0.045, sfxBus, 0, true);
+        playNoiseBurst(0, 0.14, 'bandpass', 1400, 0.6, 0.028);
+      }
+    },
+    playEquip() {
+      playTone(1180, 0, 0.1, 'triangle', 0.055, sfxBus, 0, true);
+      playTone(1567.98, 0.055, 0.22, 'sine', 0.05, sfxBus, 0, true);
+      playNoiseBurst(0, 0.08, 'highpass', 2400, 0.7, 0.03);
+    },
+    playRest() {
+      const chord = [220.0, 293.66, 369.99, 440.0];
+      chord.forEach((freq, i) => {
+        playTone(freq, i * 0.12, 1.6, 'sine', 0.065, master, 0, true);
+      });
+      playNoiseBurst(0, 1.1, 'bandpass', 700, 0.5, 0.03);
+    },
+    playDenied() {
+      playTone(155.56, 0, 0.12, 'triangle', 0.06, sfxBus);
+      playTone(138.59, 0.1, 0.16, 'triangle', 0.05, sfxBus);
     },
     dispose() {
       if (context) {

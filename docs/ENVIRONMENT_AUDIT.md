@@ -114,3 +114,12 @@ Phase 01 **环境审计与本地工程初始化已完成并验证**；远程 Git
 - **显示环境**：有头窗口 rAF 节拍约 240 Hz（帧间隔约 4.17–4.23 ms，p95 4.3 ms）；该数值反映本机显示刷新节拍，不代表所有设备。
 - **依赖环境**：Node v22.23.2、npm 10.9.8、three 0.188.0、vite 8.4.6、typescript 6.0.3、eslint 10.17.0、vitest 5.1.2、Playwright Core 1.66.1；无 Chrome、无 `gh` CLI；GitHub 仓库 Public，Actions 仍通过网页 HTML 核验。
 - 说明：本机性能数据为高端独显环境实测，低端核显/其他浏览器尚未审计；详细数据见 `TEST_REPORT.md` §4 与 `docs/evidence/phase03a-perf-headed.json`。
+
+## 10. Phase 03-B 更新（2026-12-29）
+
+- **工具链与依赖**：Node v22.23.2、npm 10.9.8、three 0.188.0、vite 8.4.6、typescript 6.0.3、eslint 10.17.0、vitest 5.1.2、Playwright Core 1.66.1；无 Chrome、无 `gh` CLI、无 GitHub Actions MCP；Git 操作使用本地 git CLI，Actions 通过网页 HTML 核验。未新增任何运行时/开发依赖（`BufferGeometryUtils` 来自已安装 `three`）。
+- **有头采样能力复验**：`npm run perf` 以可见 Edge 159 窗口（1920×1080、dpr 1）完成 5 阶段采样（约 65 s，新增 12 s `lifeSimulation`），输出 `docs/evidence/phase03b-perf-headed.json` 与 5 张 1080p 截图；`consoleErrors=[]`。
+- **GPU/内存能力复核**：`EXT_disjoint_timer_query_webgl2` 仍未暴露（`gpuTimerSupported=false`、`gpuFrameMs=null`）；WebGL 显存不可靠查询（`gpuMemoryMb=null`）；`performance.memory` 可用（JS Heap 上限 4192 MB），24 s 长跑采样净变化 −11.5 MB（19.12–31.92 MB 锯齿波动）。
+- **性能变化与优化**：首轮探针起始视角 Draw Calls 1318（7 节点 + 2 站点独立 primitive）→ `bakeStaticGroup` 静态合并后同视角 1046；有头 5 阶段 217–240 fps、calls 394–632、三角面 40.3–42.3 万；`sceneLoadMs` 由 03-A 的 1825 ms 升至 2645.7 ms（+约 821 ms），已列 03-D 优化。
+- **验证覆盖**：无头 Edge 1440×900 冒烟扩展到 173 项（71 单测 / 8 文件），覆盖背包/采集/制作/使用/休息/存档 v3 迁移/满包/快速连点/异常存档/战斗冲突；历史 03-A 性能与截图证据未覆盖。
+- **网络/远程**：GitHub 远程访问可能偶发 TCP443 波动，使用本地 git CLI 重试并核验 push 成功；Actions 网页 HTML 读取可能延迟，阶段收尾以最终核验记录为准。

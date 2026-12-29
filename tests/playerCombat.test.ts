@@ -200,4 +200,31 @@ describe('PlayerCombat', () => {
     // Target is due east (+X); yaw convention: forward = (-sin(yaw), -cos(yaw)) => yaw = -PI/2.
     expect(facedYaw).toBeCloseTo(-Math.PI / 2, 4);
   });
+
+  it('raises max HP with optional heal delta and clamps current HP when lowering', () => {
+    const h = createHarness(120, 100);
+    h.combat.setMaxHp(130, true);
+    expect(h.combat.maxHp).toBe(130);
+    expect(h.combat.hp).toBe(110);
+    expect(h.events.hpChanges.at(-1)).toBe(110);
+    h.combat.setMaxHp(120, false);
+    expect(h.combat.maxHp).toBe(120);
+    expect(h.combat.hp).toBe(110);
+    h.combat.setHp(120);
+    h.combat.setMaxHp(120, false);
+    expect(h.combat.hp).toBe(120);
+    h.combat.setHp(60);
+    h.combat.setMaxHp(50, false);
+    expect(h.combat.hp).toBe(50);
+  });
+
+  it('keeps a dead player at zero HP when max HP changes', () => {
+    const h = createHarness(120, 100);
+    h.combat.forceDamage(999);
+    expect(h.combat.phase).toBe('dead');
+    expect(h.combat.hp).toBe(0);
+    h.combat.setMaxHp(130, true);
+    expect(h.combat.hp).toBe(0);
+    expect(h.combat.phase).toBe('dead');
+  });
 });

@@ -1,6 +1,6 @@
 /* global window */
 /**
- * Headed (GUI) Edge performance sampler for Phase 03-A.
+ * Headed (GUI) Edge performance sampler for Phase 03-B.
  *
  * IMPORTANT: this script launches a real visible browser window (headless: false)
  * on the local desktop with GPU acceleration enabled. Its frame statistics come
@@ -136,10 +136,15 @@ async function main() {
           render: { calls: snapshot.render.calls, triangles: snapshot.render.triangles, geometries: snapshot.render.geometries, textures: snapshot.render.textures },
           combat: {
             playerHp: snapshot.combat.playerHp,
+            playerMaxHp: snapshot.combat.playerMaxHp,
             phase: snapshot.combat.phase,
             aliveEnemies: snapshot.combat.enemies.filter((enemy) => enemy.alive).length,
             projectiles: snapshot.combat.projectiles,
           },
+          attributes: snapshot.attributes,
+          inventory: { usedSlots: snapshot.inventory.usedSlots, capacity: snapshot.inventory.capacity, open: snapshot.inventory.open },
+          life: snapshot.life,
+          ui: snapshot.ui,
         },
       };
       console.log(
@@ -163,7 +168,7 @@ async function main() {
       await page.waitForTimeout(1900);
       await page.keyboard.up('KeyS');
     });
-    await shot('phase03a-headed-explore.png');
+    await shot('phase03b-headed-explore.png');
 
     // 3) Active combat at the camp: light attacks, heavy, dodge, enemy AI + projectiles.
     await measurePhase('combat', 7000, async () => {
@@ -191,10 +196,43 @@ async function main() {
         i += 1;
         await page.waitForTimeout(95);
       }
-      await shot('phase03a-headed-combat.png');
+      await shot('phase03b-headed-combat.png');
     });
 
-    // 4) Long running stability: 24 seconds of mixed movement + combat, heap sampled over time.
+    // 4) Life simulation loop: gather node, open workbench, craft potion, inventory overlay, rest point.
+    await measurePhase('lifeSimulation', 12_000, async () => {
+      await page.evaluate(() => window.__EVERWORLD__.teleportToNode('herb-1'));
+      await page.waitForTimeout(300);
+      await page.keyboard.press('KeyE');
+      await page.waitForFunction(() => window.__EVERWORLD__.getSnapshot().ui.gathering === 'herb-1', null, { timeout: 1500 }).catch(() => {});
+      await page.waitForTimeout(1500);
+      await page.evaluate(() => {
+        window.__EVERWORLD__.teleportToStation('workbench');
+        window.__EVERWORLD__.grantItem('star-ore', 2);
+      });
+      await page.waitForTimeout(300);
+      await page.keyboard.press('KeyE');
+      await page.waitForFunction(() => window.__EVERWORLD__.getSnapshot().ui.stationOpen === true, null, { timeout: 2000 });
+      await page.waitForTimeout(350);
+      await page.locator('.recipe-craft-btn[data-recipe-id="recipe-healing-potion"]').click();
+      await page.waitForTimeout(260);
+      await shot('phase03b-headed-life.png');
+      await page.waitForFunction(() => window.__EVERWORLD__.getSnapshot().life.crafts >= 1, null, { timeout: 2500 });
+      await page.waitForTimeout(220);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(240);
+      await page.keyboard.press('KeyB');
+      await page.waitForTimeout(650);
+      await shot('phase03b-headed-inventory.png');
+      await page.keyboard.press('KeyB');
+      await page.waitForTimeout(240);
+      await page.evaluate(() => window.__EVERWORLD__.teleportToStation('rest'));
+      await page.waitForTimeout(300);
+      await page.keyboard.press('KeyE');
+      await page.waitForTimeout(1500);
+    });
+
+    // 5) Long running stability: 24 seconds of mixed movement + combat, heap sampled over time.
     const longRunTimeline = [];
     await page.evaluate(() => {
       const api = window.__EVERWORLD__;
@@ -255,7 +293,7 @@ async function main() {
     // capture panel at 1080p after long run.
     await page.keyboard.press('F3');
     await page.waitForTimeout(650);
-    await shot('phase03a-perf-1080p.png');
+    await shot('phase03b-perf-1080p.png');
     await page.keyboard.press('F3');
     await page.waitForTimeout(150);
     const finalSnap = await snap();
@@ -286,11 +324,12 @@ async function main() {
         'Sampling is a headed Edge window driven by Playwright scripts on the local Windows desktop; it is not a human free-play session.',
       ],
       gpuTimerSupported: finalSnap.perf.gpuTimerSupported,
+      gpuFrameMs: finalSnap.perf.gpuFrameMs,
       gpuMemoryMb: finalSnap.perf.gpuMemoryMb,
       phases,
       longRunTimeline,
       consoleErrors,
-      evidence: ['docs/evidence/phase03a-perf-1080p.png', 'docs/evidence/phase03a-headed-combat.png', 'docs/evidence/phase03a-headed-explore.png'],
+      evidence: ['docs/evidence/phase03b-perf-1080p.png', 'docs/evidence/phase03b-headed-combat.png', 'docs/evidence/phase03b-headed-explore.png', 'docs/evidence/phase03b-headed-life.png', 'docs/evidence/phase03b-headed-inventory.png'],
     };
   } catch (error) {
     const failure = error instanceof Error ? `${error.stack ?? error.message}` : String(error);
@@ -316,7 +355,7 @@ async function main() {
   }
 
   await mkdir(evidenceDir, { recursive: true });
-  await writeFile(path.join(evidenceDir, 'phase03a-perf-headed.json'), `${JSON.stringify(result, null, 2)}\n`, 'utf8');
+  await writeFile(path.join(evidenceDir, 'phase03b-perf-headed.json'), `${JSON.stringify(result, null, 2)}\n`, 'utf8');
   if (!result.passed) process.exitCode = 1;
 }
 
