@@ -111,6 +111,11 @@ import {
   setWorldTimeScale,
   type WorldTimeState,
 } from './worldTime';
+import {
+  createDayNightSample,
+  sampleDayNight,
+  type DayNightSample,
+} from './timeOfDay';
 
 interface DebugInteraction {
   kind: 'beacon' | 'gate' | 'resource' | 'workbench' | 'rest';
@@ -226,6 +231,17 @@ interface DebugSnapshot {
     phase: string;
     phaseLabel: string;
     clockLabel: string;
+  };
+  environment: {
+    phase: string;
+    sunIntensity: number;
+    hemiIntensity: number;
+    exposure: number;
+    lampFactor: number;
+    starIntensity: number;
+    moteIntensity: number;
+    fogDensity: number;
+    sunDirection: { x: number; y: number; z: number };
   };
   ui: {
     inventoryOpen: boolean;
@@ -424,6 +440,19 @@ function boot(ui: ReturnType<typeof createUI>): void {
   let promptVisible = false;
   let destroyed = false;
   let lastWorldPhase = getTimePhase(gameStore.getState().worldTime.minuteOfDay);
+  const dayNightSample: DayNightSample = createDayNightSample();
+  let dayNightSampleTimer = 0;
+
+  function refreshDayNightEnvironment(): void {
+    const clock = gameStore.getState().worldTime;
+    // The interpolated palette is continuous; sampling at ~7 Hz is visually
+    // indistinguishable from per-frame sampling while avoiding per-frame work.
+    sampleDayNight(clock.minuteOfDay, dayNightSample);
+    renderer.toneMappingExposure = dayNightSample.exposure;
+    bloomPass.strength = dayNightSample.bloomStrength;
+    audio.setNightAmbience(dayNightSample.lampFactor);
+  }
+  refreshDayNightEnvironment();
 
   // Phase 03-B life-simulation state. All persistent slices live in gameStore;
   // these locals only hold transient UI selection and timed channels.
@@ -1284,6 +1313,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
       worldTime: advanceWorldTimeByGameMinutes(current.worldTime, REST_TIME_ADVANCE_MINUTES),
     }));
     lastWorldPhase = getTimePhase(gameStore.getState().worldTime.minuteOfDay);
+    refreshDayNightEnvironment();
     audio.playRest();
     ui.playRestFlash();
     ui.toast(
@@ -1702,6 +1732,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
       worldTime: { ...save.worldTime },
     }));
     lastWorldPhase = getTimePhase(save.worldTime.minuteOfDay);
+    refreshDayNightEnvironment();
     audio.setEnabled(save.settings.soundEnabled);
     updateSoundUI();
     player.placeAt(save.player.x, save.player.z, save.player.yaw);
@@ -1767,6 +1798,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
       };
     });
     lastWorldPhase = getTimePhase(gameStore.getState().worldTime.minuteOfDay);
+    refreshDayNightEnvironment();
     autoSaveTimer = 0;
     player.placeAt(START_POSITION.x, START_POSITION.z, START_POSITION.yaw);
     player.stamina = 100;
@@ -2417,6 +2449,21 @@ function boot(ui: ReturnType<typeof createUI>): void {
           clockLabel: clock.label,
         };
       })(),
+      environment: {
+        phase: dayNightSample.phase,
+        sunIntensity: dayNightSample.sunIntensity,
+        hemiIntensity: dayNightSample.hemiIntensity,
+        exposure: dayNightSample.exposure,
+        lampFactor: dayNightSample.lampFactor,
+        starIntensity: dayNightSample.starIntensity,
+        moteIntensity: dayNightSample.moteIntensity,
+        fogDensity: dayNightSample.fogDensity,
+        sunDirection: {
+          x: dayNightSample.sunDirectionX,
+          y: dayNightSample.sunDirectionY,
+          z: dayNightSample.sunDirectionZ,
+        },
+      },
       ui: {
         inventoryOpen,
         stationOpen: stationOpenId !== null,
@@ -2580,6 +2627,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
         worldTime: setWorldClock(state.worldTime, day, minuteOfDay),
       }));
       lastWorldPhase = getTimePhase(gameStore.getState().worldTime.minuteOfDay);
+      refreshDayNightEnvironment();
       hudTimer = 1;
       updateHUDNow();
       return getSnapshot();
@@ -2597,6 +2645,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
         worldTime: advanceWorldTimeByGameMinutes(state.worldTime, minutes),
       }));
       lastWorldPhase = getTimePhase(gameStore.getState().worldTime.minuteOfDay);
+      refreshDayNightEnvironment();
       hudTimer = 1;
       updateHUDNow();
       return getSnapshot();
@@ -2683,9 +2732,14 @@ function boot(ui: ReturnType<typeof createUI>): void {
     if (mode === 'playing' && !inventoryOpen && stationOpenId === null) {
       advanceWorldClockTick(dt);
     }
+    dayNightSampleTimer += dt;
+    if (dayNightSampleTimer >= 0.15) {
+      dayNightSampleTimer = 0;
+      refreshDayNightEnvironment();
+    }
 
     if (mode === 'title' || mode === 'intro') {
-      world.update(worldTime, visualDt, cameraController.camera, gateFocus);
+      world.update(worldTime, visualDt, cameraController.camera, gateFocus, dayNightSample);
       audio.update(worldTime, visualDt, {
         speed: 0,
         grounded: true,
@@ -2693,9 +2747,9 @@ function boot(ui: ReturnType<typeof createUI>): void {
         wading: false,
       });
     } else if (mode === 'playing') {
-      world.update(worldTime, visualDt, cameraController.camera, player.position);
+      world.update(worldTime, visualDt, cameraController.camera, player.position, dayNightSample);
     } else if (mode === 'complete') {
-      world.update(worldTime, visualDt, cameraController.camera, player.position);
+      world.update(worldTime, visualDt, cameraController.camera, player.position, dayNightSample);
       audio.update(worldTime, visualDt, {
         speed: 0,
         grounded: true,
@@ -2703,7 +2757,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
         wading: false,
       });
     } else if (mode === 'paused') {
-      world.update(worldTime, 0, cameraController.camera, player.position);
+      world.update(worldTime, 0, cameraController.camera, player.position, dayNightSample);
     }
 
     // Life-simulation world visuals: resource nodes show depleted/regrowth
@@ -2773,6 +2827,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
         worldTime: { ...loaded.worldTime },
       }));
       lastWorldPhase = getTimePhase(loaded.worldTime.minuteOfDay);
+      refreshDayNightEnvironment();
       audio.setEnabled(loaded.settings.soundEnabled);
       updateSoundUI();
       syncWorldFromProgress(true);
