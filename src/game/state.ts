@@ -11,6 +11,7 @@ import {
   type SaveLife,
   type SaveWorld,
 } from './save';
+import { createInitialWorldTime, type WorldTimeState } from './worldTime';
 
 /**
  * Single source of truth for cross-system game state. Rendering, UI, combat,
@@ -31,6 +32,7 @@ export interface GameState {
   world: SaveWorld;
   inventory: InventoryState;
   life: SaveLife;
+  worldTime: WorldTimeState;
 }
 
 export function createInitialGameState(): GameState {
@@ -48,6 +50,7 @@ export function createInitialGameState(): GameState {
     world: { flags: {} },
     inventory: createInventory(),
     life: createInitialLife(),
+    worldTime: createInitialWorldTime(),
   };
 }
 
@@ -71,6 +74,7 @@ export function createGameStateStore(initial?: SaveGame | null): Store<GameState
     world: { flags: { ...initial.world.flags } },
     inventory: cloneInventory(initial.inventory),
     life: { ...initial.life, depletedNodes: { ...initial.life.depletedNodes } },
+    worldTime: { ...initial.worldTime },
   });
 }
 
@@ -89,6 +93,7 @@ export function saveFromState(state: GameState, input: {
     world: state.world,
     inventory: state.inventory,
     life: state.life,
+    worldTime: state.worldTime,
     savedAt: input.savedAt,
   });
 }

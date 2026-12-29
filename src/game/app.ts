@@ -19,7 +19,6 @@ import { createSaveStorage } from './storage';
 import { createMinimap } from './minimap';
 import {
   createUI,
-  formatDuration,
   type AppMode,
   type EquippedCharmView,
   type HudData,
@@ -102,6 +101,16 @@ import {
 } from './state';
 import { terrainHeightAt } from './terrain';
 import type { StorageBackend } from './storage';
+import {
+  REST_TIME_ADVANCE_MINUTES,
+  advanceWorldTime,
+  advanceWorldTimeByGameMinutes,
+  formatWorldClock,
+  getTimePhase,
+  setWorldClock,
+  setWorldTimeScale,
+  type WorldTimeState,
+} from './worldTime';
 
 interface DebugInteraction {
   kind: 'beacon' | 'gate' | 'resource' | 'workbench' | 'rest';
@@ -213,6 +222,11 @@ interface DebugSnapshot {
     crafts: number;
     totalGathered: number;
   };
+  worldTime: WorldTimeState & {
+    phase: string;
+    phaseLabel: string;
+    clockLabel: string;
+  };
   ui: {
     inventoryOpen: boolean;
     stationOpen: boolean;
@@ -268,6 +282,9 @@ interface EverworldDebugApi {
   resetEnemies(): DebugSnapshot;
   setPlayerHp(hp: number): DebugSnapshot;
   damagePlayer(amount: number): DebugSnapshot;
+  setWorldTime(day: number, minuteOfDay: number): DebugSnapshot;
+  setTimeScale(scale: number): DebugSnapshot;
+  advanceGameMinutes(minutes: number): DebugSnapshot;
   getPerf(): PerfSummary;
   resetPerf(keepHeap?: boolean): PerfSummary;
   skipIntro(): DebugSnapshot;
@@ -406,6 +423,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
   let activeInteraction: DebugInteraction | null = null;
   let promptVisible = false;
   let destroyed = false;
+  let lastWorldPhase = getTimePhase(gameStore.getState().worldTime.minuteOfDay);
 
   // Phase 03-B life-simulation state. All persistent slices live in gameStore;
   // these locals only hold transient UI selection and timed channels.
@@ -550,6 +568,7 @@ function boot(ui: ReturnType<typeof createUI>): void {
     const state = gameStore.getState();
     const usedSlots = countUsedSlots(state.inventory);
     const lanternRemainingMs = Math.max(0, state.life.lanternOilUntil - Date.now());
+    const clock = formatWorldClock(state.worldTime);
     return {
       objectiveTitle: objective.title,
       objectiveDetail: objective.detail,
@@ -564,7 +583,23 @@ function boot(ui: ReturnType<typeof createUI>): void {
       inventoryUsed: usedSlots,
       inventoryCapacity: state.inventory.capacity,
       lanternRemainingMs,
+      worldClockLabel: clock.label,
+      worldPhase: getTimePhase(state.worldTime.minuteOfDay),
     };
+  }
+
+  /** Single centralized world-clock advance; runs once per rendered frame. */
+  function advanceWorldClockTick(dt: number): void {
+    const state = gameStore.getState();
+    const next = advanceWorldTime(state.worldTime, dt);
+    if (next === state.worldTime) return;
+    const nextPhase = getTimePhase(next.minuteOfDay);
+    const phaseChanged = nextPhase !== lastWorldPhase;
+    commitState('world-time', (current) => ({ ...current, worldTime: next }));
+    if (phaseChanged) {
+      lastWorldPhase = nextPhase;
+      hudTimer = 1;
+    }
   }
 
   function updateHUDNow(): void {
@@ -1243,15 +1278,19 @@ function boot(ui: ReturnType<typeof createUI>): void {
     player.stamina = 100;
     player.exhausted = false;
     playerCombat.refillHp();
-    // restCount is the hand-off point for Phase 03-C world time: a future clock
-    // can advance hours here without changing inventory/combat or rest UI.
     commitState('rest-complete', (current) => ({
       ...current,
       life: { ...current.life, restCount: current.life.restCount + 1 },
+      worldTime: advanceWorldTimeByGameMinutes(current.worldTime, REST_TIME_ADVANCE_MINUTES),
     }));
+    lastWorldPhase = getTimePhase(gameStore.getState().worldTime.minuteOfDay);
     audio.playRest();
     ui.playRestFlash();
-    ui.toast('驿火休憩', '生命与体力已完全恢复，行囊、装备、采集状态与战斗进度已记入存档。', 'good');
+    ui.toast(
+      '驿火休憩',
+      '生命与体力已完全恢复，时间流逝 2 个游戏小时；行囊、装备、采集状态与战斗进度已记入存档。',
+      'good',
+    );
     hudTimer = 1;
     minimapTimer = 1;
     updateHUDNow();
@@ -1616,7 +1655,8 @@ function boot(ui: ReturnType<typeof createUI>): void {
   function buildTitleSummary(save: SaveGame): string {
     const count = save.progress.activatedBeacons.length;
     const gateText = save.progress.gateCompleted ? ' · 星门已苏醒' : '';
-    return `${count} / ${BEACONS.length} 座信标${gateText} · 行程 ${Math.round(save.stats.distanceTraveled)} m · ${formatDuration(save.stats.playTime)} · 存档 ${formatSavedAtLabel(save.savedAt)}`;
+    const clock = formatWorldClock(save.worldTime);
+    return `第 ${save.worldTime.day} 日 ${clock.time} ${clock.phaseLabel} · ${count} / ${BEACONS.length} 座信标${gateText} · 行程 ${Math.round(save.stats.distanceTraveled)} m · 存档 ${formatSavedAtLabel(save.savedAt)}`;
   }
 
   function refreshTitleAfterReturn(): void {
@@ -1659,7 +1699,9 @@ function boot(ui: ReturnType<typeof createUI>): void {
         ...save.life,
         depletedNodes: { ...save.life.depletedNodes },
       },
+      worldTime: { ...save.worldTime },
     }));
+    lastWorldPhase = getTimePhase(save.worldTime.minuteOfDay);
     audio.setEnabled(save.settings.soundEnabled);
     updateSoundUI();
     player.placeAt(save.player.x, save.player.z, save.player.yaw);
@@ -1721,8 +1763,10 @@ function boot(ui: ReturnType<typeof createUI>): void {
         world: { flags: {} },
         inventory: cloneInventory(fresh.inventory),
         life: { ...fresh.life, depletedNodes: {} },
+        worldTime: { ...fresh.worldTime },
       };
     });
+    lastWorldPhase = getTimePhase(gameStore.getState().worldTime.minuteOfDay);
     autoSaveTimer = 0;
     player.placeAt(START_POSITION.x, START_POSITION.z, START_POSITION.yaw);
     player.stamina = 100;
@@ -2364,6 +2408,15 @@ function boot(ui: ReturnType<typeof createUI>): void {
         crafts: state.life.crafts,
         totalGathered: state.life.totalGathered,
       },
+      worldTime: (() => {
+        const clock = formatWorldClock(state.worldTime);
+        return {
+          ...state.worldTime,
+          phase: getTimePhase(state.worldTime.minuteOfDay),
+          phaseLabel: clock.phaseLabel,
+          clockLabel: clock.label,
+        };
+      })(),
       ui: {
         inventoryOpen,
         stationOpen: stationOpenId !== null,
@@ -2521,6 +2574,33 @@ function boot(ui: ReturnType<typeof createUI>): void {
       updateHUDNow();
       return getSnapshot();
     },
+    setWorldTime(day: number, minuteOfDay: number) {
+      commitState('qa-world-time', (state) => ({
+        ...state,
+        worldTime: setWorldClock(state.worldTime, day, minuteOfDay),
+      }));
+      lastWorldPhase = getTimePhase(gameStore.getState().worldTime.minuteOfDay);
+      hudTimer = 1;
+      updateHUDNow();
+      return getSnapshot();
+    },
+    setTimeScale(scale: number) {
+      commitState('qa-time-scale', (state) => ({
+        ...state,
+        worldTime: setWorldTimeScale(state.worldTime, scale),
+      }));
+      return getSnapshot();
+    },
+    advanceGameMinutes(minutes: number) {
+      commitState('qa-advance-time', (state) => ({
+        ...state,
+        worldTime: advanceWorldTimeByGameMinutes(state.worldTime, minutes),
+      }));
+      lastWorldPhase = getTimePhase(gameStore.getState().worldTime.minuteOfDay);
+      hudTimer = 1;
+      updateHUDNow();
+      return getSnapshot();
+    },
     getPerf() {
       return perf.getSummary();
     },
@@ -2596,6 +2676,12 @@ function boot(ui: ReturnType<typeof createUI>): void {
       updateCinematicCamera(worldTime, true);
     } else if (mode === 'title') {
       updateCinematicCamera(worldTime, false);
+    }
+
+    // Unified world-clock rule: time only advances during active exploration.
+    // Pause, title, intro, inventory and workbench overlays all freeze it.
+    if (mode === 'playing' && !inventoryOpen && stationOpenId === null) {
+      advanceWorldClockTick(dt);
     }
 
     if (mode === 'title' || mode === 'intro') {
@@ -2684,7 +2770,9 @@ function boot(ui: ReturnType<typeof createUI>): void {
           ...loaded.life,
           depletedNodes: { ...loaded.life.depletedNodes },
         },
+        worldTime: { ...loaded.worldTime },
       }));
+      lastWorldPhase = getTimePhase(loaded.worldTime.minuteOfDay);
       audio.setEnabled(loaded.settings.soundEnabled);
       updateSoundUI();
       syncWorldFromProgress(true);

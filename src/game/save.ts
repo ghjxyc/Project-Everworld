@@ -13,8 +13,16 @@ import {
   MAX_RESOURCE_RESPAWN_MS,
   RESOURCE_NODE_IDS,
 } from './lifeData';
+import {
+  DEFAULT_TIME_SCALE,
+  MAX_TIME_SCALE,
+  MIN_TIME_SCALE,
+  createInitialWorldTime,
+  normalizeMinuteOfDay,
+  type WorldTimeState,
+} from './worldTime';
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 export const SAVE_KEY = 'slot-1';
 
 export interface SaveCombat {
@@ -66,6 +74,7 @@ export interface SaveGame {
   world: SaveWorld;
   inventory: InventoryState;
   life: SaveLife;
+  worldTime: WorldTimeState;
 }
 
 const isFiniteNumber = (value: unknown): value is number =>
@@ -159,6 +168,20 @@ function sanitizeLife(value: unknown, now: number): SaveLife {
   return result;
 }
 
+function sanitizeWorldTime(value: unknown): WorldTimeState {
+  const defaults = createInitialWorldTime();
+  if (!value || typeof value !== 'object') return defaults;
+  const raw = value as Record<string, unknown>;
+  const day = isFiniteNumber(raw.day) ? clamp(Math.floor(raw.day), 1, 999_999) : defaults.day;
+  const minuteOfDay = isFiniteNumber(raw.minuteOfDay)
+    ? normalizeMinuteOfDay(raw.minuteOfDay)
+    : defaults.minuteOfDay;
+  const timeScale = isFiniteNumber(raw.timeScale)
+    ? clamp(raw.timeScale, MIN_TIME_SCALE, MAX_TIME_SCALE)
+    : DEFAULT_TIME_SCALE;
+  return { day, minuteOfDay, timeScale };
+}
+
 export function createSaveGame(input: {
   player: SaveGame['player'];
   camera: SaveGame['camera'];
@@ -169,6 +192,7 @@ export function createSaveGame(input: {
   world?: SaveWorld;
   inventory?: InventoryState;
   life?: SaveLife;
+  worldTime?: WorldTimeState;
   savedAt?: string;
 }): SaveGame {
   return {
@@ -195,6 +219,7 @@ export function createSaveGame(input: {
     life: input.life
       ? { ...input.life, depletedNodes: { ...input.life.depletedNodes } }
       : createInitialLife(),
+    worldTime: input.worldTime ? { ...input.worldTime } : createInitialWorldTime(),
   };
 }
 
@@ -251,20 +276,19 @@ function parseCommon(raw: Record<string, unknown>, now: number): SaveGame | null
       : defaultWorld(),
     inventory: sanitizeInventory(raw.inventory),
     life: sanitizeLife(raw.life, now),
+    worldTime: sanitizeWorldTime(raw.worldTime),
   };
 }
 
 /**
- * Parses any supported save version.
- *  - v1 (Phase 02): fill combat/world/inventory/life defaults.
- *  - v2 (Phase 03-A): fill inventory/life defaults.
- *  - v3 (Phase 03-B): current schema, fully sanitized.
- * Unknown or corrupt versions return null so the caller can offer a fresh start.
+ * Full migration chain: v1 -> v2 (combat/world slices) -> v3 (inventory/life)
+ * -> v4 (world clock, NPC and quest slices). Each version parses through the
+ * same sanitizer, filling defaults for slices absent in older saves.
  */
 export function parseSaveGame(raw: unknown, now = Date.now()): SaveGame | null {
   if (!raw || typeof raw !== 'object') return null;
   const value = raw as Record<string, unknown>;
-  if (value.version === 1 || value.version === 2 || value.version === SAVE_VERSION) {
+  if (value.version === 1 || value.version === 2 || value.version === 3 || value.version === SAVE_VERSION) {
     return parseCommon(value, now);
   }
   return null;

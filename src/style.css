@@ -553,6 +553,38 @@ kbd {
   color: rgba(224, 215, 197, 0.62);
 }
 
+.world-clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 5px 12px;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: rgba(248, 232, 201, 0.9);
+  background: linear-gradient(90deg, rgba(7, 20, 25, 0.66), rgba(7, 20, 25, 0.18));
+  border-left: 1px solid rgba(226, 192, 131, 0.42);
+  font-variant-numeric: tabular-nums;
+}
+
+.world-clock-sigil {
+  color: var(--gold-bright);
+  font-size: 10px;
+}
+
+.world-clock[data-phase='night'] {
+  color: #c9dcff;
+  border-left-color: rgba(142, 178, 239, 0.55);
+}
+
+.world-clock[data-phase='dawn'] {
+  color: #ffe0c4;
+}
+
+.world-clock[data-phase='dusk'] {
+  color: #ffd9ac;
+}
+
 .objective-card {
   position: relative;
   width: min(372px, 74vw);

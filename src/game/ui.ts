@@ -16,6 +16,8 @@ export interface HudData {
   inventoryUsed: number;
   inventoryCapacity: number;
   lanternRemainingMs: number;
+  worldClockLabel: string;
+  worldPhase: string;
 }
 
 export interface InventorySlotView {
@@ -230,6 +232,8 @@ export function createUI(): UISystem {
   const introDots = requireElement<HTMLDivElement>('intro-dots');
 
   const objectiveTitle = requireElement<HTMLDivElement>('objective-title');
+  const worldClockLabel = requireElement<HTMLSpanElement>('world-clock-label');
+  const worldClock = requireElement<HTMLDivElement>('world-clock');
   const objectiveDetail = requireElement<HTMLDivElement>('objective-detail');
   const objectivePips = Array.from(document.querySelectorAll<HTMLElement>('.pip'));
   const staminaFill = requireElement<HTMLDivElement>('stamina-fill');
@@ -686,6 +690,8 @@ export function createUI(): UISystem {
     updateHUD(data) {
       objectiveTitle.textContent = data.objectiveTitle;
       objectiveDetail.textContent = data.objectiveDetail;
+      worldClockLabel.textContent = data.worldClockLabel;
+      worldClock.dataset.phase = data.worldPhase;
       for (const pip of objectivePips) {
         const beaconId = pip.dataset.beacon;
         if (beaconId === 'gate') {
