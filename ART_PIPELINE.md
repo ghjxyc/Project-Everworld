@@ -1,0 +1,160 @@
+# 原创 3D 美术资产技术规范（ART PIPELINE）— Phase 05 / v0.8.0
+
+> 适用版本：v0.8.0（Phase 05-B 建立，05-C 整合验收）
+> 适用技术栈：TypeScript 6 + Three.js `0.188.0` + Vite 8（`base: './'`）+ 零依赖 Node 资产生成器
+> 配套文档：`docs/GRAPHICS_PIPELINE_RESEARCH.md`（调研草案）、`public/assets/models/ASSET_SOURCES.md`（来源与授权清单）、`PHASE_05B_REPORT.md`（试点验收）
+
+---
+
+## 1. 目标与边界
+
+1. 让 Project Everworld 从“全部程序化几何体”过渡到**可扩展的原创 GLB 资产体系**，同时**保留全部程序化资产作为 fallback**。
+2. 资产只替换/增强**外观**，不得改变玩家物理、碰撞半径、战斗时序、数值、存档 schema（保持 `SAVE_VERSION = 6`）或区域布局。
+3. 本阶段不引入 Blender / 外部 DCC 依赖；资产由仓库内 `tools/assetgen/` 用纯 Node 脚本生成，完全原创、可复现、可审计。
+4. 禁止来源不明或侵权资产；任何外部资产必须先在 `ASSET_SOURCES.md` 登记许可证、作者、修改与再分发许可后才能入库。
+
+---
+
+## 2. 资产格式与目录规范
+
+### 2.1 格式
+
+- 首选 **glTF 2.0 二进制（`.glb`）**，单文件自包含（几何、材质、蒙皮、动画在同一 GLB）。
+- 本阶段 GLB 为**未压缩**（不启用 Draco / Meshopt / KTX2），避免引入外部解码器 WASM 与额外网络请求；体积预算内优先简洁可靠。
+- 不引入图片贴图：本阶段材质为 glTF PBR metallic-roughness（baseColor / metallic / roughness / emissive），芦苇使用 `COLOR_0` 顶点色 + `vertexColors`。后续若加入贴图，优先 KTX2/Basis 压缩并记录在资产生成器内。
+
+### 2.2 目录与命名
+
+```
+tools/assetgen/
+  glb.mjs             # 零依赖 glTF 2.0 二进制写入器（accessor/bufferView/material/skin/animation）
+  geometry.mjs        # 原创几何构建器（放样、环、法线、顶点色等）
+  build-traveler.mjs  # 旅者骨骼 + 14 段动画 + 11 材质
+  build-assets.mjs    # 汇总生成 3 个 GLB + asset-manifest.generated.json
+public/assets/models/
+  traveler-rigged.glb
+  wetland-stone-lantern.glb
+  wetland-reed-cluster.glb
+  asset-manifest.generated.json   # 统计/校验用（bytes/tris/sha256/clips/授权）
+  ASSET_SOURCES.md                # 来源、生成命令、许可证、允许修改与发布
+```
+
+命名规则：
+
+- 文件名：`<对象>-<描述>.glb`，全小写连字符（`traveler-rigged.glb`、`wetland-stone-lantern.glb`、`wetland-reed-cluster.glb`）。
+- 资产清单 ID：`<slot>.<区域/对象>[.<变体>]`，如 `character.traveler.rigged`、`prop.wetland.stone-lantern`、`environment.wetland.reed-cluster`。
+- 动画 clip 名：`Idle / Walk / Run / Jump / Dodge / Attack1 / Attack2 / Attack3 / Heavy / Hurt / Dead / Gather / Craft / Rest`（首字母大写；运行时统一转小写匹配）。
+- 材质名：语义化英文（`Straw / Cloth / Skin / Leather / Wood / Glow ...`）。
+
+---
+
+## 3. 模型、材质与纹理规范
+
+### 3.1 比例与坐标
+
+- 单位：1 unit = 1 m；导出时应用所有变换（原点在脚底/物体底面中心）。
+- 朝向：角色/物件Authoring 约定 **+Z 为正面**；游戏角色 `forward = -Z`，由适配层在皮肤 root 上 `rotation.y = Math.PI` 修正（见 `travelerAsset.ts`）。新资产若不采用 +Z 正面，必须在适配器中显式说明。
+- 旅者高度约 1.85 m（含斗笠约 2.0 m），与程序化角色视觉同高；碰撞半径沿用 `player.ts` 既有值，不因换模改变。
+
+### 3.2 材质 / 纹理规范
+
+| 项目 | 规范 |
+| --- | --- |
+| PBR 管线 | glTF metallic-roughness；Three.js 侧 `MeshStandardMaterial` |
+| 每模型材质数 | 角色 ≤ 12（旅者 11）；单物件环境资产 ≤ 4（石灯 3、芦苇 1） |
+| 纹理分辨率 | 本阶段 0 贴图；后续：角色 1024²、近景道具 512²、远景/植被 ≤ 256²，优先图集与 KTX2 |
+| 顶点色 | 允许（芦苇 `COLOR_0`）；**必须 RGBA 4 分量**（glTF 规范里 `COLOR_0` 为 VEC4；若只有 RGB 需由生成器 `_addColorAccessor` 扩为 RGBA，alpha=1） |
+| 发光 | 使用 `emissiveFactor` + `KHR_materials_emissive_strength`；石灯核心 0.85（避免过曝白团） |
+| 颜色空间 | 生成器 `srgbToLinear` 写入线性 baseColor；材质名/参数集中写在生成器而不是散落代码 |
+| 阴影 | 角色/道具默认 `castShadow=true`；植被实例按距离与性能预算分级投射 |
+
+### 3.3 骨架与动画规范（角色）
+
+- 骨架：23 根骨骼（root / hips / spine / chest / neck / head / 双臂 / 双手 / 双腿 / 双脚 / 斗笠/披风/挂件），全部权重规范化，单顶点 ≤ 4 影响。
+- 动画：`THREE.AnimationClip`，在本阶段为程序化关键帧（14 段，时长 0.5–3.2 s）；循环段 `Idle / Walk / Run / Rest`，单次段 `Jump / Dodge / Attack1–3 / Heavy / Hurt / Dead / Gather / Craft`。
+- 蒙皮网格：`SkinnedMesh` 设 `frustumCulled = false`，避免包围盒未随骨骼更新导致角色消失。
+
+### 3.4 动画状态机接入（`travelerAsset.ts` + `character.ts`）
+
+- 统一接口：`CharacterSkin { root, mixer?, update(dt, view) }`，由 `character.attachSkin(skin | null)` 挂接；`CharacterSystem` 对外接口、玩家控制器、战斗时序完全不变。
+- 状态映射：
+  - 循环：`idle / walk / run / rest`；`walk` 与 `run` 的 `timeScale` 按实际移动速度归一（`speed / 3.4`、`speed / 6.4`）。
+  - 单次：`jump / attack1..3`（按 `comboIndex % 3`）/ `heavy / dodge / hurt / dead / gather / craft`；单次动作以 **paused + 手动 progress 同步** gameplay 的 `action.progress`，并做交叉淡入；当 gameplay progress 回跳（重播）时自动 `reset().play()` 重播（修复 KI-15）。
+  - 缺失 clip：加载时记录 `missingClips`，缺失项回落到程序化骨架状态，不崩溃。
+- 回退：加载失败/超时（15 s）时 `app.ts` 保持程序化角色并 `console.warn`；QA `setCharacterAssetMode('auto' | 'procedural')` 可强制切换并验证双向恢复。程序化角色代码不删除。
+
+### 3.5 环境资产接入
+
+- 芦苇：`loadRiggedGltf(wetland-reed-cluster.glb)` → `nature.applyReedAsset(geometry, material)` 替换 `wetland-reeds` InstancedMesh（680 实例）的几何体/材质，**保留实例矩阵与阴影滞回**，dispose 旧程序化几何与材质；失败时保持程序化芦苇。
+- 石灯：`environmentAssets.ts` 并行加载芦苇与石灯；石灯按 GLB 每个 primitive 建 1 个 `InstancedMesh`（共 3 个 InstancedMesh、5 个实例：渡口栈桥两端 2、芦苇栈道两端 2、残塔前地面 1），失败时在相同 5 个位置构建程序化石灯 fallback。新增石灯碰撞半径 0.28（仅塔前地面实例与栈道两端甲板边缘外挂实例按位置配置，不阻断既有栈道通行）。
+
+---
+
+## 4. LOD、剔除与碰撞规范
+
+- **LOD 纯函数**（`src/game/lod.ts`）：`nextHysteresisVisibility(showDistance, hideDistance)`、`nextLodTier(full/reduced/hidden + hysteresis)`、`createLodEnvelope()` 缩放淡入淡出。
+- 当前分级（Phase 05-A）：
+  - 敌人：显示 `show 48 / hide 58 m`；阴影 `full ≤ 36 / reduced ≤ 44 m`。
+  - NPC：显示 `show 50 / hide 60 m`；阴影 `full ≤ 32 / reduced ≤ 46 m`。
+  - 湿地芦苇：阴影 `< 26 m` 开、`> 34 m` 关（滞回）。
+- 原则：
+  - 逻辑/AI/交互照常模拟，仅视觉根节点/阴影分级；禁止用 LOD 改变碰撞与可交互范围。
+  - 优先距离滞回 + 缩放过渡 + 阴影分级，避免透明淡出导致透明排序和 Draw Calls 增长；不对所有对象盲目加透明材质。
+  - 新资产预算：湿地战斗场景 Draw Calls ≤ 933、Triangles ≤ 878,000（有头 1920×1080 基准）。
+- 碰撞：玩家/敌人/NPC 碰撞半径固定由玩法层控制；环境 GLB 只添加明确的静态圆形碰撞（石灯 0.28），并在 `PHASE_05C_REPORT.md` 记录测试结果（移动、栈道通行、塔前交互不阻塞）。
+
+---
+
+## 5. 加载、缓存与释放
+
+- URL 构造：`${import.meta.env.BASE_URL}assets/models/<name>.glb`（Vite `base: './'`，兼容 GitHub Pages 子路径）。
+- 加载器：`assetPipeline.loadRiggedGltf()` 使用 `fetch(url, { signal })`（默认 15 s 超时）+ `GLTFLoader.parseAsync`；显式 HTTP 错误；GLTFLoader 通过动态 `import()` 拆为独立 chunk（`gltf-loader-*.js`，44.90 kB / gzip 13.16 kB）。
+- 时机：首帧 `finalize()` 之后 `window.setTimeout(startPhase05AssetLoad, 0)` 异步加载 3 个 GLB，不阻塞标题与首次可操作；失败自动回退并记录到 `getAssetState()`。
+- 缓存：浏览器 HTTP 缓存（默认 `cache: 'default'`）；每个 GLB 单次加载、场景内复用；芦苇通过 InstancedMesh 共享 1 份几何/材质；石灯按材质共享 3 份。
+- 释放：`RiggedAsset.dispose()` 遍历释放 geometry/material/texture/skeleton（去重）；`nature.applyReedAsset` 释放被替换的旧几何/材质；热切换（procedural ↔ auto）不重复创建常驻 GLB（加载结果缓存于 `app.ts` 资产状态）。
+- 首屏后资产加载实测（headless 05-B E2E）：`asset loadMs ≈ 256.7–309 ms`，3 个 GLB 请求各约 31–38 ms（本地 preview）。
+
+---
+
+## 6. 性能预算（v0.8.0 现行）
+
+| 资产 | 三角面 | 材质/图元 | 实例/渲染方式 | 备注 |
+| --- | ---: | ---: | --- | --- |
+| `traveler-rigged.glb` | 2,960 | 11 材质 / 11 primitives | 1 个蒙皮角色（透明关闭） | 仅替换程序化旅者视觉 |
+| `wetland-reed-cluster.glb` | 98 | 1 材质（vertexColors） | 1 InstancedMesh × 680 实例（66,640 tris 可见） | 替换原程序化芦苇几何 |
+| `wetland-stone-lantern.glb` | 456 | 3 材质 / 3 primitives | 3 InstancedMesh × 5 实例（2,280 tris） | 阴影开启 |
+| 场景门禁 | — | — | — | `idleOverview` / `wetlandTraversal` / `wetlandCombat` 均 ≤ 933 calls 且 ≤ 878,000 tris |
+
+性能实测数据与 04-C 对比见 `docs/PERFORMANCE.md` §0 与 `PHASE_05C_REPORT.md`。
+
+---
+
+## 7. 版权与授权规范
+
+- 本阶段 3 个 GLB 均为**仓库内原创**：由 `tools/assetgen/` 生成，无第三方几何、贴图、音频、字体或动作数据；作者拥有版权，随项目发布；`asset-manifest.generated.json` 的 `license` 字段与 `ASSET_SOURCES.md` 同步记录。
+- 新增外部资产必须：
+  1. 在 `ASSET_SOURCES.md` 记录来源 URL、作者、许可证（CC0 / CC-BY / 商业授权等）、是否允许修改与再分发；
+  2. 在 `ASSET_MANIFEST` 与 `asset-manifest.generated.json` 写入 `license`；
+  3. 保留原始许可证文本（如需要署名则在 `README.md`/`CHANGELOG.md` 署名）；
+  4. 禁止使用来源不明、仅限个人使用或禁止再分发的资产。
+- 生成资产可重复构建：`npm run assets:build`（`node tools/assetgen/build-assets.mjs`），输出字节与 sha256 记录在 `asset-manifest.generated.json`。
+
+---
+
+## 8. 验收检查清单（新资产入库前）
+
+- [ ] `npm run assets:build` 可复现生成，`asset-manifest.generated.json` 更新。
+- [ ] `tests/phase05b.test.ts` 的 GLB 头、统计、clip 名称校验通过。
+- [ ] `npm run ci` 通过（ESLint / tsc / Vitest / Vite build）。
+- [ ] `node scripts/browser-phase05b-visual-e2e.mjs` 通过（资源 200、状态 loaded/external/glb、截图、procedural↔external 切换、GLB abort fallback）。
+- [ ] `PHASE_05B_REPORT.md` / 本文件 / `ASSET_SOURCES.md` 同步更新。
+- [ ] 有头性能基准未突破 933 / 878,000 预算（或已在 `docs/PERFORMANCE.md` 记录原因与优化）。
+
+---
+
+## 9. 后续扩展建议（Phase 06 候选）
+
+1. NPC（岑岚/闻砚/云朔）与敌人（marauder/sentinel）GLB 皮肤：复用 `CharacterSkin` 与动画 clip 命名规范，逐个替换并保留程序化 fallback。
+2. 更多湿地/星岚驿道具（建筑构件、古渡口灯笼、信标底座）：保持单物件 ≤ 4 材质、按 InstancedMesh 布置，先在 `ASSET_MANIFEST` 登记。
+3. 若资产量增长：引入纹理图集/KTX2、按区域分包（动态 import 资产清单）、在空闲时预取邻近区域 GLB。
+4. 若需要 DCC 工作流：可将本生成器的 glTF 2.0 产物作为 Blender 导入/导出校验基线；外部资产必须走本规范 §7 授权登记。

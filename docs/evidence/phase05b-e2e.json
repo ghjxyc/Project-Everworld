@@ -1,0 +1,2309 @@
+{
+  "phase": "05-B",
+  "startedAt": "2026-12-29T15:20:08.201Z",
+  "finishedAt": "2026-12-29T15:21:00.411Z",
+  "passed": 31,
+  "total": 31,
+  "failed": [],
+  "fatal": null,
+  "perfScenarios": {
+    "starPostDayIdle": {
+      "fps": 240.7,
+      "frameMsAvg": 4.17,
+      "frameMsP95": 4.3,
+      "drawCalls": 379,
+      "triangles": 367500,
+      "jsHeapMb": 31.54,
+      "breakdown": {
+        "groups": [
+          {
+            "name": "enemySystem",
+            "meshes": 191,
+            "visibleMeshes": 72,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 30,
+            "visibleTriangles": 6024
+          },
+          {
+            "name": "resource-nodes",
+            "meshes": 66,
+            "visibleMeshes": 46,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 36,
+            "visibleTriangles": 5988
+          },
+          {
+            "name": "npc-artisan",
+            "meshes": 24,
+            "visibleMeshes": 24,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 9,
+            "visibleTriangles": 1504
+          },
+          {
+            "name": "npc-ranger",
+            "meshes": 24,
+            "visibleMeshes": 24,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 8,
+            "visibleTriangles": 1358
+          },
+          {
+            "name": "npc-keeper",
+            "meshes": 23,
+            "visibleMeshes": 23,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 11,
+            "visibleTriangles": 1160
+          },
+          {
+            "name": "station-rest",
+            "meshes": 15,
+            "visibleMeshes": 15,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 7,
+            "visibleTriangles": 1512
+          },
+          {
+            "name": "character",
+            "meshes": 69,
+            "visibleMeshes": 14,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 49,
+            "visibleTriangles": 3154
+          },
+          {
+            "name": "Group#41",
+            "meshes": 14,
+            "visibleMeshes": 14,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 8,
+            "visibleTriangles": 4650
+          },
+          {
+            "name": "station-workbench",
+            "meshes": 14,
+            "visibleMeshes": 14,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 6,
+            "visibleTriangles": 1812
+          },
+          {
+            "name": "wetland-structures",
+            "meshes": 9,
+            "visibleMeshes": 9,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 9,
+            "visibleTriangles": 4240
+          },
+          {
+            "name": "wetland-chests",
+            "meshes": 9,
+            "visibleMeshes": 9,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 4,
+            "visibleTriangles": 200
+          },
+          {
+            "name": "Group#37",
+            "meshes": 9,
+            "visibleMeshes": 8,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 5,
+            "visibleTriangles": 1738
+          },
+          {
+            "name": "Group#38",
+            "meshes": 9,
+            "visibleMeshes": 8,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 5,
+            "visibleTriangles": 1738
+          },
+          {
+            "name": "Group#39",
+            "meshes": 9,
+            "visibleMeshes": 8,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 5,
+            "visibleTriangles": 1738
+          },
+          {
+            "name": "Group#40",
+            "meshes": 9,
+            "visibleMeshes": 8,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 5,
+            "visibleTriangles": 1738
+          },
+          {
+            "name": "Group#28",
+            "meshes": 8,
+            "visibleMeshes": 8,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 7,
+            "visibleTriangles": 916
+          },
+          {
+            "name": "Group#29",
+            "meshes": 8,
+            "visibleMeshes": 8,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 7,
+            "visibleTriangles": 1776
+          },
+          {
+            "name": "Group#30",
+            "meshes": 8,
+            "visibleMeshes": 8,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 7,
+            "visibleTriangles": 4128
+          },
+          {
+            "name": "Group#32",
+            "meshes": 5,
+            "visibleMeshes": 5,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 4,
+            "visibleTriangles": 204
+          },
+          {
+            "name": "Group#33",
+            "meshes": 5,
+            "visibleMeshes": 5,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 4,
+            "visibleTriangles": 204
+          },
+          {
+            "name": "Group#34",
+            "meshes": 5,
+            "visibleMeshes": 5,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 4,
+            "visibleTriangles": 204
+          },
+          {
+            "name": "Group#35",
+            "meshes": 5,
+            "visibleMeshes": 5,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 4,
+            "visibleTriangles": 204
+          },
+          {
+            "name": "Group#36",
+            "meshes": 5,
+            "visibleMeshes": 5,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 4,
+            "visibleTriangles": 204
+          },
+          {
+            "name": "wetland-stone-lanterns",
+            "meshes": 3,
+            "visibleMeshes": 3,
+            "instancedMeshes": 3,
+            "instances": 15,
+            "shadowCasters": 3,
+            "visibleTriangles": 2280
+          },
+          {
+            "name": "xinglan-terrain",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 83168
+          },
+          {
+            "name": "mountain-ring",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 1408
+          },
+          {
+            "name": "mountain-ring",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 1408
+          },
+          {
+            "name": "mountain-ring",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 1152
+          },
+          {
+            "name": "Mesh#4",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 2976
+          },
+          {
+            "name": "mirror-pool-water",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 2
+          },
+          {
+            "name": "sunken-wetland-water",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 2
+          },
+          {
+            "name": "trees-ginkgo",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 23,
+            "shadowCasters": 1,
+            "visibleTriangles": 39192
+          },
+          {
+            "name": "trees-pine",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 45,
+            "shadowCasters": 1,
+            "visibleTriangles": 19440
+          },
+          {
+            "name": "trees-blossom",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 8,
+            "shadowCasters": 1,
+            "visibleTriangles": 12288
+          },
+          {
+            "name": "meadow-grass",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 14500,
+            "shadowCasters": 0,
+            "visibleTriangles": 43500
+          },
+          {
+            "name": "wildflowers-0",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 108,
+            "shadowCasters": 0,
+            "visibleTriangles": 5832
+          },
+          {
+            "name": "wildflowers-1",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 127,
+            "shadowCasters": 0,
+            "visibleTriangles": 6858
+          },
+          {
+            "name": "wildflowers-2",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 125,
+            "shadowCasters": 0,
+            "visibleTriangles": 6750
+          },
+          {
+            "name": "boulders-0",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 13,
+            "shadowCasters": 1,
+            "visibleTriangles": 1404
+          },
+          {
+            "name": "boulders-1",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 14,
+            "shadowCasters": 1,
+            "visibleTriangles": 1512
+          },
+          {
+            "name": "boulders-2",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 19,
+            "shadowCasters": 1,
+            "visibleTriangles": 2052
+          },
+          {
+            "name": "mirror-pool-reeds",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 49,
+            "shadowCasters": 1,
+            "visibleTriangles": 1176
+          },
+          {
+            "name": "wetland-reeds",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 680,
+            "shadowCasters": 0,
+            "visibleTriangles": 66640
+          },
+          {
+            "name": "wetland-sedge",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 3600,
+            "shadowCasters": 0,
+            "visibleTriangles": 10800
+          },
+          {
+            "name": "waystation-plaza",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 72
+          },
+          {
+            "name": "Mesh#26",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 160
+          },
+          {
+            "name": "Mesh#27",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 160
+          },
+          {
+            "name": "HemisphereLight#5",
+            "meshes": 0,
+            "visibleMeshes": 0,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 0
+          },
+          {
+            "name": "DirectionalLight#6",
+            "meshes": 0,
+            "visibleMeshes": 0,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 0
+          },
+          {
+            "name": "Object3D#7",
+            "meshes": 0,
+            "visibleMeshes": 0,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 0
+          },
+          {
+            "name": "DirectionalLight#8",
+            "meshes": 0,
+            "visibleMeshes": 0,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 0
+          },
+          {
+            "name": "Points#11",
+            "meshes": 0,
+            "visibleMeshes": 0,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 0
+          },
+          {
+            "name": "wetland-ferry-lamp-glow",
+            "meshes": 0,
+            "visibleMeshes": 0,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 0
+          },
+          {
+            "name": "life-stations",
+            "meshes": 0,
+            "visibleMeshes": 0,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 0
+          }
+        ],
+        "totals": {
+          "meshes": 569,
+          "visibleMeshes": 371,
+          "shadowCasters": 248,
+          "visibleTriangles": 356626,
+          "materials": 204,
+          "geometries": 541,
+          "textures": 4
+        }
+      },
+      "activeClip": "idle"
+    },
+    "starPostDuskIdle": {
+      "fps": 240.8,
+      "frameMsAvg": 4.17,
+      "frameMsP95": 4.3,
+      "drawCalls": 398,
+      "triangles": 370798,
+      "jsHeapMb": 35.11,
+      "breakdown": {
+        "groups": [
+          {
+            "name": "enemySystem",
+            "meshes": 191,
+            "visibleMeshes": 72,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 30,
+            "visibleTriangles": 6024
+          },
+          {
+            "name": "resource-nodes",
+            "meshes": 66,
+            "visibleMeshes": 43,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 36,
+            "visibleTriangles": 5168
+          },
+          {
+            "name": "npc-artisan",
+            "meshes": 24,
+            "visibleMeshes": 24,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 9,
+            "visibleTriangles": 1504
+          },
+          {
+            "name": "npc-ranger",
+            "meshes": 24,
+            "visibleMeshes": 24,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 8,
+            "visibleTriangles": 1358
+          },
+          {
+            "name": "npc-keeper",
+            "meshes": 23,
+            "visibleMeshes": 23,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 11,
+            "visibleTriangles": 1160
+          },
+          {
+            "name": "station-rest",
+            "meshes": 15,
+            "visibleMeshes": 15,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 7,
+            "visibleTriangles": 1512
+          },
+          {
+            "name": "character",
+            "meshes": 69,
+            "visibleMeshes": 14,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 49,
+            "visibleTriangles": 3154
+          },
+          {
+            "name": "Group#41",
+            "meshes": 14,
+            "visibleMeshes": 14,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 8,
+            "visibleTriangles": 4650
+          },
+          {
+            "name": "station-workbench",
+            "meshes": 14,
+            "visibleMeshes": 14,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 6,
+            "visibleTriangles": 1812
+          },
+          {
+            "name": "wetland-structures",
+            "meshes": 9,
+            "visibleMeshes": 9,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 9,
+            "visibleTriangles": 4240
+          },
+          {
+            "name": "wetland-chests",
+            "meshes": 9,
+            "visibleMeshes": 9,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 4,
+            "visibleTriangles": 200
+          },
+          {
+            "name": "Group#37",
+            "meshes": 9,
+            "visibleMeshes": 8,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 5,
+            "visibleTriangles": 1738
+          },
+          {
+            "name": "Group#38",
+            "meshes": 9,
+            "visibleMeshes": 8,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 5,
+            "visibleTriangles": 1738
+          },
+          {
+            "name": "Group#39",
+            "meshes": 9,
+            "visibleMeshes": 8,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 5,
+            "visibleTriangles": 1738
+          },
+          {
+            "name": "Group#40",
+            "meshes": 9,
+            "visibleMeshes": 8,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 5,
+            "visibleTriangles": 1738
+          },
+          {
+            "name": "Group#28",
+            "meshes": 8,
+            "visibleMeshes": 8,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 7,
+            "visibleTriangles": 916
+          },
+          {
+            "name": "Group#29",
+            "meshes": 8,
+            "visibleMeshes": 8,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 7,
+            "visibleTriangles": 1776
+          },
+          {
+            "name": "Group#30",
+            "meshes": 8,
+            "visibleMeshes": 8,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 7,
+            "visibleTriangles": 4128
+          },
+          {
+            "name": "Group#32",
+            "meshes": 5,
+            "visibleMeshes": 5,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 4,
+            "visibleTriangles": 204
+          },
+          {
+            "name": "Group#33",
+            "meshes": 5,
+            "visibleMeshes": 5,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 4,
+            "visibleTriangles": 204
+          },
+          {
+            "name": "Group#34",
+            "meshes": 5,
+            "visibleMeshes": 5,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 4,
+            "visibleTriangles": 204
+          },
+          {
+            "name": "Group#35",
+            "meshes": 5,
+            "visibleMeshes": 5,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 4,
+            "visibleTriangles": 204
+          },
+          {
+            "name": "Group#36",
+            "meshes": 5,
+            "visibleMeshes": 5,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 4,
+            "visibleTriangles": 204
+          },
+          {
+            "name": "wetland-stone-lanterns",
+            "meshes": 3,
+            "visibleMeshes": 3,
+            "instancedMeshes": 3,
+            "instances": 15,
+            "shadowCasters": 3,
+            "visibleTriangles": 2280
+          },
+          {
+            "name": "xinglan-terrain",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 83168
+          },
+          {
+            "name": "mountain-ring",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 1408
+          },
+          {
+            "name": "mountain-ring",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 1408
+          },
+          {
+            "name": "mountain-ring",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 1152
+          },
+          {
+            "name": "Mesh#4",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 2976
+          },
+          {
+            "name": "mirror-pool-water",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 2
+          },
+          {
+            "name": "sunken-wetland-water",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 2
+          },
+          {
+            "name": "trees-ginkgo",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 23,
+            "shadowCasters": 1,
+            "visibleTriangles": 39192
+          },
+          {
+            "name": "trees-pine",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 45,
+            "shadowCasters": 1,
+            "visibleTriangles": 19440
+          },
+          {
+            "name": "trees-blossom",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 8,
+            "shadowCasters": 1,
+            "visibleTriangles": 12288
+          },
+          {
+            "name": "meadow-grass",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 14500,
+            "shadowCasters": 0,
+            "visibleTriangles": 43500
+          },
+          {
+            "name": "wildflowers-0",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 108,
+            "shadowCasters": 0,
+            "visibleTriangles": 5832
+          },
+          {
+            "name": "wildflowers-1",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 127,
+            "shadowCasters": 0,
+            "visibleTriangles": 6858
+          },
+          {
+            "name": "wildflowers-2",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 125,
+            "shadowCasters": 0,
+            "visibleTriangles": 6750
+          },
+          {
+            "name": "boulders-0",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 13,
+            "shadowCasters": 1,
+            "visibleTriangles": 1404
+          },
+          {
+            "name": "boulders-1",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 14,
+            "shadowCasters": 1,
+            "visibleTriangles": 1512
+          },
+          {
+            "name": "boulders-2",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 19,
+            "shadowCasters": 1,
+            "visibleTriangles": 2052
+          },
+          {
+            "name": "mirror-pool-reeds",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 49,
+            "shadowCasters": 1,
+            "visibleTriangles": 1176
+          },
+          {
+            "name": "wetland-reeds",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 680,
+            "shadowCasters": 0,
+            "visibleTriangles": 66640
+          },
+          {
+            "name": "wetland-sedge",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 3600,
+            "shadowCasters": 0,
+            "visibleTriangles": 10800
+          },
+          {
+            "name": "waystation-plaza",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 72
+          },
+          {
+            "name": "Mesh#26",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 160
+          },
+          {
+            "name": "Mesh#27",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 160
+          },
+          {
+            "name": "HemisphereLight#5",
+            "meshes": 0,
+            "visibleMeshes": 0,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 0
+          },
+          {
+            "name": "DirectionalLight#6",
+            "meshes": 0,
+            "visibleMeshes": 0,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 0
+          },
+          {
+            "name": "Object3D#7",
+            "meshes": 0,
+            "visibleMeshes": 0,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 0
+          },
+          {
+            "name": "DirectionalLight#8",
+            "meshes": 0,
+            "visibleMeshes": 0,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 0
+          },
+          {
+            "name": "Points#11",
+            "meshes": 0,
+            "visibleMeshes": 0,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 0
+          },
+          {
+            "name": "wetland-ferry-lamp-glow",
+            "meshes": 0,
+            "visibleMeshes": 0,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 0
+          },
+          {
+            "name": "life-stations",
+            "meshes": 0,
+            "visibleMeshes": 0,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 0
+          }
+        ],
+        "totals": {
+          "meshes": 569,
+          "visibleMeshes": 368,
+          "shadowCasters": 248,
+          "visibleTriangles": 355806,
+          "materials": 204,
+          "geometries": 541,
+          "textures": 4
+        }
+      },
+      "activeClip": "idle"
+    },
+    "wetlandDayBoardwalk": {
+      "fps": 240.7,
+      "frameMsAvg": 4.17,
+      "frameMsP95": 4.3,
+      "drawCalls": 248,
+      "triangles": 391754,
+      "jsHeapMb": 38.38,
+      "breakdown": {
+        "groups": [
+          {
+            "name": "enemySystem",
+            "meshes": 191,
+            "visibleMeshes": 137,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 54,
+            "visibleTriangles": 11854
+          },
+          {
+            "name": "resource-nodes",
+            "meshes": 66,
+            "visibleMeshes": 43,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 36,
+            "visibleTriangles": 5168
+          },
+          {
+            "name": "npc-artisan",
+            "meshes": 24,
+            "visibleMeshes": 24,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 1504
+          },
+          {
+            "name": "npc-ranger",
+            "meshes": 24,
+            "visibleMeshes": 24,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 1358
+          },
+          {
+            "name": "npc-keeper",
+            "meshes": 23,
+            "visibleMeshes": 23,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 1160
+          },
+          {
+            "name": "station-rest",
+            "meshes": 15,
+            "visibleMeshes": 15,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 7,
+            "visibleTriangles": 1512
+          },
+          {
+            "name": "character",
+            "meshes": 69,
+            "visibleMeshes": 14,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 49,
+            "visibleTriangles": 3154
+          },
+          {
+            "name": "Group#41",
+            "meshes": 14,
+            "visibleMeshes": 14,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 8,
+            "visibleTriangles": 4650
+          },
+          {
+            "name": "station-workbench",
+            "meshes": 14,
+            "visibleMeshes": 14,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 6,
+            "visibleTriangles": 1812
+          },
+          {
+            "name": "wetland-structures",
+            "meshes": 9,
+            "visibleMeshes": 9,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 9,
+            "visibleTriangles": 4240
+          },
+          {
+            "name": "wetland-chests",
+            "meshes": 9,
+            "visibleMeshes": 9,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 4,
+            "visibleTriangles": 200
+          },
+          {
+            "name": "Group#37",
+            "meshes": 9,
+            "visibleMeshes": 8,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 5,
+            "visibleTriangles": 1738
+          },
+          {
+            "name": "Group#38",
+            "meshes": 9,
+            "visibleMeshes": 8,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 5,
+            "visibleTriangles": 1738
+          },
+          {
+            "name": "Group#39",
+            "meshes": 9,
+            "visibleMeshes": 8,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 5,
+            "visibleTriangles": 1738
+          },
+          {
+            "name": "Group#40",
+            "meshes": 9,
+            "visibleMeshes": 8,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 5,
+            "visibleTriangles": 1738
+          },
+          {
+            "name": "Group#28",
+            "meshes": 8,
+            "visibleMeshes": 8,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 7,
+            "visibleTriangles": 916
+          },
+          {
+            "name": "Group#29",
+            "meshes": 8,
+            "visibleMeshes": 8,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 7,
+            "visibleTriangles": 1776
+          },
+          {
+            "name": "Group#30",
+            "meshes": 8,
+            "visibleMeshes": 8,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 7,
+            "visibleTriangles": 4128
+          },
+          {
+            "name": "Group#32",
+            "meshes": 5,
+            "visibleMeshes": 5,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 4,
+            "visibleTriangles": 204
+          },
+          {
+            "name": "Group#33",
+            "meshes": 5,
+            "visibleMeshes": 5,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 4,
+            "visibleTriangles": 204
+          },
+          {
+            "name": "Group#34",
+            "meshes": 5,
+            "visibleMeshes": 5,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 4,
+            "visibleTriangles": 204
+          },
+          {
+            "name": "Group#35",
+            "meshes": 5,
+            "visibleMeshes": 5,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 4,
+            "visibleTriangles": 204
+          },
+          {
+            "name": "Group#36",
+            "meshes": 5,
+            "visibleMeshes": 5,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 4,
+            "visibleTriangles": 204
+          },
+          {
+            "name": "wetland-stone-lanterns",
+            "meshes": 3,
+            "visibleMeshes": 3,
+            "instancedMeshes": 3,
+            "instances": 15,
+            "shadowCasters": 3,
+            "visibleTriangles": 2280
+          },
+          {
+            "name": "xinglan-terrain",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 83168
+          },
+          {
+            "name": "mountain-ring",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 1408
+          },
+          {
+            "name": "mountain-ring",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 1408
+          },
+          {
+            "name": "mountain-ring",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 1152
+          },
+          {
+            "name": "Mesh#4",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 2976
+          },
+          {
+            "name": "mirror-pool-water",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 2
+          },
+          {
+            "name": "sunken-wetland-water",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 2
+          },
+          {
+            "name": "trees-ginkgo",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 23,
+            "shadowCasters": 1,
+            "visibleTriangles": 39192
+          },
+          {
+            "name": "trees-pine",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 45,
+            "shadowCasters": 1,
+            "visibleTriangles": 19440
+          },
+          {
+            "name": "trees-blossom",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 8,
+            "shadowCasters": 1,
+            "visibleTriangles": 12288
+          },
+          {
+            "name": "meadow-grass",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 14500,
+            "shadowCasters": 0,
+            "visibleTriangles": 43500
+          },
+          {
+            "name": "wildflowers-0",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 108,
+            "shadowCasters": 0,
+            "visibleTriangles": 5832
+          },
+          {
+            "name": "wildflowers-1",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 127,
+            "shadowCasters": 0,
+            "visibleTriangles": 6858
+          },
+          {
+            "name": "wildflowers-2",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 125,
+            "shadowCasters": 0,
+            "visibleTriangles": 6750
+          },
+          {
+            "name": "boulders-0",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 13,
+            "shadowCasters": 1,
+            "visibleTriangles": 1404
+          },
+          {
+            "name": "boulders-1",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 14,
+            "shadowCasters": 1,
+            "visibleTriangles": 1512
+          },
+          {
+            "name": "boulders-2",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 19,
+            "shadowCasters": 1,
+            "visibleTriangles": 2052
+          },
+          {
+            "name": "mirror-pool-reeds",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 49,
+            "shadowCasters": 1,
+            "visibleTriangles": 1176
+          },
+          {
+            "name": "wetland-reeds",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 680,
+            "shadowCasters": 1,
+            "visibleTriangles": 66640
+          },
+          {
+            "name": "wetland-sedge",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 3600,
+            "shadowCasters": 0,
+            "visibleTriangles": 10800
+          },
+          {
+            "name": "waystation-plaza",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 72
+          },
+          {
+            "name": "Mesh#26",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 160
+          },
+          {
+            "name": "Mesh#27",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 160
+          },
+          {
+            "name": "HemisphereLight#5",
+            "meshes": 0,
+            "visibleMeshes": 0,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 0
+          },
+          {
+            "name": "DirectionalLight#6",
+            "meshes": 0,
+            "visibleMeshes": 0,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 0
+          },
+          {
+            "name": "Object3D#7",
+            "meshes": 0,
+            "visibleMeshes": 0,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 0
+          },
+          {
+            "name": "DirectionalLight#8",
+            "meshes": 0,
+            "visibleMeshes": 0,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 0
+          },
+          {
+            "name": "Points#11",
+            "meshes": 0,
+            "visibleMeshes": 0,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 0
+          },
+          {
+            "name": "wetland-ferry-lamp-glow",
+            "meshes": 0,
+            "visibleMeshes": 0,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 0
+          },
+          {
+            "name": "life-stations",
+            "meshes": 0,
+            "visibleMeshes": 0,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 0
+          }
+        ],
+        "totals": {
+          "meshes": 569,
+          "visibleMeshes": 433,
+          "shadowCasters": 245,
+          "visibleTriangles": 361636,
+          "materials": 204,
+          "geometries": 541,
+          "textures": 4
+        }
+      },
+      "activeClip": "idle"
+    },
+    "wetlandCombat": {
+      "fps": 240.5,
+      "frameMsAvg": 4.17,
+      "frameMsP95": 4.3,
+      "drawCalls": 612,
+      "triangles": 854544,
+      "breakdown": {
+        "groups": [
+          {
+            "name": "enemySystem",
+            "meshes": 191,
+            "visibleMeshes": 137,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 54,
+            "visibleTriangles": 11854
+          },
+          {
+            "name": "resource-nodes",
+            "meshes": 66,
+            "visibleMeshes": 48,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 36,
+            "visibleTriangles": 6104
+          },
+          {
+            "name": "station-rest",
+            "meshes": 15,
+            "visibleMeshes": 15,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 7,
+            "visibleTriangles": 1512
+          },
+          {
+            "name": "character",
+            "meshes": 69,
+            "visibleMeshes": 14,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 49,
+            "visibleTriangles": 3154
+          },
+          {
+            "name": "Group#41",
+            "meshes": 14,
+            "visibleMeshes": 14,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 8,
+            "visibleTriangles": 4650
+          },
+          {
+            "name": "station-workbench",
+            "meshes": 14,
+            "visibleMeshes": 14,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 6,
+            "visibleTriangles": 1812
+          },
+          {
+            "name": "wetland-structures",
+            "meshes": 9,
+            "visibleMeshes": 9,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 9,
+            "visibleTriangles": 4240
+          },
+          {
+            "name": "wetland-chests",
+            "meshes": 9,
+            "visibleMeshes": 9,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 4,
+            "visibleTriangles": 200
+          },
+          {
+            "name": "Group#37",
+            "meshes": 9,
+            "visibleMeshes": 8,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 5,
+            "visibleTriangles": 1738
+          },
+          {
+            "name": "Group#38",
+            "meshes": 9,
+            "visibleMeshes": 8,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 5,
+            "visibleTriangles": 1738
+          },
+          {
+            "name": "Group#39",
+            "meshes": 9,
+            "visibleMeshes": 8,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 5,
+            "visibleTriangles": 1738
+          },
+          {
+            "name": "Group#40",
+            "meshes": 9,
+            "visibleMeshes": 8,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 5,
+            "visibleTriangles": 1738
+          },
+          {
+            "name": "Group#28",
+            "meshes": 8,
+            "visibleMeshes": 8,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 7,
+            "visibleTriangles": 916
+          },
+          {
+            "name": "Group#29",
+            "meshes": 8,
+            "visibleMeshes": 8,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 7,
+            "visibleTriangles": 1776
+          },
+          {
+            "name": "Group#30",
+            "meshes": 8,
+            "visibleMeshes": 8,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 7,
+            "visibleTriangles": 4128
+          },
+          {
+            "name": "Group#32",
+            "meshes": 5,
+            "visibleMeshes": 5,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 4,
+            "visibleTriangles": 204
+          },
+          {
+            "name": "Group#33",
+            "meshes": 5,
+            "visibleMeshes": 5,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 4,
+            "visibleTriangles": 204
+          },
+          {
+            "name": "Group#34",
+            "meshes": 5,
+            "visibleMeshes": 5,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 4,
+            "visibleTriangles": 204
+          },
+          {
+            "name": "Group#35",
+            "meshes": 5,
+            "visibleMeshes": 5,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 4,
+            "visibleTriangles": 204
+          },
+          {
+            "name": "Group#36",
+            "meshes": 5,
+            "visibleMeshes": 5,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 4,
+            "visibleTriangles": 204
+          },
+          {
+            "name": "wetland-stone-lanterns",
+            "meshes": 3,
+            "visibleMeshes": 3,
+            "instancedMeshes": 3,
+            "instances": 15,
+            "shadowCasters": 3,
+            "visibleTriangles": 2280
+          },
+          {
+            "name": "xinglan-terrain",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 83168
+          },
+          {
+            "name": "mountain-ring",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 1408
+          },
+          {
+            "name": "mountain-ring",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 1408
+          },
+          {
+            "name": "mountain-ring",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 1152
+          },
+          {
+            "name": "Mesh#4",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 2976
+          },
+          {
+            "name": "mirror-pool-water",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 2
+          },
+          {
+            "name": "sunken-wetland-water",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 2
+          },
+          {
+            "name": "trees-ginkgo",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 23,
+            "shadowCasters": 1,
+            "visibleTriangles": 39192
+          },
+          {
+            "name": "trees-pine",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 45,
+            "shadowCasters": 1,
+            "visibleTriangles": 19440
+          },
+          {
+            "name": "trees-blossom",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 8,
+            "shadowCasters": 1,
+            "visibleTriangles": 12288
+          },
+          {
+            "name": "meadow-grass",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 14500,
+            "shadowCasters": 0,
+            "visibleTriangles": 43500
+          },
+          {
+            "name": "wildflowers-0",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 108,
+            "shadowCasters": 0,
+            "visibleTriangles": 5832
+          },
+          {
+            "name": "wildflowers-1",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 127,
+            "shadowCasters": 0,
+            "visibleTriangles": 6858
+          },
+          {
+            "name": "wildflowers-2",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 125,
+            "shadowCasters": 0,
+            "visibleTriangles": 6750
+          },
+          {
+            "name": "boulders-0",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 13,
+            "shadowCasters": 1,
+            "visibleTriangles": 1404
+          },
+          {
+            "name": "boulders-1",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 14,
+            "shadowCasters": 1,
+            "visibleTriangles": 1512
+          },
+          {
+            "name": "boulders-2",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 19,
+            "shadowCasters": 1,
+            "visibleTriangles": 2052
+          },
+          {
+            "name": "mirror-pool-reeds",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 49,
+            "shadowCasters": 1,
+            "visibleTriangles": 1176
+          },
+          {
+            "name": "wetland-reeds",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 680,
+            "shadowCasters": 1,
+            "visibleTriangles": 66640
+          },
+          {
+            "name": "wetland-sedge",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 1,
+            "instances": 3600,
+            "shadowCasters": 0,
+            "visibleTriangles": 10800
+          },
+          {
+            "name": "waystation-plaza",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 72
+          },
+          {
+            "name": "Mesh#26",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 160
+          },
+          {
+            "name": "Mesh#27",
+            "meshes": 1,
+            "visibleMeshes": 1,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 160
+          },
+          {
+            "name": "npc-artisan",
+            "meshes": 24,
+            "visibleMeshes": 0,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 0
+          },
+          {
+            "name": "npc-ranger",
+            "meshes": 24,
+            "visibleMeshes": 0,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 0
+          },
+          {
+            "name": "npc-keeper",
+            "meshes": 23,
+            "visibleMeshes": 0,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 0
+          },
+          {
+            "name": "HemisphereLight#5",
+            "meshes": 0,
+            "visibleMeshes": 0,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 0
+          },
+          {
+            "name": "DirectionalLight#6",
+            "meshes": 0,
+            "visibleMeshes": 0,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 0
+          },
+          {
+            "name": "Object3D#7",
+            "meshes": 0,
+            "visibleMeshes": 0,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 0
+          },
+          {
+            "name": "DirectionalLight#8",
+            "meshes": 0,
+            "visibleMeshes": 0,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 0
+          },
+          {
+            "name": "Points#11",
+            "meshes": 0,
+            "visibleMeshes": 0,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 0
+          },
+          {
+            "name": "wetland-ferry-lamp-glow",
+            "meshes": 0,
+            "visibleMeshes": 0,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 0
+          },
+          {
+            "name": "life-stations",
+            "meshes": 0,
+            "visibleMeshes": 0,
+            "instancedMeshes": 0,
+            "instances": 0,
+            "shadowCasters": 0,
+            "visibleTriangles": 0
+          }
+        ],
+        "totals": {
+          "meshes": 569,
+          "visibleMeshes": 367,
+          "shadowCasters": 245,
+          "visibleTriangles": 358550,
+          "materials": 204,
+          "geometries": 541,
+          "textures": 4
+        }
+      },
+      "activeClip": "hurt"
+    }
+  },
+  "shots": [
+    "phase05b-starla-day-idle.png",
+    "phase05b-starla-day-run.png",
+    "phase05b-starla-day-attack.png",
+    "phase05b-traveler-dead.png",
+    "phase05b-starla-gather.png",
+    "phase05b-starla-dusk-idle.png",
+    "phase05b-wetland-day-boardwalk.png",
+    "phase05b-wetland-ferry-lanterns.png",
+    "phase05b-wetland-tower-lantern.png",
+    "phase05b-wetland-dusk-ferry.png",
+    "phase05b-wetland-combat.png",
+    "phase05b-compare-external.png",
+    "phase05b-compare-procedural.png",
+    "phase05b-compare-external-restored.png"
+  ],
+  "checks": [
+    {
+      "name": "title is shown before GLB loading completes (deferred asset load)",
+      "passed": true,
+      "detail": {
+        "titleShownMs": 1181.5,
+        "firstFrameMs": 2686.4
+      }
+    },
+    {
+      "name": "traveler GLB loaded and attached as external skin",
+      "passed": true,
+      "detail": {
+        "status": "loaded",
+        "mode": "external",
+        "loadMs": 250.3,
+        "error": null
+      }
+    },
+    {
+      "name": "traveler GLB exposes 14 clips with no missing clips",
+      "passed": true,
+      "detail": {
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Jump",
+          "Dodge",
+          "Attack1",
+          "Attack2",
+          "Attack3",
+          "Heavy",
+          "Hurt",
+          "Dead",
+          "Gather",
+          "Craft",
+          "Rest"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "name": "traveler GLB mesh stats match manifest (2960 tris, >0 meshes)",
+      "passed": true,
+      "detail": {
+        "triangles": 2960,
+        "meshes": 11
+      }
+    },
+    {
+      "name": "reed GLB replaced procedural instanced reeds (98 tris/clump)",
+      "passed": true,
+      "detail": {
+        "reedStatus": "glb",
+        "reedSource": "glb",
+        "tris": 98
+      }
+    },
+    {
+      "name": "stone lantern GLB loaded and instanced (5 lanterns → 3 InstancedMeshes)",
+      "passed": true,
+      "detail": {
+        "status": "glb",
+        "count": 5,
+        "meshes": 3,
+        "loadMs": 244.5
+      }
+    },
+    {
+      "name": "environment asset status glb with no errors",
+      "passed": true,
+      "detail": {
+        "status": "glb",
+        "error": null,
+        "loadMs": 244.5
+      }
+    },
+    {
+      "name": "all three GLB files fetched over HTTP",
+      "passed": true,
+      "detail": [
+        {
+          "name": "wetland-stone-lantern.glb",
+          "durationMs": 26.3,
+          "transferSize": 48660,
+          "encodedBodySize": 48360
+        },
+        {
+          "name": "wetland-reed-cluster.glb",
+          "durationMs": 25.9,
+          "transferSize": 13272,
+          "encodedBodySize": 12972
+        },
+        {
+          "name": "traveler-rigged.glb",
+          "durationMs": 28.2,
+          "transferSize": 627800,
+          "encodedBodySize": 627500
+        }
+      ]
+    },
+    {
+      "name": "idle state plays Idle clip on external skin",
+      "passed": true,
+      "detail": "idle"
+    },
+    {
+      "name": "walking selects Walk clip",
+      "passed": true,
+      "detail": "walk"
+    },
+    {
+      "name": "sprinting selects Run clip",
+      "passed": true,
+      "detail": "run"
+    },
+    {
+      "name": "jumping selects Jump clip",
+      "passed": true,
+      "detail": "jump"
+    },
+    {
+      "name": "light attack selects attack clip",
+      "passed": true,
+      "detail": "attack1"
+    },
+    {
+      "name": "attack combo advances to another attack clip",
+      "passed": true,
+      "detail": "attack1"
+    },
+    {
+      "name": "heavy attack selects Heavy clip",
+      "passed": true,
+      "detail": "heavy"
+    },
+    {
+      "name": "dodge roll selects Dodge clip",
+      "passed": true,
+      "detail": "dodge"
+    },
+    {
+      "name": "taking enemy damage selects Hurt clip",
+      "passed": true,
+      "detail": "hurt"
+    },
+    {
+      "name": "lethal damage selects Dead clip",
+      "passed": true,
+      "detail": "dead"
+    },
+    {
+      "name": "player revives cleanly after Dead clip",
+      "passed": true,
+      "detail": "idle"
+    },
+    {
+      "name": "gathering selects Gather clip",
+      "passed": true,
+      "detail": "gather"
+    },
+    {
+      "name": "wetland reeds active near boardwalk with GLB clump + shadow hysteresis",
+      "passed": true,
+      "detail": {
+        "reedSource": "glb",
+        "tris": 98,
+        "instances": 680,
+        "castShadow": true
+      }
+    },
+    {
+      "name": "setCharacterAssetMode(procedural) restores procedural traveler",
+      "passed": true,
+      "detail": {
+        "mode": "procedural",
+        "status": "loaded"
+      }
+    },
+    {
+      "name": "setCharacterAssetMode(auto) re-attaches external skin",
+      "passed": true,
+      "detail": "external"
+    },
+    {
+      "name": "procedural and external traveler screenshots differ (real visual switch)",
+      "passed": true,
+      "detail": {
+        "md5External": "4f555fdc2c5222120b75ac396a368bf6",
+        "md5Procedural": "7b003d539c3a2a23c69744233d80cef3"
+      }
+    },
+    {
+      "name": "external traveler GLB has no fallback warnings in main run",
+      "passed": true,
+      "detail": {
+        "character": "loaded",
+        "env": "glb"
+      }
+    },
+    {
+      "name": "no console errors during main Phase 05-B run",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "no page errors during main Phase 05-B run",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "fallback: traveler GLB failure keeps procedural traveler (status fallback)",
+      "passed": true,
+      "detail": {
+        "status": "fallback",
+        "mode": "procedural",
+        "error": "Failed to fetch"
+      }
+    },
+    {
+      "name": "fallback: environment GLB failure keeps procedural reeds + fallback lanterns",
+      "passed": true,
+      "detail": {
+        "status": "fallback",
+        "reed": "fallback",
+        "reedSource": "procedural",
+        "lantern": "fallback",
+        "count": 5
+      }
+    },
+    {
+      "name": "fallback: game remains playable (moves + survives attack) with GLBs blocked",
+      "passed": true,
+      "detail": {
+        "playable": true,
+        "movedMeters": 2.7,
+        "pageErrors": []
+      }
+    },
+    {
+      "name": "fallback: expected resource-abort console noise only (no crash errors)",
+      "passed": true,
+      "detail": [
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED"
+      ]
+    }
+  ],
+  "serverLogTail": "  \u001b[32m➜\u001b[39m  \u001b[1mLocal\u001b[22m:   \u001b[36mhttp://127.0.0.1:\u001b[1m4173\u001b[22m/\u001b[39m\n"
+}

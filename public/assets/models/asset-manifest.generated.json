@@ -1,0 +1,50 @@
+{
+  "generatedBy": "tools/assetgen/build-assets.mjs",
+  "license": "Original work — Project Everworld (author-owned)",
+  "assets": {
+    "traveler-rigged.glb": {
+      "triangles": 2960,
+      "vertices": 8880,
+      "primitives": 11,
+      "materials": 11,
+      "bones": 23,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Jump",
+        "Dodge",
+        "Attack1",
+        "Attack2",
+        "Attack3",
+        "Heavy",
+        "Hurt",
+        "Dead",
+        "Gather",
+        "Craft",
+        "Rest"
+      ],
+      "bytes": 627500,
+      "sha256": "0ad0cb29db69242f37a74e23c5079b46d035915cb78faba9af35d5ffba807d1e"
+    },
+    "wetland-stone-lantern.glb": {
+      "triangles": 456,
+      "materials": 3,
+      "height": 1.78,
+      "bytes": 48360,
+      "sha256": "1faf395faf7280ee033ee43db709f6f9e61e37d770d83eefb6a5f5220be3c2f7"
+    },
+    "wetland-reed-cluster.glb": {
+      "triangles": 98,
+      "attributes": [
+        "POSITION",
+        "NORMAL",
+        "COLOR_0"
+      ],
+      "materials": 1,
+      "bytes": 12972,
+      "note": "Designed for InstancedMesh (680 instances in wetland-reeds). Contains vertex colors; PBR material uses vertexColors.",
+      "sha256": "91040660dd26875e64619af154d3d5daec503193f0e93c7cf3bf35e9d28ba000"
+    }
+  }
+}
