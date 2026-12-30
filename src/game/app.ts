@@ -211,6 +211,8 @@ import {
   describeInteractionBlock,
   evaluateInteractionCombat,
   formatInteractionPrompt,
+  shouldCancelGatherForMove,
+  updateGatherArming,
   type InteractionBlockReason,
   type InteractionCombatContext,
 } from './interactionRules';
@@ -348,13 +350,15 @@ import {
   type MainlineTaskDefinition,
 } from './mainline';
 import { getMainlineEncounterBanner } from './combatFeedback';
-import { terrainHeightAt } from './terrain';
+import { dialogueChoiceIndexFromCode } from './dialogueKeys';
+import { clampToPlayableRegion, terrainHeightAt, walkableHeightAt } from './terrain';
 import type { StorageBackend } from './storage';
 import {
   ENDING_DAWN_MINUTE,
   REST_TIME_ADVANCE_MINUTES,
   advanceWorldTime,
   advanceWorldTimeByGameMinutes,
+  createInitialWorldTime,
   formatWorldClock,
   getTimePhase,
   setWorldClock,
@@ -386,6 +390,13 @@ interface GatherChannelState {
   nodeId: string;
   elapsed: number;
   duration: number;
+  /**
+   * Phase 15-A: movement only cancels a channel after the player has released
+   * the movement keys they were holding when starting it. Without this, E while
+   * walking up to a node cancelled on the next frame and looked like "E did not
+   * register" (needed repeated presses).
+   */
+  moveArmed: boolean;
 }
 
 interface RestChannelState {
@@ -1415,6 +1426,17 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
   let enhancingState: EnhancingState | null = null;
   let gatherState: GatherChannelState | null = null;
   let restState: RestChannelState | null = null;
+  // Phase 15-A: last grounded, healthy, overlay-free pose. Used as the save
+  // anchor whenever the live player/camera pose is not trustworthy (dead or
+  // respawning, mid-air, out of bounds, or non-finite camera values).
+  const saveAnchor = {
+    x: START_POSITION.x,
+    y: walkableHeightAt(START_POSITION.x, START_POSITION.z),
+    z: START_POSITION.z,
+    yaw: START_POSITION.yaw,
+    cameraYaw: 0,
+    cameraPitch: 0.24,
+  };
   const CATEGORY_LABELS: Record<ItemCategory, string> = {
     material: '材料 · MATERIAL',
     consumable: '消耗品 · CONSUMABLE',
@@ -1588,6 +1610,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
 
   function getHudData(): HudData {
     let objective = getObjective(progress);
+    let showBeaconPips = true;
     const state = gameStore.getState();
     const inFrostveil = isInsideFrostveil(player.position.x, player.position.z, 2) || player.position.z < -64;
     let regionName = '星岚驿';
@@ -1609,6 +1632,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     if (inFrostveil) {
       regionName = '霜垣盐原';
       regionSub = 'FROSTVEIL SALTLANDS';
+      showBeaconPips = false;
       const fv = state.frostveil;
       if (fv.rewardClaimed) {
         objective = { title: '霜垣盐原 · 星晷已校准', detail: '盐镜与听风脊的刻度已齐，旧观星台的星环亮起冷光。', progressText: '探索完成', complete: true };
@@ -1631,6 +1655,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     // Phase 13: once the mainline is accepted from 岑岚 it takes over HUD guidance;
 // untouched legacy saves / pre-mainline flow keep their exact old objectives.
     if (state.mainline.started) {
+      showBeaconPips = false;
       const mv = getMainlineView(state.mainline);
       const mainGuide = getMainlineGuidanceNow(state);
       objective = {
@@ -1642,6 +1667,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     } else {
       const waiting = getMainlineView(state.mainline);
       if (waiting.taskId === 'main-04') {
+        showBeaconPips = false;
         objective = {
           title: '主线 · 长夜将至',
           detail: '三件旧委托已了结。回星岚驿找岑岚，问一问长夜与星火的异样。',
@@ -1650,17 +1676,35 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         };
       }
     }
+    const tracker = getQuestTracker(state.quests, state.inventory);
+    const guidance = tracker ? getFirstHourGuidance(state) : null;
+    const mainlineWaiting = !state.mainline.started && getMainlineView(state.mainline).taskId === 'main-04';
+    // Phase 15-A: one opening objective. At a fresh start the legacy beacon card
+    // and the quest tracker showed two conflicting first goals ("唤醒星辉信标"
+    // vs "与岑岚交谈"). While no beacon progress exists the tracker + guidance is
+    // the single source; as soon as the player starts the beacon route (any
+    // beacon activated or the gate completed) the legacy beacon objective and
+    // its pips return, keeping the Phase 03 beacon flow intact.
+    const noBeaconProgress = progress.activatedBeacons.length === 0 && !progress.gateCompleted;
+    if (!state.mainline.started && !inFrostveil && !mainlineWaiting && tracker && guidance && noBeaconProgress) {
+      showBeaconPips = false;
+      objective = {
+        title: tracker.title,
+        detail: `${tracker.step}。${guidance.text}。`,
+        progressText: tracker.progress ?? (tracker.status === 'available' ? '可接取' : ''),
+        complete: false,
+      };
+    }
     const usedSlots = countUsedSlots(state.inventory);
     const lanternRemainingMs = Math.max(0, state.life.lanternOilUntil - Date.now());
     const clock = formatWorldClock(state.worldTime);
-    const tracker = getQuestTracker(state.quests, state.inventory);
-    const guidance = tracker ? getFirstHourGuidance(state) : null;
     const logEntries = getQuestLogEntries(state.quests, state.inventory);
     return {
       regionName,
       regionSub,
       objectiveTitle: objective.title,
       objectiveDetail: objective.detail,
+      showBeaconPips,
       activatedBeacons: new Set(progress.activatedBeacons),
       gateCompleted: progress.gateCompleted,
       stamina: player.stamina,
@@ -1714,6 +1758,8 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
   function updateHUDNow(): void {
     ui.updateHUD(getHudData());
     updateEnemyBarNow();
+    updateObjectiveCompass();
+    updateNpcNameplatesNow();
   }
 
   // ======================= Phase 03-B: inventory, crafting & life loop =======================
@@ -2088,14 +2134,29 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     }
   }
 
+  /**
+   * Phase 15-A unified input recovery. Every path that returns control to live
+   * exploration (overlay close, pause resume, ending close, focus return) goes
+   * through here so keyboard queues, held keys and pointer lock are restored in
+   * exactly one way.
+   */
+  function restoreGameplayInput(): void {
+    if (mode !== 'playing' || overlays.size() > 0) {
+      input.setEnabled(false);
+      return;
+    }
+    input.resetState();
+    input.setEnabled(true);
+    input.requestPointerLock();
+    hudTimer = 1;
+  }
+
   function resumeAfterLifeOverlay(): void {
     if (mode !== 'playing') {
       input.setEnabled(false);
       return;
     }
-    input.setEnabled(true);
-    input.clearTransient();
-    input.requestPointerLock();
+    restoreGameplayInput();
     cameraController.snap();
     hudTimer = 1;
     updateHUDNow();
@@ -2679,7 +2740,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     return {
       chapter: '终章 · 长夜有灯',
       title: '长夜有灯',
-      subtitle: 'Project Everworld · v1.7.0 正式结局',
+      subtitle: 'Project Everworld · v1.8.0 正式结局',
       paragraphs: [
         '星门不再只是勉强亮着。星岚驿的驿火、沉星渡的潮灯、霜垣盐原的镜光沿环心汇到一处，像三股细流终于找到同一片河床。',
         '守夜残影在光里停了一瞬。它没有脸，却像终于确认了什么，缓缓散成无数细小的光点。旧观测队留下的誓言没有消失，只是被重新写下：三域共守，不必再由一个人留在门里。',
@@ -2698,7 +2759,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         { label: '行程', value: `${Math.round(stats.distanceTraveled)} m` },
       ],
       credits: [
-        'Project Everworld · v1.7.0 正式结局《长夜有灯》',
+        'Project Everworld · v1.8.0 正式结局《长夜有灯》',
         '游戏设计 / 程序 / 世界与文本：Project Everworld 开发组（AI 协作开发）',
         '测试与发布：自动化回归 · 浏览器验证 · GitHub Actions · GitHub Pages',
         '特别致谢：每一位仍在探索星岚驿、沉星渡与霜垣盐原的旅人。',
@@ -2726,9 +2787,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     overlays.closeTop();
     syncOverlayMirrors();
     ui.hideEnding();
-    input.setEnabled(true);
-    input.clearTransient();
-    input.requestPointerLock();
+    restoreGameplayInput();
     audio.playUiClick();
     hudTimer = 1;
     updateHUDNow();
@@ -3784,9 +3843,17 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       return;
     }
     if (tutorialActiveId !== null) {
-      if (now >= tutorialHideAt) dismissTutorialHint();
+      if (now >= tutorialHideAt) {
+        // Phase 15-A: an auto-hidden note waits much longer before the next
+        // one so notes never chain back-to-back across the screen.
+        tutorialActiveId = null;
+        tutorialCooldownUntil = now + 16000;
+        ui.hideTutorialHint();
+      }
       return;
     }
+    // Phase 15-A: never pop a note mid-channel, while dead, or under threat.
+    if (gatherState || restState || playerRespawnTimer > 0 || activeInteraction?.inCombatThreat) return;
     tutorialRuntime.anyPrompt = promptVisible && activeInteraction !== null;
     tutorialRuntime.promptKind = activeInteraction?.kind ?? null;
     const cooldown = Math.max(0, (tutorialCooldownUntil - now) / 1000);
@@ -3797,7 +3864,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       tutorial: markTutorialSeen(current.tutorial, hint.id),
     }));
     tutorialActiveId = hint.id;
-    tutorialHideAt = now + 9000;
+    tutorialHideAt = now + 6500;
     ui.showTutorialHint(tutorialHintView(hint));
     void persistGame('旅途提示', false);
   }
@@ -4092,9 +4159,21 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       return;
     }
     facePoint(def.x, def.z);
-    gatherState = { nodeId, elapsed: 0, duration: def.gatherTime * getGatherDurationMultiplier(state.proficiency) };
+    const startAxes = input.getMoveAxes();
+    gatherState = {
+      nodeId,
+      elapsed: 0,
+      duration: def.gatherTime * getGatherDurationMultiplier(state.proficiency),
+      // Residual movement keys held while pressing E must not cancel the channel.
+      moveArmed: Math.hypot(startAxes.x, startAxes.z) < 0.05,
+    };
     input.clearTransient();
     hideInteractionPrompt();
+    // Phase 15-A: the gather hint must not sit on top of the channel / reward toast.
+    if (tutorialActiveId === 'interact' || tutorialActiveId === 'gather') {
+      tutorialActiveId = null;
+      ui.hideTutorialHint();
+    }
     audio.playGatherStart();
     hudTimer = 1;
   }
@@ -4137,12 +4216,20 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     commitState('gather-complete', (current) => ({
       ...current,
       inventory: result.inventory,
+      tutorial: markTutorialSeen(current.tutorial, 'gather'),
       life: {
         ...current.life,
         depletedNodes: { ...current.life.depletedNodes, [nodeId]: respawnAt },
         totalGathered: current.life.totalGathered + result.added,
       },
     }));
+    // Phase 15-A: a successful harvest proves the player knows how to gather —
+    // hide any lingering note, mark the gather note as learned and hold the
+    // next auto note back so nothing stays on screen after the reward toast.
+    tutorialActiveId = null;
+    tutorialHideAt = 0;
+    tutorialCooldownUntil = performance.now() + 4000;
+    ui.hideTutorialHint();
     audio.playGatherComplete();
     const node = resourceSystem.getNode(nodeId);
     if (node) {
@@ -4465,7 +4552,16 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     });
   }
 
-  function computeMinimapObjective(): MinimapObjective {
+  type CompassObjective = MinimapObjective & { label?: string };
+  const OBJECTIVE_SOURCE_LABELS: Record<MinimapObjective['source'], string> = {
+    daily: '今日委托',
+    'main-quest': '当前目标',
+    'gate-beacon': '星辉信标',
+    gate: '星门',
+    none: '',
+  };
+
+  function computeMinimapObjective(): CompassObjective {
     const state = gameStore.getState();
     const npcPositions: Partial<Record<NpcId, { x: number; z: number }>> = {};
     for (const npc of npcSystem.getNpcs()) {
@@ -4481,18 +4577,81 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       wetlandVisited: state.wetland.visited,
       npcPositions,
     });
-    if (base.source === 'daily') return base;
+    if (base.source === 'daily') {
+      return { ...base, label: OBJECTIVE_SOURCE_LABELS[base.source] };
+    }
     if (state.mainline.started) {
       const mainGuide = getMainlineGuidanceNow(state);
       if (mainGuide) {
-        return { source: 'main-quest', targetId: mainGuide.targetId, x: mainGuide.x, z: mainGuide.z };
+        return {
+          source: 'main-quest',
+          targetId: mainGuide.targetId,
+          x: mainGuide.x,
+          z: mainGuide.z,
+          label: mainGuide.label,
+        };
       }
     }
     const guidance = getFirstHourGuidance(state);
     if (guidance) {
-      return { source: 'main-quest', targetId: guidance.targetId, x: guidance.x, z: guidance.z };
+      return {
+        source: 'main-quest',
+        targetId: guidance.targetId,
+        x: guidance.x,
+        z: guidance.z,
+        label: guidance.label,
+      };
     }
-    return base;
+    return { ...base, label: OBJECTIVE_SOURCE_LABELS[base.source] };
+  }
+
+  /**
+   * Phase 15-A: one compact HUD compass pointing at the same nearest objective
+   * the minimap rim arrow uses. Hidden when the objective is within 2.5 m.
+   */
+  function updateObjectiveCompass(): void {
+    const hidden = { visible: false, angle: 0, label: '', distanceText: '' };
+    if (mode !== 'playing' || overlays.size() > 0) {
+      ui.updateObjectiveCompass(hidden);
+      return;
+    }
+    const objective = computeMinimapObjective();
+    if (objective.x === null || objective.z === null) {
+      ui.updateObjectiveCompass(hidden);
+      return;
+    }
+    const dx = objective.x - player.position.x;
+    const dz = objective.z - player.position.z;
+    const distance = Math.hypot(dx, dz);
+    if (!Number.isFinite(distance) || distance < 2.5) {
+      ui.updateObjectiveCompass(hidden);
+      return;
+    }
+    const fx = -Math.sin(cameraController.yaw);
+    const fz = -Math.cos(cameraController.yaw);
+    const angle = Math.atan2(fx * dz - fz * dx, fx * dx + fz * dz);
+    ui.updateObjectiveCompass({
+      visible: true,
+      angle,
+      label: objective.label || OBJECTIVE_SOURCE_LABELS[objective.source],
+      distanceText: `约 ${Math.max(1, Math.round(distance))} m`,
+    });
+  }
+
+  /** Phase 15-A: readable screen-space nameplates above the three Xinglan NPCs. */
+  function updateNpcNameplatesNow(): void {
+    const show = mode === 'playing' && overlays.size() === 0;
+    const plates = npcSystem.getNpcs().map((npc) => {
+      if (!show) return { id: npc.id, name: npc.name, role: npc.role, x: 0, y: 0, visible: false };
+      const dist = Math.hypot(npc.x - player.position.x, npc.z - player.position.z);
+      if (dist > 24) return { id: npc.id, name: npc.name, role: npc.role, x: 0, y: 0, visible: false };
+      const projected = projectToScreen(npc.x, walkableHeightAt(npc.x, npc.z) + 2.5, npc.z);
+      const onScreen = projected.visible &&
+        projected.x > 24 && projected.x < window.innerWidth - 24 &&
+        projected.y > 24 && projected.y < window.innerHeight - 24;
+      return { id: npc.id, name: npc.name, role: npc.role, x: projected.x, y: projected.y, visible: onScreen };
+    });
+    ui.updateNpcNameplates(plates);
   }
 
   function drawMinimap(time: number): void {
@@ -4755,6 +4914,14 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     const target = findInteractionTarget();
     activeInteraction = target;
     if (!target) {
+      // Phase 15-A: a freshly harvested node is dropped from the resolver, so
+      // show a muted regeneration note instead of a stale "E 采集" prompt.
+      const depletedHint = findDepletedResourceHint();
+      if (depletedHint) {
+        ui.showPrompt(depletedHint, true);
+        promptVisible = true;
+        return null;
+      }
       if (promptVisible) {
         ui.hidePrompt();
         promptVisible = false;
@@ -4766,6 +4933,27 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     return target;
   }
 
+  function findDepletedResourceHint(): string | null {
+    const state = gameStore.getState();
+    const now = Date.now();
+    const px = player.position.x;
+    const pz = player.position.z;
+    let bestNode: (typeof RESOURCE_NODES)[number] | null = null;
+    let bestRespawnAt = Number.POSITIVE_INFINITY;
+    for (const node of RESOURCE_NODES) {
+      const respawnAt = state.life.depletedNodes[node.id];
+      if (respawnAt === undefined || now >= respawnAt) continue;
+      if (Math.hypot(px - node.x, pz - node.z) > node.interactRadius) continue;
+      if (respawnAt < bestRespawnAt) {
+        bestNode = node;
+        bestRespawnAt = respawnAt;
+      }
+    }
+    if (!bestNode) return null;
+    const seconds = Math.max(1, Math.ceil((bestRespawnAt - now) / 1000));
+    return `${bestNode.name}已采尽 · ${seconds} 秒后再生`;
+  }
+
   function hideInteractionPrompt(): void {
     activeInteraction = null;
     if (promptVisible) {
@@ -4774,40 +4962,90 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     }
   }
 
+  function normalizeYaw(yaw: number): number {
+    if (!Number.isFinite(yaw)) return 0;
+    const twoPi = Math.PI * 2;
+    return ((((yaw + Math.PI) % twoPi) + twoPi) % twoPi) - Math.PI;
+  }
+
+  /**
+   * Phase 15-A: builds a save snapshot from one consistent moment and
+   * sanitizes the player/camera pose so a dead, mid-air or out-of-bounds pose
+   * never replaces the last safe anchor on refresh.
+   */
+  function buildSaveGame(reason: string): SaveGame {
+    const current = gameStore.getState();
+    const liveAlive =
+      playerRespawnTimer <= 0 &&
+      playerCombat.hp > 0 &&
+      playerCombat.phase !== 'dead';
+    const px = player.position.x;
+    const pz = player.position.z;
+    const posFinite = Number.isFinite(px) && Number.isFinite(pz) && Number.isFinite(player.position.y);
+    const posInside = posFinite && !clampToPlayableRegion(px, pz, 0).clamped;
+    const poseTrusted = liveAlive && posFinite && posInside && player.grounded && overlays.size() === 0;
+    const playerPose = poseTrusted
+      ? { x: px, y: player.position.y, z: pz, yaw: normalizeYaw(player.facingYaw) }
+      : {
+          x: saveAnchor.x,
+          y: saveAnchor.y,
+          z: saveAnchor.z,
+          yaw: normalizeYaw(saveAnchor.yaw),
+        };
+    const camYaw = Number.isFinite(cameraController.yaw) ? cameraController.yaw : saveAnchor.cameraYaw;
+    const camPitch = Number.isFinite(cameraController.pitch) ? cameraController.pitch : saveAnchor.cameraPitch;
+    const hp = liveAlive
+      ? Math.max(1, Math.min(playerCombat.maxHp, Math.round(playerCombat.hp)))
+      : Math.max(1, Math.round(playerCombat.maxHp * 0.6));
+    const time = current.worldTime;
+    const timeFinite =
+      Number.isFinite(time.day) &&
+      time.day >= 1 &&
+      Number.isFinite(time.minuteOfDay) &&
+      time.minuteOfDay >= 0 &&
+      time.minuteOfDay < 1440 &&
+      Number.isFinite(time.timeScale);
+    const safeState = {
+      ...current,
+      settings: { soundEnabled: audio.isEnabled() },
+      combat: {
+        ...current.combat,
+        playerHp: hp,
+        maxHp: playerCombat.maxHp,
+      },
+      stats: {
+        playTime: Number.isFinite(current.stats.playTime) ? Math.max(0, current.stats.playTime) : 0,
+        distanceTraveled: Number.isFinite(current.stats.distanceTraveled)
+          ? Math.max(0, current.stats.distanceTraveled)
+          : 0,
+      },
+      worldTime: timeFinite ? time : { ...createInitialWorldTime() },
+    };
+    void reason;
+    return saveFromState(safeState, {
+      player: playerPose,
+      camera: {
+        yaw: normalizeYaw(camYaw),
+        pitch: Math.max(-0.2, Math.min(0.92, camPitch)),
+      },
+    });
+  }
+
   function persistGame(reason: string, flash = true): Promise<SaveGame | null> {
     const run = async (): Promise<SaveGame | null> => {
       try {
         if (mode === 'playing') syncQuestWorld(true);
-        const current = gameStore.getState();
-        const save = saveFromState(
-          {
-            ...current,
-            settings: { soundEnabled: audio.isEnabled() },
-            combat: {
-              ...current.combat,
-              playerHp: Math.max(1, Math.round(playerCombat.hp)),
-              maxHp: playerCombat.maxHp,
-            },
-          },
-          {
-            player: {
-              x: player.position.x,
-              y: player.position.y,
-              z: player.position.z,
-              yaw: player.facingYaw,
-            },
-            camera: {
-              yaw: cameraController.yaw,
-              pitch: cameraController.pitch,
-            },
-          },
-        );
+        const save = buildSaveGame(reason);
         const backend = await storage.save(save);
-        savedGameCache = save;
-        lastSaveBackend = backend;
-        lastSaveAt = save.savedAt;
-        lastSaveLabel = `${reason} · ${formatSavedAtLabel(save.savedAt)}`;
-        ui.setSaveStatus(lastSaveLabel, flash);
+        // A newer synchronous flush (pagehide) may already have won; never let
+        // an older async write roll the in-memory cache/label backwards.
+        if (lastSaveAt === null || save.savedAt >= lastSaveAt) {
+          savedGameCache = save;
+          lastSaveBackend = backend;
+          lastSaveAt = save.savedAt;
+          lastSaveLabel = `${reason} · ${formatSavedAtLabel(save.savedAt)}`;
+          ui.setSaveStatus(lastSaveLabel, flash);
+        }
         return save;
       } catch (error) {
         console.error('[Everworld] Save failed:', error);
@@ -4818,6 +5056,29 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     const next = saveQueue.then(run, run);
     saveQueue = next;
     return next;
+  }
+
+  /**
+   * Phase 15-A: synchronous flush for pagehide / visibilitychange(hidden).
+   * IndexedDB writes started during unload are routinely dropped, which made
+   * the next launch restore a save up to 20 s old (distance 50 m -> 43 m and
+   * the clock rolling back). Writes the localStorage mirror synchronously; the
+   * loader then picks whichever copy carries the newer savedAt.
+   */
+  function persistGameSync(reason: string): SaveGame | null {
+    try {
+      if (mode === 'playing') syncQuestWorld(true);
+      const save = buildSaveGame(reason);
+      const flushed = storage.saveSync(save);
+      if (!flushed) return null;
+      savedGameCache = save;
+      lastSaveAt = save.savedAt;
+      lastSaveLabel = `${reason} · ${formatSavedAtLabel(save.savedAt)}`;
+      return save;
+    } catch (error) {
+      console.error('[Everworld] Sync save failed:', error);
+      return null;
+    }
   }
 
   function buildTitleSummary(save: SaveGame): string {
@@ -5032,9 +5293,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     ui.setCinematic(false);
     setMode('playing');
     ui.showHUD(true);
-    input.setEnabled(true);
-    input.clearTransient();
-    input.requestPointerLock();
+    restoreGameplayInput();
     autoSaveTimer = 0;
     hudTimer = 1;
     minimapTimer = 1;
@@ -5109,6 +5368,13 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     npcSystem.snapToSchedule(gameStore.getState().worldTime.minuteOfDay);
     autoSaveTimer = 0;
     player.placeAt(START_POSITION.x, START_POSITION.z, START_POSITION.yaw);
+    // Phase 15-A: never let a new journey inherit the previous game's safe save anchor.
+    saveAnchor.x = START_POSITION.x;
+    saveAnchor.y = player.position.y;
+    saveAnchor.z = START_POSITION.z;
+    saveAnchor.yaw = normalizeYaw(START_POSITION.yaw);
+    saveAnchor.cameraYaw = START_POSITION.yaw;
+    saveAnchor.cameraPitch = 0.24;
     player.exhausted = false;
     playerRespawnTimer = 0;
     syncEquipmentStats(false);
@@ -5136,7 +5402,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     input.releasePointerLock();
     audio.playUiClick();
     ui.showPause({
-      objectiveTitle: getObjective(progress).title,
+      objectiveTitle: getHudData().objectiveTitle,
       distance: stats.distanceTraveled,
       playTime: stats.playTime,
       saveStatus: lastSaveLabel,
@@ -5149,9 +5415,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     if (mode !== 'paused') return;
     ui.hidePause();
     setMode('playing');
-    input.setEnabled(true);
-    input.clearTransient();
-    input.requestPointerLock();
+    restoreGameplayInput();
     audio.playUiClick();
     cameraController.snap();
     updateInteractionPrompt();
@@ -5161,9 +5425,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     if (mode !== 'complete') return;
     ui.hideComplete();
     setMode('playing');
-    input.setEnabled(true);
-    input.clearTransient();
-    input.requestPointerLock();
+    restoreGameplayInput();
     audio.playUiClick();
     cameraController.snap();
     updateInteractionPrompt();
@@ -5655,8 +5917,11 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     void persistGame(`开启${chest.name}`, true);
   }
 
-  function tickPlayingTimers(dt: number): void {
-    autoSaveTimer += dt;
+  function tickPlayingTimers(dt: number, realDt = dt): void {
+    // Phase 15-A: autosave timing follows real elapsed time (capped per frame),
+    // so low FPS no longer stretches the 20 s autosave interval.
+    const safeRealDt = Number.isFinite(realDt) ? Math.min(Math.max(realDt, 0), 2) : dt;
+    autoSaveTimer += safeRealDt;
     if (autoSaveTimer >= 20) {
       autoSaveTimer = 0;
       void persistGame('自动存档', true);
@@ -5674,7 +5939,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     syncExplorationProgress(dt);
   }
 
-  function stepPlaying(dt: number): void {
+  function stepPlaying(dt: number, realDt = dt): void {
     const look = input.consumeLook();
     if (look.x !== 0 || look.y !== 0) cameraController.applyLook(look.x, look.y);
     const zoom = input.consumeZoom();
@@ -5686,6 +5951,9 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       input.clearTransient();
       return;
     }
+
+    // Phase 15-A safety net: live exploration always runs with input enabled.
+    if (!input.isEnabled()) input.setEnabled(true);
 
     if (input.consumePause()) {
       pauseGame();
@@ -5722,7 +5990,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       if (playerRespawnTimer <= 0) {
         respawnAfterDeath();
       } else {
-        tickPlayingTimers(dt);
+        tickPlayingTimers(dt, realDt);
       }
       return;
     }
@@ -5734,9 +6002,15 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       const heavyRequested = input.consumeHeavyAttack();
       const dodgeRequested = input.consumeDodge();
       input.consumeInteract(); // discard rapid E presses during timed channels
+      const hasAxes = Math.abs(axes.x) > 0.05 || Math.abs(axes.z) > 0.05;
+      if (gatherState) {
+        gatherState.moveArmed = updateGatherArming(gatherState.moveArmed, hasAxes);
+      }
+      const moveCancels = restState !== null
+        ? hasAxes
+        : gatherState !== null && shouldCancelGatherForMove(gatherState.moveArmed, hasAxes);
       if (
-        Math.abs(axes.x) > 0.05 ||
-        Math.abs(axes.z) > 0.05 ||
+        moveCancels ||
         jumpRequested ||
         lightRequested ||
         heavyRequested ||
@@ -5770,7 +6044,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         );
         cameraController.update(dt, player.position, world.colliders);
         updateInteractionPrompt();
-        tickPlayingTimers(dt);
+        tickPlayingTimers(dt, realDt);
         return;
       }
 
@@ -5802,7 +6076,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         else finishRest();
       }
       updateInteractionPrompt();
-      tickPlayingTimers(dt);
+      tickPlayingTimers(dt, realDt);
       return;
     }
 
@@ -5910,6 +6184,19 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     updateCameraOcclusionFocus();
     cameraController.update(dt, player.position, world.colliders);
     applyPlayerCameraFade(dt);
+    // Phase 15-A: remember the last grounded, healthy, overlay-free pose so a
+    // death/mid-air save can anchor to it instead of storing a broken position.
+    if (player.grounded && playerCombat.phase !== 'dead' && Number.isFinite(player.position.x) && Number.isFinite(player.position.z)) {
+      const onMap = !clampToPlayableRegion(player.position.x, player.position.z, 0).clamped;
+      if (onMap) {
+        saveAnchor.x = player.position.x;
+        saveAnchor.y = player.position.y;
+        saveAnchor.z = player.position.z;
+        saveAnchor.yaw = player.facingYaw;
+        if (Number.isFinite(cameraController.yaw)) saveAnchor.cameraYaw = cameraController.yaw;
+        if (Number.isFinite(cameraController.pitch)) saveAnchor.cameraPitch = cameraController.pitch;
+      }
+    }
     // Phase 08-A/08-C: stream the Frostveil region scope in/out with the player.
     const inFrostveil = isInsideFrostveil(player.position.x, player.position.z, 2) || player.position.z < -64;
     frostveilSystem.setActive(inFrostveil);
@@ -5997,7 +6284,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     if (mode !== 'playing') return;
 
     tickTutorial(dt);
-    tickPlayingTimers(dt);
+    tickPlayingTimers(dt, realDt);
   }
 
   function updateCinematicCamera(time: number, intro: boolean): void {
@@ -6034,18 +6321,36 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     camera.updateProjectionMatrix();
   }
 
+  function beginNewJourney(): void {
+    resetForNewGame();
+    setMode('intro');
+    ui.startIntro();
+  }
+
   // UI hooks.
   ui.bind({
     onStartNew() {
       void audio.unlock();
       audio.playUiClick();
       if (savedGameCache) {
-        const confirmed = window.confirm('开始新的旅程将覆盖当前存档，确定继续吗？');
-        if (!confirmed) return;
+        // Phase 15-A: in-game confirmation instead of window.confirm (blocked
+        // or suppressed in embedded browsers, and easy to mis-click).
+        void ui
+          .showConfirm({
+            kicker: '新的旅程',
+            title: '覆盖当前存档？',
+            message:
+              '开始新的旅程会清除现有进度：信标、任务、行囊、采集点与主线记录都会从零开始，且无法恢复。',
+            confirmLabel: '覆盖并重新开始',
+            cancelLabel: '保留存档',
+          })
+          .then((confirmed) => {
+            if (!confirmed) return;
+            beginNewJourney();
+          });
+        return;
       }
-      resetForNewGame();
-      setMode('intro');
-      ui.startIntro();
+      beginNewJourney();
     },
     onContinue() {
       void audio.unlock();
@@ -6253,6 +6558,13 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         } else if (event.code === 'KeyE' || event.code === 'Space' || event.code === 'Enter') {
           event.preventDefault();
           handleDialogueAdvance();
+        } else {
+          // Phase 15-A: number keys 1-9 pick the matching visible choice.
+          const choiceIndex = dialogueChoiceIndexFromCode(event.code);
+          if (choiceIndex !== null) {
+            event.preventDefault();
+            if (!event.repeat) handleDialogueChoice(choiceIndex);
+          }
         }
         return;
       }
@@ -6292,10 +6604,37 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
   });
   window.addEventListener('pagehide', () => {
     if (mode === 'playing' || mode === 'paused' || mode === 'complete') {
+      // Phase 15-A: flush synchronously first — an async IDB write started here
+      // is typically abandoned when the page unloads.
+      persistGameSync('离开页面');
       void persistGame('自动存档', false);
     }
     destroyed = true;
   });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      if (mode === 'playing' || mode === 'paused' || mode === 'complete') {
+        persistGameSync('切出页面');
+      }
+      return;
+    }
+    recoverInputFocus();
+  });
+  window.addEventListener('focus', recoverInputFocus);
+
+  /**
+   * Phase 15-A: unified focus recovery. If the tab regains focus (or a frame
+   * observes gameplay running) while the input controller is still disabled or
+   * holding stale queues, restore it instead of leaving keys dead.
+   */
+  function recoverInputFocus(): void {
+    if (mode !== 'playing' || overlays.size() > 0) return;
+    if (!input.isEnabled()) {
+      input.resetState();
+      input.setEnabled(true);
+    }
+    hudTimer = 1;
+  }
 
   // Debug / QA API (read, teleport, save; interaction itself is exercised through real key input).
   function getRenderBreakdown(): RenderBreakdown {
@@ -7364,7 +7703,8 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     if (mode !== 'paused') worldTime += dt;
 
     if (mode === 'playing') {
-      stepPlaying(dt);
+      const clockDt = Number.isFinite(rawDt) ? Math.min(Math.max(rawDt, 0), 0.25) : dt;
+      stepPlaying(dt, clockDt);
     } else if (mode === 'complete') {
       const look = input.consumeLook();
       void look;
@@ -7390,8 +7730,11 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
 
     // Unified world-clock rule: time only advances during active exploration.
     // Pause, title, intro and any overlay (inventory/station/dialogue/journal) freeze it.
+    // Phase 15-A: use real elapsed time capped at 0.25 s so low FPS (<20 fps)
+    // does not slow the 30-minute day/night cycle; the day length itself is unchanged.
     if (mode === 'playing' && overlays.size() === 0) {
-      advanceWorldClockTick(dt);
+      const rawClockDt = Number.isFinite(rawDt) ? Math.min(Math.max(rawDt, 0), 0.25) : dt;
+      advanceWorldClockTick(rawClockDt);
     }
     questSyncAccumulator -= dt;
     if (questSyncAccumulator <= 0) {
@@ -7495,13 +7838,23 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     }
   }
 
+  async function loadInitialSave(): Promise<SaveGame | null> {
+    const primary = await storage.load().catch(() => null);
+    const parsedPrimary = parseSaveGame(primary);
+    if (parsedPrimary) return parsedPrimary;
+    // The freshest copy failed validation; fall back to the other mirror.
+    const fallback = await storage.loadFallback().catch(() => null);
+    if (fallback === primary) return null;
+    return parseSaveGame(fallback);
+  }
+
   async function initialize(): Promise<void> {
     updateSoundUI();
     updateCinematicCamera(0, false);
     cameraController.camera.aspect = window.innerWidth / Math.max(window.innerHeight, 1);
     cameraController.camera.updateProjectionMatrix();
 
-    const loaded: SaveGame | null = parseSaveGame(await storage.load().catch(() => null));
+    const loaded: SaveGame | null = await loadInitialSave();
     bootProfiler.mark('save-load');
 
     if (loaded) {

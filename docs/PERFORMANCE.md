@@ -1,9 +1,18 @@
-# 性能基准与优化记录（Performance）— Phase 14（v1.7.0）最新基准
+# 性能基准与优化记录（Performance）— Phase 15（v1.8.0）质量修复版
 
-> 最新基准见 §0-I（Phase 14-D，2026-12-30，v1.7.0）。以下 §0-H 及更早为历史基准，保留不改。
+> Phase 15（v1.8.0，2026-12-30）**未重新采样性能**：本轮未改动渲染逻辑、资源数量、着色器或场景内容，新增仅 DOM/CSS（HUD 罗盘、NPC 名牌、确认框、矮屏紧凑样式、对话徽章）与输入/存档/采集/HUD 逻辑；最新可用的有头基准仍是 §0-I（Phase 14-D，v1.7.0，`docs/evidence/phase14-perf.json`）。**不宣称 v1.8.0 的 FPS 数值**，详见 §0-J 与 `KNOWN_ISSUES.md` KI-48。
+>
+> 以下 §0-I（Phase 14-D，v1.7.0）及更早为历史基准，保留不改。
 >
 > 本文记录 **真实有头浏览器采样** 的基准、逐项优化、优化前后对比、未优化原因与后续建议。
 > **当前最新证据（Phase 14-D，v1.7.0）**：`docs/evidence/phase14-perf.json` + 4 张 `phase14-perf-*.png`（有头 Edge 1920×1080 DPR1，RTX 5060 Laptop，7 场景，10/10 checks PASS，console/page errors 0）；`phase14-e2e.json`（无头 26/26）。**不是真人体验、不是低端硬件**；GPU 帧时间/显存 `null`。完整分析见 `PHASE_14_D_REPORT.md`。
+
+## 0-J. Phase 15（v1.8.0 / 质量修复）性能说明 — 未重建基线
+
+- 变更范围：无渲染管线、材质、几何、贴图、着色器、场景或资源数量改动；新增/修改为 DOM 与 CSS（`.objective-compass`、`.npc-nameplate*`、`.confirm-screen`、`.dialogue-choice-key`、`.tutorial-hint` 位置、`@media (max-height:560px)`），以及输入/存档/采集/教学提示/HUD 数据逻辑。
+- 主循环：世界时钟改用独立 `rawClockDt`（`clamp(rawDt, 0, 0.25)`），仅 `playing` 且无覆盖层时调用一次 `advanceWorldClockTick`；自动存档改按真实帧间隔（上限 2 s）累计 20 s 节流触发，不增加写盘频率上限；HUD 仍按 0.08 s 模拟时间节流刷新，新增 `updateObjectiveCompass()`（一次 `atan2` + 两个 style 写）与 `updateNpcNameplatesNow()`（最多 3 个 NPC 投影，仅在 24 m 且屏幕内显示）。
+- 未做：有头 1080p 7 场景 FPS/p99 采样、GPU 帧时间/显存（仍 `null` 边界）、120 s 长跑、detached DOM 专项。
+- 结论：**无新性能证据，也无已知性能回退证据**；v1.8.0 的性能状态按 v1.7.0 §0-I 基线 + 上述变更范围说明，列入 KI-48 观察项。后续若改动渲染或 HUD 结构，应重跑 `phase14-perf` 或新增 `phase15-perf`。
 
 ## 0-I. 最新基准：Phase 14-D（v1.7.0 / 存档 v6 / 三域体验深化与终局打磨）
 

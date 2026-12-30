@@ -217,6 +217,23 @@ export function pickTutorialHint(
   cooldownSeconds: number,
 ): TutorialHintDefinition | null {
   if (!tutorial.enabled || activeHint !== null || cooldownSeconds > 0) return null;
+  // Phase 15-A: prefer the hint that matches the interaction the player is
+  // actually standing at (resource -> gather, npc -> npc, station -> craft)
+  // instead of always showing the generic "press E" note first.
+  const promptHint: TutorialHintId | null =
+    ctx.promptKind === 'resource'
+      ? 'gather'
+      : ctx.promptKind === 'npc'
+        ? 'npc'
+        : ctx.promptKind === 'workbench' || ctx.promptKind === 'rest'
+          ? 'craft'
+          : null;
+  if (promptHint) {
+    const specific = TUTORIAL_HINT_MAP.get(promptHint);
+    if (specific && !tutorial.seen.includes(specific.id) && tutorialHintCondition(specific.id, ctx)) {
+      return specific;
+    }
+  }
   for (const hint of TUTORIAL_HINTS) {
     if (tutorial.seen.includes(hint.id)) continue;
     if (tutorialHintCondition(hint.id, ctx)) return hint;

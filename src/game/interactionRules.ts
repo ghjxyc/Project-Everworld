@@ -107,3 +107,17 @@ export function describeInteractionBlock(reason: Exclude<InteractionBlockReason,
   if (reason === 'busy') return '当前动作尚未完成。';
   return '倒地状态下无法交互。';
 }
+
+/**
+ * Phase 15-A: timed-channel movement cancellation. Movement keys held at the
+ * moment the channel starts must not cancel it (walking up to a node and
+ * pressing E used to abort on the very next frame); only movement pressed
+ * after the keys were released does.
+ */
+export function updateGatherArming(armed: boolean, hasMovementAxes: boolean): boolean {
+  return armed || !hasMovementAxes;
+}
+
+export function shouldCancelGatherForMove(armed: boolean, hasMovementAxes: boolean): boolean {
+  return armed && hasMovementAxes;
+}

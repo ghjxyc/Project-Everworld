@@ -2,6 +2,7 @@ export interface InputController {
   attach(): void;
   detach(): void;
   setEnabled(enabled: boolean): void;
+  isEnabled(): boolean;
   requestPointerLock(): void;
   releasePointerLock(): void;
   isPointerLocked(): boolean;
@@ -17,6 +18,8 @@ export interface InputController {
   consumeLook(): { x: number; y: number };
   consumeZoom(): number;
   clearTransient(): void;
+  /** Clears held keys, drag state and every transient queue (focus recovery). */
+  resetState(): void;
   onPointerLockLost: (() => void) | null;
 }
 
@@ -63,11 +66,19 @@ export function createInput(canvas: HTMLCanvasElement): InputController {
       document.removeEventListener('pointerlockchange', onPointerLockChange);
     },
     setEnabled(value) {
+      if (enabled === value) return;
       enabled = value;
+      // Phase 15-A: both transitions drop transient queues. A queued pause /
+      // interact / attack from before an overlay opened must never leak into
+      // the next playing frame; disabling also forgets held keys.
+      clearTransientQueue();
       if (!value) {
         keys.clear();
         dragging = false;
       }
+    },
+    isEnabled() {
+      return enabled;
     },
     requestPointerLock() {
       if (document.pointerLockElement === canvas) return;
@@ -156,16 +167,28 @@ export function createInput(canvas: HTMLCanvasElement): InputController {
       return result;
     },
     clearTransient() {
-      jumpQueued = false;
-      interactQueued = false;
-      lightQueued = false;
-      heavyQueued = false;
-      dodgeQueued = false;
-      lookX = 0;
-      lookY = 0;
-      zoom = 0;
+      clearTransientQueue();
+    },
+    resetState() {
+      keys.clear();
+      dragging = false;
+      clearTransientQueue();
     },
   };
+
+  function clearTransientQueue(): void {
+    jumpQueued = false;
+    interactQueued = false;
+    // Phase 15-A: pauseQueued used to survive pauseGame()/resumeAfterLifeOverlay(),
+    // re-pausing the game on the first resumed frame (Esc "lost"/time frozen).
+    pauseQueued = false;
+    lightQueued = false;
+    heavyQueued = false;
+    dodgeQueued = false;
+    lookX = 0;
+    lookY = 0;
+    zoom = 0;
+  }
 
   function onKeyDown(event: KeyboardEvent): void {
     if (event.code === 'F3') {
@@ -252,15 +275,22 @@ export function createInput(canvas: HTMLCanvasElement): InputController {
   }
 
   function onPointerLockChange(): void {
-    if (document.pointerLockElement !== canvas) {
-      if (suppressingLockLoss) {
-        suppressingLockLoss = false;
-        return;
-      }
-      if (enabled && controller.onPointerLockLost) {
-        controller.onPointerLockLost();
-      }
+    if (document.pointerLockElement === canvas) {
+      // Phase 15-A: re-acquiring the lock always clears any stale suppression
+      // flag left by a release whose unlock event never arrived.
+      suppressingLockLoss = false;
+      return;
     }
+    if (suppressingLockLoss) {
+      suppressingLockLoss = false;
+      return;
+    }
+    if (!enabled) return;
+    // Losing the lock means the browser swallowed the Esc keydown; drop held
+    // keys so no stale movement survives the pause.
+    keys.clear();
+    dragging = false;
+    controller.onPointerLockLost?.();
   }
 
   return controller;
