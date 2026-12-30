@@ -2,6 +2,8 @@ import {
   ASTRAL_GATE,
   BEACONS,
   BRIDGE,
+  FROSTVEIL_PATH,
+  FROSTVEIL_SPOTS,
   OBSERVATORY,
   PATHS,
   PAVILION,
@@ -34,13 +36,15 @@ export interface Minimap {
 }
 
 const MAP_SIZE = 320;
-const MAP_RADIUS_WORLD = 122;
-const MAP_CENTER_Z = 26;
+const MAP_RADIUS_WORLD = 226;
+const MAP_CENTER_Z = -28;
 
 type LandmarkKind = 'pavilion' | 'observatory' | 'gate' | 'ferry' | 'tower' | 'camp' | 'entry';
 
 export function isMinimapRevealed(x: number, z: number): boolean {
-  return Math.hypot(x, z) <= 74 || (Math.abs(x) <= 54 && z >= 54 && z <= 128);
+  return Math.hypot(x, z) <= 74 ||
+    (Math.abs(x) <= 54 && z >= 54 && z <= 128) ||
+    (Math.abs(x) <= 60 && z <= -52 && z >= -198);
 }
 
 /** Unified minimap water class: thresholds match movement collision exactly. */
@@ -121,7 +125,7 @@ export function createMinimap(canvas: HTMLCanvasElement): Minimap {
   // Path lines on top of the baked terrain.
   backdropContext.lineCap = 'round';
   backdropContext.lineJoin = 'round';
-  for (const path of PATHS) {
+  for (const path of [...PATHS, FROSTVEIL_PATH]) {
     backdropContext.beginPath();
     path.forEach((point, index) => {
       const px = toMapX(point.x);
@@ -231,6 +235,10 @@ export function createMinimap(canvas: HTMLCanvasElement): Minimap {
   drawLandmark(WETLAND_SPOTS.tower.x, WETLAND_SPOTS.tower.z, 'tower');
   drawLandmark(WETLAND_SPOTS.camp.x, WETLAND_SPOTS.camp.z, 'camp');
   drawLandmark(WETLAND_SPOTS.entry.x, WETLAND_SPOTS.entry.z, 'entry');
+  drawLandmark(FROSTVEIL_SPOTS.northGate.x, FROSTVEIL_SPOTS.northGate.z, 'entry');
+  drawLandmark(FROSTVEIL_SPOTS.basin.x, FROSTVEIL_SPOTS.basin.z, 'tower');
+  drawLandmark(FROSTVEIL_SPOTS.windRidge.x, FROSTVEIL_SPOTS.windRidge.z, 'camp');
+  drawLandmark(FROSTVEIL_SPOTS.observatory.x, FROSTVEIL_SPOTS.observatory.z, 'observatory');
 
   return {
     draw(state, time) {

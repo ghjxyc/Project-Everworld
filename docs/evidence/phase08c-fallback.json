@@ -1,0 +1,32 @@
+{
+  "phase": "08-C fallback",
+  "ranAt": "2026-12-30T00:15:39.588Z",
+  "blockedRequests": 2,
+  "passed": true,
+  "system": {
+    "status": "ready",
+    "loaded": true,
+    "saltSpireSource": "procedural",
+    "observatorySource": "procedural",
+    "saltSpires": 72,
+    "windRocks": 46,
+    "triangles": 7216,
+    "drawCalls": 8,
+    "scope": {
+      "id": "frostveil-region",
+      "liveResources": 30,
+      "liveByKind": {
+        "geometry": 18,
+        "material": 9,
+        "other": 2,
+        "texture": 1
+      },
+      "acquired": 34,
+      "released": 0,
+      "disposed": 0
+    },
+    "loadMs": 91.8,
+    "error": "Failed to fetch; Failed to fetch"
+  },
+  "pageErrors": []
+}

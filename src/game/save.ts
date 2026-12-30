@@ -44,6 +44,11 @@ import {
   sanitizeArtisan,
   type SaveArtisan,
 } from './artisanStory';
+import {
+  createInitialFrostveil,
+  sanitizeFrostveil,
+  type SaveFrostveil,
+} from './frostveilData';
 
 export interface SaveNpcs {
   talked: Record<string, number>;
@@ -190,6 +195,8 @@ export interface SaveGame {
   npcChoices: NpcChoices;
   /** Phase 07-A artisan 闻砚 relationship, side story and daily commission (additive in save v6). */
   artisan: SaveArtisan;
+  /** Phase 08-C Frostveil Saltlands exploration state (additive, still save v6). */
+  frostveil: SaveFrostveil;
 }
 
 export function createInitialEquipmentUpgrades(): Record<string, number> {
@@ -334,6 +341,7 @@ export function createSaveGame(input: {
   daily?: SaveDaily;
   npcChoices?: NpcChoices;
   artisan?: SaveArtisan;
+  frostveil?: SaveFrostveil;
   savedAt?: string;
 }): SaveGame {
   return {
@@ -390,6 +398,7 @@ export function createSaveGame(input: {
     artisan: input.artisan
       ? sanitizeArtisan(input.artisan, input.worldTime?.day ?? 1)
       : createInitialArtisan(input.worldTime?.day ?? 1),
+    frostveil: input.frostveil ? sanitizeFrostveil(input.frostveil) : createInitialFrostveil(),
   };
 }
 
@@ -421,7 +430,7 @@ function parseCommon(raw: Record<string, unknown>, now: number): SaveGame | null
   ).length;
   const worldTime = sanitizeWorldTime(raw.worldTime);
   const rawX = clamp(player.x, -74, 74);
-  const rawZ = clamp(player.z, -70, 122);
+  const rawZ = clamp(player.z, -196, 122);
   const projected = clampToPlayableRegion(rawX, rawZ, PLAYER_RADIUS);
 
   return {
@@ -468,6 +477,7 @@ function parseCommon(raw: Record<string, unknown>, now: number): SaveGame | null
     daily: sanitizeDaily(raw.daily, worldTime.day),
     npcChoices: sanitizeNpcChoices(raw.npcChoices),
     artisan: sanitizeArtisan(raw.artisan, worldTime.day),
+    frostveil: sanitizeFrostveil(raw.frostveil),
   };
 }
 

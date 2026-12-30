@@ -1,9 +1,3 @@
-/**
- * Phase 07-D quality tiers. Values are explicit and testable; the shipped
- * runtime applies pixelRatioScale, cameraFar, shadows, bloom and fogScale.
- * vegetationScale / lodBias are recorded tier parameters reserved for future
- * instanced-vegetation culling (not silently claimed as applied).
- */
 export type QualityProfileName = 'high' | 'standard' | 'low';
 
 export interface QualityProfile {
@@ -13,6 +7,8 @@ export interface QualityProfile {
   maxPixelRatio: number;
   cameraFar: number;
   shadows: boolean;
+  /** Shadow orthographic half-extent in metres (smaller = sharper/cheaper local shadows). */
+  shadowExtent: number;
   bloom: boolean;
   fogScale: number;
   vegetationScale: number;
@@ -20,6 +16,11 @@ export interface QualityProfile {
   notes: string;
 }
 
+/**
+ * Phase 08-B: high / standard / low now drive real render cost:
+ * resolution, far plane, shadow pass + extent, bloom, fog, instanced
+ * vegetation density and LOD/shadow-distance bias.
+ */
 export const QUALITY_PROFILES: Record<QualityProfileName, QualityProfile> = {
   high: {
     name: 'high',
@@ -28,11 +29,12 @@ export const QUALITY_PROFILES: Record<QualityProfileName, QualityProfile> = {
     maxPixelRatio: 1.75,
     cameraFar: 460,
     shadows: true,
+    shadowExtent: 44,
     bloom: true,
     fogScale: 1,
     vegetationScale: 1,
     lodBias: 1,
-    notes: '默认：完整阴影/泛光/远景；保持既有核心视觉辨识度。',
+    notes: '完整阴影/泛光/远景，100% 植被密度与 LOD 质量；默认档。',
   },
   standard: {
     name: 'standard',
@@ -41,11 +43,12 @@ export const QUALITY_PROFILES: Record<QualityProfileName, QualityProfile> = {
     maxPixelRatio: 1.5,
     cameraFar: 400,
     shadows: true,
+    shadowExtent: 38,
     bloom: true,
     fogScale: 1.05,
     vegetationScale: 0.85,
     lodBias: 1.15,
-    notes: '略降渲染分辨率与远景，保留阴影/泛光；核心地标与角色轮廓不变。',
+    notes: '略降渲染分辨率、阴影范围、远景与 15% 植被密度；保留阴影/泛光。',
   },
   low: {
     name: 'low',
@@ -54,14 +57,39 @@ export const QUALITY_PROFILES: Record<QualityProfileName, QualityProfile> = {
     maxPixelRatio: 1.0,
     cameraFar: 320,
     shadows: false,
+    shadowExtent: 30,
     bloom: false,
     fogScale: 1.12,
     vegetationScale: 0.65,
     lodBias: 1.35,
-    notes: '关闭实时阴影/泛光并降低内部分辨率与远景；白天/夜晚色温与地标/敌人/NPC 轮廓保持可辨。非真实低端硬件验证。',
+    notes: '跳过阴影贴图更新、关闭泛光并降低内部分辨率/远景/35% 植被密度；保留核心地标轮廓。非真实低端硬件验证。',
   },
 };
 
 export function getQualityProfile(name: QualityProfileName): QualityProfile {
   return QUALITY_PROFILES[name];
+}
+
+export function isQualityProfileName(value: unknown): value is QualityProfileName {
+  return value === 'high' || value === 'standard' || value === 'low';
+}
+
+/** Settings are persisted separately from save slots (no game-progress coupling). */
+export const QUALITY_STORAGE_KEY = 'everworld.settings.quality.v1';
+
+export function loadQualityPreference(): QualityProfileName {
+  try {
+    const raw = globalThis.localStorage?.getItem(QUALITY_STORAGE_KEY);
+    return isQualityProfileName(raw) ? raw : 'high';
+  } catch {
+    return 'high';
+  }
+}
+
+export function saveQualityPreference(name: QualityProfileName): void {
+  try {
+    globalThis.localStorage?.setItem(QUALITY_STORAGE_KEY, name);
+  } catch {
+    // Storage may be unavailable (private mode); the in-memory selection still applies.
+  }
 }

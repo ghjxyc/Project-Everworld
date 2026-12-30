@@ -1,5 +1,30 @@
 # Changelog
 
+## [1.1.0] — 2026-12-30（Phase 08：霜垣盐原垂直切片与体验稳定化）
+
+### Added
+- **08-A 资源生命周期**：新增 `src/game/resourceLifecycle.ts`（`ResourceScope` 独占/共享租约/父子级联/幂等释放，`PinnedLruCache` pin 保护与 LRU 淘汰）；新增 `scripts/memory-phase08a.mjs`（300 s、3 个区域往返周期 + CDP Heap Snapshot + Renderer.info + 区域作用域统计）。
+- **08-B 画质与相机**：`qualityProfiles.ts` 三档真正接入渲染成本（像素比 1/0.85/0.7、far 460/400/320、阴影 high/standard 开、low 关、shadowExtent 44/38/30、bloom high/standard 开、low 关、fog 0.0058/0.00609/0.006496、vegetationScale 1/0.85/0.65、lodBias 1/1.15/1.35）；独立设置键 `everworld.settings.quality.v1`；标题页与暂停菜单画质选择；`nature.ts` 真实按档位缩减芦苇/莎草/草地实例并缩放 LOD 距离；`app.ts` low 档采用 `shadowMap.autoUpdate=false` + `sun.shadow.intensity=0` 避免 shader 重编译；`camera.ts` 新增 26 步 swept-sphere `sampleBoomOcclusion`、不对称平滑（收缩 24/s、恢复 4.5/s）与玩家遮挡局部透明化（opacity 0.62→最低 0.38，初始化透明材质避免重编译）。
+- **08-C 霜垣盐原垂直切片**：`config.ts` 新增 `FROSTVEIL_BOUNDS/SPOTS/PATH`；`terrain.ts`/`world.ts` 扩为 176×356 m 地形（180×256 段，92,160 tris）、北侧 `northGap`/`northStretch`、盐镜/听风脊/观星台高度与顶点色；`frostveilData.ts`（`SaveFrostveil`、三线索→观星台奖励闭环、4 个交互点、奖励幂等/背包满可重试）；`frostveil.ts` 按需流式区域系统（`ResourceScope('frostveil-region')`、盐晶 GLB 72 实例、观星台 GLB 单实例、程序化盐镜/46 风蚀岩/北门/石环/听风石/星环，GLB 失败自动 fallback）；`minimap.ts` 扩展地图与地标；`items.ts` 新增 `frost-salt` 与 unique 护符 `stargazer-lens`（+3 防御 / +14 体力上限）及 `crystal` 图标；`lifeData.ts` 两处霜盐晶采集点；`ui.ts` 动态 HUD 区域标题；`app.ts` 区域启停、交互、线索提示、存档同步与 `teleportToFrostveil` QA 接口；`save.ts` 保持 `SAVE_VERSION=6`，additive `frostveil` 字段（旧档补默认值），位置夹取 z 范围扩至 [-196,122]。
+- **原创资产**：`tools/assetgen/build-frostveil.mjs` 生成 `frostveil-salt-spire.glb`（128 tris / 1 材质 / 16,576 B）与 `frostveil-observatory-arch.glb`（1,148 tris / 2 材质 / 133,904 B），登记于 `ASSET_SOURCES.md` 与 `asset-manifest.generated.json`（共 8 个 GLB）。
+- **文档/脚本**：`PHASE_08_AUDIT.md`、`PHASE_08_A_REPORT.md`、`PHASE_08_B_REPORT.md`、`PHASE_08_C_REPORT.md`、`PHASE_08_D_REPORT.md`、`PHASE_08_FINAL_REPORT.md`、`FROSTVEIL_REGION_DESIGN.md`、`FROSTVEIL_ASSET_REPORT.md`；`scripts/browser-phase08-e2e.mjs`、`browser-phase08c-fallback.mjs`、`perf-phase08d.mjs`、`pages-phase08-live-probe.mjs`；`package.json` 新增 `assets:frostveil`、`e2e:phase08`、`e2e:phase08:fallback`、`memory:phase08`、`perf:phase08`、`pages:probe:phase08`。
+
+### Changed
+- 版本 `1.0.0 → 1.1.0`；快照版本 `phase07-visual → phase08-visual`；缓存保持 16 项 / 24 MiB 并新增 pin 保护。
+- 自动化测试期望随合法变更更新：`tests/inventory.test.ts`（新增霜盐晶）、`tests/save.test.ts`（新投影范围与 `frostveil` 默认）、`tests/wetland.test.ts`（地图范围扩大）；`tests/phase08.test.ts` 新增 Phase 08 单元测试。
+- `scripts/browser-phase06-regression.mjs` 更新版本断言与资源节点数（10→12）。
+
+### Fixed
+- KI-27：区域独占资源退出即释放、共享资源引用计数、异步加载竞态保护；300 s 长跑 Renderer geometries +17（Phase 07 +104）、textures +2（Phase 07 +121），第 2 轮平台；残余 +8 geometry / +1 texture 保留为 KI-41。
+- KI-40：新增相机 swept-sphere 避障、动态臂长平滑恢复与玩家遮挡淡出（自动验证通过；真人观感验收待人工）。
+- KI-38/低画质：运行时切换同步耗时 3.9–6.9 ms，1.1 s 内最大帧间隔 ≤16.8 ms、0 帧 >100 ms（有头 1080p 自动采样），三档植被实例数严格递减。
+- 低画质真实生效：`vegetationScale` / `lodBias` / 阴影 pass / 像素比 / 视距 / Bloom / 雾。
+
+### Known limitations
+- 第 3 轮 +8 geometries / +1 texture 尚未完全归因（KI-41）；不宣称零泄漏。
+- 相机穿墙/遮挡淡出、盐晶过曝、LOD 跳变等真人视觉验收未完成（KI-42/KI-43）。
+- 仅本地 Edge 验证；Chrome/Firefox 本机未安装未测试；low 档是软件限制模拟档，非真实低端硬件验证；GPU 帧时间/显存 `null`。
+
 ## [1.0.0] — 2026-12-30（Phase 07：星岚生活圈扩展与第三片探索区预研）
 
 ### Added

@@ -109,8 +109,8 @@
 | `node scripts/memory-phase07d.mjs`（300 s） | 本地无头 Edge 1280×720 + CDP | 完成 300.99 s，数据见 §1.3 | `phase07d-longrun.json`；对象级归因未验证 |
 | `node scripts/graybox-phase07c.mjs` | 本地有头 Edge 1920×1080 dev | **10/10 PASS** | `phase07c-graybox.json`、`phase07c-graybox.png` |
 | `node scripts/browser-phase06-regression.mjs` | 本地无头 Edge | **173/173 PASS** | 覆盖 Phase 02→06 基线（含两片地图、战斗、NPC 日常对话任务、v1–v6 迁移/损坏存档/刷新恢复）；断言版本已适配 `phase07-visual`；跑后已 `git checkout` 还原历史 `phase06-reg-*` 证据 |
-| GitHub Actions | 远程 CI | **待推送后确认**（本报告不宣称已通过） | 见 `PHASE_07_FINAL_REPORT.md` §6 发布记录 |
-| GitHub Pages 线上探针 | 线上 | **待部署后执行**（不宣称已通过） | `scripts/pages-phase07-live-probe.mjs`（预期 19 项：版本 `phase07-visual`、schema 6、6 GLB HTTP 200、graybox 404 等） |
+| GitHub Actions | 远程 CI | **CI #58（develop）success、CI #59（main）success** | 07-D 修复 lint 后推送；历史 #56/#57 failure 为 07-B/C 脚本 lint 遗留，详见 `PHASE_07_FINAL_REPORT.md` §6 |
+| GitHub Pages 线上探针 | 线上 | **20/20 PASS**（Deploy Pages #15 success 后实测） | `scripts/pages-phase07-live-probe.mjs`；`docs/evidence/phase07-pages-live.json`（版本 phase07-visual、schema 6、6 GLB HTTP 200、graybox 404、无 console/page 错误） |
 
 ---
 

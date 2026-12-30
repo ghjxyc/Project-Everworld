@@ -168,6 +168,32 @@ export const RESOURCE_NODES: readonly ResourceNodeDefinition[] = [
     z: 98,
     colliderRadius: 0.36,
   },
+{
+    id: 'frost-salt-1',
+    kind: 'ore',
+    name: '盐镜霜盐晶',
+    itemId: 'frost-salt',
+    yieldCount: 1,
+    gatherTime: 1.15,
+    respawnSeconds: 60,
+    interactRadius: 2.4,
+    x: 14,
+    z: -100,
+    colliderRadius: 0.3,
+  },
+  {
+    id: 'frost-salt-2',
+    kind: 'ore',
+    name: '听风脊霜盐晶',
+    itemId: 'frost-salt',
+    yieldCount: 1,
+    gatherTime: 1.2,
+    respawnSeconds: 60,
+    interactRadius: 2.4,
+    x: 32,
+    z: -137,
+    colliderRadius: 0.3,
+  },
 ] as const;
 
 export const RESOURCE_NODE_IDS: readonly string[] = RESOURCE_NODES.map((node) => node.id);

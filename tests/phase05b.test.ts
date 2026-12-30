@@ -90,6 +90,8 @@ describe('Phase 05-B GLB asset deliverables', () => {
     ) as { assets: Record<string, GeneratedAsset> };
     const files = Object.keys(generated.assets).sort();
     expect(files).toEqual([
+      'frostveil-observatory-arch.glb',
+      'frostveil-salt-spire.glb',
       'mire-marauder.glb',
       'npc-artisan.glb',
       'npc-keeper.glb',

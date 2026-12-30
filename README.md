@@ -2,16 +2,15 @@
 
 浏览器首发的原创 3D 开放世界游戏：**3D 开放世界动作 RPG + 生活模拟 + 沙盒冒险**。原创东西方融合幻想世界，第三人称越肩视角，TypeScript + Three.js + WebGL。
 
-> **当前状态：Phase 07 — 星岚生活圈扩展与第三片探索区预研（v1.0.0，存档 v6）已完成本地验收与文档同步。** 在 v0.9.0 基础上：**07-A 星岚生活圈扩展**新增第二位原创 GLB 常驻 NPC **闻砚 `npc-artisan.glb`**（3,044 tris / 23 骨骼 / 6 clip：Idle,Walk,Talk,Turn,Rest,Work）、四时段独立日程、支线「旧模的余温」、6 种日常物品赠礼（每日 1 次、原子事务）、3 日轮换每日委托；**07-B 湿地生态丰富化**新增 mire elite/alpha 视觉变体（共用原 GLB/骨骼/AI）、队长轮廓强化与按日湿地事件轮换（still-mist / lantern-tide / reed-bloom，每日一次原子领取）；**07-C 第三片区域预研**完成三候选概念对比（推荐 **A 霜垣盐原**，候选未批准）与隔离灰盒（180×150 m，6 calls / 20,508 tris / p50 4.2 ms，不读写存档，**默认生产构建不包含 graybox.html**，不进入正式发布包）；**07-D 技术债与验收**完成 KI-40 越肩肩位自适应（0.56–0.90 m 平滑）、KI-38 切换计时复核、300 s CDP 内存长跑、三档软件画质档（high/standard/low，非真实低端硬件）、首屏/Draw Calls 复核、完整回归与发布卫生。
+> **当前状态：Phase 08 — 霜垣盐原垂直切片与体验稳定化（v1.1.0 候选，存档 v6）。** 第三片可玩区域 **霜垣盐原 Frostveil Saltlands** 已进入游戏：星岚北门 → 盐镜盆地 → 听风脊 → 旧观星台，含三处环境线索、观星台星晷解锁奖励（唯一护符 `stargazer-lens`）与两处霜盐晶采集点；新增 2 个原创 GLB（晶盐簇、旧观星台星晷拱门）及程序化 fallback；`ResourceScope` + `PinnedLruCache` 治理区域资源生命周期；三档画质真实接入植被密度/LOD/阴影/像素比/视距/Bloom/雾，标题页与暂停菜单可切换并独立持久化；第三人称相机新增 swept-sphere 避障、平滑恢复与玩家遮挡淡出。
 
-### 版本与验证摘要（v1.0.0 / Phase 07）
+### 版本与验证摘要（v1.1.0 / Phase 08）
 
-- 版本：`1.0.0` ｜ 存档：`SAVE_VERSION = 6`（**未升版**；兼容 v1–v6 旧档；07-A 新增 additive `artisan` 状态、07-B 新增可选 `wetland.eventDay/eventClaims`）｜ 快照版本：`phase07-visual`
-- 原创 GLB：**6 个**（旅者 2,960、芦苇 98、石灯 456、岑岚 2,788、闻砚 3,044、湿地游荡者 2,320 tris），全部 author-owned、零第三方模型/贴图；记录于 `public/assets/models/ASSET_SOURCES.md`、`ART_PIPELINE.md`
-- 地图：正式可玩 **两片**（星岚驿、沉星渡湿地）；第三片 **霜垣盐原仅为候选概念 + 隔离灰盒**，未经用户批准不建正式地图
-- 本地验证（2026-12-30）：`npm run ci` **PASS**（ESLint 0 错误、tsc 0、Vitest **30 文件 / 296 项**、Vite build v1.0.0）；07-A E2E **21/21**、07-B E2E **14/14**、07-D E2E **9/9**、灰盒 **10/10**、Phase 06 基线回归 **173/173**；有头 1080p 性能 `passed=true`：**湿地战斗 high 616 calls / 689,602 tris**（预算 933 / 878,000，10% 目标 ≤790,200 通过）、standard 652 / 696,692、low（软件档，运行中切换后仍有 2 帧 1000 ms 停顿，未通过稳定性宣称）545 / 635,049；首屏 titleShown 1220.7 ms / firstFrame 2867.7 ms；GPU 帧时间/显存 `null`（不可得）
-- 300 s 内存长跑（无头 1280×720 + CDP Heap Snapshot）：强制 GC 后 snapshot self size 31.964→33.391 MB（**+1.427 MB**）、节点 +17,542；前后半 Heap 均值 24.253→33.820 MB（+9.567 MB）；Detached 16→16、事件监听 69→69、GLB 缓存 6/6 稳定；Renderer geometries 435→539 / textures 73→194（**可疑资源保留，对象级归因未验证，不宣称零泄漏**）
-- 重要边界：无头 E2E 不等于真人试玩；性能仅代表本机有头 RTX 5060 Laptop / Edge 1080p；低/标准档为软件限制模拟，非真实低端硬件；GitHub Actions / Pages 线上结果见 `PHASE_07_FINAL_REPORT.md` 发布记录，未确认前不宣称线上通过
+- 版本：`1.1.0` ｜ 存档：`SAVE_VERSION = 6`（**未升版**；v6 内 additive `frostveil` 字段，旧档补默认值，保留 v1–v6 迁移）｜ 快照版本：`phase08-visual`
+- 原创 GLB：**8 个**（新增 `frostveil-salt-spire.glb` 128 tris / 16,576 B、`frostveil-observatory-arch.glb` 1,148 tris / 2 材质 / 133,904 B），全部 author-owned、零第三方模型/贴图；记录于 `public/assets/models/ASSET_SOURCES.md`、`FROSTVEIL_ASSET_REPORT.md`
+- 地图：正式可玩 **三片**（星岚驿、沉星渡湿地、霜垣盐原垂直切片）；盐原边界 x∈[-56,56]、z∈[-192,-64]，北门走廊 x∈[-10,10]、z∈[-86,-56]
+- 本地验证（2026-12-30）：`npm run ci` PASS（ESLint 0、tsc 0、Vitest **31 文件 / 307 项**、Vite build）；Phase 08 E2E **16/16**、GLB fallback E2E 通过、Phase 07-D E2E **9/9**、Phase 06 回归 **173/173**；无头 300 s 长跑 Heap 32.524→35.068 MB（三轮 +2.544 MB；第 2 轮 +0.227、第 3 轮 −0.116），Renderer geometries 429→446（+17，Phase 07 +104）、textures 72→74（+2，Phase 07 +121），Detached 16 稳定、监听 71 稳定、区域作用域每轮 `liveResources=0`；有头 1080p 自动采样：霜垣盆地 high 87 calls / 230,094 tris、standard 87 / 221,949、low 44 / 153,456，原湿地战斗 high 594 calls / 704,686 tris（p95 12.5 ms、p99 20.7 ms、8 帧 >16.67 ms），画质切换 sync 3.9–6.9 ms / 最大帧间隔 ≤16.8 ms；首屏 titleReady 1263 ms、firstFrame 3186.4 ms；GPU 帧时间/显存 `null`（不可得）
+- 重要边界：无头/自动 E2E 不等于真人试玩；性能仅代表本机有头 Edge 1080p；低/标准档为软件限制模拟，非真实低端硬件；Chrome/Firefox 本机未安装未测试；第 3 轮残余 +8 geometries / +1 texture 尚未完全归因（KI-41）；线上结果见 `PHASE_08_FINAL_REPORT.md`，未确认前不宣称线上通过
 
 - 公开仓库：<https://github.com/ghjxyc/Project-Everworld>
 - 远程 CI：<https://github.com/ghjxyc/Project-Everworld/actions>
@@ -19,8 +18,9 @@
 
 ### 文档入口
 
-- 审计与阶段报告：`PHASE_07_AUDIT.md`、`PHASE_07_A_REPORT.md`、`PHASE_07_B_REPORT.md`、`PHASE_07_C_REGION_CONCEPT.md`、`PHASE_07_C_GRAYBOX_REPORT.md`、`PHASE_07_D_REPORT.md`、`PHASE_07_FINAL_REPORT.md`
-- 设计与资产：`GAME_DESIGN_DOCUMENT.md`（§17–§20）、`ART_PIPELINE.md`（§11–§14）、`public/assets/models/ASSET_SOURCES.md`
+- 审计与阶段报告：`PHASE_08_AUDIT.md`、`PHASE_08_A_REPORT.md`、`PHASE_08_B_REPORT.md`、`PHASE_08_C_REPORT.md`、`PHASE_08_D_REPORT.md`、`PHASE_08_FINAL_REPORT.md`、`FROSTVEIL_REGION_DESIGN.md`、`FROSTVEIL_ASSET_REPORT.md`
+- 历史报告：`PHASE_07_AUDIT.md`、`PHASE_07_A_REPORT.md`、`PHASE_07_B_REPORT.md`、`PHASE_07_C_REGION_CONCEPT.md`、`PHASE_07_C_GRAYBOX_REPORT.md`、`PHASE_07_D_REPORT.md`、`PHASE_07_FINAL_REPORT.md`
+- 设计与资产：`GAME_DESIGN_DOCUMENT.md`（§20 Phase 08）、`ART_PIPELINE.md`（§15 Phase 08）、`public/assets/models/ASSET_SOURCES.md`
 - 质量与运维：`docs/PERFORMANCE.md`（§0-E）、`KNOWN_ISSUES.md`、`TEST_REPORT.md`、`docs/SAVE_SYSTEM.md`、`PROJECT_STATUS.md`、`TASK_BOARD.md`
 - 历史阶段：`PHASE_06_FINAL_REPORT.md`、`PHASE_05_FINAL_REPORT.md` 等保留
 
@@ -28,16 +28,19 @@
 
 ```powershell
 npm install
-npm run assets:build   # 重新生成 6 个原创 GLB + asset-manifest.generated.json
+npm run assets:build   # 重新生成全部 8 个原创 GLB + asset-manifest.generated.json（6 个常驻 + 2 个霜垣）
+npm run assets:frostveil # 仅重新生成霜垣盐原 2 个原创 GLB 并合并登记到 manifest
 npm run dev            # 本地开发（灰盒：/graybox.html，仅 dev/显式开关，不进入默认生产构建）
-npm run verify         # lint + typecheck + test + build + Phase 05-A E2E + Phase 06 全量回归（173 项）
+npm run verify         # lint + typecheck + test + build + Phase 05-A E2E + Phase 06 全量回归
 npm run e2e:phase07a   # 闻砚生活圈 E2E（21 项，需先 npm run build）
 npm run e2e:phase07b   # 湿地生态事件 E2E（14 项，需先 npm run build）
 npm run e2e:phase07d   # 镜头遮挡/画质档/切换 E2E（9 项，需先 npm run build）
-npm run perf:phase07   # 有头 1080p 性能档/战斗/NPC 聚集（约 50 s，会弹出浏览器窗口）
-npm run memory:phase07 # 300 s 无头长跑 + CDP Heap Snapshot（可用 EVERWORLD_LONGRUN_SEC 调整秒数）
+npm run e2e:phase08    # 霜垣盐原+画质+闭环 E2E（16 项，需先 npm run build）
+npm run e2e:phase08:fallback # 霜垣 GLB 阻断 fallback E2E
+npm run perf:phase08   # 有头 1080p 三档画质/新区域/湿地战斗/切换采样（约 60 s，会弹出浏览器窗口）
+npm run memory:phase08 # 300 s 无头 + 3 个区域往返周期 + CDP Heap Snapshot
 npm run graybox:phase07c # 隔离灰盒 12 s 采样（dev server，有头）
-npm run pages:probe    # GitHub Pages 线上探针（Phase 07：版本/schema/6 GLB/资产/质量档/灰盒未发布）
+npm run pages:probe:phase08 # GitHub Pages 线上探针（Phase 08：版本/schema/8 GLB/霜垣资产/画质/灰盒未发布）
 ```
 
 ### Phase 05（历史）

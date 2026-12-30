@@ -18,7 +18,8 @@ export type InteractionKind =
   | 'chest'
   | 'lore'
   | 'ferry-lamp'
-  | 'tide';
+  | 'tide'
+  | 'frostveil';
 
 export interface InteractionCandidate {
   kind: InteractionKind;
@@ -61,6 +62,7 @@ export const INTERACTION_PRIORITY: Record<InteractionKind, number> = {
   lore: 30,
   'ferry-lamp': 30,
   tide: 35,
+  frostveil: 28,
   chest: 40,
   resource: 50,
 };

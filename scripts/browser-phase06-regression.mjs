@@ -718,11 +718,11 @@ async function main() {
     await page.waitForTimeout(220);
     let s = await snap();
     check(
-      'phase03b: baseline exposes life slice, 10 resource nodes (7 original + 3 wetland), 2 stations and shared ECS entities',
-      s.version === 'phase07-visual' &&
+      'phase03b: baseline exposes life slice, 12 resource nodes (7 original + 3 wetland + 2 Frostveil), 2 stations and shared ECS entities',
+      s.version === 'phase08-visual' &&
         s.inventory.capacity === 12 &&
         s.inventory.usedSlots === 0 &&
-        s.world.nodes.length === 10 &&
+        s.world.nodes.length === 12 &&
         s.world.stations.length === 2 &&
         s.combat.ecsEntities >= 12,
       { version: s.version, nodes: s.world.nodes.length, stations: s.world.stations.length, ecs: s.combat.ecsEntities },

@@ -19,6 +19,10 @@ export interface CameraController {
   /** Phase 07-D (KI-40): optional aim point used to widen the shoulder offset smoothly. */
   setFocusPoint(point: THREE.Vector3 | null): void;
   readonly shoulderOffset: number;
+  /** Phase 08-B: 0..1 fraction of the requested boom that is unobstructed. */
+  readonly occlusionRatio: number;
+  /** Phase 08-B: true when a collider/terrain shortened the boom this frame. */
+  readonly occluded: boolean;
 }
 
 const SHOULDER_OFFSET = 0.56;
@@ -26,6 +30,42 @@ const SHOULDER_OCCLUSION_BOOST = 0.34;
 const PIVOT_HEIGHT = 1.48;
 const MIN_DISTANCE = 2.8;
 const MAX_DISTANCE = 6.4;
+const CAMERA_PROBE_RADIUS = 0.28;
+const BOOM_STEPS = 26;
+
+export interface BoomSample {
+  allowed: number;
+  blocked: boolean;
+}
+
+/**
+ * Phase 08-B: swept-sphere equivalent for the third-person boom. Instead of a
+ * zero-radius line test, each step probes a sphere of `radius` against terrain
+ * and collider footprints (with 0.2 m clearance) so the lens cannot clip
+ * walls/ridges between steps. Pure and unit-testable.
+ */
+export function sampleBoomOcclusion(
+  pivot: THREE.Vector3 | { x: number; y: number; z: number },
+  desired: THREE.Vector3 | { x: number; y: number; z: number },
+  colliders: Collider[],
+  radius = CAMERA_PROBE_RADIUS,
+  steps = BOOM_STEPS,
+): BoomSample {
+  const clearance = 0.2 + radius;
+  for (let i = 1; i <= steps; i += 1) {
+    const t = i / steps;
+    const x = pivot.x + (desired.x - pivot.x) * t;
+    const y = pivot.y + (desired.y - pivot.y) * t;
+    const z = pivot.z + (desired.z - pivot.z) * t;
+    if (y < terrainHeightAt(x, z) + 0.42 + radius * 0.5) {
+      return { allowed: Math.max(0.12, (i - 1) / steps), blocked: true };
+    }
+    if (hitsCameraObstacle(x, z, colliders, clearance)) {
+      return { allowed: Math.max(0.12, (i - 1) / steps), blocked: true };
+    }
+  }
+  return { allowed: 1, blocked: false };
+}
 
 /**
  * Phase 07-D (KI-40): pure helper — widen the over-shoulder lateral offset when
@@ -72,6 +112,9 @@ export function createThirdPersonCamera(): CameraController {
   const lookTarget = new THREE.Vector3();
   let focusPoint: THREE.Vector3 | null = null;
   let currentShoulder = SHOULDER_OFFSET;
+  let smoothedBoom = 1;
+  let currentOcclusionRatio = 1;
+  let currentOccluded = false;
 
   const controller: CameraController = {
     camera,
@@ -80,6 +123,12 @@ export function createThirdPersonCamera(): CameraController {
     distance: 4.35,
     get shoulderOffset() {
       return currentShoulder;
+    },
+    get occlusionRatio() {
+      return currentOcclusionRatio;
+    },
+    get occluded() {
+      return currentOccluded;
     },
     setFocusPoint(point) {
       if (!point) {
@@ -153,24 +202,21 @@ export function createThirdPersonCamera(): CameraController {
       const groundY = Math.max(terrainHeightAt(desired.x, desired.z) + 0.52, 0.35);
       if (desired.y < groundY) desired.y = groundY;
 
-      // Pull camera forward when a large obstacle blocks the boom.
-      let allowed = 1;
-      const steps = 26;
-      for (let i = 3; i <= steps; i += 1) {
-        const t = i / steps;
-        const x = lerpNumber(smoothedPivot.x, desired.x, t);
-        const y = lerpNumber(smoothedPivot.y, desired.y, t);
-        const z = lerpNumber(smoothedPivot.z, desired.z, t);
-        if (y < terrainHeightAt(x, z) + 0.42) {
-          allowed = Math.max(0.12, (i - 1) / steps);
-          break;
-        }
-        if (hitsCameraObstacle(x, z, colliders)) {
-          allowed = Math.max(0.12, (i - 1) / steps);
-          break;
-        }
+      // Pull camera forward when a large obstacle or terrain blocks the boom.
+      // Phase 08-B: swept-sphere probe + asymmetric smoothing — snap inward
+      // quickly to never clip, recover outward gently to avoid camera pops.
+      const sample = sampleBoomOcclusion(smoothedPivot, desired, colliders);
+      currentOcclusionRatio = sample.allowed;
+      currentOccluded = sample.blocked;
+      if (immediate || !hasPivot) {
+        smoothedBoom = sample.allowed;
+      } else if (sample.allowed < smoothedBoom) {
+        smoothedBoom = Math.min(sample.allowed, damp(smoothedBoom, sample.allowed, 24, dt));
+      } else {
+        smoothedBoom = damp(smoothedBoom, sample.allowed, 4.5, dt);
       }
-      if (allowed < 1) {
+      const allowed = Math.min(sample.allowed, Math.max(0.12, smoothedBoom));
+      if (allowed < 0.999) {
         const safeX = lerpNumber(smoothedPivot.x, desired.x, allowed);
         const safeZ = lerpNumber(smoothedPivot.z, desired.z, allowed);
         const safeY = Math.max(
@@ -200,6 +246,9 @@ export function createThirdPersonCamera(): CameraController {
       controller.yaw = yaw;
       controller.pitch = clamp(pitch, -0.2, 0.92);
       hasPivot = false;
+      smoothedBoom = 1;
+      currentOcclusionRatio = 1;
+      currentOccluded = false;
       currentDistance = targetDistance;
       currentShoulder = SHOULDER_OFFSET;
     },
@@ -215,18 +264,18 @@ function lerpNumber(a: number, b: number, t: number): number {
   return a + (b - a) * t;
 }
 
-function hitsCameraObstacle(x: number, z: number, colliders: Collider[]): boolean {
+function hitsCameraObstacle(x: number, z: number, colliders: Collider[], clearance = 0.22): boolean {
   for (const collider of colliders) {
     if (collider.kind === 'circle') {
       if (collider.radius < 0.58) continue;
       const dx = x - collider.x;
       const dz = z - collider.z;
-      const r = collider.radius + 0.2;
+      const r = collider.radius + clearance;
       if (dx * dx + dz * dz < r * r) return true;
     } else {
       const dx = Math.abs(x - collider.x);
       const dz = Math.abs(z - collider.z);
-      if (dx < collider.halfX + 0.2 && dz < collider.halfZ + 0.2) return true;
+      if (dx < collider.halfX + clearance && dz < collider.halfZ + clearance) return true;
     }
   }
   return false;

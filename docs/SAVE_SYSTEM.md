@@ -139,3 +139,17 @@ interface SaveGame {
 - `SaveWetland.eventDay?: number` 与 `eventClaims?: number`（07-B，additive，可选）：默认 0；sanitize 缺省 0、clamp 0..999999；`createSaveGame/applySaveToGame/snapshot/load` 均保留；事件内容由 `(day-1)%3` 确定性推导，不另存事件 id 列表。
 - 兼容与安全：`parseSaveGame` 继续接受 v1–v6 并逐级迁移；旧存档缺 `artisan` / `wetland.eventDay/eventClaims` 自动补默认；不删除玩家数据、不重置既有任务、不重复发放一次性奖励（赠礼/委托/湿地事件均为「校验→同事务提交」；缺料/袋满/非法物品/当日已领零扣除）；灰盒页面不读写存档。
 - 验证：`tests/phase07a.test.ts`（8 项）、`tests/phase07b.test.ts`（5 项）、`save.test.ts` 及全量 Vitest 30 文件 296 项；07-A E2E 21/21（保存→刷新→恢复支线/赠礼/委托）、07-B E2E 14/14（saveNow→刷新恢复 eventDay/eventClaims/物品，同日重复不重复发奖）；173 项 Phase 06 基线回归含 v1–v6 迁移/损坏存档/刷新恢复。
+
+---
+
+## Phase 08 增量（v1.1.0 候选，`SAVE_VERSION = 6` 未升版）
+
+- `SaveGame.frostveil: SaveFrostveil`（08-C，additive，新档必填、旧 v6 缺省由 `sanitizeFrostveil` 补默认）：
+  - `visited: boolean`（是否到过霜垣盐原）；
+  - `gateClue / basinClue / ridgeClue: boolean`（三处辨认线索：星岚北门、盐镜刻痕、听风石）；
+  - `observatoryLit: boolean`（旧观星台星晷已校准、星环点亮）；
+  - `rewardClaimed: boolean`（唯一护符 `stargazer-lens` 已领取；`sanitize` 保证 `rewardClaimed=true` 时 `observatoryLit=true`）。
+- 奖励幂等：`completeObservatory` 在缺少线索时返回 `missing-clues`；已领取返回 `already-claimed`；背包已满返回 `inventory-full` 且**不标记领取**，腾出空间后可再次领取；成功时只发一次 `stargazer-lens` 并把 `observatoryLit/rewardClaimed` 同时置真。
+- 位置与区域：`parseSaveGame` 位置夹取 `x∈[-74,74]`、`z∈[-196,122]` 后投影到可行走区域（新增北门走廊与霜垣矩形），存档后读档不会出生在界外或错误区域；`frostveilSystem.setActive` 在读档/新游戏/退出标题时按位置同步，读档后星环状态按 `observatoryLit` 恢复。
+- 设置分离：画质偏好存于独立 `localStorage` 键 `everworld.settings.quality.v1`（不写入存档、不创建游戏进度），刷新后恢复；存档更新不覆盖画质选择。
+- 兼容与安全：保留 v1–v6 迁移链；`tests/save.test.ts`、`tests/phase08.test.ts` 覆盖旧档补默认、位置夹取、线索/奖励幂等；Phase 06 回归 173/173 含 v1–v6 迁移/损坏存档/刷新恢复（2026-12-30 本地实测）。

@@ -9,6 +9,9 @@ import {
   ASTRAL_GATE,
   BEACONS,
   BRIDGE,
+  FROSTVEIL_BOUNDS,
+  FROSTVEIL_PATH,
+  FROSTVEIL_SPOTS,
   OBSERVATORY,
   PATHS,
   PAVILION,
@@ -92,6 +95,58 @@ function wetlandHeightAt(x: number, z: number): number {
   return height;
 }
 
+/** Smooth 0→1 influence of the northern Frostveil Saltlands (Phase 08-C). */
+export function frostveilMaskAt(x: number, z: number): number {
+  const zIn = smoothstep(60, 70, -z) * (1 - smoothstep(186, 196, -z));
+  const xIn = 1 - smoothstep(54, 63, Math.abs(x));
+  return zIn * xIn;
+}
+
+/**
+ * Phase 08-C: crystal-salt basin, wind-eroded ridge and the old observatory
+ * plateau. Kept continuous with Xinglan's flattened north gate pad.
+ */
+export function frostveilHeightAt(x: number, z: number): number {
+  let height =
+    2.45 +
+    fbm2D(x * 0.045 + 7.3, z * 0.045 + 3.1, 4) * 0.9 +
+    fbm2D(x * 0.15 - 2.6, z * 0.15 + 8.4, 2) * 0.22;
+
+  // The salt mirror basin: a broad low pan with soft wind ripples.
+  const basinDistance = Math.hypot(x - FROSTVEIL_SPOTS.basin.x, (z - FROSTVEIL_SPOTS.basin.z) * 0.82);
+  const basinMask = 1 - smoothstep(14, 23, basinDistance);
+  const ripple = fbm2D(x * 0.22 + 1.1, z * 0.22 - 6.2, 2) * 0.045;
+  height = lerp(height, 1.12 + ripple, basinMask);
+
+  // Listening Wind Ridge rises east of the basin; paths cross its saddle.
+  height += gaussian(x, z, 27, -145, 17) * 6.3;
+  height += gaussian(x, z, 35, -147, 8.5) * 2.1;
+  height += gaussian(x, z, 18, -134, 8.5) * 1.45;
+  // Wind-carved outcrops flanking the route (visual, non-blocking silhouettes).
+  height += gaussian(x, z, -29, -139, 8.5) * 2.4;
+  height += gaussian(x, z, 39, -112, 8.5) * 1.9;
+  height += gaussian(x, z, -36, -116, 7.5) * 1.6;
+
+  // Walkable route pads: gentle saddles keep the full loop traversable.
+  const pads: Array<[number, number, number, number, number]> = [
+    [FROSTVEIL_SPOTS.northGate.x, FROSTVEIL_SPOTS.northGate.z, 5.5, 2.2, 4.5],
+    [FROSTVEIL_SPOTS.trailMarker.x, FROSTVEIL_SPOTS.trailMarker.z, 5.5, 2.35, 4.5],
+    [0, -96, 5.5, 1.9, 4.5],
+    [FROSTVEIL_SPOTS.basin.x, FROSTVEIL_SPOTS.basin.z, 12.5, 1.12, 7.5],
+    [8, -118, 5.2, 2.0, 4.5],
+    [16, -128, 5.2, 3.2, 4.5],
+    [FROSTVEIL_SPOTS.ridgeOverlook.x, FROSTVEIL_SPOTS.ridgeOverlook.z, 5.4, 6.35, 4.5],
+    [FROSTVEIL_SPOTS.windRidge.x, FROSTVEIL_SPOTS.windRidge.z, 5.5, 6.65, 4.5],
+    [16, -154, 5.2, 4.65, 4.5],
+    [2, -164, 5.2, 4.75, 4.5],
+    [FROSTVEIL_SPOTS.observatory.x, FROSTVEIL_SPOTS.observatory.z, 8.2, 5.05, 5.5],
+  ];
+  for (const [px, pz, radius, target, blend] of pads) {
+    height = flatten(height, x, z, px, pz, radius, target, blend);
+  }
+  return height;
+}
+
 export function terrainHeightAt(x: number, z: number): number {
   const radius = Math.hypot(x, z);
 
@@ -112,11 +167,20 @@ export function terrainHeightAt(x: number, z: number): number {
     (1 - smoothstep(8, 16, Math.abs(x))) *
     smoothstep(50, 58, z) *
     (1 - smoothstep(76, 90, z));
-  height += ridge * (1 - entryGap);
+  // Phase 08-C: matching northern gap opens the valley wall at Xinglan North Gate.
+  const northGap =
+    (1 - smoothstep(9, 18, Math.abs(x))) *
+    smoothstep(50, 58, -z) *
+    (1 - smoothstep(80, 96, -z));
+  height += ridge * (1 - entryGap) * (1 - northGap);
 
   const wetlandMask = wetlandMaskAt(x, z);
   if (wetlandMask > 0) {
     height = lerp(height, wetlandHeightAt(x, z), wetlandMask);
+  }
+  const frostMask = frostveilMaskAt(x, z);
+  if (frostMask > 0) {
+    height = lerp(height, frostveilHeightAt(x, z), frostMask);
   }
 
   height = flatten(height, x, z, START_POSITION.x, START_POSITION.z, 7.5, 2.15, 3.4);
@@ -231,6 +295,14 @@ export function structureOffsetAt(x: number, z: number): number {
     offset = Math.max(offset, 0.18);
   }
 
+  // Frostveil: low salt-crust rim at the north gate and observatory dial dais.
+  if (Math.abs(x) <= 3.4 && Math.abs(z - FROSTVEIL_SPOTS.northGate.z) <= 2.2) {
+    offset = Math.max(offset, 0.06);
+  }
+  if (Math.hypot(x - FROSTVEIL_SPOTS.observatory.x, z - FROSTVEIL_SPOTS.observatory.z) <= 4.8) {
+    offset = Math.max(offset, 0.18);
+  }
+
   return offset;
 }
 
@@ -271,7 +343,8 @@ export function distanceToSegment(
 export function distanceToPath(x: number, z: number): number {
   let minimum = Number.POSITIVE_INFINITY;
 
-  for (const path of PATHS) {
+  const lineSets: readonly (readonly Point2[])[] = [...PATHS, FROSTVEIL_PATH];
+  for (const path of lineSets) {
     for (let index = 0; index < path.length - 1; index += 1) {
       const a: Point2 = path[index]!;
       const b: Point2 = path[index + 1]!;
@@ -299,6 +372,11 @@ const ROCK: Rgb = [0.42, 0.41, 0.37];
 const POND_BED: Rgb = [0.2, 0.27, 0.24];
 const MARSH_GREEN: Rgb = [0.22, 0.31, 0.23];
 const MARSH_BED: Rgb = [0.16, 0.24, 0.23];
+const SALT_CRUST: Rgb = [0.82, 0.86, 0.87];
+const SALT_CRUST_SHADE: Rgb = [0.63, 0.72, 0.78];
+const SALT_MIRROR: Rgb = [0.58, 0.74, 0.8];
+const FROST_ROCK: Rgb = [0.43, 0.48, 0.55];
+const FROST_PATH: Rgb = [0.73, 0.77, 0.81];
 
 export function terrainColorAt(x: number, z: number, height: number, slope: number): Rgb {
   const variation = fbm2D(x * 0.09 + 3.7, z * 0.09 - 8.1, 3) * 0.5 + 0.5;
@@ -334,7 +412,24 @@ export function terrainColorAt(x: number, z: number, height: number, slope: numb
   const pathDistance = distanceToPath(x, z);
   const pathNoise = (fine - 0.5) * 0.65;
   const pathWeight = 1 - smoothstep(1.5 + pathNoise, 3.1 + pathNoise, pathDistance);
-  color = mixRgb(color, PATH_EARTH, pathWeight * (marsh > 0.5 ? 0.55 : 0.86));
+
+  const frost = frostveilMaskAt(x, z);
+  if (frost > 0) {
+    const salt = mixRgb(SALT_CRUST, SALT_CRUST_SHADE, clamp(variation * 0.7 + fine * 0.3, 0, 1));
+    const basinDistance = Math.hypot(x - FROSTVEIL_SPOTS.basin.x, (z - FROSTVEIL_SPOTS.basin.z) * 0.82);
+    const mirrorWeight = 1 - smoothstep(14, 20, basinDistance);
+    let frostColor = mixRgb(salt, SALT_MIRROR, mirrorWeight * 0.82);
+    frostColor = mixRgb(frostColor, FROST_ROCK, smoothstep(0.44, 0.82, slope) * 0.9);
+    frostColor = mixRgb(frostColor, FROST_PATH, pathWeight * 0.5);
+    const frostGrain = 0.96 + fine * 0.07;
+    color = mixRgb(color, [
+      clamp(frostColor[0] * frostGrain, 0, 1),
+      clamp(frostColor[1] * frostGrain, 0, 1),
+      clamp(frostColor[2] * frostGrain, 0, 1),
+    ], frost);
+  }
+
+  color = mixRgb(color, PATH_EARTH, pathWeight * (marsh > 0.5 ? 0.55 : 0.86) * (1 - frost));
 
   const grain = 0.94 + fine * 0.1;
   return [clamp(color[0] * grain, 0, 1), clamp(color[1] * grain, 0, 1), clamp(color[2] * grain, 0, 1)];
@@ -356,6 +451,16 @@ export function isInPlayableRegion(x: number, z: number, margin = 0): boolean {
     x <= WETLAND_BOUNDS.maxX - margin &&
     z >= WETLAND_BOUNDS.minZ + margin &&
     z <= WETLAND_BOUNDS.maxZ - margin
+  ) || (
+    x >= FROSTVEIL_BOUNDS.corridorMinX + margin &&
+    x <= FROSTVEIL_BOUNDS.corridorMaxX - margin &&
+    z >= FROSTVEIL_BOUNDS.corridorMinZ + margin &&
+    z <= FROSTVEIL_BOUNDS.corridorMaxZ - margin
+  ) || (
+    x >= FROSTVEIL_BOUNDS.minX + margin &&
+    x <= FROSTVEIL_BOUNDS.maxX - margin &&
+    z >= FROSTVEIL_BOUNDS.minZ + margin &&
+    z <= FROSTVEIL_BOUNDS.maxZ - margin
   );
 }
 
@@ -397,6 +502,18 @@ export function clampToPlayableRegion(
       maxX: WETLAND_BOUNDS.maxX - margin,
       minZ: WETLAND_BOUNDS.minZ + margin,
       maxZ: WETLAND_BOUNDS.maxZ - margin,
+    },
+    {
+      minX: FROSTVEIL_BOUNDS.corridorMinX + margin,
+      maxX: FROSTVEIL_BOUNDS.corridorMaxX - margin,
+      minZ: FROSTVEIL_BOUNDS.corridorMinZ + margin,
+      maxZ: FROSTVEIL_BOUNDS.corridorMaxZ - margin,
+    },
+    {
+      minX: FROSTVEIL_BOUNDS.minX + margin,
+      maxX: FROSTVEIL_BOUNDS.maxX - margin,
+      minZ: FROSTVEIL_BOUNDS.minZ + margin,
+      maxZ: FROSTVEIL_BOUNDS.maxZ - margin,
     },
   ];
   for (const rect of rects) {

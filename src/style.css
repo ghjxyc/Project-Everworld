@@ -2464,3 +2464,14 @@ kbd {
 .dialogue-card.is-lore .dialogue-speaker-role {
   color: rgba(226, 192, 131, 0.84);
 }
+
+/* Phase 08-B: pre-game / pause quality selector */
+.quality-picker { margin: 14px auto 0; max-width: 640px; text-align: center; }
+.quality-picker-label { font-size: 12px; letter-spacing: .08em; color: #d9d2c0; margin-bottom: 8px; }
+.quality-picker-label span { opacity: .66; margin-left: 6px; letter-spacing: 0; }
+.quality-options { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.quality-option { flex: 1 1 150px; min-width: 130px; padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(220, 205, 173, .34); background: rgba(18, 28, 36, .66); color: #ece4d2; font: inherit; font-size: 13px; cursor: pointer; transition: border-color .16s, background .16s, transform .16s; }
+.quality-option small { display: block; margin-top: 3px; font-size: 10px; opacity: .68; line-height: 1.35; }
+.quality-option:hover { border-color: rgba(240, 218, 176, .78); transform: translateY(-1px); }
+.quality-option.active { border-color: #f0dab0; background: rgba(190, 151, 84, .28); box-shadow: 0 0 0 1px rgba(240, 218, 176, .32) inset; }
+.pause-quality-picker { margin-top: 16px; }

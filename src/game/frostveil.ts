@@ -1,0 +1,605 @@
+import * as THREE from 'three';
+import type { Collider } from '../core/collision';
+import { createRng } from '../core/math';
+import { FROSTVEIL_BOUNDS, FROSTVEIL_PATH, FROSTVEIL_SPOTS } from './config';
+import { distanceToPath, terrainHeightAt, walkableHeightAt } from './terrain';
+import { createGlowTexture } from './textures';
+import { loadRiggedGltf, type RiggedAsset } from './assetPipeline';
+import { ResourceScope, type ScopeStats } from './resourceLifecycle';
+
+export type FrostveilLoadStatus = 'unloaded' | 'loading' | 'ready' | 'fallback';
+
+export interface FrostveilDebugState {
+  status: FrostveilLoadStatus;
+  loaded: boolean;
+  saltSpireSource: 'glb' | 'procedural' | 'none';
+  observatorySource: 'glb' | 'procedural' | 'none';
+  saltSpires: number;
+  windRocks: number;
+  triangles: number;
+  drawCalls: number;
+  scope: ScopeStats;
+  loadMs: number;
+  error: string | null;
+}
+
+export interface FrostveilSystem {
+  readonly root: THREE.Group;
+  readonly active: boolean;
+  readonly loaded: boolean;
+  setActive(active: boolean): void;
+  setObservatoryLit(lit: boolean): void;
+  update(time: number): void;
+  dispose(): void;
+  getDebugState(): FrostveilDebugState;
+}
+
+const SALT_SPIRE_URL = 'assets/models/frostveil-salt-spire.glb';
+const OBSERVATORY_ARCH_URL = 'assets/models/frostveil-observatory-arch.glb';
+
+export function isInsideFrostveil(x: number, z: number, margin = 0): boolean {
+  const inRect =
+    x >= FROSTVEIL_BOUNDS.minX - margin &&
+    x <= FROSTVEIL_BOUNDS.maxX + margin &&
+    z >= FROSTVEIL_BOUNDS.minZ - margin &&
+    z <= FROSTVEIL_BOUNDS.maxZ + margin;
+  const inCorridor =
+    x >= FROSTVEIL_BOUNDS.corridorMinX - margin &&
+    x <= FROSTVEIL_BOUNDS.corridorMaxX + margin &&
+    z >= FROSTVEIL_BOUNDS.corridorMinZ - margin &&
+    z <= FROSTVEIL_BOUNDS.corridorMaxZ + margin;
+  return inRect || inCorridor;
+}
+
+function buildProceduralSaltSpireGeometry(): THREE.BufferGeometry {
+  const geometry = new THREE.CylinderGeometry(0.12, 0.46, 2.1, 6, 3);
+  geometry.translate(0, 1.05, 0);
+  const position = geometry.getAttribute('position');
+  const colors = new Float32Array(position.count * 3);
+  for (let i = 0; i < position.count; i += 1) {
+    const y = position.getY(i) / 2.1;
+    colors[i * 3] = 0.66 + y * 0.16;
+    colors[i * 3 + 1] = 0.84 + y * 0.09;
+    colors[i * 3 + 2] = 0.92 + y * 0.05;
+  }
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+function buildProceduralObservatoryFallback(): THREE.Group {
+  const group = new THREE.Group();
+  const stone = new THREE.MeshStandardMaterial({ color: '#6f7d88', roughness: 0.92 });
+  const bronze = new THREE.MeshStandardMaterial({ color: '#9fc0cf', roughness: 0.45, metalness: 0.5 });
+  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(2.7, 3.05, 0.38, 18), stone);
+  plinth.position.y = 0.19;
+  group.add(plinth);
+  for (const sx of [-1, 1]) {
+    const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.72, 2.8, 0.82), stone);
+    pillar.position.set(sx * 1.72, 1.78, 0);
+    group.add(pillar);
+  }
+  const lintel = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.52, 0.9), stone);
+  lintel.position.y = 3.62;
+  group.add(lintel);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.42, 0.075, 6, 28), bronze);
+  ring.rotation.x = Math.PI / 2;
+  ring.position.y = 0.46;
+  group.add(ring);
+  const obelisk = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.82, 6), bronze);
+  obelisk.position.y = 0.78;
+  group.add(obelisk);
+  for (const mesh of group.children) {
+    mesh.castShadow = true;
+    mesh.receiveShadow = false;
+  }
+  return group;
+}
+
+export interface FrostveilOptions {
+  scene: THREE.Scene;
+  colliders: Collider[];
+  rootScope: ResourceScope;
+  baseUrl?: string;
+}
+
+export function createFrostveilSystem(options: FrostveilOptions): FrostveilSystem {
+  const { scene, colliders, rootScope } = options;
+  const base = options.baseUrl ?? import.meta.env.BASE_URL ?? './';
+  const root = new THREE.Group();
+  root.name = 'frostveil-region';
+  root.visible = false;
+  scene.add(root);
+
+  let scope: ResourceScope | null = null;
+  let status: FrostveilLoadStatus = 'unloaded';
+  let active = false;
+  let loadToken = 0;
+  let loadMs = 0;
+  let saltSpireSource: FrostveilDebugState['saltSpireSource'] = 'none';
+  let observatorySource: FrostveilDebugState['observatorySource'] = 'none';
+  let saltSpires = 0;
+  let windRocks = 0;
+  let triangles = 0;
+  let drawCalls = 0;
+  let error: string | null = null;
+  const regionColliders: Collider[] = [];
+  let beaconSprite: THREE.Sprite | null = null;
+  let beaconMaterial: THREE.SpriteMaterial | null = null;
+  let observatoryBase: THREE.Object3D | null = null;
+  let observatoryLit = false;
+
+  function addRegionCollider(collider: Collider): void {
+    colliders.push(collider);
+    regionColliders.push(collider);
+  }
+
+  function makeMaterial(name: string, color: string, roughness: number, metalness = 0): THREE.MeshStandardMaterial {
+    const material = new THREE.MeshStandardMaterial({ name, color, roughness, metalness, vertexColors: false });
+    scope?.own(material, 'material');
+    return material;
+  }
+
+  function buildStaticLandmarks(currentScope: ResourceScope): void {
+    const stone = makeMaterial('FrostveilStone', '#6f7d88', 0.92);
+    const dark = makeMaterial('FrostveilDarkStone', '#4a5662', 0.9);
+    const bronze = makeMaterial('FrostveilBronze', '#9fc0cf', 0.42, 0.5);
+
+    // North gate salt-stele + paired posts framing the transition from Xinglan.
+    const gate = new THREE.Group();
+    gate.name = 'frostveil-north-gate';
+    const gx = FROSTVEIL_SPOTS.northGate.x;
+    const gz = FROSTVEIL_SPOTS.northGate.z;
+    gate.position.set(gx, terrainHeightAt(gx, gz) + 0.04, gz);
+    for (const sx of [-1.65, 1.65]) {
+      const postGeometry = new THREE.CylinderGeometry(0.24, 0.34, 2.5, 7);
+      currentScope.own(postGeometry, 'geometry');
+      const post = new THREE.Mesh(postGeometry, stone);
+      post.position.set(sx, 1.25, 0);
+      post.castShadow = true;
+      gate.add(post);
+      addRegionCollider({ kind: 'circle', x: gx + sx, z: gz, radius: 0.38 });
+      const capGeometry = new THREE.OctahedronGeometry(0.2, 0);
+      currentScope.own(capGeometry, 'geometry');
+      const cap = new THREE.Mesh(capGeometry, bronze);
+      cap.position.set(sx, 2.68, 0);
+      gate.add(cap);
+    }
+    const steleGeometry = new THREE.BoxGeometry(1.1, 1.65, 0.28);
+    currentScope.own(steleGeometry, 'geometry');
+    const stele = new THREE.Mesh(steleGeometry, dark);
+    stele.position.set(2.55, 0.82, -0.25);
+    stele.rotation.y = -0.22;
+    stele.castShadow = true;
+    gate.add(stele);
+    addRegionCollider({ kind: 'circle', x: gx + 2.55, z: gz - 0.25, radius: 0.6 });
+    root.add(gate);
+
+    // Basin degree stone: an old circular survey slab with an ice-blue inlay.
+    const basin = new THREE.Group();
+    basin.name = 'frostveil-basin-inscription';
+    const bx = FROSTVEIL_SPOTS.basinShrine.x;
+    const bz = FROSTVEIL_SPOTS.basinShrine.z;
+    basin.position.set(bx, terrainHeightAt(bx, bz), bz);
+    const baseGeometry = new THREE.CylinderGeometry(1.05, 1.25, 0.42, 10);
+    currentScope.own(baseGeometry, 'geometry');
+    const baseMesh = new THREE.Mesh(baseGeometry, stone);
+    baseMesh.position.y = 0.21;
+    baseMesh.castShadow = true;
+    basin.add(baseMesh);
+    const ringGeometry = new THREE.TorusGeometry(0.72, 0.07, 6, 24);
+    currentScope.own(ringGeometry, 'geometry');
+    const ring = new THREE.Mesh(ringGeometry, bronze);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = 0.45;
+    basin.add(ring);
+    addRegionCollider({ kind: 'circle', x: bx, z: bz, radius: 1.2 });
+    root.add(basin);
+
+    // Listening Wind Stone on the ridge saddle.
+    const ridge = new THREE.Group();
+    ridge.name = 'frostveil-wind-stone';
+    const rx = FROSTVEIL_SPOTS.windRidge.x;
+    const rz = FROSTVEIL_SPOTS.windRidge.z;
+    ridge.position.set(rx, terrainHeightAt(rx, rz), rz);
+    const monolithGeometry = new THREE.CylinderGeometry(0.28, 0.52, 2.6, 6, 3);
+    currentScope.own(monolithGeometry, 'geometry');
+    const monolith = new THREE.Mesh(monolithGeometry, dark);
+    monolith.position.y = 1.3;
+    monolith.rotation.z = 0.08;
+    monolith.castShadow = true;
+    ridge.add(monolith);
+    const vaneGeometry = new THREE.TorusGeometry(0.45, 0.05, 6, 18, Math.PI * 1.35);
+    currentScope.own(vaneGeometry, 'geometry');
+    const vane = new THREE.Mesh(vaneGeometry, bronze);
+    vane.position.set(0.18, 2.25, 0);
+    vane.rotation.y = 0.7;
+    ridge.add(vane);
+    addRegionCollider({ kind: 'circle', x: rx, z: rz, radius: 0.58 });
+    root.add(ridge);
+
+    // Observatory glow sprite (additive, owned texture) toggled by quest state.
+    const glowTexture = scope?.own(createGlowTexture(), 'texture') ?? createGlowTexture();
+    beaconMaterial = new THREE.SpriteMaterial({
+      map: glowTexture,
+      color: '#bfe8ff',
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    currentScope.own(beaconMaterial, 'material');
+    beaconSprite = new THREE.Sprite(beaconMaterial);
+    beaconSprite.position.set(
+      FROSTVEIL_SPOTS.observatory.x,
+      terrainHeightAt(FROSTVEIL_SPOTS.observatory.x, FROSTVEIL_SPOTS.observatory.z) + 4.9,
+      FROSTVEIL_SPOTS.observatory.z,
+    );
+    beaconSprite.scale.setScalar(4.2);
+    root.add(beaconSprite);
+  }
+
+  function buildSaltSpires(currentScope: ResourceScope, geometry: THREE.BufferGeometry, material: THREE.Material, source: 'glb' | 'procedural'): void {
+    const rng = createRng(8041);
+    const matrices: THREE.Matrix4[] = [];
+    const dummy = new THREE.Object3D();
+    let attempts = 0;
+    while (matrices.length < 72 && attempts < 900) {
+      attempts += 1;
+      const x = (rng() - 0.5) * 92;
+      const z = -72 - rng() * 112;
+      if (x < FROSTVEIL_BOUNDS.minX + 4 || x > FROSTVEIL_BOUNDS.maxX - 4) continue;
+      if (z < FROSTVEIL_BOUNDS.minZ + 4) continue;
+      if (distanceToPath(x, z) < 3.3) continue;
+      if (Math.hypot(x - FROSTVEIL_SPOTS.observatory.x, z - FROSTVEIL_SPOTS.observatory.z) < 8.5) continue;
+      const basinDistance = Math.hypot(x - FROSTVEIL_SPOTS.basin.x, (z - FROSTVEIL_SPOTS.basin.z) * 0.82);
+      if (basinDistance < 12.5) continue;
+      if (terrainHeightAt(x, z) < 1.45) continue;
+      const scale = 0.55 + rng() * 0.95;
+      dummy.position.set(x, terrainHeightAt(x, z) - 0.05, z);
+      dummy.rotation.set((rng() - 0.5) * 0.18, rng() * Math.PI * 2, (rng() - 0.5) * 0.18);
+      dummy.scale.set(scale, scale * (0.8 + rng() * 0.5), scale);
+      dummy.updateMatrix();
+      matrices.push(dummy.matrix.clone());
+    }
+    saltSpires = matrices.length;
+    if (!saltSpires) return;
+    const instanced = new THREE.InstancedMesh(geometry, material, saltSpires);
+    instanced.name = `frostveil-salt-spires-${source}`;
+    matrices.forEach((matrix, index) => instanced.setMatrixAt(index, matrix));
+    instanced.instanceMatrix.needsUpdate = true;
+    instanced.castShadow = true;
+    instanced.receiveShadow = false;
+    instanced.computeBoundingSphere();
+    root.add(instanced);
+    currentScope.own(instanced, 'other', () => instanced.dispose());
+    saltSpireSource = source;
+    drawCalls += 1;
+    const indexCount = geometry.index ? geometry.index.count : geometry.getAttribute('position')?.count ?? 0;
+    triangles += Math.floor(indexCount / 3) * saltSpires;
+  }
+
+  function buildWindRocks(currentScope: ResourceScope): void {
+    const rng = createRng(9317);
+    const geometry = new THREE.IcosahedronGeometry(1, 1);
+    const position = geometry.getAttribute('position');
+    const colors = new Float32Array(position.count * 3);
+    for (let i = 0; i < position.count; i += 1) {
+      const n = 0.85 + ((Math.sin(position.getX(i) * 6.3 + position.getY(i) * 4.1 + position.getZ(i) * 7.7) * 43758.5) % 1 + 1) % 1 * 0.2;
+      position.setXYZ(
+        i,
+        position.getX(i) * (0.75 + rng() * 0.45),
+        position.getY(i) * (0.55 + rng() * 0.35),
+        position.getZ(i) * (0.75 + rng() * 0.45),
+      );
+      colors[i * 3] = 0.44 * n;
+      colors[i * 3 + 1] = 0.51 * n;
+      colors[i * 3 + 2] = 0.59 * n;
+    }
+    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    geometry.computeVertexNormals();
+    currentScope.own(geometry, 'geometry');
+    const material = new THREE.MeshStandardMaterial({
+      name: 'FrostveilWindRock',
+      vertexColors: true,
+      roughness: 0.96,
+      metalness: 0,
+    });
+    currentScope.own(material, 'material');
+    const matrices: THREE.Matrix4[] = [];
+    const dummy = new THREE.Object3D();
+    let attempts = 0;
+    while (matrices.length < 46 && attempts < 700) {
+      attempts += 1;
+      const x = (rng() - 0.5) * 100;
+      const z = -72 - rng() * 112;
+      if (x < FROSTVEIL_BOUNDS.minX + 3 || x > FROSTVEIL_BOUNDS.maxX - 3) continue;
+      if (z < FROSTVEIL_BOUNDS.minZ + 3) continue;
+      if (distanceToPath(x, z) < 3.8) continue;
+      if (Math.hypot(x - FROSTVEIL_SPOTS.basin.x, (z - FROSTVEIL_SPOTS.basin.z) * 0.82) < 14) continue;
+      if (Math.hypot(x - FROSTVEIL_SPOTS.observatory.x, z - FROSTVEIL_SPOTS.observatory.z) < 9.5) continue;
+      const ridgeWeight = Math.exp(-((x - 27) ** 2 + (z + 145) ** 2) / (2 * 24 * 24));
+      const scale = 0.55 + ridgeWeight * 1.2 + rng() * 0.65;
+      dummy.position.set(x, terrainHeightAt(x, z) + scale * 0.16, z);
+      dummy.rotation.set(rng() * 0.4, rng() * Math.PI * 2, rng() * 0.3);
+      dummy.scale.set(scale * (0.8 + rng() * 0.5), scale * (0.55 + rng() * 0.35), scale * (0.8 + rng() * 0.5));
+      dummy.updateMatrix();
+      matrices.push(dummy.matrix.clone());
+    }
+    windRocks = matrices.length;
+    if (!windRocks) return;
+    const instanced = new THREE.InstancedMesh(geometry, material, windRocks);
+    instanced.name = 'frostveil-wind-rocks';
+    matrices.forEach((matrix, index) => instanced.setMatrixAt(index, matrix));
+    instanced.instanceMatrix.needsUpdate = true;
+    instanced.castShadow = true;
+    instanced.receiveShadow = true;
+    instanced.computeBoundingSphere();
+    root.add(instanced);
+    currentScope.own(instanced, 'other', () => instanced.dispose());
+    drawCalls += 1;
+    const indexCount = geometry.index ? geometry.index.count : geometry.getAttribute('position')?.count ?? 0;
+    triangles += Math.floor(indexCount / 3) * windRocks;
+  }
+
+  function buildSaltMirror(currentScope: ResourceScope): void {
+    const geometry = new THREE.CircleGeometry(12.8, 40);
+    geometry.rotateX(-Math.PI / 2);
+    currentScope.own(geometry, 'geometry');
+    const material = new THREE.MeshStandardMaterial({
+      name: 'FrostveilSaltMirror',
+      color: '#c6e8f2',
+      roughness: 0.2,
+      metalness: 0.35,
+      transparent: true,
+      opacity: 0.3,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
+    });
+    currentScope.own(material, 'material');
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.name = 'frostveil-salt-mirror';
+    mesh.position.set(
+      FROSTVEIL_SPOTS.basin.x,
+      1.17,
+      FROSTVEIL_SPOTS.basin.z,
+    );
+    mesh.receiveShadow = false;
+    mesh.castShadow = false;
+    mesh.renderOrder = 1;
+    root.add(mesh);
+    drawCalls += 1;
+    triangles += 40 * 2;
+  }
+
+  async function loadRegion(token: number): Promise<void> {
+    const currentScope = scope;
+    if (!currentScope) return;
+    const startedAt = performance.now();
+    status = 'loading';
+    const joined = (path: string): string => `${base}${path}`;
+
+    try {
+      const saltAsset: RiggedAsset = await loadRiggedGltf(joined(SALT_SPIRE_URL), { castShadow: true });
+      if (token !== loadToken || !scope) {
+        saltAsset.dispose();
+        return;
+      }
+      let sourceMesh: THREE.Mesh | null = null;
+      saltAsset.scene.traverse((node) => {
+        const mesh = node as THREE.Mesh;
+        if (!sourceMesh && mesh.isMesh && mesh.geometry.getAttribute('position')) sourceMesh = mesh;
+      });
+      if (!sourceMesh) {
+        saltAsset.dispose();
+        throw new Error('salt spire GLB contains no mesh');
+      }
+      const geometry = currentScope.own((sourceMesh as THREE.Mesh).geometry.clone(), 'geometry');
+      const material = currentScope.own(new THREE.MeshStandardMaterial({
+        name: 'FrostveilSaltSpireGLB',
+        vertexColors: Boolean(geometry.getAttribute('color')),
+        roughness: 0.36,
+        metalness: 0.06,
+        color: 0xffffff,
+      }), 'material');
+      saltAsset.dispose();
+      buildSaltSpires(currentScope, geometry, material, 'glb');
+    } catch (err) {
+      if (token !== loadToken) return;
+      error = err instanceof Error ? err.message : String(err);
+      saltSpireSource = 'procedural';
+      const geometry = currentScope.own(buildProceduralSaltSpireGeometry(), 'geometry');
+      const material = currentScope.own(new THREE.MeshStandardMaterial({
+        name: 'FrostveilSaltSpireFallback',
+        vertexColors: true,
+        roughness: 0.42,
+        metalness: 0.04,
+        color: 0xffffff,
+      }), 'material');
+      buildSaltSpires(currentScope, geometry, material, 'procedural');
+    }
+
+    try {
+      const archAsset: RiggedAsset = await loadRiggedGltf(joined(OBSERVATORY_ARCH_URL), { castShadow: true });
+      if (token !== loadToken || !scope) {
+        archAsset.dispose();
+        return;
+      }
+      const group = archAsset.scene;
+      group.position.set(
+        FROSTVEIL_SPOTS.observatory.x,
+        walkableHeightAt(FROSTVEIL_SPOTS.observatory.x, FROSTVEIL_SPOTS.observatory.z) - 0.16,
+        FROSTVEIL_SPOTS.observatory.z,
+      );
+      group.rotation.y = 0;
+      group.name = 'frostveil-observatory-arch';
+      archAsset.scene.traverse((node) => {
+        const mesh = node as THREE.Mesh;
+        if (!mesh.isMesh) return;
+        currentScope.own(mesh.geometry, 'geometry');
+        const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        for (const mat of materials) if (mat) currentScope.own(mat, 'material');
+        const count = mesh.geometry.index ? mesh.geometry.index.count : mesh.geometry.getAttribute('position')?.count ?? 0;
+        triangles += Math.floor(count / 3);
+      });
+      currentScope.own(archAsset, 'other', () => archAsset.dispose());
+      root.add(group);
+      observatoryBase = group;
+      observatorySource = 'glb';
+      drawCalls += 2;
+      // Colliders for the two arch pillars (world coordinates).
+      addRegionCollider({
+        kind: 'circle',
+        x: FROSTVEIL_SPOTS.observatory.x - 1.72,
+        z: FROSTVEIL_SPOTS.observatory.z,
+        radius: 0.56,
+      });
+      addRegionCollider({
+        kind: 'circle',
+        x: FROSTVEIL_SPOTS.observatory.x + 1.72,
+        z: FROSTVEIL_SPOTS.observatory.z,
+        radius: 0.56,
+      });
+    } catch (err) {
+      if (token !== loadToken) return;
+      const message = err instanceof Error ? err.message : String(err);
+      error = error ? `${error}; ${message}` : message;
+      observatorySource = 'procedural';
+      const fallback = buildProceduralObservatoryFallback();
+      fallback.position.set(
+        FROSTVEIL_SPOTS.observatory.x,
+        walkableHeightAt(FROSTVEIL_SPOTS.observatory.x, FROSTVEIL_SPOTS.observatory.z) - 0.16,
+        FROSTVEIL_SPOTS.observatory.z,
+      );
+      fallback.traverse((node) => {
+        const mesh = node as THREE.Mesh;
+        if (!mesh.isMesh) return;
+        currentScope.own(mesh.geometry, 'geometry');
+        const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        for (const mat of mats) if (mat) currentScope.own(mat, 'material');
+      });
+      root.add(fallback);
+      observatoryBase = fallback;
+      drawCalls += 5;
+    }
+
+    if (token !== loadToken) return;
+    buildWindRocks(currentScope);
+    buildSaltMirror(currentScope);
+    buildStaticLandmarks(currentScope);
+    loadMs = Math.round((performance.now() - startedAt) * 10) / 10;
+    status = 'ready';
+  }
+
+  function ensureLoaded(): void {
+    if (scope) return;
+    scope = new ResourceScope('frostveil-region', rootScope);
+    active = true;
+    root.visible = true;
+    saltSpires = 0;
+    windRocks = 0;
+    triangles = 0;
+    drawCalls = 0;
+    loadMs = 0;
+    error = null;
+    saltSpireSource = 'none';
+    observatorySource = 'none';
+    beaconSprite = null;
+    beaconMaterial = null;
+    observatoryBase = null;
+    loadToken += 1;
+    void loadRegion(loadToken);
+  }
+
+  function unload(): void {
+    if (!scope) return;
+    loadToken += 1;
+    for (const collider of regionColliders) {
+      const index = colliders.indexOf(collider);
+      if (index >= 0) colliders.splice(index, 1);
+    }
+    regionColliders.length = 0;
+    root.clear();
+    root.visible = false;
+    scope.dispose();
+    scope = null;
+    active = false;
+    status = 'unloaded';
+    saltSpires = 0;
+    windRocks = 0;
+    triangles = 0;
+    drawCalls = 0;
+    saltSpireSource = 'none';
+    observatorySource = 'none';
+    beaconSprite = null;
+    beaconMaterial = null;
+    observatoryBase = null;
+  }
+
+  return {
+    root,
+    get active() {
+      return active;
+    },
+    get loaded() {
+      return scope !== null && status === 'ready';
+    },
+    setActive(next) {
+      if (next) {
+        if (!scope) ensureLoaded();
+        else {
+          active = true;
+          root.visible = true;
+        }
+      } else if (scope) {
+        unload();
+      }
+    },
+    setObservatoryLit(lit) {
+      observatoryLit = lit;
+      if (beaconMaterial) beaconMaterial.opacity = lit ? 0.7 : 0;
+    },
+    update(time) {
+      if (!beaconSprite || !beaconMaterial) return;
+      if (!observatoryLit) {
+        beaconMaterial.opacity = 0;
+        return;
+      }
+      const pulse = 0.72 + Math.sin(time * 1.8) * 0.22;
+      beaconSprite.scale.setScalar((observatoryBase ? 4.1 : 3.4) * pulse);
+      beaconMaterial.opacity = 0.55 + Math.sin(time * 1.8) * 0.16;
+    },
+    dispose() {
+      unload();
+      scene.remove(root);
+    },
+    getDebugState() {
+      return {
+        status,
+        loaded: scope !== null && status === 'ready',
+        saltSpireSource,
+        observatorySource,
+        saltSpires,
+        windRocks,
+        triangles,
+        drawCalls,
+        scope: scope
+          ? scope.stats
+          : { id: 'frostveil-region-inactive', liveResources: 0, liveByKind: {}, acquired: 0, released: 0, disposed: 0 },
+        loadMs,
+        error,
+      };
+    },
+  };
+}
+
+/** Exposed for tests: confirms the route visits all four vertical-slice beats. */
+export const FROSTVEIL_ROUTE_ANCHORS = {
+  gate: FROSTVEIL_SPOTS.northGate,
+  basin: FROSTVEIL_SPOTS.basin,
+  ridge: FROSTVEIL_SPOTS.windRidge,
+  observatory: FROSTVEIL_SPOTS.observatory,
+  pathLength: FROSTVEIL_PATH.length,
+} as const;

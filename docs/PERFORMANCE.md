@@ -433,3 +433,43 @@ node scripts/probe-phase03d.mjs opt1-batch   # 快速单点：Draw Calls 拆解 
 - **Bundle（Node zlib 统计）**：`three-vendor` 594.90 kB / gzip 144.84 kB + 应用 284.94 kB / gzip 98.08 kB + CSS 34.69 kB / gzip 8.31 kB（应用较 03-D +21.69 kB / +7.57 kB gz，来自湿地地形、建筑、芦苇、舆图与存档 v6）。`sceneLoadMs = 2296.8 ms`，`wallTimeToPlayingMs = 5076 ms`（受 320×320 舆图背景逐像素烘焙影响，仍在本机 ~5 s 内；未做分段加载优化）。
 - **长跑 62 s Heap**：30 个样本，前后半均值 26.82 → 32.46 MB，差 **+5.64 MB**，范围 22.85–46.06 MB；时间线为明显锯齿（多次回落到 22–27 MB，43 s 与 61.7 s 出现 40.74 / 46.06 MB 峰值），未见单调持续增长，但大于 03-D 的 +0.23~+1.46 MB；**不宣称无泄漏**，列为遗留观察项，后续 04-B 继续用同一脚本与更长时长（≥3 分钟）复核。
 - **未测量/不可得**：`gpuFrameMs = null`（`EXT_disjoint_timer_query_webgl2` 不可用）、`gpuMemoryMb = null`（WebGL 无可靠显存接口）；未做低端 GPU/核显/Firefox/Safari/移动端验证；fps 受本机 240 Hz vsync 量化与外部负载影响，不宣称帧率提升。
+
+---
+
+## Phase 08 — 资源治理、三档画质与新区域性能（v1.1.0 候选，2026-12-30）
+
+### 0-F. 结论与证据来源
+- 来源：本地实际执行（Edge 147+ / Chromium 引擎，Windows 11，Node 22.23.2）。**自动采样，非真人试玩**；测试机为开发用 PC（高刷新率），不代表低端硬件；GPU 帧时间/显存不可得（`null`）。
+- 证据：`docs/evidence/phase08a-longrun.json`、`phase08d-perf.json`、`phase08-e2e.json`、`phase08c-fallback.json`、`phase08d-legacy-phase06-regression.json`、`phase08d-legacy-phase07d-e2e.json`。
+
+### 1. 300 秒资源长跑（无头 1280×720，CDP Heap Snapshot，3 个区域往返周期）
+实际 301.99 s；`consoleErrors=[]`、`pageErrors=[]`。
+
+| 快照 | Heap (MB) | DOM 节点 | Detached | 监听 | geometries | textures | programs | 霜垣 live |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| baseline | 32.524 | 468,389 | 16 | 71 | 429 | 72 | 98 | 0 |
+| cycle-1-unloaded | 34.957 | 496,292 | 16 | 71 | 438 | 73 | 128 | 0 |
+| cycle-2-unloaded | 35.184 | 497,914 | 16 | 71 | 438 | 73 | 127 | 0 |
+| cycle-3-unloaded | 35.068 | 494,356 | 16 | 71 | 446 | 74 | 128 | 0 |
+
+- 三轮合计 Heap +2.544 MB（第 2 轮 +0.227、第 3 轮 −0.116）；Renderer geometries 净 +17（Phase 07 为 +104）、textures 净 +2（Phase 07 为 +121）；第 2 轮 platform，第 3 轮残余 +8 geometries/+1 texture 未完全归因（KI-41），**不宣称零泄漏**。
+- 霜垣区域作用域 `cycleScopeLive=[0,0,0]`，单次进入加载 7.7/14.4/8.7 ms（热缓存）。
+
+### 2. 有头 1080p 自动采样（1920×1080 DPR1，6–7 s/阶段）
+| 场景 | FPS | p50(ms) | p95(ms) | p99(ms) | >16.67 ms 帧 | Draw Calls | 三角面 | 档位 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 霜垣盆地 high | 237.2 | 4.2 | 6.2 | 7.1 | 0 | 87 | 230,094 | high |
+| 霜垣盆地 standard | 239.2 | 4.2 | 4.3 | 4.8 | 0 | 87 | 221,949 | standard |
+| 霜垣盆地 low | 239.3 | 4.2 | 4.3 | 4.7 | 0 | 44 | 153,456 | low（软件限制档） |
+| 旧观星台 high | 237.2 | 4.2 | 4.3 | 4.9 | 1 | 68 | 226,450 | high |
+| 听风脊 high | 239.5 | 4.2 | 4.3 | 5.4 | 0 | 76 | 228,842 | high |
+| 原湿地战斗 high（回归） | 75.4 | 4.2 | 12.5 | 20.7 | 8 | 594 | 704,686 | high |
+
+- 预算沿用 Phase 04：Draw Calls ≤ 933、三角面 ≤ 878,000（10% 余量目标 ≤790,200）；全部阶段通过。原湿地战斗三角面较 Phase 07 的 689,602 增加约 2.2%（地形网格由 176×216 m / 184×226 段扩至 176×356 m / 180×256 段），仍在预算内。
+- 首屏：`apiReady=1252 ms`、`titleReady=1263 ms`、`firstFrame=3186.4 ms`（Phase 07 title 1220.7 / firstFrame 2867.7 ms；首帧慢约 10.5%，列为观察项）；`wallTimeToPlaying=6809 ms` 含测试脚本 1200 ms 等待与点击。
+- 运行时画质切换（4 次 low/high/standard/high）：sync 5.7/4.0/6.9/3.9 ms；切换后 1.1 s 内 rAF 最大帧间隔 16.7/16.8/12.4/16.7 ms；>100 ms 帧 0（Phase 07 low 档 2 帧约 1000 ms 停顿已消失）。
+- GPU 帧时间/显存：`null`（不可得）。
+
+### 3. 未验证/限制
+- 无真实低端硬件（手机/核显）验证；low 档为软件限制模拟（降像素比/视距/阴影 pass/植被实例/Bloom）。
+- 无头 Edge 功能 E2E 与有头自动采样均不等于真人试玩；Chrome/Firefox 本机未安装，未验证。

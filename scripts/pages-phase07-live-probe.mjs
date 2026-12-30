@@ -138,7 +138,7 @@ try {
     environmentGlbLoaded: environment?.status === 'glb' && environment?.reedStatus === 'glb' && environment?.lanternStatus === 'glb' && environment?.lanternCount === 5,
     keeperGlbLoaded: keeper?.status === 'loaded' && keeper?.mode === 'glb' && keeper?.clips?.length === 5 && keeper?.missingClips?.length === 0 && keeper?.triangles === 2788,
     artisanGlbLoaded: artisan?.status === 'loaded' && artisan?.mode === 'glb' && artisan?.clips?.length === 6 && artisan?.missingClips?.length === 0 && artisan?.triangles === 3044,
-    mireGlbLoaded: mire?.status === 'loaded' && mire?.mode === 'glb' && mire?.clips?.length === 8 && mire?.missingClips?.length === 0 && mire?.triangles === 2320 && Array.isArray(mire?.variants) && mire.variants.length === 3,
+    mireGlbLoaded: mire?.status === 'loaded' && mire?.mode === 'glb' && mire?.clips?.length === 8 && mire?.missingClips?.length === 0 && mire?.triangles === 2320 && mire?.variants && ['default', 'elite', 'alpha'].every((v) => Object.values(mire.variants).includes(v)),
     qualityLowApplied: qualityHigh === 'high' && qualityLow.profile === 'low' && qualityLow.shadows === false && qualityLow.cameraFar === 320,
     cameraOcclusionExposed: Boolean(afterWalk.cameraOcclusion && typeof afterWalk.cameraOcclusion.shoulderOffset === 'number'),
     grayboxNotPublished: grayboxStatus === 404,
