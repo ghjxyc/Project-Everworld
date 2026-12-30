@@ -229,6 +229,16 @@ export interface PauseData {
   defeatedEnemies: number;
 }
 
+export interface EndingView {
+  title: string;
+  subtitle: string;
+  paragraphs: string[];
+  fates: { name: string; line: string }[];
+  stats: { label: string; value: string }[];
+  credits: string[];
+  continueLabel: string;
+}
+
 export interface UIHooks {
   onStartNew(): void;
   onContinue(): void;
@@ -264,6 +274,7 @@ export interface UIHooks {
   onTutorialDismiss?(): void;
   onTutorialDisable?(): void;
   onTutorialToggle?(): boolean;
+  onEndingContinue?(): void;
 }
 
 export interface UISystem {
@@ -298,6 +309,8 @@ export interface UISystem {
   setSaveStatus(text: string, flash?: boolean): void;
   showComplete(distance: number, playTime: number): void;
   hideComplete(): void;
+  showEnding(view: EndingView): void;
+  hideEnding(): void;
   setCinematic(active: boolean): void;
   showFatalError(message: string): void;
   showInventory(view: InventoryView): void;
@@ -370,6 +383,14 @@ export function createUI(): UISystem {
   const introScreen = requireElement<HTMLElement>('intro-screen');
   const pauseScreen = requireElement<HTMLElement>('pause-screen');
   const completeScreen = requireElement<HTMLElement>('complete-screen');
+  const endingScreen = requireElement<HTMLElement>('ending-screen');
+  const endingSubtitle = requireElement<HTMLElement>('ending-subtitle');
+  const endingTitle = requireElement<HTMLElement>('ending-title');
+  const endingParagraphs = requireElement<HTMLElement>('ending-paragraphs');
+  const endingFates = requireElement<HTMLElement>('ending-fates');
+  const endingStats = requireElement<HTMLElement>('ending-stats');
+  const endingCredits = requireElement<HTMLElement>('ending-credits');
+  const btnEndingContinue = requireElement<HTMLButtonElement>('btn-ending-continue');
   const hud = requireElement<HTMLElement>('hud');
   const fadeLayer = requireElement<HTMLDivElement>('fade-layer');
   const fatalError = requireElement<HTMLDivElement>('fatal-error');
@@ -1258,6 +1279,7 @@ export function createUI(): UISystem {
       btnReturnTitle.addEventListener('click', () => hooks?.onReturnTitle());
       btnContinueExplore.addEventListener('click', () => hooks?.onContinueExplore());
       btnCompleteTitle.addEventListener('click', () => hooks?.onReturnTitle());
+      btnEndingContinue.addEventListener('click', () => hooks?.onEndingContinue?.());
       const toggleSound = (): void => {
         const enabled = hooks?.onToggleSound() ?? false;
         system.updateSound(enabled);
@@ -1377,6 +1399,7 @@ export function createUI(): UISystem {
       introScreen.classList.add('hidden');
       pauseScreen.classList.add('hidden');
       completeScreen.classList.add('hidden');
+      endingScreen.classList.add('hidden');
       hud.classList.add('hidden');
       btnContinue.classList.toggle('hidden', !data.hasSave);
       saveSummary.textContent = data.summary;
@@ -1632,6 +1655,51 @@ export function createUI(): UISystem {
 
     hideComplete() {
       completeScreen.classList.add('hidden');
+    },
+
+    showEnding(view) {
+      endingSubtitle.textContent = view.subtitle;
+      endingTitle.textContent = view.title;
+      endingParagraphs.replaceChildren();
+      for (const paragraph of view.paragraphs) {
+        const p = document.createElement('p');
+        p.textContent = paragraph;
+        endingParagraphs.append(p);
+      }
+      endingFates.replaceChildren();
+      for (const fate of view.fates) {
+        const row = document.createElement('div');
+        row.className = 'ending-fate';
+        const name = document.createElement('strong');
+        name.textContent = fate.name;
+        const line = document.createElement('span');
+        line.textContent = fate.line;
+        row.append(name, line);
+        endingFates.append(row);
+      }
+      endingStats.replaceChildren();
+      for (const stat of view.stats) {
+        const item = document.createElement('div');
+        const label = document.createElement('span');
+        label.textContent = stat.label;
+        const value = document.createElement('strong');
+        value.textContent = stat.value;
+        item.append(label, value);
+        endingStats.append(item);
+      }
+      endingCredits.replaceChildren();
+      for (const credit of view.credits) {
+        const line = document.createElement('div');
+        line.textContent = credit;
+        endingCredits.append(line);
+      }
+      btnEndingContinue.textContent = view.continueLabel;
+      endingScreen.classList.remove('hidden');
+      system.hidePrompt();
+    },
+
+    hideEnding() {
+      endingScreen.classList.add('hidden');
     },
 
     setCinematic(active) {

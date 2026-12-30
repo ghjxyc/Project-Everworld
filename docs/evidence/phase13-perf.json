@@ -1,0 +1,294 @@
+{
+  "phase": "13-perf",
+  "kind": "headed-automated-edge",
+  "humanPlaytest": false,
+  "ranAt": "2026-12-30T10:01:09.785Z",
+  "vramMb": null,
+  "notes": [
+    "GPU frame time comes from the WebGL timer extension; null means unavailable.",
+    "Simultaneous 3 bosses + 3 elites uses the QA stress fixture; normal mainline state spawns only the active task encounter."
+  ],
+  "scenarios": {
+    "baseline": {
+      "fps": 174,
+      "frameMsAvg": 5.76,
+      "frameMsP95": 8.4,
+      "cpuFrameMsAvg": 5.12,
+      "renderMsAvg": 4.55,
+      "gpuFrameMs": null,
+      "vramMb": null,
+      "jsHeapMb": 39.69,
+      "heapTrendMb": {
+        "first": 29.72,
+        "last": 45.57,
+        "min": 29.72,
+        "max": 45.57,
+        "delta": 15.85
+      },
+      "drawCalls": 698,
+      "triangles": 564320,
+      "geometries": 358,
+      "textures": 70,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+    },
+    "stressSix": {
+      "fps": 157.8,
+      "frameMsAvg": 6.49,
+      "frameMsP95": 8.9,
+      "cpuFrameMsAvg": 5.82,
+      "renderMsAvg": 5.17,
+      "gpuFrameMs": null,
+      "vramMb": null,
+      "jsHeapMb": 34.41,
+      "heapTrendMb": {
+        "first": 29.72,
+        "last": 45.57,
+        "min": 29.72,
+        "max": 45.57,
+        "delta": 15.85
+      },
+      "drawCalls": 746,
+      "triangles": 568728,
+      "geometries": 425,
+      "textures": 73,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "mainlineEnemies": [
+        {
+          "id": "elite-grove",
+          "role": "elite",
+          "hp": 120,
+          "maxHp": 120
+        },
+        {
+          "id": "elite-reed",
+          "role": "elite",
+          "hp": 140,
+          "maxHp": 140
+        },
+        {
+          "id": "elite-frost",
+          "role": "elite",
+          "hp": 150,
+          "maxHp": 150
+        },
+        {
+          "id": "boss-mire",
+          "role": "boss",
+          "hp": 260,
+          "maxHp": 260
+        },
+        {
+          "id": "boss-frost",
+          "role": "boss",
+          "hp": 300,
+          "maxHp": 300
+        },
+        {
+          "id": "boss-gate",
+          "role": "boss",
+          "hp": 360,
+          "maxHp": 360
+        }
+      ]
+    },
+    "combatFx": {
+      "fps": 203.5,
+      "frameMsAvg": 4.88,
+      "frameMsP95": 8.4,
+      "cpuFrameMsAvg": 3.12,
+      "renderMsAvg": 2.41,
+      "gpuFrameMs": null,
+      "vramMb": null,
+      "jsHeapMb": 54.21,
+      "heapTrendMb": {
+        "first": 29.72,
+        "last": 45.57,
+        "min": 29.72,
+        "max": 45.57,
+        "delta": 15.85
+      },
+      "drawCalls": 217,
+      "triangles": 289688,
+      "geometries": 427,
+      "textures": 73,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "phase2Seen": true,
+      "gate": {
+        "id": "boss-gate",
+        "kind": "boss-gate",
+        "name": "守夜残影·无相",
+        "hp": 93,
+        "maxHp": 360,
+        "state": "chase",
+        "x": 0.06,
+        "y": 5.37,
+        "z": -26.13,
+        "yaw": 0.018,
+        "aggro": true,
+        "alive": true,
+        "homeX": 0,
+        "homeZ": -25,
+        "group": "mainline",
+        "respawnRemaining": 0,
+        "role": "boss",
+        "phase": 2,
+        "maxPhase": 2,
+        "pattern": "ring"
+      }
+    },
+    "afterUnload": {
+      "fps": 217.9,
+      "frameMsAvg": 4.6,
+      "frameMsP95": 8,
+      "cpuFrameMsAvg": 3.03,
+      "renderMsAvg": 2.43,
+      "gpuFrameMs": null,
+      "vramMb": null,
+      "jsHeapMb": 45.71,
+      "heapTrendMb": {
+        "first": 29.72,
+        "last": 45.57,
+        "min": 29.72,
+        "max": 45.57,
+        "delta": 15.85
+      },
+      "drawCalls": 198,
+      "triangles": 287322,
+      "geometries": 359,
+      "textures": 73,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "remainingMainline": 0
+    },
+    "frostveilCold": {
+      "fps": 164.1,
+      "frameMsAvg": 6.12,
+      "frameMsP95": 11.6,
+      "cpuFrameMsAvg": 4.21,
+      "renderMsAvg": 3.38,
+      "gpuFrameMs": null,
+      "vramMb": null,
+      "jsHeapMb": 58.55,
+      "heapTrendMb": {
+        "first": 29.72,
+        "last": 45.57,
+        "min": 29.72,
+        "max": 45.57,
+        "delta": 15.85
+      },
+      "drawCalls": 229,
+      "triangles": 308012,
+      "geometries": 427,
+      "textures": 75,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "frostveilActiveMs": 29,
+      "frostveilReadyMs": 853,
+      "bossFrost": {
+        "id": "boss-frost",
+        "kind": "boss-frost",
+        "name": "霜镜司辰",
+        "hp": 300,
+        "maxHp": 300,
+        "state": "patrol",
+        "x": -10.08,
+        "y": 4.57,
+        "z": -164.24,
+        "yaw": -0.497,
+        "aggro": false,
+        "alive": true,
+        "homeX": -10,
+        "homeZ": -164,
+        "group": "mainline",
+        "respawnRemaining": 0,
+        "role": "boss",
+        "phase": 1,
+        "maxPhase": 2,
+        "pattern": "basic"
+      }
+    },
+    "frostveilBossFight": {
+      "ok": true,
+      "observed": {
+        "role": "boss",
+        "maxHp": 300,
+        "startHp": 300,
+        "sawWindup": true,
+        "sawTelegraphPattern": [
+          "basic",
+          "ring",
+          "fan"
+        ],
+        "reachedPhase2": true,
+        "maxPhase": 2,
+        "playerHpMin": 120,
+        "samples": 59,
+        "elapsedMs": 12626
+      }
+    },
+    "backToXinglan": {
+      "fps": 189.9,
+      "frameMsAvg": 6.2,
+      "frameMsP95": 11.9,
+      "cpuFrameMsAvg": 4.58,
+      "renderMsAvg": 3.78,
+      "gpuFrameMs": null,
+      "vramMb": null,
+      "jsHeapMb": 52.33,
+      "heapTrendMb": {
+        "first": 29.72,
+        "last": 31.39,
+        "min": 29.72,
+        "max": 54.19,
+        "delta": 1.67
+      },
+      "drawCalls": 448,
+      "triangles": 320300,
+      "geometries": 364,
+      "textures": 75,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "frostveilActive": false,
+      "mainline": []
+    }
+  },
+  "checks": [
+    {
+      "name": "13-perf stress: 3 bosses and 3 elites exist simultaneously",
+      "ok": true,
+      "detail": "[\"elite-grove\",\"elite-reed\",\"elite-frost\",\"boss-mire\",\"boss-frost\",\"boss-gate\"]"
+    },
+    {
+      "name": "13-perf unload: all mainline enemies removed after state change",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "13-perf unload: geometries/textures do not grow unbounded after fight",
+      "ok": true,
+      "detail": "{\"baseGeo\":358,\"baseTex\":70,\"geo\":359,\"tex\":73,\"note\":\"residual delta recorded for KI-41 observation\"}"
+    },
+    {
+      "name": "13-perf region: boss-frost unloaded after defeat and leaving Frostveil",
+      "ok": true,
+      "detail": "{\"fps\":189.9,\"frameMsAvg\":6.2,\"frameMsP95\":11.9,\"cpuFrameMsAvg\":4.58,\"renderMsAvg\":3.78,\"gpuFrameMs\":null,\"vramMb\":null,\"jsHeapMb\":52.33,\"heapTrendMb\":{\"first\":29.72,\"last\":31.39,\"min\":29.72,\"max\":54.19,\"delta\":1.67},\"drawCalls\":448,\"triangles\":320300,\"geometries\":364,\"textures\":75,\"gpu\":\"ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)\",\"webglVersion\":\"WebGL 2.0 (OpenGL ES 3.0 Chromium)\",\"frostveilActive\":false,\"mainline\":[]}"
+    },
+    {
+      "name": "13-perf console: no page or console errors",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "heapTrend": {
+    "first": 29.72,
+    "last": 31.39,
+    "min": 29.72,
+    "max": 54.19,
+    "delta": 1.67
+  },
+  "passed": true,
+  "summary": "5/5 checks passed"
+}

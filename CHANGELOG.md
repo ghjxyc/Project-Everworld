@@ -1,5 +1,29 @@
 # Changelog
 
+## [1.6.0] — 2026-12-30（Phase 13：核心玩法与完整剧情《长夜有灯》）
+
+### Added
+- **13-A 主线顶层设计**：`PHASE_13A_MAIN_STORY_DESIGN.md`（三幕《长夜有灯》、15 个主线任务、连续性检查、正式结局设计）；`PHASE_13A_REPORT.md`、`PHASE_13_AUDIT.md`。
+- **13-B 主线状态机与正式结局**：新增 `src/game/mainline.ts`（`main-01..main-15`、线性前置、旧委托映射、唯一奖励、损坏档修复、支线状态、QA 前缀夹具）；`dialogues.ts` 增量追加主线/支线选项；`app.ts` 接入主线运行、奖励结算、HUD 目标、星门提示、结局流程；`overlay.ts`/`ui.ts`/`index.html`/`style.css` 新增《长夜有灯》结局覆盖层（结局文本、NPC 归宿、统计、制作名单、继续探索）；存档保持 **`SAVE_VERSION = 6`**，`mainline` 为向后兼容增量切片；旧档/损坏档可正常进入游戏。报告 `PHASE_13B_REPORT.md`。
+- **13-C 三域精英与 Boss**：新增 3 精英（林径狩影、芦影哨卫、听风残卫）与 3 两阶段 Boss（蚀潮沼主、霜镜司辰、守夜残影·无相）；独立前摇/预警圈/弹幕/扇形/十字/星环 pattern、阶段阈值与行为切换、动态生成与击败卸载、玩家死亡/读档满血重置；奖励 6 件唯一装备。报告 `PHASE_13C_REPORT.md`。
+- **13-D 成长与装备平衡**：主线/支线一次性熟练度事件；Boss 数值调整（`boss-frost` 250→300 HP、防御 9→10；`boss-gate` 300→360 HP、防御 10→11）；`tests/phase13d.test.ts` 确定性平衡模拟（4 套 loadout / Boss TTK / 承伤 / 强化收益 / 奖励定位）。报告 `PHASE_13D_REPORT.md`。
+- **13-E NPC 弧线与关键支线**：岑岚/云朔/闻砚结局状态与阶段对白；可选支线「岑岚的旧灯芯」「云朔的北行路签」（采集交付、原子扣物、唯一奖励、完成对白与熟练度事件）。报告 `PHASE_13E_REPORT.md`。
+- **13-F 自动化与性能**：`scripts/phase13-common.mjs`、`scripts/phase13-full-run.mjs`（61/61，从正式开场经旧委托/主线 15 任务/3 精英+3 Boss/结局/继续探索/刷新恢复全程真实流程，不直接写主线状态）、`scripts/phase13-special-e2e.mjs`（26/26，旧档/损坏档兼容、任务中刷新、支线、区域往返、Boss 死亡重置、无重复奖励）、`scripts/phase13-perf.mjs`（5/5，含 QA 压力夹具同时生成 3 Boss+3 精英、战后卸载、Boss 击败卸载、霜垣冷加载时间）；`scripts/pages-phase13-live-probe.mjs`（线上探针）；`tests/phase13.test.ts`、`tests/phase13d.test.ts`。报告 `PHASE_13_FINAL_REPORT.md`。
+
+### Changed
+- 版本 `1.5.0 → 1.6.0`；`package.json` 新增 `e2e:phase13`、`e2e:phase13:special`、`perf:phase13`、`pages:probe:phase13`。
+- 保存版本保持 v6：`mainline` 增量字段（started/activeTaskId/completed/claimedRewards/pendingRewards/defeatedElites/defeatedBosses/endingSeen/endingCount/sideKeeperStage/sideRangerStage）。
+- 主线敌人不挂 PointLight（保持 KI-46 活动点光恒定约束）；主线状态只由 `mainline.ts` 与 `app.ts` 运行时集中管理。
+
+### Fixed
+- `showEndingOverlay()` 中 `closeLifePanels()` 清空 overlay 栈导致结局“继续探索”按钮无效 → 先关闭生活面板再打开 `ending`。
+- 星门交互提示在 `main-14`/`main-15`/结局后仍显示旧星标数量 → 按主线状态显示对应文案；旧星门已完成时仍保留主线所需交互。
+- 损坏 `mainline` 存档可出现乱序 `completed` / 非零 `endingCount` → `sanitizeMainline` 仅接受单调前缀并修正结局计数；`main-10` 卡关风险（跳过北门盐碑）→ 条件改为三镜解谜完成。
+- `phase13-common` 远程精英观察距离过近导致不出手 → 按敌人类型设置观察站位。
+
+### Known limitations
+- KI-42 真人试玩 `WAITING_FOR_USER_PLAYTEST`：未发生真人从开场到结局的完整通关；自动化浏览器/无头测试不等同真人体验。KI-43 仍开放（Safari/真实移动端/真实低端 `NOT_TESTED`，触屏未实现）；KI-44/46 观察；KI-41 观察（详见 `KNOWN_ISSUES.md`）；GPU 帧时间/显存 `null`。
+
 ## [1.5.0] — 2026-12-30（Phase 12：首小时体验定型、兼容性补测与体验优化）
 
 ### Added

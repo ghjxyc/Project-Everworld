@@ -2857,3 +2857,64 @@ kbd {
   letter-spacing: 0.04em;
   color: rgba(190, 220, 214, 0.55);
 }
+
+.ending-screen {
+  background: radial-gradient(circle at 50% 20%, rgba(255, 210, 138, 0.2), rgba(8, 13, 20, 0.88) 58%);
+}
+
+.ending-card {
+  width: min(760px, calc(100vw - 32px));
+  max-height: calc(100vh - 36px);
+  overflow-y: auto;
+  text-align: left;
+}
+
+.ending-title {
+  margin: 4px 0 14px;
+  font-size: clamp(26px, 4vw, 40px);
+  letter-spacing: 0.14em;
+  color: #ffe6b0;
+}
+
+.ending-copy p {
+  margin: 0 0 12px;
+  line-height: 1.8;
+  color: #dbe4e8;
+}
+
+.ending-fates {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.ending-fate {
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 214, 150, 0.22);
+  border-radius: 8px;
+  background: rgba(16, 24, 32, 0.55);
+}
+
+.ending-fate strong {
+  display: block;
+  margin-bottom: 4px;
+  color: #ffd89a;
+}
+
+.ending-fate span {
+  color: #c8d4d8;
+  line-height: 1.65;
+}
+
+.ending-credits {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  color: #97a7ad;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.ending-card .modal-actions {
+  margin-top: 16px;
+}
