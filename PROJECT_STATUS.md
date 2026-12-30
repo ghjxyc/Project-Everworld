@@ -1,12 +1,18 @@
 # Project Status
 
 - 更新时间：2026-12-30（Asia/Shanghai）
-- 当前阶段：**Phase 11 — 体验校准、兼容性扩展与留存闭环（v1.4.0）**
-- 阶段状态：**完成并发布 v1.4.0** — `develop` `3803ee5`、`main` `7c506f4`、tag `v1.4.0`；CI `52701462855` success、Deploy Pages `52701462860` success、线上探针 **18/18** `passed=true`（2026-12-30T07:17:14Z）；详见 `PHASE_11D_FINAL_REPORT.md` §6。
-- 当前版本：`1.4.0` ｜ 存档：`SAVE_VERSION = 6`（未升版；新增 `journal`/`crossRegion`/`tutorial` 增量字段，默认/清洗/旧档兼容）｜ 快照版本：`phase08-visual`（历史回归耦合保持）｜ 原创 GLB 仍 8 个
-- 可玩状态：**是**。正式可玩三片：星岚驿、沉星渡湿地、霜垣盐原；新增设备画像/画质推荐、9 条行为新手引导、3 条跨区域委托（`twin-winds`/`ferry-salt`/`north-road-ledger`）、24 条 6 类旅者见闻录（`journal`/`crossRegion`/`tutorial` 存档增量）。
-- 本地验证：ESLint 0 / tsc 0 / Vitest **35 文件 357 项** / Vite build v1.4.0；`phase11-e2e` **28/28**、`phase10-e2e` **12/12**、整合 **7/7**、Phase 09 **30/30**、Phase 08 **16/16**、fallback PASS、Phase 07-D **9/9**、Phase 06 **173/173**；有头 1080p 16 场景 avg FPS 179–239 / p95 ≤12.5 ms / >50 ms 帧 0；300 s 长跑 191.8 FPS / Heap 30.37→31.99 MB / 霜垣 scope 卸载 0；KI-46 修复后首入 max 137.3/20.8/16.8 ms、LongTask 0、programs 53→53；GPU 帧时间/显存 `null`；KI-42 真人试玩 `WAITING_FOR_USER_PLAYTEST`、KI-43 Chrome/Firefox/Safari/移动端/真实低端 `NOT_TESTED`。
-- 关键证据与报告：`PHASE_11_AUDIT.md`、`PHASE_11A_*`、`PHASE_11B_*`、`PHASE_11C_*`、`PHASE_11D_PERFORMANCE_REPORT.md`、`PHASE_11D_REGRESSION_REPORT.md`、`PHASE_11D_SAVE_COMPATIBILITY_REPORT.md`、`PHASE_11D_FINAL_REPORT.md`、`PHASE_11_KI_STATUS.md`；`docs/evidence/phase11*`。
+- 当前阶段：**Phase 12 — 首小时体验定型、兼容性补测与体验优化（v1.5.0）**
+- 阶段状态：**开发、测试、文档已完成；发布状态见 `PHASE_12D_FINAL_REPORT.md` §6**（真实合并/CI/Pages/探针后回填）。
+- 当前版本：`1.5.0` ｜ 存档：`SAVE_VERSION = 6`（未升版；无新增字段；guidance 运行时派生）｜ 快照版本：`phase08-visual` ｜ 原创 GLB 仍 8 个 ｜ 地图仍三片
+- 可玩状态：**是**（自动化验证）。星岚驿首小时指引完善：序章 Space/Enter 推进、主线世界目标 + HUD 距离行 + 小地图 `main-quest`、接取/交付 Toast 当前目标/下一步；设备画像/画质推荐、9 条行为新手引导、3 条跨区域委托、24 条见闻录保持。
+- 本地验证（bump 1.5.0 后）：ESLint 0 / tsc 0 / Vitest **36 文件 366 项** / Vite build v1.5.0；首小时 18/18；兼容 Edge/Chrome for Testing/Firefox 无头各 20/20（移动模拟 20/20 仅键鼠）；全量回归 Phase 11 28/28、Phase 10 12/12、整合 7/7、Phase 09 30/30、Phase 08 16/16、fallback PASS、Phase 07-D 9/9、Phase 06 173/173；统一首屏规范 v1 基线建立；KI-46 首入 max 58.3/21.1/20.9 ms（LongTask 0）；120 s 长跑平台期、scene live 差集 0；16 场景 avg FPS 77.8–235.5（`archiveCaseHigh` 单帧 175 ms 未归因）；GPU 帧时间/显存 `null`。
+- 开放问题：KI-42 真人试玩 `WAITING_FOR_USER_PLAYTEST`；KI-43 仍开放（Safari/真实移动/真实低端 `NOT_TESTED`，触屏未实现）；KI-44/46/41 观察。
+- 关键证据与报告：`PHASE_12_AUDIT.md`、`PHASE_12A_*`、`PHASE_12B_*`、`PHASE_12C_*`、`PHASE_12D_PERFORMANCE_REPORT.md`、`PHASE_12D_REGRESSION_REPORT.md`、`PHASE_12D_FINAL_REPORT.md`、`PHASE_12_KI_STATUS.md`、`PROJECT_PHASE15_ROADMAP.md`；`docs/evidence/phase12*`。
+- Phase 15 硬目标：见 `PROJECT_PHASE15_ROADMAP.md`（目前最大缺口：完整三域主线到正式结局、Boss/成长平衡、真人完整通关）。
+
+## Phase 11（v1.4.0，已归档）
+
+<!-- phase11 details kept below in history -->
 
 ## Phase 10（v1.3.0，已归档）
 

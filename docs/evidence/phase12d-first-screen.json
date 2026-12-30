@@ -1,0 +1,498 @@
+{
+  "phase": "12-d",
+  "metric": "KI-44 unified first-screen specification v1",
+  "kind": "headless-automated-edge",
+  "ranAt": "2026-12-30T08:08:53.860Z",
+  "baseUrl": "http://127.0.0.1:4173/",
+  "definitions": {
+    "htmlResponseEndMs": "NavigationTiming.responseEnd since navigation start",
+    "jsLoadSumMs": "sum of PerformanceResourceTiming.duration for script resources",
+    "jsExecuteUiInitMs": "bootProfiler span entry -> ui-init (module eval + UI construction)",
+    "threeInitMs": "bootProfiler span ui-init -> renderer-init (WebGLRenderer + Three setup)",
+    "sceneInitMs": "world-create + environment + systems-init + save-load spans",
+    "glbLoadedAtMs": "performance.now() when character and artisan asset statuses settle (loaded or fallback)",
+    "firstValidRenderMs": "bootProfiler firstFrameMs (first renderer frame)",
+    "titleInteractiveMs": "performance.now() when mode===title and title screen visible",
+    "playingFirstRafMs": "performance.now() at second requestAnimationFrame after mode===playing"
+  },
+  "runs": [
+    {
+      "label": "cold-1",
+      "warm": false,
+      "unified": {
+        "htmlResponseEndMs": 11.8,
+        "domInteractiveMs": 25.4,
+        "domContentLoadedMs": 1906.2,
+        "loadEventEndMs": 1907.8,
+        "jsLoadSumMs": 109.1,
+        "jsLoadMaxMs": 43,
+        "cssLoadSumMs": 23.2,
+        "jsResourceCount": 3,
+        "jsExecuteEntryMs": 188.5,
+        "jsExecuteUiInitMs": 1,
+        "threeInitMs": 836.4,
+        "sceneInitMs": {
+          "worldCreateMs": 493.5,
+          "environmentMs": 209.7,
+          "systemsInitMs": 176.3,
+          "saveLoadMs": 25.1,
+          "sumMs": 904.6
+        },
+        "glbLoadedAtMs": 11178.9,
+        "glbResourceCount": 6,
+        "glbResourceDurationSumMs": 159.9,
+        "glbResourceMaxMs": 28.7,
+        "firstValidRenderMs": 4268,
+        "titleShownMarkMs": 1930.9,
+        "titleInteractiveMs": 1968.4,
+        "enterIntroClickMs": 11727.6,
+        "playingFirstRafMs": 12134.2,
+        "bootStages": [
+          {
+            "name": "entry",
+            "atMs": 188.5,
+            "deltaMs": 188.5
+          },
+          {
+            "name": "ui-init",
+            "atMs": 189.5,
+            "deltaMs": 1
+          },
+          {
+            "name": "renderer-init",
+            "atMs": 1025.9,
+            "deltaMs": 836.4
+          },
+          {
+            "name": "world:terrain",
+            "atMs": 1325.1,
+            "deltaMs": 299.2
+          },
+          {
+            "name": "world:peaks",
+            "atMs": 1329,
+            "deltaMs": 3.9
+          },
+          {
+            "name": "world:sky",
+            "atMs": 1332,
+            "deltaMs": 3
+          },
+          {
+            "name": "world:nature",
+            "atMs": 1485.9,
+            "deltaMs": 153.9
+          },
+          {
+            "name": "world:structures",
+            "atMs": 1519.4,
+            "deltaMs": 33.5
+          },
+          {
+            "name": "world-create",
+            "atMs": 1519.4,
+            "deltaMs": 0
+          },
+          {
+            "name": "environment-pmrem",
+            "atMs": 1729.1,
+            "deltaMs": 209.7
+          },
+          {
+            "name": "character-create",
+            "atMs": 1741.5,
+            "deltaMs": 12.4
+          },
+          {
+            "name": "enemies-create",
+            "atMs": 1885.5,
+            "deltaMs": 144
+          },
+          {
+            "name": "npcs-create",
+            "atMs": 1905.4,
+            "deltaMs": 19.9
+          },
+          {
+            "name": "systems-init",
+            "atMs": 1905.4,
+            "deltaMs": 0
+          },
+          {
+            "name": "save-load",
+            "atMs": 1930.5,
+            "deltaMs": 25.1
+          },
+          {
+            "name": "title-shown",
+            "atMs": 1930.9,
+            "deltaMs": 0.4
+          },
+          {
+            "name": "asset-prefetch-start",
+            "atMs": 1930.9,
+            "deltaMs": 0
+          },
+          {
+            "name": "shader-compile-start",
+            "atMs": 1933.5,
+            "deltaMs": 2.6
+          },
+          {
+            "name": "shader-compile-ready",
+            "atMs": 1933.5,
+            "deltaMs": 0
+          },
+          {
+            "name": "first-frame",
+            "atMs": 4268,
+            "deltaMs": 2334.5
+          }
+        ],
+        "prewarm": {
+          "state": "done",
+          "durationMs": 4741.1
+        },
+        "render": {
+          "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "calls": 357,
+          "triangles": 325198,
+          "gpuFrameMs": null
+        },
+        "playingPerf": {
+          "fps": 29,
+          "frameMsAvg": 20.84,
+          "drawCalls": 718,
+          "triangles": 568960
+        }
+      },
+      "assetStatus": {
+        "character": "loaded",
+        "keeper": "loaded",
+        "artisan": "loaded",
+        "environment": "glb"
+      },
+      "playingMode": "playing",
+      "errors": []
+    },
+    {
+      "label": "cold-2",
+      "warm": false,
+      "unified": {
+        "htmlResponseEndMs": 11.1,
+        "domInteractiveMs": 150,
+        "domContentLoadedMs": 2049.9,
+        "loadEventEndMs": 2051.6,
+        "jsLoadSumMs": 120.3,
+        "jsLoadMaxMs": 43.1,
+        "cssLoadSumMs": 21,
+        "jsResourceCount": 3,
+        "jsExecuteEntryMs": 160.9,
+        "jsExecuteUiInitMs": 0.8,
+        "threeInitMs": 666.4,
+        "sceneInitMs": {
+          "worldCreateMs": 671.1,
+          "environmentMs": 320.3,
+          "systemsInitMs": 229.3,
+          "saveLoadMs": 29.1,
+          "sumMs": 1249.8
+        },
+        "glbLoadedAtMs": 12105.3,
+        "glbResourceCount": 6,
+        "glbResourceDurationSumMs": 298.9,
+        "glbResourceMaxMs": 52.2,
+        "firstValidRenderMs": 4896.9,
+        "titleShownMarkMs": 2078.1,
+        "titleInteractiveMs": 2092.2,
+        "enterIntroClickMs": 12688.3,
+        "playingFirstRafMs": 13109.2,
+        "bootStages": [
+          {
+            "name": "entry",
+            "atMs": 160.9,
+            "deltaMs": 160.9
+          },
+          {
+            "name": "ui-init",
+            "atMs": 161.7,
+            "deltaMs": 0.8
+          },
+          {
+            "name": "renderer-init",
+            "atMs": 828.1,
+            "deltaMs": 666.4
+          },
+          {
+            "name": "world:terrain",
+            "atMs": 1252.5,
+            "deltaMs": 424.4
+          },
+          {
+            "name": "world:peaks",
+            "atMs": 1256.9,
+            "deltaMs": 4.4
+          },
+          {
+            "name": "world:sky",
+            "atMs": 1260.1,
+            "deltaMs": 3.2
+          },
+          {
+            "name": "world:nature",
+            "atMs": 1457.8,
+            "deltaMs": 197.7
+          },
+          {
+            "name": "world:structures",
+            "atMs": 1499.2,
+            "deltaMs": 41.4
+          },
+          {
+            "name": "world-create",
+            "atMs": 1499.2,
+            "deltaMs": 0
+          },
+          {
+            "name": "environment-pmrem",
+            "atMs": 1819.5,
+            "deltaMs": 320.3
+          },
+          {
+            "name": "character-create",
+            "atMs": 1834.5,
+            "deltaMs": 15
+          },
+          {
+            "name": "enemies-create",
+            "atMs": 2018.7,
+            "deltaMs": 184.2
+          },
+          {
+            "name": "npcs-create",
+            "atMs": 2048.8,
+            "deltaMs": 30.1
+          },
+          {
+            "name": "systems-init",
+            "atMs": 2048.8,
+            "deltaMs": 0
+          },
+          {
+            "name": "save-load",
+            "atMs": 2077.9,
+            "deltaMs": 29.1
+          },
+          {
+            "name": "title-shown",
+            "atMs": 2078.1,
+            "deltaMs": 0.2
+          },
+          {
+            "name": "asset-prefetch-start",
+            "atMs": 2078.1,
+            "deltaMs": 0
+          },
+          {
+            "name": "shader-compile-start",
+            "atMs": 2079.9,
+            "deltaMs": 1.8
+          },
+          {
+            "name": "shader-compile-ready",
+            "atMs": 2079.9,
+            "deltaMs": 0
+          },
+          {
+            "name": "first-frame",
+            "atMs": 4896.9,
+            "deltaMs": 2817
+          }
+        ],
+        "prewarm": {
+          "state": "done",
+          "durationMs": 4431.6
+        },
+        "render": {
+          "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "calls": 357,
+          "triangles": 325198,
+          "gpuFrameMs": null
+        },
+        "playingPerf": {
+          "fps": 27,
+          "frameMsAvg": 23.15,
+          "drawCalls": 718,
+          "triangles": 568960
+        }
+      },
+      "assetStatus": {
+        "character": "loaded",
+        "keeper": "loaded",
+        "artisan": "loaded",
+        "environment": "glb"
+      },
+      "playingMode": "playing",
+      "errors": []
+    },
+    {
+      "label": "cold-3",
+      "warm": false,
+      "unified": {
+        "htmlResponseEndMs": 11.8,
+        "domInteractiveMs": 26.3,
+        "domContentLoadedMs": 2384.8,
+        "loadEventEndMs": 2387.1,
+        "jsLoadSumMs": 103.9,
+        "jsLoadMaxMs": 38.5,
+        "cssLoadSumMs": 18.7,
+        "jsResourceCount": 3,
+        "jsExecuteEntryMs": 171.8,
+        "jsExecuteUiInitMs": 1.1,
+        "threeInitMs": 1076.5,
+        "sceneInitMs": {
+          "worldCreateMs": 633.7,
+          "environmentMs": 258.5,
+          "systemsInitMs": 242.2,
+          "saveLoadMs": 30.2,
+          "sumMs": 1164.6000000000001
+        },
+        "glbLoadedAtMs": 10661.1,
+        "glbResourceCount": 6,
+        "glbResourceDurationSumMs": 194.2,
+        "glbResourceMaxMs": 34.4,
+        "firstValidRenderMs": 4972.1,
+        "titleShownMarkMs": 2414.2,
+        "titleInteractiveMs": 2433,
+        "enterIntroClickMs": 11136.2,
+        "playingFirstRafMs": 11369.8,
+        "bootStages": [
+          {
+            "name": "entry",
+            "atMs": 171.8,
+            "deltaMs": 171.8
+          },
+          {
+            "name": "ui-init",
+            "atMs": 172.9,
+            "deltaMs": 1.1
+          },
+          {
+            "name": "renderer-init",
+            "atMs": 1249.4,
+            "deltaMs": 1076.5
+          },
+          {
+            "name": "world:terrain",
+            "atMs": 1629.4,
+            "deltaMs": 380
+          },
+          {
+            "name": "world:peaks",
+            "atMs": 1632.9,
+            "deltaMs": 3.5
+          },
+          {
+            "name": "world:sky",
+            "atMs": 1635,
+            "deltaMs": 2.1
+          },
+          {
+            "name": "world:nature",
+            "atMs": 1839.3,
+            "deltaMs": 204.3
+          },
+          {
+            "name": "world:structures",
+            "atMs": 1883.1,
+            "deltaMs": 43.8
+          },
+          {
+            "name": "world-create",
+            "atMs": 1883.1,
+            "deltaMs": 0
+          },
+          {
+            "name": "environment-pmrem",
+            "atMs": 2141.6,
+            "deltaMs": 258.5
+          },
+          {
+            "name": "character-create",
+            "atMs": 2158.3,
+            "deltaMs": 16.7
+          },
+          {
+            "name": "enemies-create",
+            "atMs": 2360.7,
+            "deltaMs": 202.4
+          },
+          {
+            "name": "npcs-create",
+            "atMs": 2383.8,
+            "deltaMs": 23.1
+          },
+          {
+            "name": "systems-init",
+            "atMs": 2383.8,
+            "deltaMs": 0
+          },
+          {
+            "name": "save-load",
+            "atMs": 2414,
+            "deltaMs": 30.2
+          },
+          {
+            "name": "title-shown",
+            "atMs": 2414.2,
+            "deltaMs": 0.2
+          },
+          {
+            "name": "asset-prefetch-start",
+            "atMs": 2414.2,
+            "deltaMs": 0
+          },
+          {
+            "name": "shader-compile-start",
+            "atMs": 2416.9,
+            "deltaMs": 2.7
+          },
+          {
+            "name": "shader-compile-ready",
+            "atMs": 2416.9,
+            "deltaMs": 0
+          },
+          {
+            "name": "first-frame",
+            "atMs": 4972.1,
+            "deltaMs": 2555.2
+          }
+        ],
+        "prewarm": {
+          "state": "done",
+          "durationMs": 3311.5
+        },
+        "render": {
+          "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "calls": 357,
+          "triangles": 325198,
+          "gpuFrameMs": null
+        },
+        "playingPerf": {
+          "fps": 37.6,
+          "frameMsAvg": 17.97,
+          "drawCalls": 718,
+          "triangles": 568960
+        }
+      },
+      "assetStatus": {
+        "character": "loaded",
+        "keeper": "loaded",
+        "artisan": "loaded",
+        "environment": "glb"
+      },
+      "playingMode": "playing",
+      "errors": []
+    }
+  ],
+  "gpuNote": "GPU frame time / VRAM unavailable (null); headless results are not real low-end hardware validation."
+}

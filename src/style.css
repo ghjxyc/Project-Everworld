@@ -2083,6 +2083,19 @@ kbd {
   color: rgba(232, 226, 211, 0.84);
 }
 
+.quest-tracker-guidance {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(226, 192, 131, 0.16);
+  font-size: 11px;
+  line-height: 1.45;
+  color: #f0d49a;
+}
+
+.quest-tracker-guidance.hidden {
+  display: none;
+}
+
 .quest-tracker-more {
   margin-top: 7px;
   font-size: 10px;

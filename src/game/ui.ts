@@ -63,6 +63,7 @@ export interface QuestTrackerView {
   step: string;
   statusLabel: string;
   progressText: string;
+  guidanceText?: string;
 }
 
 export interface DialogueChoiceView {
@@ -577,6 +578,7 @@ export function createUI(): UISystem {
   const questTrackerStatus = requireElement<HTMLSpanElement>('quest-tracker-status');
   const questTrackerTitle = requireElement<HTMLDivElement>('quest-tracker-title');
   const questTrackerStep = requireElement<HTMLDivElement>('quest-tracker-step');
+  const questTrackerGuidance = requireElement<HTMLDivElement>('quest-tracker-guidance');
   const dialogueScreen = requireElement<HTMLElement>('dialogue-screen');
   const dialogueCard = requireElement<HTMLDivElement>('dialogue-card');
   const dialogueSpeakerName = requireElement<HTMLSpanElement>('dialogue-speaker-name');
@@ -1462,6 +1464,9 @@ export function createUI(): UISystem {
         questTrackerTitle.textContent = data.questTracker.title;
         questTrackerStep.textContent = data.questTracker.step;
         questTrackerStatus.textContent = data.questTracker.statusLabel;
+        const guidance = data.questTracker.guidanceText ?? '';
+        questTrackerGuidance.textContent = guidance;
+        questTrackerGuidance.classList.toggle('hidden', guidance.length === 0);
       } else {
         questTrackerElement.classList.add('hidden');
         questTrackerElement.dataset.questId = '';
@@ -1700,6 +1705,9 @@ export function createUI(): UISystem {
       questTrackerTitle.textContent = view.title;
       questTrackerStep.textContent = view.step;
       questTrackerStatus.textContent = view.statusLabel;
+      const guidance = view.guidanceText ?? '';
+      questTrackerGuidance.textContent = guidance;
+      questTrackerGuidance.classList.toggle('hidden', guidance.length === 0);
       questTrackerElement.title = view.progressText;
     },
 
