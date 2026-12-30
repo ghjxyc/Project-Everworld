@@ -100,12 +100,15 @@ Phase 10 按 10-A → 10-B → 10-C → 10-D 顺序完成并发布 v1.3.0：建�
 
 - 在线游戏：<https://ghjxyc.github.io/Project-Everworld/>
 - GitHub 仓库：<https://github.com/ghjxyc/Project-Everworld>
-- v1.3.0 tag：待回填
-- 最终发布 commit（`main`）：待回填
-- 发布分支/合并：`phase/10-d-release` → `develop` → `main`（`--no-ff` 合并，非强制推送）
-- GitHub Actions CI：待回填
-- GitHub Pages 部署：待回填
-- 线上探针（`scripts/pages-phase10-live-probe.mjs` → `docs/evidence/phase10-pages-live.json`）：待回填
+- v1.3.0 tag：**annotated tag `v1.3.0`**（tag 对象 `73f38c4`）→ **`517e4fa981bc0c0e620dfc0a0a9013adb0ac0e0a`**
+- 最终发布 commit（`main`）：**`517e4fa`**（`merge: Phase 10 (v1.3.0) into main`；`phase/10-d-release` 功能提交 `de73c8d` + `b39a229` 等）
+- 发布分支/合并：`phase/10-d-release`（`de73c8d`）→ `develop` **`f88e6ee`**（`--no-ff`）→ `main` **`517e4fa`**（`--no-ff`）；非强制推送，未删历史
+- GitHub Actions CI：
+  - `develop` push **run 52681032423** `CI`：**success**（2026-12-30 04:42:46Z → 04:43:45Z）
+  - `main` push **run 52681072933** `CI`：**success**（2026-12-30 04:43:05Z → 04:43:50Z）
+  - 注：`develop@8fcfe36`/`f9b9ec1` 的两次历史 failure 为 10-C 合并后的脚本 lint 问题，已由 `b39a229` 修复并在上述运行转绿。
+- GitHub Pages 部署：**Deploy to GitHub Pages run 52681072896**（`main` `517e4fa`）：**success**（2026-12-30 04:43:05Z → 04:44:16Z）
+- 线上探针（`node scripts/pages-phase10-live-probe.mjs`，无头 Edge 1440×900，URL `https://ghjxyc.github.io/Project-Everworld/`，startedAt `2026-12-30T04:44:56.485Z`）：**`passed=true`，23/23 检查全 true**，HTTP 200、无控制台/页面错误、无失败请求；标题 `phase08-visual`/schema v6、开局画质选择 3 项、Toast 调度、湿地夜间生态、霜垣风/盐尘在线状态、键盘移动、8 个 GLB 全 HTTP 200、霜垣 GLB 与 Phase 09 内容（双支线/三镜谜题/观星台领奖一次/配方列表与制作/存读恢复/霜垣 scope 卸载 `liveResources=0`）、graybox 未发布；证据 `docs/evidence/phase10-pages-live.json`、`phase10-pages-live.log`、4 张 `phase10-pages-live-{title,gate,salt-dust,observatory}.png`（未覆盖 Phase 09 线上证据）。
 - 完整测试摘要：本地 CI（ESLint 0 / tsc 0 / Vitest 34 文件 329 项 / build）；phase10-e2e 12/12、integration 7/7、phase09 30/30、phase08 16/16、fallback 通过、phase07d 9/9、phase06 173/173；10-A 有头 18/19（KI-45 已修）、10-C 有头 10/10；资源长跑 318.52 s/112 检查点；冷启动 3 次中位 1749.9/4246.2 ms；性能 15 阶段。
 - 未关闭问题清单：KI-42（真人）、KI-43（多浏览器/低端）、KI-46（湿地首入间歇停顿）；KI-41（对象命名观察）、KI-44（首屏观察）；GPU 指标 `null`。
 
