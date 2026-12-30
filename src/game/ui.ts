@@ -1,5 +1,27 @@
 import { isQualityProfileName, type QualityProfileName } from './qualityProfiles';
 import type { EquipmentSlot, ItemIconId } from './items';
+import { JOURNAL_CATEGORIES, type JournalView } from './journal';
+import type { CrossRegionView } from './crossRegion';
+import type { TutorialHintId } from './tutorial';
+
+export interface JournalPanelView {
+  activeTab: 'journal' | 'commissions';
+  journal: JournalView;
+  cross: CrossRegionView;
+}
+
+export interface TutorialHintView {
+  id: TutorialHintId;
+  keyHint: string;
+  title: string;
+  text: string;
+}
+
+export interface DeviceRecommendationView {
+  text: string;
+  recommended: QualityProfileName;
+  recommendedLabel: string;
+}
 
 export interface ProficiencyHudView {
   track: string;
@@ -232,6 +254,15 @@ export interface UIHooks {
   onDialogueChoice(index: number): void;
   onDialogueClose(): void;
   onQualityChange?(name: QualityProfileName): void;
+  onApplyRecommendedQuality?(): void;
+  onToggleJournal?(): void;
+  onJournalClose?(): void;
+  onJournalTab?(tab: 'journal' | 'commissions'): void;
+  onJournalRead?(id: string): void;
+  onCrossRegionAction?(id: string, action: 'accept' | 'turnin'): void;
+  onTutorialDismiss?(): void;
+  onTutorialDisable?(): void;
+  onTutorialToggle?(): boolean;
 }
 
 export interface UISystem {
@@ -283,6 +314,14 @@ export interface UISystem {
   hideDialogue(): void;
   showQuestLog(entries: QuestLogEntryView[]): void;
   hideQuestLog(): void;
+  showJournal(view: JournalPanelView): void;
+  updateJournal(view: JournalPanelView): void;
+  hideJournal(): void;
+  isJournalOpen(): boolean;
+  setDeviceRecommendation(info: DeviceRecommendationView): void;
+  showTutorialHint(hint: TutorialHintView): void;
+  hideTutorialHint(): void;
+  setTutorialEnabled(enabled: boolean): void;
 }
 
 const ICON_SVGS: Record<ItemIconId, string> = {
@@ -550,6 +589,22 @@ export function createUI(): UISystem {
   const btnQuestLogClose = requireElement<HTMLButtonElement>('btn-quest-log-close');
   const restFlash = requireElement<HTMLDivElement>('rest-flash');
 
+  // Phase 11-C / 11-B: journal overlay, tutorial hint card and device recommendation rows.
+  const btnHudJournal = requireElement<HTMLButtonElement>('btn-hud-journal');
+  const journalScreen = requireElement<HTMLElement>('journal-screen');
+  const journalGrid = requireElement<HTMLDivElement>('journal-grid');
+  const journalCountLabel = requireElement<HTMLSpanElement>('journal-count-label');
+  const journalTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.journal-tab'));
+  const btnJournalClose = requireElement<HTMLButtonElement>('btn-journal-close');
+  const tutorialHint = requireElement<HTMLElement>('tutorial-hint');
+  const tutorialHintKey = requireElement<HTMLSpanElement>('tutorial-hint-key');
+  const tutorialHintTitle = requireElement<HTMLElement>('tutorial-hint-title');
+  const tutorialHintText = requireElement<HTMLParagraphElement>('tutorial-hint-text');
+  const btnTutorialDismiss = requireElement<HTMLButtonElement>('btn-tutorial-dismiss');
+  const btnTutorialDisable = requireElement<HTMLButtonElement>('btn-tutorial-disable');
+  const btnPauseTutorial = requireElement<HTMLButtonElement>('btn-pause-tutorial');
+  const qualityRecommendations = Array.from(document.querySelectorAll<HTMLElement>('.quality-recommendation'));
+
   let hooks: UIHooks | null = null;
   let mode: AppMode = 'loading';
   let introIndex = 0;
@@ -559,7 +614,30 @@ export function createUI(): UISystem {
   let saveFlashTimer: number | null = null;
   let inventoryVisible = false;
   let stationVisible = false;
+  let journalVisible = false;
+  let tutorialEnabled = true;
+  let currentQuality: QualityProfileName = 'high';
+  let lastRecommendation: DeviceRecommendationView | null = null;
   let restFlashTimer: number | null = null;
+
+  function refreshRecommendationRows(): void {
+    for (const row of qualityRecommendations) {
+      const textEl = row.querySelector<HTMLElement>('.quality-reco-text');
+      const applyBtn = row.querySelector<HTMLButtonElement>('.quality-apply-btn');
+      if (!lastRecommendation) {
+        row.classList.add('hidden');
+        continue;
+      }
+      row.classList.remove('hidden');
+      row.dataset.recommended = lastRecommendation.recommended;
+      if (textEl) textEl.textContent = lastRecommendation.text;
+      if (applyBtn) {
+        const applied = currentQuality === lastRecommendation.recommended;
+        applyBtn.textContent = applied ? '已采用建议' : `采用建议（${lastRecommendation.recommendedLabel}）`;
+        applyBtn.disabled = applied;
+      }
+    }
+  }
 
   INTRO_LINES.forEach(() => {
     const dot = document.createElement('span');
@@ -1011,6 +1089,151 @@ export function createUI(): UISystem {
     }
   }
 
+  function makeEl<K extends keyof HTMLElementTagNameMap>(
+    tag: K,
+    className: string,
+    text?: string,
+  ): HTMLElementTagNameMap[K] {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+
+  function renderJournalPanel(view: JournalPanelView): void {
+    journalScreen.dataset.activeTab = view.activeTab;
+    journalCountLabel.textContent = `${view.journal.unlockedCount}/${view.journal.totalCount}`;
+    btnHudJournal.textContent = `旅者见闻 ${view.journal.unlockedCount}/${view.journal.totalCount} · V`;
+    for (const tab of journalTabs) {
+      const active = tab.dataset.journalTab === view.activeTab;
+      tab.classList.toggle('active', active);
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+    }
+    journalGrid.replaceChildren();
+    if (view.activeTab === 'journal') {
+      for (const category of JOURNAL_CATEGORIES) {
+        const entries = view.journal.entries.filter((entry) => entry.category === category.id);
+        if (entries.length === 0) continue;
+        const section = makeEl('section', 'journal-category');
+        section.dataset.category = category.id;
+        const heading = makeEl('div', 'journal-category-head');
+        heading.append(
+          makeEl('span', 'journal-category-kicker', category.kicker),
+          makeEl('h3', '', category.label),
+          makeEl(
+            'span',
+            'journal-category-count',
+            `${entries.filter((entry) => entry.unlocked).length}/${entries.length}`,
+          ),
+        );
+        const cards = makeEl('div', 'journal-card-grid');
+        for (const entry of entries) {
+          const card = makeEl(
+            'article',
+            `journal-entry ${entry.unlocked ? 'unlocked' : 'locked'}${entry.unread ? ' unread' : ''}`,
+          );
+          card.dataset.journalId = entry.id;
+          card.dataset.journalState = entry.unlocked ? 'unlocked' : 'locked';
+          card.dataset.category = entry.category;
+          if (entry.unlocked) {
+            card.tabIndex = 0;
+            card.setAttribute('role', 'button');
+            card.setAttribute('aria-label', `查看见闻：${entry.title}`);
+            card.append(
+              makeEl('div', 'journal-entry-meta', entry.region),
+              makeEl('strong', 'journal-entry-title', entry.title),
+              makeEl('p', 'journal-entry-body', entry.body),
+            );
+            if (entry.unread) card.append(makeEl('span', 'journal-unread-dot', '新'));
+            const openEntry = (): void => hooks?.onJournalRead?.(entry.id);
+            card.addEventListener('click', openEntry);
+            card.addEventListener('keydown', (event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                openEntry();
+              }
+            });
+          } else {
+            card.append(
+              makeEl('div', 'journal-entry-meta', category.label),
+              makeEl('strong', 'journal-entry-title', '尚未记录'),
+              makeEl('p', 'journal-entry-body locked-hint', entry.lockedHint),
+            );
+          }
+          cards.append(card);
+        }
+        section.append(heading, cards);
+        journalGrid.append(section);
+      }
+      return;
+    }
+    const list = makeEl('div', 'cross-region-list');
+    for (const quest of view.cross.quests) {
+      const card = makeEl('article', `cross-region-card status-${quest.status}`);
+      card.dataset.crossId = quest.id;
+      card.dataset.status = quest.status;
+      const head = makeEl('div', 'cross-region-head');
+      head.append(
+        makeEl('strong', 'cross-region-title', quest.title),
+        makeEl('span', 'cross-region-status', quest.statusLabel),
+      );
+      card.append(head);
+      if (quest.status === 'locked') {
+        card.append(
+          makeEl('p', 'cross-region-summary', '继续在三域间走动，也许会有人向你提起这件事。'),
+        );
+        list.append(card);
+        continue;
+      }
+      card.append(
+        makeEl('div', 'cross-region-giver', `${quest.giverName} · ${quest.giverRole} · ${quest.region}`),
+        makeEl('p', 'cross-region-summary', quest.summary),
+        makeEl('p', 'cross-region-objective', quest.objective),
+      );
+      if (quest.requirements.length > 0) {
+        const reqs = makeEl('div', 'cross-region-reqs');
+        for (const req of quest.requirements) {
+          reqs.append(
+            makeEl(
+              'span',
+              `cross-region-req ${req.ok ? 'ok' : 'missing'}`,
+              `${req.name} ${Math.min(req.have, req.need)}/${req.need}`,
+            ),
+          );
+        }
+        card.append(reqs);
+      }
+      card.append(makeEl('div', 'cross-region-reward', `奖励 · ${quest.rewardText} · ${quest.xpLabel}`));
+      const footer = makeEl('div', 'cross-region-footer');
+      if (quest.canAccept) {
+        const btn = makeEl('button', 'btn btn-secondary cross-region-action', '接取委托');
+        btn.type = 'button';
+        btn.dataset.crossAction = 'accept';
+        btn.dataset.crossId = quest.id;
+        btn.addEventListener('click', () => hooks?.onCrossRegionAction?.(quest.id, 'accept'));
+        footer.append(btn);
+      } else if (quest.canTurnIn) {
+        const btn = makeEl('button', 'btn btn-primary cross-region-action', '交付委托');
+        btn.type = 'button';
+        btn.dataset.crossAction = 'turnin';
+        btn.dataset.crossId = quest.id;
+        btn.addEventListener('click', () => hooks?.onCrossRegionAction?.(quest.id, 'turnin'));
+        footer.append(btn);
+      } else {
+        footer.append(
+          makeEl(
+            'span',
+            'cross-region-state-note',
+            quest.status === 'completed' ? '已记录在旅者见闻中' : '达成条件后回来交付',
+          ),
+        );
+      }
+      card.append(footer);
+      list.append(card);
+    }
+    journalGrid.append(list);
+  }
+
   const system: UISystem = {
     bind(nextHooks) {
       hooks = nextHooks;
@@ -1049,6 +1272,13 @@ export function createUI(): UISystem {
           system.setQualitySelection(quality);
         });
       }
+      for (const row of qualityRecommendations) {
+        const applyBtn = row.querySelector<HTMLButtonElement>('.quality-apply-btn');
+        applyBtn?.addEventListener('click', (event) => {
+          event.stopPropagation();
+          hooks?.onApplyRecommendedQuality?.();
+        });
+      }
       btnHudSound.addEventListener('click', toggleSound);
       btnHudInventory.addEventListener('click', () => hooks?.onToggleInventory());
       btnInventoryClose.addEventListener('click', () => hooks?.onInventoryClose());
@@ -1084,6 +1314,26 @@ export function createUI(): UISystem {
       stationTabEnhance.addEventListener('click', () => hooks?.onStationTab('enhance'));
       btnHudQuestLog.addEventListener('click', () => hooks?.onToggleQuestLog());
       btnQuestLogClose.addEventListener('click', () => hooks?.onQuestLogClose());
+      btnHudJournal.addEventListener('click', () => hooks?.onToggleJournal?.());
+      btnJournalClose.addEventListener('click', () => hooks?.onJournalClose?.());
+      for (const tab of journalTabs) {
+        tab.addEventListener('click', () => {
+          const next = tab.dataset.journalTab;
+          if (next === 'journal' || next === 'commissions') hooks?.onJournalTab?.(next);
+        });
+      }
+      btnTutorialDismiss.addEventListener('click', () => {
+        hooks?.onTutorialDismiss?.();
+        system.hideTutorialHint();
+      });
+      btnTutorialDisable.addEventListener('click', () => {
+        hooks?.onTutorialDisable?.();
+        system.setTutorialEnabled(false);
+      });
+      btnPauseTutorial.addEventListener('click', () => {
+        const next = hooks?.onTutorialToggle?.();
+        if (typeof next === 'boolean') system.setTutorialEnabled(next);
+      });
       dialogueCard.addEventListener('click', (event) => {
         const target = event.target instanceof Element ? event.target.closest('.dialogue-choice') : null;
         if (target) return;
@@ -1341,6 +1591,7 @@ export function createUI(): UISystem {
     },
 
     setQualitySelection(name) {
+      currentQuality = name;
       for (const picker of qualityPickers) {
         for (const button of picker.querySelectorAll<HTMLButtonElement>('.quality-option')) {
           const active = button.dataset.quality === name;
@@ -1348,6 +1599,7 @@ export function createUI(): UISystem {
           button.setAttribute('aria-pressed', active ? 'true' : 'false');
         }
       }
+      refreshRecommendationRows();
     },
     updateSound(enabled) {
       btnHudSound.textContent = enabled ? '♪ 声音开' : '♪ 声音关';
@@ -1475,6 +1727,54 @@ export function createUI(): UISystem {
 
     hideQuestLog() {
       questLogScreen.classList.add('hidden');
+    },
+
+    showJournal(view) {
+      journalVisible = true;
+      journalScreen.classList.remove('hidden');
+      renderJournalPanel(view);
+    },
+
+    updateJournal(view) {
+      if (journalVisible) renderJournalPanel(view);
+    },
+
+    hideJournal() {
+      journalVisible = false;
+      journalScreen.classList.add('hidden');
+    },
+
+    isJournalOpen() {
+      return journalVisible;
+    },
+
+    setDeviceRecommendation(info) {
+      lastRecommendation = info;
+      refreshRecommendationRows();
+    },
+
+    showTutorialHint(hint) {
+      if (!tutorialEnabled) {
+        tutorialHint.classList.add('hidden');
+        return;
+      }
+      tutorialHint.dataset.hintId = hint.id;
+      tutorialHintKey.textContent = hint.keyHint;
+      tutorialHintTitle.textContent = hint.title;
+      tutorialHintText.textContent = hint.text;
+      tutorialHint.classList.remove('hidden');
+    },
+
+    hideTutorialHint() {
+      tutorialHint.classList.add('hidden');
+      tutorialHint.dataset.hintId = '';
+    },
+
+    setTutorialEnabled(enabled) {
+      tutorialEnabled = enabled;
+      btnPauseTutorial.textContent = `旅途提示：${enabled ? '开启' : '关闭'}`;
+      btnPauseTutorial.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+      if (!enabled) system.hideTutorialHint();
     },
   };
 

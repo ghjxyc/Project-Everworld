@@ -1,8 +1,19 @@
 # Known Issues
 
 - 更新时间：2026-12-30（Asia/Shanghai）
-- 适用版本：v1.3.0（Phase 10 — 三域沉浸体验与世界生命感；存档 v6 未变；8 个原创 GLB + 程序化生态/风尘内容）
-- 说明：以下 Phase 10-D 复核为当前真实状态；Phase 10-A/B/C 与 Phase 09 及更早条目保留为历史记录。
+- 适用版本：v1.4.0（Phase 11 — 体验校准、兼容性扩展与留存闭环；存档 v6 未升版，新增 journal/crossRegion/tutorial 增量字段；仍为 8 个原创 GLB）
+- 说明：以下 Phase 11-D 复核为当前真实状态；历史 Phase 10 及更早条目保留为历史记录。完整状态表见 `PHASE_11_KI_STATUS.md`。
+
+## Phase 11-D 复核（v1.4.0，2026-12-30）
+
+- **KI-46（已定位根因并修复，D 级自动化确认；残余单帧观察）**：根因是敌方 LOD 隐藏其根节点下 `PointLight`，活动点光数 15↔16 变化触发 Three.js 材质 shader 缓存键变化，重编译 25–27 个已渲染材质程序。修复：`enemySystem.ts` 把哨兵/首领点光解耦到常驻 `enemy-lights` 组并在隐藏/死亡/重生时强度置 0（灯保持 active，活动灯数恒定）；`app.ts` 标题页空闲离屏预热。修复前 3 次 fresh context 首入 max 3641.5/158.3/166.6 ms、LongTask 2/1/1、programs +25~30；修复后 137.3/20.8/16.8 ms、LongTask 0/0/0、programs 53→53。残余冷缓存 run1 单帧 137.3 ms（+1 geo/+1 tex 首次上传、无 LongTask）；未经真人步行复核（KI-42）。证据 `PHASE_11D_PERFORMANCE_REPORT.md` §1、`phase11d-ki46-before.json`、`phase11d-ki46.json`。
+- **KI-41（观察项，一次性预热平台期，未声称零泄漏）**：300 s / 190 轮长跑 Heap 30.37→31.99 MB（+1.62 MB，无单调增长）、Renderer geo 358→416 / tex 70→72 / programs 44→48（前两轮后平台期，range geo 414–416、tex 72）、场景 live 差集 0、霜垣 scope 每轮卸载 0；残余 58 geo/2 tex/4 programs 未逐一命名；313.8 s 中 2 帧 >100 ms（最大 404.2 ms）未归因。证据 `phase11d-soak.json`。
+- **KI-44（观察项，口径已统一，未宣称提速）**：`perf-phase11d` 有头 1080p 本地 preview：titleReady 1428 ms、firstFrame 3382.6 ms（首次 shader 编译 1991.7 ms）、wallToPlaying 7375 ms；与 Phase 10 `boot-phase10d` 中位 1749.9/4246.2 ms 脚本口径不同不可直接比较；未做代码级首屏拆分。
+- **KI-42（真人试玩，仍开放）**：`WAITING_FOR_USER_PLAYTEST`。已交付 `PHASE_11A_PLAYTEST_PLAN.md`（15–25 分钟）、`PHASE_11A_FEEDBACK_TEMPLATE.md`；自动化 E2E/性能/有头走查均不等于真人体验，未代填主观评价。
+- **KI-43（浏览器/设备覆盖，仍开放）**：Edge PASS（仅自动化、仅本机）；Chrome/Firefox/Safari/移动端/真实低端设备 `NOT_TESTED`；触屏 `NOT_VERIFIED`；`low` 档为软件画质档非低端硬件实测；GPU 帧时间/显存 `null`。见 `PHASE_11B_BROWSER_COMPATIBILITY.md`。
+- **11-A 新发现**：11A-01（指针锁定下提示卡按钮不可点，已修：Enter/X/暂停开关）、11A-02（霜原到达判定，已修：`frostveilArrived`）、11A-03（state 克隆漏 wetland 事件字段，已修）；11A-04～08 观察项见 `PHASE_11A_ISSUE_REGISTER.md`。
+- **验证**：本地 CI（ESLint 0/tsc 0/Vitest 35 文件 357 项/build）、`phase11-e2e` 28/28、`phase10-e2e` 12/12、整合 7/7（Toast 上限断言适配为新系统合法 Toast，见 `PHASE_11D_REGRESSION_REPORT.md` §4）、Phase 09 30/30、Phase 08 16/16、fallback、Phase 07-D 9/9、Phase 06 173/173；线上探针见 `PHASE_11D_FINAL_REPORT.md` §6。
+- **已知限制**：`north-road-ledger` 成功交付仅由单测覆盖（浏览器 E2E 覆盖接取与未达条件拒绝）；老存档未触发过的 `landmark:*` 不会凭空补录见闻录；离线/低端预热策略未单独验证。
 
 ## Phase 10-D 复核（v1.3.0，2026-12-30）
 

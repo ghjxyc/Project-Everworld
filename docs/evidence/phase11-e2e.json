@@ -1,0 +1,217 @@
+{
+  "phase": "11-cd",
+  "kind": "headless-automated-edge",
+  "ranAt": "2026-12-30T07:00:30.109Z",
+  "humanPlaytest": false,
+  "device": {
+    "tier": "high",
+    "recommended": "high",
+    "confidence": "high",
+    "reasons": [
+      "检测到高性能 GPU（ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) D）",
+      "32 线程 · 内存 16GB"
+    ],
+    "signals": {
+      "webgl2": true,
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "vendor": "Google Inc. (NVIDIA)",
+      "dpr": 1,
+      "viewportWidth": 1280,
+      "viewportHeight": 720,
+      "deviceMemoryGb": 16,
+      "hardwareConcurrency": 32,
+      "pointerCoarse": false,
+      "reducedMotion": false
+    },
+    "unavailable": {
+      "gpuModel": false,
+      "vram": true,
+      "deviceMemory": false
+    },
+    "recommendationText": "设备建议：高画质（可随时在设置中切换）",
+    "generatedAt": 1798614033264,
+    "activeProfile": "high",
+    "savedPreference": null
+  },
+  "tutorialMove": {
+    "tutorial": {
+      "seen": [
+        "move"
+      ],
+      "enabled": true
+    },
+    "activeHint": "move",
+    "hintVisible": true,
+    "context": {
+      "elapsed": 1.2001000000000002,
+      "anyPrompt": false,
+      "promptKind": null,
+      "hasAttacked": false,
+      "gatheredCount": 0,
+      "inventoryOpened": false,
+      "stationOpened": false,
+      "dialogueOpened": false,
+      "journalUnlockedCount": 1
+    }
+  },
+  "journalOpen": {
+    "open": true,
+    "overlayTop": "journal",
+    "screenVisible": true,
+    "totalCards": 24,
+    "categories": 6,
+    "unlocked": 1,
+    "total": 24,
+    "lockedCardsLeakTitle": false,
+    "lockedCardsLeakBody": false,
+    "firstRegionUnlocked": true
+  },
+  "errors": [],
+  "checks": [
+    {
+      "name": "11-B device: profile exposes tier/recommended/signals and nullable vram",
+      "ok": true,
+      "detail": "{\"tier\":\"high\",\"recommended\":\"high\",\"webgl2\":true,\"unavailable\":{\"gpuModel\":false,\"vram\":true,\"deviceMemory\":false}}"
+    },
+    {
+      "name": "11-B quality: title shows device recommendation row",
+      "ok": true,
+      "detail": "设备建议：高画质（可随时在设置中切换）"
+    },
+    {
+      "name": "11-B quality: first launch without saved preference adopts recommendation (not overriding manual)",
+      "ok": true,
+      "detail": "{\"saved\":null,\"active\":\"high\",\"rec\":\"high\"}"
+    },
+    {
+      "name": "11-B quality: manual selection persists separately from save",
+      "ok": true,
+      "detail": "{\"stored\":\"high\",\"profile\":\"high\"}"
+    },
+    {
+      "name": "11-B quality: saved manual preference survives reload and is not replaced by recommendation",
+      "ok": true,
+      "detail": "{\"active\":\"high\",\"saved\":\"high\",\"rec\":\"high\"}"
+    },
+    {
+      "name": "11-C tutorial: first move hint appears behavior-driven and marks seen",
+      "ok": true,
+      "detail": "{\"active\":\"move\",\"seen\":[\"move\"],\"visible\":true}"
+    },
+    {
+      "name": "11-C tutorial: dismiss hides card without blocking movement",
+      "ok": true,
+      "detail": "{\"active\":null,\"hidden\":true}"
+    },
+    {
+      "name": "11-C tutorial: player can still move after dismissing hint",
+      "ok": true,
+      "detail": "1.2443982183120639"
+    },
+    {
+      "name": "11-C tutorial: pause toggle turns hints off and updates button",
+      "ok": true,
+      "detail": "{\"label\":\"旅途提示：关闭\",\"state\":{\"seen\":[\"move\"],\"enabled\":false}}"
+    },
+    {
+      "name": "11-C tutorial: disabled state suppresses further hints",
+      "ok": true,
+      "detail": "{\"enabled\":false,\"active\":null}"
+    },
+    {
+      "name": "11-C tutorial: card \"不再提示\" disables and hides immediately",
+      "ok": true,
+      "detail": "{\"forced\":true,\"enabled\":false,\"hidden\":true}"
+    },
+    {
+      "name": "11-C journal: V opens overlay with 24 entries across 6 categories",
+      "ok": true,
+      "detail": "{\"open\":true,\"overlayTop\":\"journal\",\"screenVisible\":true,\"totalCards\":24,\"categories\":6,\"unlocked\":1,\"total\":24,\"lockedCardsLeakTitle\":false,\"lockedCardsLeakBody\":false,\"firstRegionUnlocked\":true}"
+    },
+    {
+      "name": "11-C journal: start unlocks first region entry and locked cards do not spoil content",
+      "ok": true,
+      "detail": "{\"unlocked\":1,\"leakTitle\":false,\"leakBody\":false}"
+    },
+    {
+      "name": "11-C journal: opening an unlocked entry clears its unread marker",
+      "ok": true,
+      "detail": "{\"unreadBefore\":1,\"unreadAfter\":0}"
+    },
+    {
+      "name": "11-C wetland arrival updates region visited + journal",
+      "ok": true,
+      "detail": "{\"unlocked\":[\"region-xinglan\",\"region-wetland\"],\"twin\":\"available\"}"
+    },
+    {
+      "name": "11-C commissions: three cards on commission tab, locked entries hide details",
+      "ok": true,
+      "detail": "cards=3"
+    },
+    {
+      "name": "11-C commissions: accept buttons persist accepted ids",
+      "ok": true,
+      "detail": "{\"accepted\":[\"twin-winds\",\"ferry-salt\"],\"completed\":[]}"
+    },
+    {
+      "name": "11-C commissions: ferry-salt becomes ready with materials and delivers via UI",
+      "ok": true,
+      "detail": "{\"before\":\"ready\",\"after\":\"completed\",\"completed\":[\"ferry-salt\"]}"
+    },
+    {
+      "name": "11-C commissions: delivery consumes materials, grants reward and unlocks bond journal entry",
+      "ok": true,
+      "detail": "{\"unlocked\":[\"region-xinglan\",\"region-wetland\",\"landmark-ferry\",\"bond-ferry-salt\"],\"inv\":[{\"itemId\":\"healing-potion\",\"count\":1}]}"
+    },
+    {
+      "name": "11-C commissions: repeat turn-in is rejected with no double reward",
+      "ok": true,
+      "detail": "{\"beforeRepeat\":{\"xp\":20,\"journal\":4,\"slots\":\"[{\\\"itemId\\\":\\\"healing-potion\\\",\\\"count\\\":1},null,null,null,null,null,null,null,null,null,null,null]\"},\"afterRepeat\":{\"xp\":20,\"journal\":4,\"slots\":\"[{\\\"itemId\\\":\\\"healing-potion\\\",\\\"count\\\":1},null,null,null,null,null,null,null,null,null,null,null]\"}}"
+    },
+    {
+      "name": "11-C frostveil arrival updates region + twin-winds ready",
+      "ok": true,
+      "detail": "{\"unlocked\":[\"region-xinglan\",\"region-wetland\",\"landmark-ferry\",\"bond-ferry-salt\",\"region-frostveil\"],\"status\":\"ready\"}"
+    },
+    {
+      "name": "11-C commissions: twin-winds delivers after both regions and unlocks bond entry",
+      "ok": true,
+      "detail": "{\"completed\":[\"ferry-salt\",\"twin-winds\"],\"unlocked\":[\"landmark-ferry\",\"bond-ferry-salt\",\"region-frostveil\",\"bond-twin-winds\"]}"
+    },
+    {
+      "name": "11-C commissions: north-road-ledger accepts after frostveil but refuses turn-in before observatory",
+      "ok": true,
+      "detail": "{\"accepted\":[\"north-road-ledger\"],\"completed\":[\"ferry-salt\",\"twin-winds\"]}"
+    },
+    {
+      "name": "11-C persistence: journal unlocks, commission progress and saved quality survive reload",
+      "ok": true,
+      "detail": "{\"completed\":[\"ferry-salt\",\"twin-winds\"],\"accepted\":[\"north-road-ledger\"],\"unlocked\":6,\"quality\":\"high\"}"
+    },
+    {
+      "name": "11-D save: tutorial seen + disabled flags survive reload",
+      "ok": true,
+      "detail": "{\"seen\":[\"move\",\"journal\",\"interact\"],\"enabled\":false}"
+    },
+    {
+      "name": "11-C persistence: completed commission remains non-repeatable after reload",
+      "ok": true,
+      "detail": "{\"xpBefore\":20,\"xpAfter\":20}"
+    },
+    {
+      "name": "11-C regression: existing quest state still present after new systems",
+      "ok": true,
+      "detail": "[\"ember\",\"highland\",\"night\",\"flags\",\"patrolSites\",\"patrolVisited\",\"tracker\"]"
+    },
+    {
+      "name": "no page errors or console errors",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "passed": true,
+  "summary": {
+    "total": 28,
+    "passed": 28
+  }
+}

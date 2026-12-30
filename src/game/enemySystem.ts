@@ -318,6 +318,8 @@ interface EnemyEntity {
   lodEnvelope: LodEnvelope;
   lodWantedVisible: boolean;
   shadowLod: ShadowLodController;
+  /** Phase 11-D KI-46: sentinel/captain light kept active in enemyLights even when LOD hides the root. */
+  light: THREE.PointLight | null;
 }
 
 interface EnemyVisualUpdate {
@@ -341,6 +343,8 @@ function enemyVisualUpdateFrom(info: EnemyVisualUpdate): EnemyVisualUpdate {
 
 interface EnemyVisual {
   root: THREE.Group;
+  /** Phase 11-D KI-46: persistent point light decoupled from LOD-hidden roots. */
+  light?: THREE.PointLight;
   update(info: EnemyVisualUpdate): void;
   dispose?(): void;
 }
@@ -694,11 +698,15 @@ function createSentinelVisual(variant: 'default' | 'captain' = 'default'): Enemy
   hover.add(glow);
 
   const light = new THREE.PointLight('#78e8dc', 2.2, 7);
+  // Phase 11-D KI-46: not parented under the LOD-hidden root; the enemy system
+  // owns this light in its always-visible light group and zeroes intensity
+  // while the enemy is culled/dead. Keeping the active light count constant
+  // prevents Three.js from recompiling every visible material on wetland entry.
   light.position.y = 0.2;
-  hover.add(light);
 
   return {
     root,
+    light,
     update(info) {
       const t = info.time;
       const bob = Math.sin(t * 2.1 + 1.3) * 0.1;
@@ -836,6 +844,9 @@ export function createEnemySystem(
 ): EnemySystem {
   const group = new THREE.Group();
   group.name = 'enemies';
+  const enemyLights = new THREE.Group();
+  enemyLights.name = 'enemy-lights';
+  group.add(enemyLights);
   const camp = createCampProps(colliders);
   group.add(camp);
 
@@ -931,6 +942,10 @@ export function createEnemySystem(
     const root = visual.root;
     root.position.set(spot.x, walkableHeightAt(spot.x, spot.z), spot.z);
     group.add(root);
+    if (visual.light) {
+      visual.light.position.set(spot.x, root.position.y + 1.56, spot.z);
+      enemyLights.add(visual.light);
+    }
 
     const entityId = ecs.createEntity();
     ecs.addComponent(entityId, 'transform', { x: spot.x, y: root.position.y, z: spot.z, yaw: 0 });
@@ -985,6 +1000,7 @@ export function createEnemySystem(
       lodEnvelope: createLodEnvelope(),
       lodWantedVisible: true,
       shadowLod: createShadowLodController(root, ENEMY_SHADOW_LOD),
+      light: visual.light ?? null,
     };
     ecs.addComponent(entityId, 'ai', { state: enemy.state, homeX: enemy.homeX, homeZ: enemy.homeZ });
     enemies.push(enemy);
@@ -1043,6 +1059,14 @@ export function createEnemySystem(
     };
     if (entity.skin) entity.skin.update({ ...initialRespawnInfo, distance: 0 });
     else entity.visual.update(initialRespawnInfo);
+    syncEnemyLight(entity, entity.lodWantedVisible);
+  }
+
+  function syncEnemyLight(entity: EnemyEntity, showVisual: boolean): void {
+    const light = entity.light;
+    if (!light) return;
+    light.position.set(entity.x, entity.y + 1.56, entity.z);
+    if (!showVisual) light.intensity = 0;
   }
 
   function resetEnemyEntity(entity: EnemyEntity): void {
@@ -1116,6 +1140,7 @@ export function createEnemySystem(
           deadTimer: entity.deadTimer,
         });
       }
+      syncEnemyLight(entity, showVisual);
       return;
     }
 
@@ -1343,6 +1368,7 @@ export function createEnemySystem(
     };
     if (entity.skin) entity.skin.update({ ...visualInfo, distance: distPlayer });
     else entity.visual.update(enemyVisualUpdateFrom(visualInfo));
+    syncEnemyLight(entity, showVisual);
   }
 
   function spawnProjectile(enemy: EnemyEntity, context: EnemyUpdateContext, time: number): void {

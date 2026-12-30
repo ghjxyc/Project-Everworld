@@ -84,6 +84,7 @@
           <div class="hud-actions">
             <button id="btn-hud-inventory" class="icon-button inventory-hud-button" type="button" aria-label="打开背包">行囊 0 / 12 · B</button>
             <button id="btn-hud-quest-log" class="icon-button quest-hud-button" type="button" aria-label="打开星岚札记">札记 0 · L</button>
+            <button id="btn-hud-journal" class="icon-button journal-hud-button" type="button" aria-label="打开旅者见闻录">旅者见闻 0/24 · V</button>
             <button id="btn-hud-sound" class="icon-button" type="button" aria-label="切换声音">♪ 声音开</button>
           </div>
           <div id="hud-lamp-status" class="lamp-status hidden" aria-live="polite">✦ 提灯强化 01:30</div>
@@ -110,6 +111,7 @@
             <span><kbd>E</kbd> 互动 / 采集 / 交谈 / 休憩</span>
             <span><kbd>B</kbd> 背包</span>
             <span><kbd>L</kbd> 札记</span>
+            <span><kbd>V</kbd> 见闻录</span>
             <span><kbd>鼠标</kbd> 观察</span>
             <span><kbd>Esc</kbd> 暂停 / 关闭面板</span>
           </div>
@@ -118,6 +120,20 @@
         <div id="interaction-prompt" class="interaction-prompt hidden">
           <span class="keycap">E</span>
           <span id="interaction-text">互动</span>
+        </div>
+
+        <div id="tutorial-hint" class="tutorial-hint hidden" role="status" aria-live="polite">
+          <div class="tutorial-hint-head">
+            <span class="tutorial-hint-kicker">旅途小笺</span>
+            <span id="tutorial-hint-key" class="tutorial-key"></span>
+          </div>
+          <strong id="tutorial-hint-title"></strong>
+          <p id="tutorial-hint-text"></p>
+          <div class="tutorial-hint-actions">
+            <button id="btn-tutorial-dismiss" type="button">知道了</button>
+            <button id="btn-tutorial-disable" type="button">不再提示</button>
+          </div>
+          <span class="tutorial-hint-foot">Enter 收起 · Esc 暂停菜单可关闭全部提示</span>
         </div>
 
         <div id="damage-layer" class="damage-layer" aria-hidden="true"></div>
@@ -159,9 +175,13 @@
             <button class="quality-option" type="button" data-quality="standard" aria-pressed="false">标准画质<small>阴影保留 / 85% 植被 / 远景 400</small></button>
             <button class="quality-option" type="button" data-quality="low" aria-pressed="false">低画质<small>跳过阴影更新 / 65% 植被 / 远景 320</small></button>
           </div>
+          <div class="quality-recommendation hidden">
+            <span class="quality-reco-text"></span>
+            <button class="quality-apply-btn" type="button">采用建议</button>
+          </div>
         </div>
         <div class="title-footer">
-          <span>Phase 03-C · 世界时间、昼夜、NPC 与任务</span>
+          <span>Phase 11 · 旅者见闻录、驿使委托与设备适配</span>
           <span>键鼠操作 · PC 浏览器 · 单人</span>
         </div>
         <div class="title-ornament bottom-line"></div>
@@ -193,6 +213,7 @@
           <div class="modal-actions">
             <button id="btn-resume" class="btn btn-primary" type="button">继续探索</button>
             <button id="btn-pause-sound" class="btn btn-secondary" type="button">声音：开启</button>
+            <button id="btn-pause-tutorial" class="btn btn-secondary" type="button" aria-pressed="true">旅途提示：开启</button>
             <button id="btn-save" class="btn btn-secondary" type="button">立即存档</button>
             <button id="btn-return-title" class="btn btn-ghost" type="button">返回标题</button>
           </div>
@@ -202,6 +223,10 @@
               <button class="quality-option" type="button" data-quality="high" aria-pressed="true">高画质</button>
               <button class="quality-option" type="button" data-quality="standard" aria-pressed="false">标准画质</button>
               <button class="quality-option" type="button" data-quality="low" aria-pressed="false">低画质</button>
+            </div>
+            <div class="quality-recommendation hidden">
+              <span class="quality-reco-text"></span>
+              <button class="quality-apply-btn" type="button">采用建议</button>
             </div>
           </div>
           <div id="pause-save-status" class="modal-note">上次存档：—</div>
@@ -327,6 +352,28 @@
           </div>
           <div class="modal-divider"></div>
           <div id="quest-log-list" class="quest-log-list" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section id="journal-screen" class="screen overlay journal-screen hidden" aria-label="旅者见闻录">
+        <div class="modal-card life-card journal-panel-card">
+          <div class="life-head">
+            <div>
+              <div class="panel-kicker">VOYAGER'S JOURNAL · 旅者见闻录</div>
+              <h2 class="modal-title">旅者见闻录</h2>
+              <div class="station-subtitle">走过的地方、遇见的人与经历过的天气，会在这里留下短记。</div>
+            </div>
+            <div class="journal-head-side">
+              <span class="journal-count">已记录 <span id="journal-count-label">0/24</span></span>
+              <button id="btn-journal-close" class="icon-button" type="button">关闭 · Esc</button>
+            </div>
+          </div>
+          <div class="journal-tabs" role="tablist" aria-label="旅者见闻录分类">
+            <button class="journal-tab active" type="button" role="tab" data-journal-tab="journal" aria-selected="true">见闻录</button>
+            <button class="journal-tab" type="button" role="tab" data-journal-tab="commissions" aria-selected="false">驿使委托</button>
+          </div>
+          <div class="modal-divider"></div>
+          <div id="journal-grid" class="journal-grid" aria-live="polite"></div>
         </div>
       </section>
 
