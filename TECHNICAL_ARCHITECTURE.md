@@ -1,7 +1,7 @@
 # Technical Architecture
 
-- 状态：Phase 04-A（`VERIFIED` 本地，v0.6.0 / 存档 v6 / 快照 `phase04a-wetland`；04-B/04-C 未实施）
-- 更新时间：2026-12-29
+- 状态：Phase 10（v1.3.0 / 存档 v6 / 三域整合 + 世界生命感；本地 CI、回归、性能与线上探针见 `PHASE_10_FINAL_REPORT.md`）— 下文 §1–§13 主体为 Phase 04-A 时期记录，最新增补见文末 §14 Phase 05–10 增补
+- 更新时间：2026-12-30
 - 产品约束：PC 浏览器优先、键鼠优先、TypeScript + Three.js + WebGL、单人优先预留联机扩展；静态托管优先兼容 GitHub Pages（`base: './'`）。
 
 ## 1. 技术选型（已验证）
@@ -279,3 +279,17 @@ src/
 - 04-B（未实施）：湿地敌人变体与掉落、沉星砂强化 0–3、渡灯坠唯一制作/装备、熟练度里程碑奖励。
 - 04-C（未实施）：NPC 分支对话、2 条日常委托、5 处环境叙事交互。
 - 测试/性能结论与遗留项见 `TEST_REPORT.md`、`docs/PERFORMANCE.md` §8、`KNOWN_ISSUES.md` KI-27~31。
+---
+
+## 14. Phase 05–10 架构增补（v1.3.0，2026-12-30）
+
+- **正式基线**：v1.3.0；存档 `SAVE_VERSION = 6`（v1–v6 迁移保留）；快照 `version` 保持 `phase08-visual`（历史回归断言兼容）；8 个原创 GLB + 程序化 fallback；三片连续区域（星岚驿、沉星渡湿地、霜垣盐原）。
+- **资源生命周期**：`resourceLifecycle.ts`（`ResourceScope` 独占/共享租约/父子级联/幂等释放、`PinnedLruCache` pin 保护/LRU 淘汰）；`assetPipeline.ts` 缓存 8 项 / 2.30 MB（上限 16 项 / 24 MiB）。霜垣 `frostveil-region` 独占 77 项，离开区域卸载归 0；Phase 10 持续验证 90 轮往返无增长。
+- **画质档**：`qualityProfiles.ts` high / standard / low（像素比、far、阴影、bloom、fog、vegetationScale、lodBias）；Phase 10-C 将 `vegetationScale` 接入湿地生态预算（萤火/涟漪）与霜垣粒子 `setDrawRange`，仅影响表现不影响任务/进度/时间。
+- **渲染与场景**：Three.js r188 + WebGL2 + EffectComposer/Bloom；`world.ts`/`terrain.ts` 176×356 m 三域地形；`nature.ts` 湿地植被/芦苇风摆/夜间萤火/涟漪；`frostveil.ts` 流式霜垣区域、GLB 晶盐/拱门、确定性风与盐尘/寒流、三镜谜题与支线构件；`sky.ts`/`timeOfDay.ts` 昼夜与雾；天气视觉倍率（曝光/泛光/雾）在 `app.ts` 约 7 Hz 刷新。
+- **玩法系统**：`player.ts`/`playerCombat.ts`/`character.ts`（第三人称越肩、疾行/翻滚/轻重击）、`enemySystem.ts`（敌人变体、精英、投射物共享几何/贴图 + 每次新建并 dispose 的 SpriteMaterial）、`npcSystem.ts`（日程/对话/任务 + Phase 10 手势/招呼/天气姿态/只读 `getLivelinessState`）、`interactables.ts` + `app.ts#findInteractionTarget`（休息点权重 0.68、工作台 0.9 修复 KI-45）、`lifeData.ts`/`inventory.ts`/`quests.ts`/`frostveilData.ts` 等。
+- **UI / Toast**：原生 DOM/CSS + Canvas2D 小地图；Phase 10-B `ui.ts` 统一 Toast 调度（可见 3 / 队列 12 / 去重 / 优先级 0–3 / 抢占 / 分级时长 / 区域与重置清理），10-D 将手动存档确认提升至优先级 3；新增调试/探针接口 `debugToast/getToastState/debugClearToasts`、`getLivelinessDebug`。
+- **音频**：`audio.ts` 纯 WebAudio 程序化合成，Phase 10-C 复用既有 wind/rustle/pad/shimmer 节点按生境/天气/与听风脊距离偏置，无外部音频文件。
+- **存档**：IndexedDB（主）+ localStorage（回退），`parseSaveGame` 接受 v1–v6；Phase 09 `SaveFrostveil` additive 字段；Phase 10 未新增字段。`saveNow → reload → continue` 幂等由整合脚本与 Phase 06 回归覆盖。
+- **自动化体系**：Vitest 34 文件/329 项；无头 E2E：`phase10-e2e`（12）、`browser-phase09-e2e`（30）、`browser-phase08-e2e`（16）、`browser-phase08c-fallback`、`browser-phase07d-e2e`（9）、`browser-phase06-regression`（173）、`integration-phase10d`（7）；有头/专项：`experience-phase10a`（18/19）、`liveliness-phase10c`（10/10）、`perf-phase10d`（15 阶段 1080p）、`boot-phase10d`（冷启动 3 次）、`pages-phase10-live-probe`；长跑 `resources-phase10d`（318.52 s / 112 检查点）。
+- **最新报告**：`PHASE_10_FINAL_REPORT.md`、`PHASE_10_D_REPORT.md`、`PHASE_10_PERFORMANCE_REPORT.md`、`PHASE_10_PLAYTEST_STATUS.md`、`PHASE_10_COMPATIBILITY_REPORT.md`、`PHASE_10_RELEASE_CHECKLIST.md`、`KNOWN_ISSUES.md`、`TEST_REPORT.md`、`docs/PERFORMANCE.md` §0-H。

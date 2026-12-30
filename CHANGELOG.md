@@ -1,5 +1,39 @@
 # Changelog
 
+## [1.3.0] — 2026-12-30（Phase 10：三域沉浸体验与世界生命感）
+
+### Added
+- **10-A 体验与兼容验证**：`scripts/experience-phase10a.mjs`（有头 Edge 1600×900 三域自动走查 18/19，唯一失败暴露 KI-45）、24 张 `phase10a-*.png`；`PHASE_10A_REPORT.md`、`PHASE_10A_PLAYTEST_CHECKLIST.md`（15–25 分钟真人低负担清单）、`PHASE_10A_SCREENSHOT_INDEX.md`、`PHASE_10A_COMPATIBILITY_REPORT.md`。
+- **10-B 沉浸体验打磨**：
+  - `ui.ts` 统一 Toast 调度：上限 3 可见 / 队列 12 / 1.6 s 同类去重 / 优先级（warn 与手动存档=3 > good·任务奖励=2 > 普通=1 > 自动存档=0）/ 高优抢占 / 分级时长 2.3–4.7 s / 区域切换与重置清理；新增 `clearToasts()/getToastState()`、调试接口 `debugToast/getToastState/debugClearToasts`。
+  - 天气视觉：`frostveilWeather.ts` 新增 `exposureMultiplier`/`bloomMultiplier`（cold-wind fog 1.18→1.08、曝光 0.90、bloom 0.82；salt-dust fog 1.42→1.24、曝光 0.87、bloom 0.74；calm 1/1/1）；`frostveil.ts` 下调星晷/刻石/指针/观星镜/claim 发光与盐镜、晶盐簇 roughness/基色，缓解盐晶/盐镜过曝。
+  - `scripts/perf-phase10b.mjs` 湿地首入调查（3 次 8.3/424.6/216.8 ms；离屏预热无收益已回退，KI-46 开放）；`scripts/visual-phase10.mjs` 生成 `phase10b-*.png`；`PHASE_10B_REPORT.md`、`PHASE_10B_PERFORMANCE_COMPARISON.md`、`PHASE_10B_VISUAL_REVIEW.md`。
+- **10-C 世界生命感**：
+  - `npcSystem.ts`：工作/休息手势、4.6 m 接近招呼（1.5 s 举手、冷却 11 s、离开重置）、静止时缓慢转向玩家、cold-wind/salt-dust 天气前倾 0.035 rad、`getLivelinessState()`；`app.ts` 星岚低频闲谈（首次约 34 s、之后约 78 s，四条轮换短句，仅岑岚/闻砚相邻且玩家可听时触发）、`getLivelinessDebug()`。
+  - `nature.ts`：湿地芦苇材质与 GLB 芦苇顶点风摆（`uWindTime` 双 sin、按高度平方、零新增 draw call）；`wetlandEcologyBudget()` 分档；`wetland-fireflies` 单 Points 64 粒（Additive、无贴图）与 4 个共享 RingGeometry/材质的涟漪，仅夜间/玩家在湿地附近显示与更新；`getDebugState().wetlandEcology`。
+  - `frostveil.ts`：确定性 `frostveilWindAt(time)`（风向摆动 0.18±0.46 rad、阵风 0.46–1.10）；盐尘/寒流按风向与阵风 x+z 漂移回绕；`setParticleScale()` 按 `vegetationScale` 以 `setDrawRange` 降采样（high 150/90、standard≈98/59、low≈68/41）；debug 新增 `windAngle/windGust/particleScale/activeDust/activeWind`。
+  - `audio.ts`：环境音按生境（湿地芦苇/夜间微光、霜垣风底噪）与听风脊距离偏置，复用既有节点；`app.ts` 按画质档调用 `setParticleScale` 并传天气给 NPC。
+  - `tests/phase10c.test.ts`（3 项）、`scripts/liveliness-phase10c.mjs`（有头 1280×720 自动观察 10/10、9 张 `phase10c-*.png`）；`PHASE_10C_REPORT.md`、`PHASE_10C_WORLD_LIVELINESS.md`、`PHASE_10C_ASSET_AND_PERFORMANCE.md`。
+- **10-D 技术债与发布**：`scripts/resources-phase10d.mjs`（无头 Edge 318.52 s / 112 检查点，GC + 场景索引差集）、`scripts/boot-phase10d.mjs`（3 次冷启动分段）、`scripts/perf-phase10d.mjs`（有头 1080p 15 阶段 + 16 图）、`scripts/integration-phase10d.mjs`（三域/天气/Toast/NPC/画质/存档幂等 7/7）、`scripts/pages-phase10-live-probe.mjs`；`PHASE_10_D_REPORT.md`、`PHASE_10_FINAL_REPORT.md`、`PHASE_10_PERFORMANCE_REPORT.md`、`PHASE_10_PLAYTEST_STATUS.md`、`PHASE_10_COMPATIBILITY_REPORT.md`、`PHASE_10_RELEASE_CHECKLIST.md`。
+
+### Changed
+- 版本 `1.2.0 → 1.3.0`；`package.json` 新增/更新脚本 `e2e:phase10`、`experience:phase10a`、`perf:phase10b`、`visual:phase10`、`liveliness:phase10c`、`resources:phase10d`、`boot:phase10d`、`perf:phase10`、`integration:phase10d`、`pages:probe:phase10`；存档仍 `SAVE_VERSION = 6`、未新增字段；快照 `version` 保持 `phase08-visual`。
+- **手动存档确认 Toast 优先级修复**：`ui.ts` 对 `存档已写入|手动存档` 返回优先级 3，3 条 good Toast 占满可见槽位时仍立即可见（Phase 06 回归发现的真实问题）。
+- **历史测试修正（未静默删除）**：`browser-phase09-e2e.mjs` 的 calm-vs-salt-dust 雾断言改为同帧归一化倍率（消除 10:00 vs 16:40 时间混杂，覆盖保留且更严格）；`browser-phase06-regression.mjs` 重生等待前加 2.3 s 避开长跑无头 rAF 轮询竞态（断言不变）。
+- Phase 08-D 期间 `develop@8fcfe36` 的 CI lint 失败已由 `b39a229` 修复（3 个脚本 ESLint）。
+
+### Fixed
+- **KI-45**：夜间余烬休息点被岑岚 NPC 交互抢占 → `findInteractionTarget()` 对休息点距离权重 0.68、工作台 0.9，夜间按 E 正确触发休息并推进 `restCount`。
+- **手动存档提示被挤压**（10-D 新发现）：见上。
+- **cold-wind 泛白 / 盐尘雾偏浓 / 盐晶盐镜高光偏高**：通过曝光/泛光/雾倍率与材质高光调整缓解（AI 目检无整体泛白，真人观感仍待 KI-42）。
+- **湿地首入停顿调查**：保留 KI-46 观察项，未虚构修复；10-D 1080p 采样首次进入 max 45.9 ms 未复现 200–430 ms 级停顿。
+
+### Known limitations
+- KI-42 真人试玩未完成（`PHASE_10_PLAYTEST_STATUS.md`，保持开放）；KI-43 Chrome/Firefox/Safari/移动端/真实低端设备未验证（仅 Edge 159 + RTX 5060 Laptop）；KI-46 湿地首入间歇停顿根因未定位；GPU 帧时间/显存 `null`。
+- KI-41 归因为一次性 GPU 预热（318.52 s 长跑 Renderer +16 geo/+2 tex 后平台期、场景静止差集 0、霜垣 scope 卸载 0、Heap +0.065 MB），剩余 16 几何/2 贴图未逐一命名，对象级命名观察。
+- KI-44 最终构建冷启动中位 titleShown 1749.9 ms / firstFrame 4246.2 ms（较 Phase 09-B 1467.8/3379.7 慢，原因未完全隔离；未实施代码级首屏优化）。
+- low 档霜垣 Draw Calls 43→77 因 10-C 粒子降采样保留部分粒子（仍远低于 high 128，tris/textures 下降）；性能数据仅单机有头 Edge，不外推。
+
 ## [1.2.0] — 2026-12-30（Phase 09：三域体验验证与世界内容深化）
 
 ### Added

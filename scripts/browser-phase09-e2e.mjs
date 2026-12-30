@@ -148,11 +148,17 @@ async function main() {
     await page.evaluate(() => window.__EVERWORLD__.setWorldTime(3, 1000));
     await page.waitForTimeout(650);
     const calmSnap = await page.evaluate(() => window.__EVERWORLD__.getSnapshot());
+    // Phase 10-D: compare weather fog multiplier against the same-frame day/night base.
+    // Dust is sampled at day3 10:00 (base ~0.0042) and calm at day3 16:40 (base ~0.0058),
+    // so raw densities are confounded by time of day; Phase 10-B also intentionally lowered
+    // salt-dust fogMultiplier from 1.42 to 1.24 (exposure 0.87 / bloom 0.74 anti-whiteout).
+    const dustFogRatio = dustSnap.quality.fogDensity / dustSnap.environment.fogDensity;
+    const calmFogRatio = calmSnap.quality.fogDensity / calmSnap.environment.fogDensity;
     check('09-C weather: event ends back to calm, particles hide and fog restores',
       calmSnap.frostveil.weather.kind === 'calm' && calmSnap.frostveil.system.weatherKind === 'calm' &&
       calmSnap.frostveil.system.weatherParticlesVisible === 0 &&
-      calmSnap.quality.fogDensity < dustSnap.quality.fogDensity,
-      JSON.stringify({ weather: calmSnap.frostveil.weather, system: calmSnap.frostveil.system, fog: calmSnap.quality.fogDensity }));
+      dustFogRatio > calmFogRatio * 1.15 && calmFogRatio <= 1.06,
+      JSON.stringify({ weather: calmSnap.frostveil.weather, system: calmSnap.frostveil.system, fog: calmSnap.quality.fogDensity, baseFog: calmSnap.environment.fogDensity, dustFogRatio, calmFogRatio }));
 
     // Ensure storm content is tested under deterministic calm unless specified.
     const frostReady = await page.evaluate(() => {

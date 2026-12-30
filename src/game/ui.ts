@@ -392,8 +392,11 @@ export function createUI(): UISystem {
   let toastSequence = 0;
 
   function toastPriority(title: string, message: string, tone: ToastTone): ToastPriority {
-    if (tone === 'warn') return 3;
     const text = `${title} ${message}`;
+    // Explicit manual save is direct user feedback and must preempt visible good toasts
+    // (Phase 10-D regression: 3 level-up/beacon toasts could hide the save confirmation).
+    if (/存档已写入|手动存档/.test(text)) return 3;
+    if (tone === 'warn') return 3;
     if (tone === 'good' || /任务|委托|完成|奖励|护符|谜题/.test(text)) return 2;
     if (/已保存|自动存档|存档完成/.test(text)) return 0;
     return 1;

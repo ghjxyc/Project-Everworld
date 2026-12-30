@@ -1,4 +1,4 @@
-/* global window, document */
+/* global window */
 /**
  * Phase 10-B/10-C automated browser checks (headless Edge):
  * toast scheduler priority/dedupe/queue/cleanup, night rest interaction (KI-45),
@@ -75,6 +75,18 @@ async function main() {
     ts = await page.evaluate(() => window.__EVERWORLD__.getToastState());
     output.toastAfterWarn = ts;
     check('10-B toast: warn/critical preempts normal toast and is visible', ts.visible === 3 && ts.priorities.includes(3) && ts.titles.includes('重要警报'), JSON.stringify(ts));
+
+    // Manual save confirmation is explicit user feedback: it must preempt full good toasts.
+    await page.evaluate(() => {
+      window.__EVERWORLD__.debugClearToasts();
+      window.__EVERWORLD__.debugToast('成长提示甲', '普通奖励一', 'good');
+      window.__EVERWORLD__.debugToast('成长提示乙', '普通奖励二', 'good');
+      window.__EVERWORLD__.debugToast('成长提示丙', '普通奖励三', 'good');
+      window.__EVERWORLD__.debugToast('存档已写入', '位置、信标与镜头状态已保存。', 'good');
+    });
+    ts = await page.evaluate(() => window.__EVERWORLD__.getToastState());
+    output.toastAfterManualSave = ts;
+    check('10-D toast: manual save confirmation preempts full good-toast tray', ts.visible === 3 && ts.titles.includes('存档已写入') && ts.priorities.includes(3), JSON.stringify(ts));
 
     // Region switch clears all toasts.
     await page.evaluate(() => { window.__EVERWORLD__.teleportToLore('lore-ferry-stone'); });

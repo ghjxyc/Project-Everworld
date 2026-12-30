@@ -1,7 +1,8 @@
 # 3D 资产来源与授权记录（Asset Sources & Licenses）
 
-- 更新时间：2026-12-30（v1.1.0 候选 / Phase 08）
+- 更新时间：2026-12-30（v1.3.0 / Phase 10）
 - 结论：当前仓库内 8 个 GLB 资产均为 **Project Everworld 原创作品（author-owned）**，由仓库内零依赖生成器生成，无任何第三方几何、贴图、动作或字体。
+- Phase 09 / Phase 10 资产变动：**0 个新外部或生成资产**。Phase 09 的霜垣支线/谜题构件/粒子均为 `frostveil.ts` 程序化几何与 `Points`；Phase 10 的星岚 NPC 手势/招呼/闲谈、湿地芦苇风摆/萤火/涟漪、霜垣风尘降采样均复用既有 GLB/程序化几何/材质与 WebAudio 节点（萤火为无贴图 `PointsMaterial`，涟漪共享 `RingGeometry`，芦苇风摆仅注入顶点 shader），未引入贴图、音频文件、第三方模型或参考图片。8 个 GLB 的路径、字节数与 sha256 与 Phase 09 一致（`asset-manifest.generated.json` 未改），Phase 10 专项 E2E 与线上探针继续校验 8 个 GLB HTTP 200 与程序化 fallback。
 
 | 文件 | 用途 | 生成来源 | 许可证 / 授权 | 允许修改与发布 | 统计（生成时） |
 | --- | --- | --- | --- | --- | --- |

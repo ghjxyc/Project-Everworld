@@ -2,16 +2,16 @@
 
 浏览器首发的原创 3D 开放世界游戏：**3D 开放世界动作 RPG + 生活模拟 + 沙盒冒险**。原创东西方融合幻想世界，第三人称越肩视角，TypeScript + Three.js + WebGL。
 
-> **当前状态：Phase 09 — 三域体验验证与世界内容深化（v1.2.0 候选，存档 v6）。** 星岚驿、沉星渡湿地、霜垣盐原三片区域完成体验与兼容性验证；霜垣盐原新增 **2 条支线**（盐镜中的旧影 / 听风者的遗愿）、**三镜遗迹谜题**（星图刻石 → 观星镜对齐 → 领奖座）、**2 个霜盐晶配方**（`frost-salt-tonic`、`frost-salt-charm`）与确定性 **风寒 / 盐尘 / 风歇** 环境事件；旧观星台被山体内壁遮挡导致画面空白、刻石锚点遮挡、湿地 HUD 区域名等 09-A 发现的问题已修复。KI-41/KI-44 完成对象级与分段归因（详见 `PHASE_09_B_REPORT.md`）。
+> **当前状态：Phase 10 — 三域沉浸体验与世界生命感（v1.3.0，存档 v6）。** 星岚驿、沉星渡湿地、霜垣盐原三片区域完成体验走查与兼容性审计：修复夜间余烬休息点被岑岚抢占（KI-45）与手动存档确认 Toast 被普通奖励挤压问题；统一 Toast 调度（上限 3 可见/队列 12/去重/抢占/区域清理）；调低 cold-wind/salt-dust 雾与曝光倍率并压低盐晶/盐镜高光；星岚岑岚/闻砚/云朔新增工作与休息手势、接近招呼、天气姿态与低频闲谈；湿地新增芦苇风摆、夜间萤火与局部涟漪；霜垣新增确定性风向/阵风与盐尘粒子降采样；完成 318.52 s/112 检查点资源长跑（Heap +0.065 MB、霜垣 scope 卸载归 0、KI-41 归因为一次性 GPU 预热）与 15 阶段 1080p 性能采样。
 
-### 版本与验证摘要（v1.2.0 / Phase 09）
+### 版本与验证摘要（v1.3.0 / Phase 10）
 
-- 版本：`1.2.0` ｜ 存档：`SAVE_VERSION = 6`（**未升版**；`SaveFrostveil` 纯 additive：`saltArchiveStage`、`windVowStage`、`mirrorA/B/C`、`mirrorSolved`、`mirrorRewardClaimed`，旧档补默认值，保留 v1–v6 迁移）｜ 快照版本：`phase08-visual`（历史回归断言保持）
-- 原创资产：GLB 仍为 **8 个**（Phase 08 的 2 个霜垣 GLB 复用并保留程序化 fallback；Phase 09 新内容为代码程序化构件/粒子/UI，无第三方素材）
-- 地图：正式可玩 **三片**（星岚驿、沉星渡湿地、霜垣盐原）；盐原未扩建，边界仍为 x∈[-56,56]、z∈[-192,-64]
-- 本地验证（2026-12-30）：`npm run ci` PASS（ESLint 0、tsc 0、Vitest **32 文件 / 323 项**、Vite build）；Phase 09 专项 E2E **30/30**、09-A 有头体验 **6/6**、历史 Phase 06 回归 **173/173**（工作台配方数 7→9 合法更新）、Phase 07-D E2E **9/9**、Phase 08 E2E **16/16**、GLB fallback 通过；KI-41 四轮 182.83 s：Heap 20.672→19.390 MB、Detached 16 稳定、区域 `liveResources=0`、无单调增长（残余一次性 +14 geometry/+1 texture 台阶未逐一命名，KI-41 保留观察）；KI-44 三次冷启动中位 `titleShown 1467.8 ms / firstFrame 3379.7 ms`，首次渲染段 1951.3 ms 与 Phase 08 基本持平，增量来自冷启动 renderer-init；有头 1080p 自动采样霜垣各场景 high ~231–238 fps / 0–1 帧 >16.67 ms / 103–155 calls / 22.9–24.0 万 tris，湿地探索 warm 142.3 fps / p50 8.2 / p95 12.6 / p99 16.7 ms / 660 calls / 713,090 tris，湿地首次进入有 75 ms 单帧卡顿；首屏/性能为单机自动采样，GPU 帧时间/显存 `null`
-- 重要边界：**无头/有头自动化测试与 AI 看图不等于真人试玩**（KI-42 未关闭）；Chrome/Firefox/Safari/移动端及真实低端设备本机未验证（KI-43 未关闭），Low 档仅为 RTX 5060 Laptop 上的软件限制档
-- 线上发布：**v1.2.0 已发布**（`feab6ec`，tag `v1.2.0`；PR #1 CI success、develop CI `52663947030` success、main CI `52664007211` success、Deploy Pages `52664007158` success；线上探针 **20/20** `passed=true`，`docs/evidence/phase09-pages-live.json`，详见 `PHASE_09_FINAL_REPORT.md` §4）
+- 版本：`1.3.0` ｜ 存档：`SAVE_VERSION = 6`（**未升版、未新增字段**，保留 v1–v6 迁移）｜ 原创资产：GLB 仍为 **8 个**（Phase 10 无新 GLB/贴图/音频，生态与风尘均为程序化/着色器/既有节点）
+- 地图：正式可玩 **三片**（星岚驿、沉星渡湿地、霜垣盐原）；未新增第四地图、未新增 NPC/敌人种类、未开发经济/建造/联机
+- 本地验证（2026-12-30，最终构建）：`npm run ci` PASS（ESLint 0、tsc 0、Vitest **34 文件 / 329 项**、Vite build；main 447.31 kB / gzip 152.61）；`e2e:phase10` **12/12**；三域整合/存档 `integration:phase10d` **7/7**；历史回归 Phase 09 **30/30**、Phase 08 **16/16**、GLB fallback 通过、Phase 07-D **9/9**、Phase 06 **173/173**；10-A 有头自动走查 **18/19**（唯一失败 KI-45 已修）、10-C 有头生命感 **10/10**
+- 性能与资源（本机 RTX 5060 Laptop + 有头/无头 Edge 159，1080p DPR1；非真人、非低端）：15 阶段全部 avg FPS ≥125、p95 全部 <16.67 ms、p99 仅星岚 NPC 活跃 17.7 ms 与湿地首入 19.0 ms 略超、>16.67 ms 共 29/17,599 帧（0.16%）、**无 >100 ms 帧**、最大单帧 50.0 ms；峰值 706 calls / 723,018 tris；冷启动 3 次中位 `titleShown 1749.9 ms / firstFrame 4246.2 ms`（较 Phase 09-B 慢，原因未完全隔离，未做代码级首屏优化，KI-44 观察）；318.52 s 资源长跑 Heap 33.458→33.523 MB（+0.065）、Renderer +16 geo/+2 tex 平台期后 90 轮往返不增、霜垣 scope 卸载 0、GLB 缓存 8 项/2.30 MB；GPU 帧时间/显存 `null`
+- 重要边界：**无头/有头自动化与 AI 看图不等于真人试玩**（KI-42 未关闭，清单 `PHASE_10A_PLAYTEST_CHECKLIST.md`，见 `PHASE_10_PLAYTEST_STATUS.md`）；Chrome/Firefox/Safari/移动端/真实低端设备未验证（KI-43 未关闭，见 `PHASE_10_COMPATIBILITY_REPORT.md`）；KI-46 湿地首入 200–430 ms 间歇停顿根因未定位；KI-41 剩余 16 geo/2 tex 未逐一命名（观察项）
+- 线上发布：**v1.3.0 发布信息以 `PHASE_10_FINAL_REPORT.md` §5 / `PHASE_10_RELEASE_CHECKLIST.md` 与 `docs/evidence/phase10-pages-live.json` 为准**（发布后回填 commit/tag、CI、Pages 与探针结果）
 
 - 公开仓库：<https://github.com/ghjxyc/Project-Everworld>
 - 远程 CI：<https://github.com/ghjxyc/Project-Everworld/actions>
@@ -19,11 +19,10 @@
 
 ### 文档入口
 
-- 审计与阶段报告：`PHASE_09_AUDIT.md`、`PHASE_09_A_REPORT.md`、`PHASE_09_B_REPORT.md`、`PHASE_09_C_REPORT.md`、`PHASE_09_D_REPORT.md`、`PHASE_09_FINAL_REPORT.md`、`FROSTVEIL_QUESTS.md`、`FROSTVEIL_PUZZLE_DESIGN.md`、`FROSTVEIL_ENVIRONMENT_EVENTS.md`
-- 历史报告：`PHASE_08_AUDIT.md`、`PHASE_08_A_REPORT.md`、`PHASE_08_B_REPORT.md`、`PHASE_08_C_REPORT.md`、`PHASE_08_D_REPORT.md`、`PHASE_08_FINAL_REPORT.md`、`FROSTVEIL_REGION_DESIGN.md`、`FROSTVEIL_ASSET_REPORT.md`、`PHASE_07_*`
-- 设计与资产：`GAME_DESIGN_DOCUMENT.md`（§21 Phase 08、§22 Phase 09）、`ART_PIPELINE.md`（§15 Phase 08）、`public/assets/models/ASSET_SOURCES.md`
-- 质量与运维：`docs/PERFORMANCE.md`（§0-F Phase 09）、`KNOWN_ISSUES.md`、`TEST_REPORT.md`、`docs/SAVE_SYSTEM.md`、`PROJECT_STATUS.md`、`TASK_BOARD.md`
-- 历史阶段：`PHASE_06_FINAL_REPORT.md`、`PHASE_05_FINAL_REPORT.md` 等保留
+- Phase 10：`PHASE_10_FINAL_REPORT.md`、`PHASE_10_D_REPORT.md`、`PHASE_10_PERFORMANCE_REPORT.md`、`PHASE_10_PLAYTEST_STATUS.md`、`PHASE_10_COMPATIBILITY_REPORT.md`、`PHASE_10_RELEASE_CHECKLIST.md`、`PHASE_10A_REPORT.md`、`PHASE_10A_PLAYTEST_CHECKLIST.md`、`PHASE_10A_SCREENSHOT_INDEX.md`、`PHASE_10A_COMPATIBILITY_REPORT.md`、`PHASE_10B_REPORT.md`、`PHASE_10B_PERFORMANCE_COMPARISON.md`、`PHASE_10B_VISUAL_REVIEW.md`、`PHASE_10C_REPORT.md`、`PHASE_10C_WORLD_LIVELINESS.md`、`PHASE_10C_ASSET_AND_PERFORMANCE.md`
+- 历史阶段报告：`PHASE_09_AUDIT.md`、`PHASE_09_A_REPORT.md`、`PHASE_09_B_REPORT.md`、`PHASE_09_C_REPORT.md`、`PHASE_09_D_REPORT.md`、`PHASE_09_FINAL_REPORT.md`、`FROSTVEIL_QUESTS.md`、`FROSTVEIL_PUZZLE_DESIGN.md`、`FROSTVEIL_ENVIRONMENT_EVENTS.md`、`PHASE_08_*`、`PHASE_07_*` 等保留
+- 设计与资产：`GAME_DESIGN_DOCUMENT.md`（§21 Phase 08、§22 Phase 09、§23 Phase 10）、`ART_PIPELINE.md`（§15 Phase 08）、`public/assets/models/ASSET_SOURCES.md`
+- 质量与运维：`docs/PERFORMANCE.md`（§0-H Phase 10）、`KNOWN_ISSUES.md`、`TEST_REPORT.md`、`docs/SAVE_SYSTEM.md`、`PROJECT_STATUS.md`、`TASK_BOARD.md`
 
 ## 快速开始
 
@@ -42,6 +41,15 @@ npm run perf:phase08   # 有头 1080p 三档画质/新区域/湿地战斗/切换
 npm run memory:phase08 # 300 s 无头 + 3 个区域往返周期 + CDP Heap Snapshot
 npm run graybox:phase07c # 隔离灰盒 12 s 采样（dev server，有头）
 npm run pages:probe:phase08 # GitHub Pages 线上探针（Phase 08：版本/schema/8 GLB/霜垣资产/画质/灰盒未发布）
+npm run e2e:phase10          # Phase 10 专项 E2E（12 项：Toast 调度/手动存档抢占、KI-45、天气、10-C 生命感）
+npm run experience:phase10a  # 三域有头自动走查（非真人）
+npm run visual:phase10       # 天气/生态/主视觉截图（有头）
+npm run liveliness:phase10c  # 10-C 世界生命感有头自动观察（非真人）
+npm run integration:phase10d # 三域整合/画质/存档往返幂等（无头）
+npm run resources:phase10d   # 315 s 资源长跑（无头 Edge，GC + 场景索引差集）
+npm run boot:phase10d        # 3 次独立冷启动分段（有头 1080p）
+npm run perf:phase10         # 15 阶段有头 1080p 性能采样（约 3 分钟，会弹出浏览器窗口）
+npm run pages:probe:phase10  # GitHub Pages 线上探针（Phase 10：版本/Toast/生态/风/旧内容回归）
 ```
 
 ### Phase 05（历史）

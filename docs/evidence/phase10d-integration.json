@@ -1,0 +1,112 @@
+{
+  "phase": "10-D",
+  "kind": "three-realm integration + save roundtrip (headless automated Edge; not human playtest)",
+  "ranAt": "2026-12-30T04:30:27.112Z",
+  "travel": {
+    "startTime": {
+      "day": 2,
+      "minuteOfDay": 720.436560000001
+    },
+    "wetRegion": "wetland",
+    "fvRegion": "frostveil",
+    "fvWeather": "calm",
+    "backRegion": "xinglan",
+    "backScopeLive": 0
+  },
+  "weather": {
+    "cold": "cold-wind",
+    "dust": "salt-dust",
+    "fvScopeAfter": 0
+  },
+  "ui": {
+    "toastAfterSwitch": {
+      "visible": 0,
+      "queued": 0,
+      "priorities": [],
+      "titles": []
+    },
+    "npcIx": "npc",
+    "dialogOpen": "dialogue"
+  },
+  "quality": {
+    "highReeds": 680,
+    "stdReeds": 578,
+    "lowReeds": 442,
+    "progressSame": true,
+    "tasksSame": true,
+    "timeDaySame": true
+  },
+  "save": {
+    "saved": {
+      "schema": 6,
+      "rest": 1,
+      "gathered": 2,
+      "slots": 2,
+      "day": 1,
+      "minute": 183.33335999999838,
+      "pos": {
+        "x": -5.6,
+        "z": 41.1
+      }
+    },
+    "restored1": {
+      "schema": 6,
+      "rest": 1,
+      "gathered": 2,
+      "slots": 2,
+      "day": 1,
+      "minute": 183.75327999999806,
+      "pos": {
+        "x": -5.6,
+        "z": 41.1
+      }
+    },
+    "restored2": {
+      "rest": 1,
+      "gathered": 2,
+      "slots": 2,
+      "day": 1
+    },
+    "saveOk": true
+  },
+  "errors": [],
+  "checks": [
+    {
+      "name": "10-D travel: Xinglan -> Wetland -> Frostveil -> Xinglan keeps regions/time coherent",
+      "ok": true,
+      "detail": "{\"startTime\":{\"day\":2,\"minuteOfDay\":720.436560000001},\"wetRegion\":\"wetland\",\"fvRegion\":\"frostveil\",\"fvWeather\":\"calm\",\"backRegion\":\"xinglan\",\"backScopeLive\":0}"
+    },
+    {
+      "name": "10-D weather: deterministic cold-wind/salt-dust and Frostveil scope fully released on exit",
+      "ok": true,
+      "detail": "{\"cold\":\"cold-wind\",\"dust\":\"salt-dust\",\"fvScopeAfter\":0}"
+    },
+    {
+      "name": "10-D UI: region switch clears toasts and NPC interaction/dialogue still works",
+      "ok": true,
+      "detail": "{\"toastAfterSwitch\":{\"visible\":0,\"queued\":0,\"priorities\":[],\"titles\":[]},\"npcIx\":\"npc\",\"dialogOpen\":\"dialogue\"}"
+    },
+    {
+      "name": "10-D quality: low/standard reduce vegetation without changing progress/tasks/time",
+      "ok": true,
+      "detail": "{\"highReeds\":680,\"stdReeds\":578,\"lowReeds\":442,\"progressSame\":true,\"tasksSame\":true,\"timeDaySame\":true}"
+    },
+    {
+      "name": "10-D save: v6 save restores rest/gather/inventory/position/time after reload",
+      "ok": true,
+      "detail": "{\"saved\":{\"schema\":6,\"rest\":1,\"gathered\":2,\"slots\":2,\"day\":1,\"minute\":183.33335999999838,\"pos\":{\"x\":-5.6,\"z\":41.1}},\"restored1\":{\"schema\":6,\"rest\":1,\"gathered\":2,\"slots\":2,\"day\":1,\"minute\":183.75327999999806,\"pos\":{\"x\":-5.6,\"z\":41.1}},\"restored2\":{\"rest\":1,\"gathered\":2,\"slots\":2,\"day\":1},\"saveOk\":true}"
+    },
+    {
+      "name": "10-D save: second reload is idempotent (no duplicated rewards/items)",
+      "ok": true,
+      "detail": "{\"rest\":1,\"gathered\":2,\"slots\":2,\"day\":1}"
+    },
+    {
+      "name": "10-D integration: no page errors or console errors",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "passed": 7,
+  "total": 7
+}

@@ -1,4 +1,4 @@
-/* global window */
+/* global window, requestAnimationFrame */
 /**
  * Phase 10-C headed Edge liveliness capture + automated observations.
  * 1280x720, high quality unless noted, Windows Edge on RTX 5060 Laptop.
