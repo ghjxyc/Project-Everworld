@@ -1,4 +1,4 @@
-/* global window, document */
+/* global window */
 /**
  * Phase 10-B/10-C automated browser checks (headless Edge):
  * toast scheduler priority/dedupe/queue/cleanup, night rest interaction (KI-45),

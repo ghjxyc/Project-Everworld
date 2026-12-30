@@ -1,4 +1,4 @@
-/* global window, performance, requestAnimationFrame */
+/* global window, requestAnimationFrame */
 /**
  * Phase 10-B wetland first-entry frame-time comparison (headed Edge, 1920x1080, DPR1, high).
  * Each run is a fresh browser context: load page -> start new game -> wait for all
