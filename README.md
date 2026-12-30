@@ -11,7 +11,7 @@
 - 本地验证（2026-12-30，最终构建）：`npm run ci` PASS（ESLint 0、tsc 0、Vitest **35 文件 / 357 项**、Vite build；main 483.73 kB / gzip 167.40）；`e2e:phase11` **28/28**；`e2e:phase10` **12/12**；`integration:phase10d` **7/7**；历史回归 Phase 09 **30/30**、Phase 08 **16/16**、fallback PASS、Phase 07-D **9/9**、Phase 06 **173/173**
 - 性能与资源（本机 RTX 5060 Laptop + 有头 Edge 1080p DPR1；非真人、非低端）：16 场景 avg FPS 179–239、p95 ≤12.5 ms、>50 ms 帧 0、最大单帧 25.1 ms；画质切换同步 2.6–5.8 ms、0 帧 >100 ms；首屏 titleReady 1428 ms / firstFrame 3382.6 ms / wallToPlaying 7375 ms（口径与 Phase 10 不同，未宣称提速）；300 s 长跑 191.8 FPS、Heap 30.37→31.99 MB、Renderer geo 358→416 / tex 70→72 / programs 44→48（首两轮后平台期）、霜垣 scope 卸载 0；KI-46 修复后首入 max 137.3/20.8/16.8 ms、LongTask 0；GPU 帧时间/显存 `null`
 - 重要边界：**自动化与 AI 看图不等于真人试玩**（KI-42 `WAITING_FOR_USER_PLAYTEST`，见 `PHASE_11A_PLAYTEST_PLAN.md`、`PHASE_11_KI_STATUS.md`）；**Chrome/Firefox/Safari/移动端/真实低端设备未验证**（`NOT_TESTED`，见 `PHASE_11B_BROWSER_COMPATIBILITY.md`）；触屏 `NOT_VERIFIED`；KI-46 残余冷缓存单帧 137.3 ms（无 LongTask）；KI-41 残余对象未逐一命名；低画质为软件档不是低端硬件验证
-- 线上发布：**v1.4.0 已发布** — 发布提交、CI run、Deploy Pages、线上探针结果与 tag `v1.4.0` 见 `PHASE_11D_FINAL_REPORT.md` §6（线上探针证据 `docs/evidence/phase11-pages-live.json` 与 3 张 `phase11-pages-live-*.png`）
+- 线上发布：**v1.4.0 已发布** — tag `v1.4.0`（annotated，tag 对象 `4b8f502` → `main` 合并提交 `7c506f4`，`develop` `3803ee5`）；CI run `52701462855` success、Deploy Pages run `52701462860` success；线上探针 `passed=true` **18/18**（2026-12-30T07:17:14Z，HTTP 200、无错误、8 GLB 全 200、教程/见闻录 24×6/委托接取/刷新恢复/标题预热在线验证）；证据 `docs/evidence/phase11-pages-live.json` 与 3 张 `phase11-pages-live-*.png`，详见 `PHASE_11D_FINAL_REPORT.md` §6
 
 - 公开仓库：<https://github.com/ghjxyc/Project-Everworld>
 - 远程 CI：<https://github.com/ghjxyc/Project-Everworld/actions>

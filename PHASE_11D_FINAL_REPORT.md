@@ -58,9 +58,9 @@
 | `browser-phase09-e2e.mjs` | **30/30 PASS** | C/D |
 | `browser-phase08-e2e.mjs` / fallback / `browser-phase07d-e2e.mjs` | **16/16 / PASS / 9/9** | C/D |
 | `browser-phase06-regression.mjs` | **173/173 PASS** | C/D |
-| GitHub Actions CI（feature/develop/main） | 见 §6 | CI |
-| GitHub Pages 部署 | 见 §6 | CI/线上 |
-| 线上探针 `pages-phase11-live-probe.mjs` | 见 §6（对线上生产构建实测） | D/线上 |
+| GitHub Actions CI（feature/develop/main） | develop `52701228367` success；main `52701462855` success | CI |
+| GitHub Pages 部署 | Deploy Pages `52701462860` success（main `7c506f4`） | CI/线上 |
+| 线上探针 `pages-phase11-live-probe.mjs` | **18/18 PASS**（`passed=true`，2026-12-30T07:17:14Z，生产 Pages） | D/线上 |
 | 浏览器实测范围 | 仅 Edge；其他 `NOT_TESTED` | D |
 | 真人试玩 | 未发生（`WAITING_FOR_USER_PLAYTEST`） | E（缺） |
 
@@ -82,10 +82,27 @@
 - 详见 `PHASE_11D_SAVE_COMPATIBILITY_REPORT.md`、`PHASE_11C_SAVE_MIGRATION.md`。
 
 ## 6. GitHub 状态（发布记录）
-- 开发分支：`feature/phase11-experience-and-retention`（从 `develop@1b4589f` 创建）。
-- 阶段提交：11-A docs、11-B docs、11-C code+test+docs+evidence、11-D code/docs 合并提交（哈希见 `git log`；发布后回填见 §6.2）。
-- 合并与发布：**待回填**（功能分支 → `develop` → CI → `main` → CI → Deploy Pages → 线上探针 → `v1.4.0` annotated tag）。
-- 线上探针：**待回填**（`docs/evidence/phase11-pages-live.json` 与 3 张 `phase11-pages-live-*.png`）。
+
+### 6.1 开发分支与提交
+- 开发分支：`feature/phase11-experience-and-retention`（从 `develop@1b4589f` 创建并推送）。
+- 阶段提交：
+  - `e1a3a59` docs(phase11-a): add playtest plan, feedback template, automated audit and issue register
+  - `599678d` docs(phase11-b): add browser compatibility, device profile, quality recommendation and performance baseline
+  - `01a74b1` feat(phase11-c): add lightweight tutorial, cross-region commissions, traveller journal and device quality recommendation
+  - `56c0d70` feat(phase11-d): fix KI-46 wetland shader recompile, add perf/soak reports and prepare v1.4.0
+- 功能分支 CI：`develop` 合并提交 `3803ee5` → CI run **52701228367 success**；`main` 合并提交 `7c506f4` → CI run **52701462855 success**，Deploy Pages run **52701462860 success**。
+
+### 6.2 发布与 Tag
+- `develop`：`3803ee5f5d26b0b4f1329e65bdf00c2bacb1702f`（merge: Phase 11 (v1.4.0) into develop）。
+- `main`：`7c506f4800ddeb0331d300906be1d813ebba0c09`（merge: Phase 11 (v1.4.0) into main）。
+- Tag：`v1.4.0`（annotated，tag 对象 `4b8f502fa278de77bab711e3fb9f85f4a3e775d2` → `7c506f4`）；已推送远端；未删除/改写任何已有 Tag。
+- 文档回填提交：本报告更新与 `docs/evidence/phase11-pages-live.*` 随后提交到 `main`（纯文档/证据，不改代码），并将 `develop` 同步到 `main`。
+
+### 6.3 线上验证（D 级自动化，2026-12-30T07:17:14.921Z）
+- 目标：`https://ghjxyc.github.io/Project-Everworld/`；HTTP **200**；页面标题正常；`graybox.html` **404**（灰盒未发布）；8 个 GLB 请求全部 **200**；无 console/page error、无失败请求；无头 Edge 1440×900。
+- 线上探针 `scripts/pages-phase11-live-probe.mjs`：**`passed=true` 18/18**；证据 `docs/evidence/phase11-pages-live.json` + 3 张 `phase11-pages-live-title.png` / `-journal.png` / `-commissions.png`。
+- 线上验证内容：标题页画质三选项 + 推荐行可见（设备建议高画质，设备画像 `recommended=high`、webgl2=true、vram unavailable）；标题页场景预热 `state=done`（冷缓存 2741.7 ms）；开始游戏后教程 `move` 提示出现、Enter 收起；V 打开见闻录 24 张卡/6 分类/已解锁 1 条/锁定无剧透；传送到湿地后 `region-wetland` 解锁、驿使委托 3 张卡（1 张锁定）、接取 `twin-winds`；保存→刷新→继续后 `schemaVersion=6`、见闻录 `region-xinglan/region-wetland/landmark-ferry`、委托 `accepted=[twin-winds]`、教程 `seen=[move,interact]` 全部恢复；霜垣加载后 8 GLB 均 200。
+- 线上环境为自动化浏览器验证，非真人试玩；KI-42/KI-43 状态不变。
 
 ## 7. 问题与风险
 - 已解决：KI-46 根因修复、11A-01/02/03、11D-01；KI-45 保持关闭。

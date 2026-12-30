@@ -13,7 +13,7 @@
 | P11-C | 新手引导、跨区域委托、旅者见闻录、存档 v6 增量 | 已完成 | 单测 28 项、E2E 28/28、`PHASE_11C_*` 五份 |
 | P11-D-1 | KI-46 根因取证与修复 | 已完成（自动化确认；残余冷缓存单帧观察） | 修复前 3641.5/158.3/166.6 ms → 后 137.3/20.8/16.8 ms；`phase11d-ki46*.json` |
 | P11-D-2 | 性能专项、300 s 长跑、全量回归、存档兼容 | 已完成 | `PHASE_11D_*` 三份、`phase11d-perf.json`、`phase11d-soak.json`、回归 12/12+7/7+30/30+16/16+fallback+9/9+173/173 |
-| P11-D-3 | 版本/文档/CI/合并/Pages/线上探针/tag v1.4.0 | 进行中（发布记录见 `PHASE_11D_FINAL_REPORT.md` §6） | `package.json` 1.4.0、README/CHANGELOG/GDD/KNOWN_ISSUES 更新 |
+| P11-D-3 | 版本/文档/CI/合并/Pages/线上探针/tag v1.4.0 | 已完成 | develop `3803ee5`、main `7c506f4`、tag `v1.4.0`；CI `52701462855`、Pages `52701462860` success；线上探针 18/18；`PHASE_11D_FINAL_REPORT.md` §6 |
 | P12 | Phase 12 推荐方案 | 待用户批准 | 见 `PHASE_11D_FINAL_REPORT.md` §9（建议：首小时留存验证与体验定型，不扩地图） |
 
 ## Phase 09（v1.2.0）

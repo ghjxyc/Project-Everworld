@@ -2,7 +2,7 @@
 
 - 更新时间：2026-12-30（Asia/Shanghai）
 - 当前阶段：**Phase 11 — 体验校准、兼容性扩展与留存闭环（v1.4.0）**
-- 阶段状态：**本地完成，发布记录见 `PHASE_11D_FINAL_REPORT.md` §6**。开发分支 `feature/phase11-experience-and-retention`（从 `develop@1b4589f` 创建）；11-A/11-B/11-C/11-D 代码、测试、证据、报告均已产出。
+- 阶段状态：**完成并发布 v1.4.0** — `develop` `3803ee5`、`main` `7c506f4`、tag `v1.4.0`；CI `52701462855` success、Deploy Pages `52701462860` success、线上探针 **18/18** `passed=true`（2026-12-30T07:17:14Z）；详见 `PHASE_11D_FINAL_REPORT.md` §6。
 - 当前版本：`1.4.0` ｜ 存档：`SAVE_VERSION = 6`（未升版；新增 `journal`/`crossRegion`/`tutorial` 增量字段，默认/清洗/旧档兼容）｜ 快照版本：`phase08-visual`（历史回归耦合保持）｜ 原创 GLB 仍 8 个
 - 可玩状态：**是**。正式可玩三片：星岚驿、沉星渡湿地、霜垣盐原；新增设备画像/画质推荐、9 条行为新手引导、3 条跨区域委托（`twin-winds`/`ferry-salt`/`north-road-ledger`）、24 条 6 类旅者见闻录（`journal`/`crossRegion`/`tutorial` 存档增量）。
 - 本地验证：ESLint 0 / tsc 0 / Vitest **35 文件 357 项** / Vite build v1.4.0；`phase11-e2e` **28/28**、`phase10-e2e` **12/12**、整合 **7/7**、Phase 09 **30/30**、Phase 08 **16/16**、fallback PASS、Phase 07-D **9/9**、Phase 06 **173/173**；有头 1080p 16 场景 avg FPS 179–239 / p95 ≤12.5 ms / >50 ms 帧 0；300 s 长跑 191.8 FPS / Heap 30.37→31.99 MB / 霜垣 scope 卸载 0；KI-46 修复后首入 max 137.3/20.8/16.8 ms、LongTask 0、programs 53→53；GPU 帧时间/显存 `null`；KI-42 真人试玩 `WAITING_FOR_USER_PLAYTEST`、KI-43 Chrome/Firefox/Safari/移动端/真实低端 `NOT_TESTED`。

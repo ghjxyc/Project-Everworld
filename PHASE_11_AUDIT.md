@@ -34,6 +34,6 @@
 - 11-A：已完成（文档 + 3 个缺陷修复 11A-01/02/03，KI-42 保持 `WAITING_FOR_USER_PLAYTEST`）。
 - 11-B：已完成（Edge PASS（自动化）；Chrome/Firefox/Safari/移动端/真实低端设备 `NOT_TESTED`；触屏 `NOT_VERIFIED`）。
 - 11-C：已完成（24 见闻录 / 3 委托 / 9 提示；SAVE_VERSION 保持 6；单测 28 条、E2E 28 项）。
-- 11-D：KI-46 根因已定位并修复（敌方 LOD 隐藏点光导致活动 PointLight 数量变化触发 Three.js 全材质 shader 重编译；灯解耦为常驻零强度 + 标题空闲离屏预热）；已完成性能、长跑、全量回归、KI-44/41 复核与报告；待发布与线上探针。
+- 11-D：KI-46 根因已定位并修复（敌方 LOD 隐藏点光导致活动 PointLight 数量变化触发 Three.js 全材质 shader 重编译；灯解耦为常驻零强度 + 标题空闲离屏预热）；已完成性能、长跑、全量回归、KI-44/41 复核与报告；已发布 v1.4.0（develop `3803ee5` / main `7c506f4` / tag `v1.4.0`，CI + Pages success，线上探针 18/18）。
 - 风险登记：KI-42（用户本人）、KI-43（缺多浏览器/设备）、KI-46 残余首帧 137.3 ms 单帧（冷缓存，无 LongTask）、KI-41 残余 +58 geo/+2 tex/+4 programs 平台期、KI-44 首屏 titleReady 1428 ms / firstFrame 3382.6 ms（口径变化见 11D 报告）、GPU 指标恒为 `null`。
 - 变更记录：以 `git log feature/phase11-experience-and-retention` 与 `CHANGELOG.md [1.4.0]` 为准。

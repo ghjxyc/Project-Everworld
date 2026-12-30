@@ -9,7 +9,7 @@
 - KI-46（`scripts/ki46-phase11d.mjs`，3 次 fresh context 有头 1080p）：修复前 `phase11d-ki46-before.json` 首入 max 3641.5/158.3/166.6 ms、LongTask 2/1/1、programs +25~30；修复（敌方点光解耦至常驻零强度灯 + 标题空闲预热）后 `phase11d-ki46.json` 首入 max **137.3/20.8/16.8 ms**、LongTask **0/0/0**、programs **53→53**、+1 geo/+1 tex，预热后二次进入 13.7/14.1/17.5 ms。
 - 有头 1080p 性能（`scripts/perf-phase11d.mjs`，`docs/evidence/phase11d-perf.json` + 16 张 `phase11d-perf-*.png`）：16 场景 avg FPS 179.2–239.0、p95 ≤12.5 ms、>50 ms 帧 0、最大单帧 25.1 ms；峰值 706 calls / 723,018 tris；画质切换同步 2.6–5.8 ms / max 7.5–9.4 ms / 0 帧 >100 ms；区域加载 583.5→95.5→67.8 ms；首屏 titleReady 1428 ms / firstFrame 3382.6 ms / wallToPlaying 7375 ms；console/page errors 0；GPU 帧时间/显存 `null`。
 - 300 s 长跑（`scripts/soak-phase11d.mjs`，`docs/evidence/phase11d-soak.json`）：313.8 s / 190 轮 / 60,181 帧 / 191.8 FPS / p50 4.2 / p95 9.8 / p99 15.9 / max 404.2 ms / >16.67 472 / >50 43 / >100 2；Heap 30.37→31.99 MB；Renderer geo 358→416 / tex 70→72 / programs 44→48（前两轮后平台期）；场景 live 差集 0；霜垣 scope 每轮卸载 0；errors []。
-- 线上探针（`scripts/pages-phase11-live-probe.mjs`，`docs/evidence/phase11-pages-live.json`）：发布后回填，见 `PHASE_11D_FINAL_REPORT.md` §6。
+- 线上探针（`scripts/pages-phase11-live-probe.mjs`，`docs/evidence/phase11-pages-live.json` + 3 张截图）：**18/18 PASS**（`passed=true`，2026-12-30T07:17:14Z，https://ghjxyc.github.io/Project-Everworld/ HTTP 200、graybox 404、8 GLB 200、无错误；版本/画质推荐/预热 done 2741.7 ms/教程/见闻录 24×6/委托接取/刷新恢复 v6 在线验证）。
 - 未验证：KI-42 真人试玩（`WAITING_FOR_USER_PLAYTEST`）；KI-43 Chrome/Firefox/Safari/移动端/真实低端（`NOT_TESTED`）；触屏 `NOT_VERIFIED`；`north-road-ledger` 成功交付浏览器 E2E 未覆盖（单测覆盖）。
 
 ## Phase 10-D — 技术债治理、整合验收与 v1.3.0（2026-12-30）

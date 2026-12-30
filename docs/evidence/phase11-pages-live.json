@@ -1,0 +1,217 @@
+{
+  "phase": "11",
+  "url": "https://ghjxyc.github.io/Project-Everworld/",
+  "startedAt": "2026-12-30T07:17:14.921Z",
+  "httpStatus": 200,
+  "title": "Project Everworld · 星岚驿",
+  "grayboxStatus": 404,
+  "titleInfo": {
+    "mode": "title",
+    "snapshotVersion": "phase08-visual",
+    "schemaVersion": null,
+    "pickerButtons": 3,
+    "applyButtonVisible": true,
+    "recommendationVisible": true,
+    "recommendationText": "设备建议：高画质（可随时在设置中切换）"
+  },
+  "deviceProfile": {
+    "tier": "high",
+    "recommended": "high",
+    "confidence": "high",
+    "reasons": [
+      "检测到高性能 GPU（ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) D）",
+      "32 线程 · 内存 16GB"
+    ],
+    "signals": {
+      "webgl2": true,
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "vendor": "Google Inc. (NVIDIA)",
+      "dpr": 1,
+      "viewportWidth": 1440,
+      "viewportHeight": 900,
+      "deviceMemoryGb": 16,
+      "hardwareConcurrency": 32,
+      "pointerCoarse": false,
+      "reducedMotion": false
+    },
+    "unavailable": {
+      "gpuModel": false,
+      "vram": true,
+      "deviceMemory": false
+    },
+    "recommendationText": "设备建议：高画质（可随时在设置中切换）",
+    "generatedAt": 1798615041555,
+    "activeProfile": "high",
+    "savedPreference": null
+  },
+  "prewarmAtTitle": {
+    "state": "done",
+    "durationMs": 2741.7
+  },
+  "tutorialShown": {
+    "state": {
+      "tutorial": {
+        "seen": [
+          "move"
+        ],
+        "enabled": true
+      },
+      "activeHint": "move",
+      "hintVisible": true,
+      "context": {
+        "elapsed": 1.5105999999999982,
+        "anyPrompt": false,
+        "promptKind": null,
+        "hasAttacked": false,
+        "gatheredCount": 0,
+        "inventoryOpened": false,
+        "stationOpened": false,
+        "dialogueOpened": false,
+        "journalUnlockedCount": 1
+      }
+    },
+    "visible": true
+  },
+  "tutorialDismissed": {
+    "activeHint": null,
+    "hidden": true
+  },
+  "journalOpen": {
+    "open": true,
+    "overlayTop": "journal",
+    "screenVisible": true,
+    "totalCards": 24,
+    "categories": 6,
+    "unlocked": 1,
+    "total": 24,
+    "lockedLeak": false,
+    "firstRegionUnlocked": true
+  },
+  "commissionCards": 3,
+  "lockedCards": 1,
+  "acceptedBeforeSave": [
+    "twin-winds"
+  ],
+  "restored": {
+    "schemaVersion": 6,
+    "journalUnlocked": [
+      "region-xinglan",
+      "region-wetland",
+      "landmark-ferry"
+    ],
+    "crossRegion": {
+      "accepted": [
+        "twin-winds"
+      ],
+      "completed": []
+    },
+    "tutorial": {
+      "seen": [
+        "move",
+        "interact"
+      ],
+      "enabled": true
+    }
+  },
+  "checks": {
+    "httpOk": true,
+    "noConsoleErrors": true,
+    "noPageErrors": true,
+    "noFailedRequests": true,
+    "titleMode": true,
+    "schemaV6": true,
+    "pregameQualityPicker": true,
+    "deviceProfileLive": true,
+    "qualityRecommendationRow": true,
+    "scenePrewarmSettled": true,
+    "tutorialShownAndDismissible": true,
+    "journalOverlay24x6": true,
+    "journalNoSpoilers": true,
+    "commissionsThree": true,
+    "commissionAccepted": true,
+    "saveReloadRestored": true,
+    "glbHttp200AllEight": true,
+    "grayboxNotPublished": true
+  },
+  "glbResponses": [
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/npc-keeper.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/wetland-reed-cluster.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/wetland-stone-lantern.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/npc-artisan.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/mire-marauder.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/traveler-rigged.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/traveler-rigged.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/npc-keeper.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/npc-artisan.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/mire-marauder.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/wetland-stone-lantern.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/wetland-reed-cluster.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/frostveil-salt-spire.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/frostveil-observatory-arch.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "screenshots": [
+    "phase11-pages-live-title.png",
+    "phase11-pages-live-journal.png",
+    "phase11-pages-live-commissions.png"
+  ],
+  "passed": true
+}
