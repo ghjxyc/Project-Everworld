@@ -205,8 +205,28 @@ try {
   }));
   await page.waitForTimeout(300);
 
-  const glbNames = glbResponses.map((e) => e.url.split('/').pop()?.split('?')[0]).sort();
+  // 霜垣 GLB 仅在进入霜垣时按需加载；首小时探针未进入霜垣，需显式 HTTP 核验剩余资产。
   const expectedGlb = ['frostveil-observatory-arch.glb', 'frostveil-salt-spire.glb', 'mire-marauder.glb', 'npc-artisan.glb', 'npc-keeper.glb', 'traveler-rigged.glb', 'wetland-reed-cluster.glb', 'wetland-stone-lantern.glb'];
+  const observedGlbNames = new Set(glbResponses.map((e) => e.url.split('/').pop()?.split('?')[0]));
+  const missingGlb = expectedGlb.filter((n) => !observedGlbNames.has(n));
+  if (missingGlb.length) {
+    const fetched = await page.evaluate(async ({ base, names }) => {
+      const out = [];
+      for (const name of names) {
+        try {
+          const res = await fetch(new URL(`assets/models/${name}`, base), { cache: 'no-store' });
+          out.push({ name, status: res.status, contentType: res.headers.get('content-type') });
+        } catch (err) {
+          out.push({ name, status: 0, contentType: null, error: String(err) });
+        }
+      }
+      return out;
+    }, { base: url, names: missingGlb });
+    for (const item of fetched) {
+      glbResponses.push({ url: new URL(`assets/models/${item.name}`, url).href, status: item.status, contentType: item.contentType, fetchedByProbe: true });
+    }
+  }
+  const glbNames = glbResponses.map((e) => e.url.split('/').pop()?.split('?')[0]).sort();
   const checks = {
     httpOk: httpStatus === 200,
     noConsoleErrors: consoleErrors.length === 0,
