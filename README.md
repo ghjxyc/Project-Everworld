@@ -10,7 +10,8 @@
 - 原创资产：GLB 仍为 **8 个**（Phase 08 的 2 个霜垣 GLB 复用并保留程序化 fallback；Phase 09 新内容为代码程序化构件/粒子/UI，无第三方素材）
 - 地图：正式可玩 **三片**（星岚驿、沉星渡湿地、霜垣盐原）；盐原未扩建，边界仍为 x∈[-56,56]、z∈[-192,-64]
 - 本地验证（2026-12-30）：`npm run ci` PASS（ESLint 0、tsc 0、Vitest **32 文件 / 323 项**、Vite build）；Phase 09 专项 E2E **30/30**、09-A 有头体验 **6/6**、历史 Phase 06 回归 **173/173**（工作台配方数 7→9 合法更新）、Phase 07-D E2E **9/9**、Phase 08 E2E **16/16**、GLB fallback 通过；KI-41 四轮 182.83 s：Heap 20.672→19.390 MB、Detached 16 稳定、区域 `liveResources=0`、无单调增长（残余一次性 +14 geometry/+1 texture 台阶未逐一命名，KI-41 保留观察）；KI-44 三次冷启动中位 `titleShown 1467.8 ms / firstFrame 3379.7 ms`，首次渲染段 1951.3 ms 与 Phase 08 基本持平，增量来自冷启动 renderer-init；有头 1080p 自动采样霜垣各场景 high ~231–238 fps / 0–1 帧 >16.67 ms / 103–155 calls / 22.9–24.0 万 tris，湿地探索 warm 142.3 fps / p50 8.2 / p95 12.6 / p99 16.7 ms / 660 calls / 713,090 tris，湿地首次进入有 75 ms 单帧卡顿；首屏/性能为单机自动采样，GPU 帧时间/显存 `null`
-- 重要边界：**无头/有头自动化测试与 AI 看图不等于真人试玩**（KI-42 未关闭）；Chrome/Firefox/Safari/移动端及真实低端设备本机未验证（KI-43 未关闭），Low 档仅为 RTX 5060 Laptop 上的软件限制档；线上部署与探针结果以 `PHASE_09_FINAL_REPORT.md` 为准
+- 重要边界：**无头/有头自动化测试与 AI 看图不等于真人试玩**（KI-42 未关闭）；Chrome/Firefox/Safari/移动端及真实低端设备本机未验证（KI-43 未关闭），Low 档仅为 RTX 5060 Laptop 上的软件限制档
+- 线上发布：**v1.2.0 已发布**（`feab6ec`，tag `v1.2.0`；PR #1 CI success、develop CI `52663947030` success、main CI `52664007211` success、Deploy Pages `52664007158` success；线上探针 **20/20** `passed=true`，`docs/evidence/phase09-pages-live.json`，详见 `PHASE_09_FINAL_REPORT.md` §4）
 
 - 公开仓库：<https://github.com/ghjxyc/Project-Everworld>
 - 远程 CI：<https://github.com/ghjxyc/Project-Everworld/actions>

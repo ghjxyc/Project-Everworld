@@ -4,6 +4,13 @@
 - 适用版本：v1.2.0 候选（Phase 09 — 三域体验验证与世界内容深化；存档 v6 未变；8 个原创 GLB + 程序化霜垣内容）
 - 说明：以下 Phase 09 复核为当前真实状态；Phase 08 及更早条目保留为历史记录。
 
+## Phase 10-A 复核（v1.3.0 开发中，2026-12-30）
+
+- **KI-42（真人体验，仍开放）**：10-A 已建立并自动执行三域脚本走查（有头 Edge，18/19，唯一失败见 KI-45），交付 `PHASE_10A_PLAYTEST_CHECKLIST.md`（约 15–25 分钟）。真人完整体验仍未发生，保留开放。
+- **KI-43（浏览器/设备覆盖，仍开放）**：本机仅安装 Edge；Chrome/Firefox/Safari 未安装、无移动端/真实低端设备。10-A 仅完成 Edge 实测 + 静态 API 扫描（`PHASE_10A_COMPATIBILITY_REPORT.md`），不宣称全平台兼容。
+- **KI-44（首屏冷启动，保持观察）**：Phase 10 尚未重建冷启动基线；计划在 10-D 同条件重测后决定是否安全微优化。
+- **KI-45（新增，交互竞争，10-B 修复）**：第 1 日 01:08 在星岚余烬休息点，夜间岑岚站位与休息点交互半径重叠，交互提示为 `npc/keeper`，按 E 打开对话而非休息，`restCount` 不增长；10-A 自动走查 4 次重试均复现，导致休息断言失败。10-B 修复并复测。
+- **10-A 自动走查证据**：`docs/evidence/phase10a-experience.json`、24 张 `phase10a-*.png`。rAF 快照（非正式性能报告）：星岚 185.88 FPS / p95 8.4ms；湿地 134.96 / 12.5ms；霜垣 210.08 / 8.4ms。
 ## Phase 09 复核（v1.2.0 候选，2026-12-30）
 
 - **KI-41（残余资源增长，部分归因 / 观察项，未关闭）**：`scripts/memory-phase09b.mjs` 无头 4 轮 182.83 s + CDP 强制 GC：Heap 20.672→19.390 MB（无增长）、Detached DOM 16→16、霜垣 `liveResources=0`；相对 baseline 场景差集仅为敌人在飞投射物：共享 `SphereGeometry(0.14,12,10)` v143（uuid `ae444d13…`）+ 共享 128×128 发光贴图（`49be6d03…`）+ 每次发射新建、命中/落地/超时即 `dispose()` 的 `SpriteMaterial`（`enemySystem.ts:841-856/1360-1420`），cycle-1/3 出现、cycle-2/4 归零，不是霜垣泄漏。GLB 缓存 6→8 项 / 2,296,572 B（上限 16 项 / 24 MiB，有界保留）。未能复现 Phase 08 的特定 +8 geometry/+1 texture 集合；Renderer 在 tick 189 出现一次 +14 geometry / +1 texture 台阶后持平（场景计数不变，仍为 655/16；未逐一命名这 14 个对象，不认定为“正常”，保留观察）。证据：`docs/evidence/phase09b-resources.json`、`PHASE_09_B_REPORT.md`。

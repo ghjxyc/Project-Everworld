@@ -12,7 +12,7 @@
 | P09-B | KI-41 对象归因与 KI-44 首屏分段 | 已完成归因（两项均保留观察，不宣称关闭） | `PHASE_09_B_REPORT.md`、`phase09b-resources.json`、`phase09b-boot.json` |
 | P09-C | 霜垣内容深化（2 支线、三镜谜题、2 配方、天气事件） | 已完成并验证 | `PHASE_09_C_REPORT.md`、`FROSTVEIL_QUESTS.md`、`FROSTVEIL_PUZZLE_DESIGN.md`、`FROSTVEIL_ENVIRONMENT_EVENTS.md`、`tests/phase09.test.ts` |
 | P09-D-1 | 三域整合、存档兼容、全量回归与性能 | 已完成（本地） | `PHASE_09_D_REPORT.md`、`phase09d-perf.json`、`phase09-e2e.json`（30/30）、CI 323 tests、历史回归 173/173 + 9/9 + 16/16 + fallback |
-| P09-D-2 | v1.2.0 提交、CI、tag、Pages 部署与线上探针 | 进行中 | 发布记录见 `PHASE_09_FINAL_REPORT.md`（部署后以实测结果回填） |
+| P09-D-2 | v1.2.0 提交、CI、tag、Pages 部署与线上探针 | 已完成 | PR #1 → `feab6ec`；CI `52663710133` / `52663947030` / `52664007211` success、Pages `52664007158` success、tag `v1.2.0`、线上探针 20/20；`PHASE_09_FINAL_REPORT.md` §4 |
 | P10 | Phase 10 推荐路线 | 待用户批准 | 见 `PHASE_09_FINAL_REPORT.md` 建议，不提前开发 |
 
 ## Phase 08（v1.1.0）

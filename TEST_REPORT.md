@@ -10,7 +10,7 @@
 - KI-41（`scripts/memory-phase09b.mjs`，`docs/evidence/phase09b-resources.json`，无头 4 轮 182.83 s）：Heap 20.672→19.390 MB、Detached DOM 16→16、霜垣 scope live=0；Renderer 429/72→432/73→446/74→446/74（场记 601/15↔602/16 波动源自在飞敌弹）；轮次差集对象为敌人投射物共享几何 `SphereGeometry` v143 + 共享 128×128 贴图 + 每次新建且移除时 dispose 的 `SpriteMaterial`；一次 +14 geometry/+1 texture 台阶未逐一命名，KI-41 保留观察（不宣称关闭）。
 - KI-44（`scripts/boot-phase09b.mjs`，`docs/evidence/phase09b-boot.json`，有头 3 次独立冷启动）：titleShown 中位 1467.8 ms、firstFrame 中位 3379.7 ms（Phase 08 3186.4，+6.1%）；增量位于 title 前 renderer-init 402.7 ms（Phase 08 热会话 15.9 ms）；首次渲染段 1951.3 ms 与 Phase 08 1974.6 ms 持平；JS 主包 148,156 B（+8.2 KB）。KI-44 明确归因、保留基线观察。
 - 历史回归：`browser-phase06-regression.mjs` **173/173 PASS**（`docs/evidence/phase09d-regression.log`，工作台配方数 7→9 合法更新）；`browser-phase07d-e2e.mjs` **9/9 PASS**；`browser-phase08-e2e.mjs` **16/16 PASS**；`browser-phase08c-fallback.mjs` `passed=true`（`docs/evidence/phase08c-fallback.json`、`phase09d-legacy-*.log`）。
-- 线上部署探针：见 `PHASE_09_FINAL_REPORT.md` §4（部署后实际执行；此前不宣称线上通过）。
+- 线上部署探针（部署后实测，`scripts/pages-phase09-live-probe.mjs`，`docs/evidence/phase09-pages-live.json`）：**20/20 PASS，`passed=true`**（无头 Edge 1440×900 访问 https://ghjxyc.github.io/Project-Everworld/ ，HTTP 200，8 GLB 全部 200，霜垣 GLB source=glb，`questObjects=38`/`saltSpires=72`/`windRocks=46`，天气 `cold-wind`/`salt-dust` 确定性，支线 A/B 完成，三镜与星晷闭环，9 个配方含 2 个霜盐晶配方且制作扣料正确，`saveNow→reload→continue` 恢复且 schema=6，卸载 `liveResources=0`，graybox 404，console/page errors 0）。
 - 未验证：真人完整步行穿越三域（KI-42）；Chrome、Firefox、Safari、移动端（KI-43）；真实低端设备（Low 档仅软件模拟）；GPU 帧时间/显存不可得。
 
 ## Phase 08 — 霜垣盐原垂直切片与体验稳定化（v1.1.0 候选，2026-12-30）
@@ -515,3 +515,9 @@
   - PR：未创建远程 PR 记录（GitHub 表单需人工提交；沿用 Phase 03-C 的本地 `--no-ff` 合并 + 推送流程），CI 与远程 SHA 均已核验。
   - 收尾：本文件、`PROJECT_STATUS.md`、`PHASE_03D_REPORT.md` §8、`CHANGELOG.md` 的纯文档远程记录提交推送 `main` 后触发新的 CI run，并将 `develop` 快进同步到 `main`；最终 run 结果以 GitHub Actions 页面与最终阶段回复为准（不改变代码/证据/脚本）。
 - 敏感信息：提交前执行 `git diff --cached --check`（修正回归脚本末尾多余空行）与密钥模式扫描（`ghp_*`、`github_pat_*`、`sk-*`、`AKIA*`、`PRIVATE KEY`）；文档说明行外的代码/脚本/JSON 无匹配；未提交 `.env`、令牌、密码或本机凭证。
+## Phase 10-A（v1.3.0 开发中，2026-12-30）
+
+- `scripts/experience-phase10a.mjs`（有头 Edge 159，1600×900，high）：三域脚本走查 **18/19**；唯一失败为 KI-45（夜间余烬休息点被岑岚交互占用）。证据：`docs/evidence/phase10a-experience.json` / `.log`、24 张 `phase10a-*.png`。
+- 兼容性：本机仅 Edge 可实测；Chrome/Firefox/Safari/移动端/真实低端设备均未安装/无设备，记为未验证（`PHASE_10A_COMPATIBILITY_REPORT.md`）。
+- 存档：刷新继续恢复 `schemaVersion=6`；GLB 加载状态：environment `glb`（reeds `glb`, lantern `glb`）、traveler/keeper/artisan `loaded`；无 console error/pageerror/失败请求。
+- 证据等级：有头自动化，不是真人试玩；KI-42/KI-43 保持开放。

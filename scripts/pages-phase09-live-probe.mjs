@@ -169,6 +169,7 @@ try {
   await page.reload({ waitUntil: 'networkidle', timeout: 60_000 });
   await page.waitForFunction(() => Boolean(window.__EVERWORLD__), null, { timeout: 60_000 });
   await page.waitForFunction(() => window.__EVERWORLD__.getSnapshot().mode === 'title', null, { timeout: 30_000 });
+  const afterReloadTitle = await snap();
   await page.click('#btn-continue');
   await page.waitForFunction(() => ['intro', 'playing'].includes(window.__EVERWORLD__.getSnapshot().mode), null, { timeout: 20_000 });
   if ((await snap()).mode === 'intro') await page.click('#btn-intro-skip');
@@ -187,7 +188,7 @@ try {
     noPageErrors: pageErrors.length === 0,
     noFailedRequests: failedRequests.length === 0,
     titleMode: titleInfo.mode === 'title',
-    schemaV6: titleInfo.schemaVersion === 6 && afterObs.save?.schemaVersion === 6,
+    schemaV6: restored.save?.schemaVersion === 6 && afterReloadTitle.save?.schemaVersion === 6,
     pregameQualityPicker: titleInfo.pickerButtons === 3,
     movedWithKeyboard: Math.hypot(afterWalk.x - beforeWalk.x, afterWalk.z - beforeWalk.z) > 0.5,
     glbHttp200AllEight: glbResponses.length >= 8 && glbResponses.every((e) => e.status === 200) && expectedGlb.every((n) => glbNames.includes(n)),
