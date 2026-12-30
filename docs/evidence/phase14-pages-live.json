@@ -1,0 +1,264 @@
+{
+  "phase": "14",
+  "url": "https://ghjxyc.github.io/Project-Everworld/",
+  "startedAt": "2026-12-30T11:44:52.852Z",
+  "httpStatus": 200,
+  "title": "Project Everworld · 星岚驿",
+  "grayboxStatus": 404,
+  "titleInfo": {
+    "title": "Project Everworld · 星岚驿",
+    "mode": "title",
+    "schemaVersion": null
+  },
+  "freshMainline": {
+    "started": false,
+    "activeTaskId": null,
+    "completed": [],
+    "claimedRewards": [],
+    "pendingRewards": [],
+    "defeatedElites": [],
+    "defeatedBosses": [],
+    "endingSeen": false,
+    "endingCount": 0,
+    "sideKeeperStage": 0,
+    "sideRangerStage": 0
+  },
+  "clicked": 2,
+  "guide": {
+    "target": {
+      "targetId": "wetland-entry",
+      "label": "南坡缺口 · 沉星渡渡口",
+      "x": 0,
+      "z": 68,
+      "distance": 18,
+      "text": "最近目标：南坡缺口 · 沉星渡渡口 · 约 18 m"
+    },
+    "minimap": {
+      "source": "main-quest",
+      "targetId": "wetland-entry",
+      "x": 0,
+      "z": 68
+    },
+    "detail": "进入沉星渡湿地并阅读一处旧记录。星岚驿火衰弱与南边潮雾有关。前往沉星渡湿地，在古渡口或观测塔一带阅读任意旧记录。 最近目标：南坡缺口 · 沉星渡渡口 · 约 18 m。"
+  },
+  "afterTalk": {
+    "mainline": {
+      "started": true,
+      "activeTaskId": "main-05",
+      "completed": [
+        "main-01",
+        "main-02",
+        "main-03",
+        "main-04"
+      ],
+      "claimedRewards": [
+        "main-01",
+        "main-02",
+        "main-03",
+        "main-04"
+      ],
+      "pendingRewards": [],
+      "defeatedElites": [],
+      "defeatedBosses": [],
+      "endingSeen": false,
+      "endingCount": 0,
+      "sideKeeperStage": 0,
+      "sideRangerStage": 0
+    },
+    "view": {
+      "taskId": "main-05",
+      "name": "林径的异动",
+      "chapter": "act1",
+      "actLabel": "第一幕 · 星岚驿",
+      "objective": "击败星岚精英「林径狩影」",
+      "detail": "沿东侧林径前往苔金林方向（约 22, 5），击败被旧校准纹侵蚀的林径狩影。",
+      "rewardText": "林径风针 ×1",
+      "progressText": "主线 5 / 15",
+      "completedCount": 4,
+      "totalCount": 15,
+      "started": true,
+      "endingSeen": false,
+      "offerLabel": null
+    },
+    "activeEnemyIds": [
+      "elite-grove"
+    ],
+    "eliteGrove": {
+      "id": "elite-grove",
+      "kind": "elite-grove",
+      "name": "林径狩影",
+      "hp": 120,
+      "maxHp": 120,
+      "state": "idle",
+      "x": 22,
+      "y": 0.87,
+      "z": 5,
+      "yaw": 0,
+      "aggro": false,
+      "alive": true,
+      "homeX": 22,
+      "homeZ": 5,
+      "group": "mainline",
+      "respawnRemaining": 0,
+      "role": "elite",
+      "phase": 1,
+      "maxPhase": 1,
+      "pattern": "basic"
+    }
+  },
+  "restored": {
+    "schemaVersion": 6,
+    "mainline": {
+      "started": true,
+      "activeTaskId": "main-05",
+      "completed": [
+        "main-01",
+        "main-02",
+        "main-03",
+        "main-04"
+      ],
+      "claimedRewards": [
+        "main-01",
+        "main-02",
+        "main-03",
+        "main-04"
+      ],
+      "pendingRewards": [],
+      "defeatedElites": [],
+      "defeatedBosses": [],
+      "endingSeen": false,
+      "endingCount": 0,
+      "sideKeeperStage": 0,
+      "sideRangerStage": 0
+    },
+    "view": {
+      "taskId": "main-05",
+      "name": "林径的异动",
+      "chapter": "act1",
+      "actLabel": "第一幕 · 星岚驿",
+      "objective": "击败星岚精英「林径狩影」",
+      "detail": "沿东侧林径前往苔金林方向（约 22, 5），击败被旧校准纹侵蚀的林径狩影。",
+      "rewardText": "林径风针 ×1",
+      "progressText": "主线 5 / 15",
+      "completedCount": 4,
+      "totalCount": 15,
+      "started": true,
+      "endingSeen": false,
+      "offerLabel": null
+    },
+    "mode": "playing"
+  },
+  "bossBannerExists": 1,
+  "endingChapterExists": 1,
+  "endingHintExists": 1,
+  "endingTitle": "长夜有灯",
+  "checks": {
+    "httpOk": true,
+    "noConsoleErrors": true,
+    "noPageErrors": true,
+    "noFailedRequests": true,
+    "titleMode": true,
+    "schemaV6": true,
+    "freshMainlineDefaults": true,
+    "guidanceMain06": true,
+    "mainlineDialogueStart": true,
+    "eliteGroveSpawned": true,
+    "reloadRestoresMainline": true,
+    "bossBannerDomPresent": true,
+    "endingV170MarkupPresent": true,
+    "glbHttp200AllEight": true,
+    "grayboxNotPublished": true
+  },
+  "glbResponses": [
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/mire-marauder.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/npc-keeper.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/wetland-reed-cluster.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/wetland-stone-lantern.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/npc-artisan.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/traveler-rigged.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/traveler-rigged.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/npc-keeper.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/npc-artisan.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/mire-marauder.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/wetland-stone-lantern.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/wetland-reed-cluster.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/frostveil-observatory-arch.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/frostveil-salt-spire.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/frostveil-observatory-arch.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary",
+      "fetchedByProbe": true
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/frostveil-salt-spire.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary",
+      "fetchedByProbe": true
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "screenshots": [
+    "phase14-pages-live-title.png",
+    "phase14-pages-live-mainline.png"
+  ],
+  "passed": true
+}

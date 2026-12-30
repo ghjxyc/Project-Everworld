@@ -5,11 +5,14 @@
 
 ## A. 发布记录（Git / CI / Pages / 线上探针 / Tag）
 
-_发布完成后回填实际提交、CI 编号、探针结果与 tag 对象。_
+**实际发布记录（2026-12-30）**
 
 - 分支：`feature/phase14-experience-polish`（自 main `7e28f6f` 新建）→ push → develop → main
-- 版本：`package.json` `1.7.0`；新增 scripts `e2e:phase14`、`perf:phase14`、`pages:probe:phase14`
-- 回填项：feature 提交、develop 合并与 CI、main 合并与 CI、Deploy Pages、线上探针 `docs/evidence/phase14-pages-live.json`、annotated tag `v1.7.0`、develop 同步
+- 提交链：feature 功能提交 `af66aa9`（40 files，+2739/-55）→ develop 合并 `7f95e33`（develop CI `52742440897` **success**）→ main 合并 `397bc19`。
+- main CI `52742756559` **success**；Deploy Pages `52742756579` **success**（均对应 `397bc19`）。
+- 版本：`package.json` `1.7.0`；新增 scripts `e2e:phase14`、`perf:phase14`、`pages:probe:phase14`。
+- 线上探针：`scripts/pages-phase14-live-probe.mjs` 对 `https://ghjxyc.github.io/Project-Everworld/` 运行 → **15/15 PASS**（`passed=true`，2026-12-30T11:44:52Z 运行，JSON `docs/evidence/phase14-pages-live.json` + `phase14-pages-live-title.png`、`phase14-pages-live-mainline.png`）：HTTP 200、title “Project Everworld · 星岚驿”、schema v6、新档主线默认空、`main-06` guidance 目标 `wetland-entry` (0,68) + 小地图 `main-quest` + HUD 文案“最近目标：南坡缺口 · 沉星渡渡口 · 约 18 m”、真实点击岑岚“星岚的异象”进入 `main-05`（clicked=2）、`elite-grove` 生成、刷新恢复 `main-05`、`#boss-banner` 存在、结局 `#ending-chapter`/`#ending-continue-hint` 与标题《长夜有灯》存在、8 GLB 全 200（共记录 16 条 200 响应）、`graybox.html` 404（经 `Invoke-WebRequest` 复核）、console/page error 与 failed request 均为 0。
+- Tag：annotated tag `v1.7.0`（tag 对象 `e6ad4c9`，指向发布记录提交 `1094d61`；合并提交 `397bc19`；不覆盖历史 tag）；develop 同步 main。
 
 ## B. 指令执行对照
 
