@@ -45,6 +45,7 @@ import {
   type QuestLogEntryView,
   type RecipeView,
   type StationView,
+  type JournalPanelView,
 } from './ui';
 import { createOverlayStack } from './overlay';
 import { createNpcSystem, type NpcSystem } from './npcSystem';
@@ -167,7 +168,6 @@ import { createWetlandChests } from './wetlandChests';
 import { createWetlandLampGlow } from './wetlandLamp';
 import {
   getQualityProfile,
-  loadQualityPreference,
   saveQualityPreference,
   type QualityProfileName,
 } from './qualityProfiles';
@@ -212,6 +212,43 @@ import {
   type InteractionCombatContext,
 } from './interactionRules';
 import { createBootProfiler, type BootProfile, type BootProfiler } from './bootProfile';
+import {
+  cloneJournal,
+  deriveJournalUnlocks,
+  getJournalView,
+  journalToastTitle,
+  markJournalRead,
+  updateJournal,
+  type SaveJournal,
+} from './journal';
+import {
+  acceptCrossRegion,
+  cloneCrossRegion,
+  CROSS_REGION_MAP,
+  getCrossRegionView,
+  turnInCrossRegion,
+  type CrossRegionContext,
+  type CrossRegionId,
+  type CrossRegionView,
+} from './crossRegion';
+import {
+  TUTORIAL_HINT_MAP,
+  createTutorialContext,
+  markTutorialSeen,
+  pickTutorialHint,
+  setTutorialEnabled,
+  tutorialHintView,
+  type SaveTutorial,
+  type TutorialContext,
+  type TutorialHintId,
+} from './tutorial';
+import {
+  assessDeviceProfile,
+  collectBrowserDeviceSignals,
+  readSavedQualityPreference,
+  shouldApplyRecommendedQuality,
+  type DeviceProfile,
+} from './deviceProfile';
 import {
   DAILY_QUESTS,
   LORE_ENTRIES,
@@ -749,6 +786,27 @@ interface EverworldDebugApi {
   setNpcAssetMode(mode: 'auto' | 'procedural'): AssetStateView;
   setEnemyAssetMode(mode: 'auto' | 'procedural'): AssetStateView;
   setQualityProfile(name: QualityProfileName): DebugSnapshot;
+  getDeviceProfile(): DeviceProfile & { activeProfile: QualityProfileName; savedPreference: QualityProfileName | null };
+  getJournalState(): {
+    journal: SaveJournal;
+    view: ReturnType<typeof getJournalView>;
+    crossRegion: GameState['crossRegion'];
+    crossView: CrossRegionView;
+    activeTab: 'journal' | 'commissions';
+    open: boolean;
+    runtime: { biome: string; frostveilArrived: boolean; weatherSeen: string[] };
+  };
+  getTutorialState(): {
+    tutorial: SaveTutorial;
+    activeHint: TutorialHintId | null;
+    hintVisible: boolean;
+    context: TutorialContext;
+  };
+  debugForceTutorial(id: string): DebugSnapshot;
+  debugDismissTutorial(): DebugSnapshot;
+  debugSetTutorialEnabled(enabled: boolean): DebugSnapshot;
+  debugAcceptCrossRegion(id: string): DebugSnapshot;
+  debugTurnInCrossRegion(id: string): DebugSnapshot;
   skipIntro(): DebugSnapshot;
   artisanAction(action: 'accept-side' | 'turnin-side' | 'accept-commission' | 'turnin-commission' | 'gift', itemId?: string): DebugSnapshot;
   saveNow(): Promise<DebugSnapshot>;
@@ -1168,6 +1226,12 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
 // recompilation: renderer.shadowMap stays enabled and only skips shadow-map
 // updates (plus shadow intensity/extent, bloom pass, fog, vegetation counts).
   let qualityProfileName: QualityProfileName = 'high';
+  // Phase 11-B: assess real browser/WebGL signals once at boot. Missing fields
+  // (GPU model, memory, VRAM) stay null; the recommendation only auto-applies
+  // when the player has no explicit saved quality preference.
+  const deviceProfile: DeviceProfile = assessDeviceProfile(
+    collectBrowserDeviceSignals(gl as WebGL2RenderingContext),
+  );
   const baseFogDensity = (() => {
     const fog = world.scene.fog;
     return fog && 'density' in fog ? (fog as THREE.FogExp2).density : 0;
@@ -1211,7 +1275,17 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     frostveilSystem.setParticleScale(profile.vegetationScale);
     ui.setQualitySelection(name);
   }
-  applyQualityProfile(loadQualityPreference());
+  const savedQualityPreference = readSavedQualityPreference();
+  applyQualityProfile(
+    shouldApplyRecommendedQuality() || savedQualityPreference === null
+      ? deviceProfile.recommended
+      : savedQualityPreference,
+  );
+  ui.setDeviceRecommendation({
+    text: deviceProfile.recommendationText,
+    recommended: deviceProfile.recommended,
+    recommendedLabel: getQualityProfile(deviceProfile.recommended).label,
+  });
 
   // Unified state store. `mode`, `progress` and `stats` below are synchronized
   // mirrors for legacy call-sites; every write funnels through the helpers
@@ -1865,6 +1939,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     inventoryOpen = false;
     stationOpenId = null;
     questLogOpen = false;
+    journalOpen = false;
     dialogueOpen = false;
     dialogueTree = null;
     dialogueState = null;
@@ -1874,6 +1949,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     ui.hideStation();
     ui.hideDialogue();
     ui.hideQuestLog();
+    ui.hideJournal();
     craftingState = null;
     enhancingState = null;
     stationTab = 'craft';
@@ -1888,6 +1964,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     inventoryOpen = top?.kind === 'inventory';
     stationOpenId = top?.kind === 'station' ? top.id ?? null : null;
     questLogOpen = top?.kind === 'questLog';
+    journalOpen = top?.kind === 'journal';
     const nextDialogueOpen = top?.kind === 'dialogue';
     if (!nextDialogueOpen) {
       dialogueOpen = false;
@@ -1936,6 +2013,8 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     }
     overlays.open('inventory');
     syncOverlayMirrors();
+    tutorialRuntime.inventoryOpened = true;
+    hideTutorialHintForOverlay();
     inventoryFeedback = null;
     const state = gameStore.getState();
     if (selectedSlotIndex === null || !state.inventory.slots[selectedSlotIndex]) {
@@ -2211,6 +2290,9 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     if (eventId === 'quest:ember') return '完成委托「驿火重燃」';
     if (eventId === 'quest:highland') return '完成委托「高地驱扰」';
     if (eventId === 'quest:night') return '完成委托「夜巡星岚」';
+    if (eventId === 'cross:twin-winds') return '完成驿使委托「风过两域」';
+    if (eventId === 'cross:ferry-salt') return '完成驿使委托「渡口的盐与砂」';
+    if (eventId === 'cross:north-road-ledger') return '完成驿使委托「北行札记」';
     if (eventId === 'gather') return '采集';
     if (eventId === 'craft') return '制作';
     if (eventId === 'combat:repeat-kill') return '再次击败敌人';
@@ -2259,6 +2341,8 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       return;
     }
     overlays.open('station', def.id);
+    tutorialRuntime.stationOpened = true;
+    hideTutorialHintForOverlay();
     syncOverlayMirrors();
     stationFeedback = null;
     craftingState = null;
@@ -2800,6 +2884,8 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     }
     const tree = buildDialogueTree(npcId, getDialogueContext());
     overlays.open('dialogue', npcId);
+    tutorialRuntime.dialogueOpened = true;
+    hideTutorialHintForOverlay();
     dialogueNpcId = npcId;
     dialogueTree = tree;
     dialogueState = createDialogueSession(tree);
@@ -2895,6 +2981,321 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     ui.showQuestLog(buildQuestLogEntries());
   }
 
+  // ======================= Phase 11: journal, cross-region commissions, tutorial =======================
+  let journalOpen = false;
+  let journalTab: 'journal' | 'commissions' = 'journal';
+  let journalSyncTimer = 0;
+  let wetlandNightSeen = false;
+  let frostveilArrivedSeen = false;
+  const frostveilWeatherSeen = new Set<string>();
+  const crossReadyNotified = new Set<string>();
+  let tutorialRuntime: TutorialContext = createTutorialContext();
+  let tutorialActiveId: TutorialHintId | null = null;
+  let tutorialHideAt = 0;
+  let tutorialCooldownUntil = 0;
+
+  function crossRegionContext(): CrossRegionContext {
+    const state = gameStore.getState();
+    return {
+      wetlandVisited: state.wetland.visited,
+      frostveilVisited: state.frostveil.visited || state.journal.unlocked.includes('region-frostveil'),
+      frostveilObservatoryLit: state.frostveil.observatoryLit,
+      frostveilRewardClaimed: state.frostveil.rewardClaimed,
+      frostveilMirrorSolved: state.frostveil.mirrorSolved,
+      inventory: state.inventory,
+    };
+  }
+
+  function buildJournalPanelView(): JournalPanelView {
+    const state = gameStore.getState();
+    return {
+      activeTab: journalTab,
+      journal: getJournalView(state.journal),
+      cross: getCrossRegionView(state.crossRegion, crossRegionContext()),
+    };
+  }
+
+  function refreshJournalPanel(): void {
+    if (!journalOpen) return;
+    ui.updateJournal(buildJournalPanelView());
+  }
+
+  /** Merges state-derived journal entries; announce=false is used on load/open. */
+  function syncJournalFromState(announce = true): string[] {
+    const state = gameStore.getState();
+    const derived = deriveJournalUnlocks({
+      wetland: { visited: state.wetland.visited, loreRead: state.wetland.loreRead },
+      frostveil: state.frostveil,
+      npcsTalked: state.npcs.talked,
+      claimedEvents: state.proficiency.claimedEvents,
+      crossRegionCompleted: state.crossRegion.completed,
+      runtime: {
+        wetlandNight: wetlandNightSeen,
+        frostveilWeatherSeen: [...frostveilWeatherSeen],
+        frostveilArrived: frostveilArrivedSeen,
+      },
+    });
+    const result = updateJournal(state.journal, derived);
+    if (result.unlockedNow.length > 0) {
+      commitState('journal-unlock', (current) => ({ ...current, journal: result.journal }));
+      if (announce) {
+        for (const id of result.unlockedNow) {
+          ui.toast(journalToastTitle(id), '按 V 翻开旅者见闻录查看。', 'good');
+        }
+      }
+      refreshJournalPanel();
+    }
+    return result.unlockedNow;
+  }
+
+  function observeJournalRuntime(): void {
+    if (mode !== 'playing' || overlays.size() > 0) return;
+    const state = gameStore.getState();
+    if (currentBiome === 'wetland' && getTimePhase(state.worldTime.minuteOfDay) === 'night') {
+      wetlandNightSeen = true;
+    }
+    if (currentBiome === 'frostveil') {
+      frostveilArrivedSeen = true;
+      if (activeWeatherKind === 'cold-wind' || activeWeatherKind === 'salt-dust') {
+        frostveilWeatherSeen.add(activeWeatherKind);
+      }
+    }
+  }
+
+  function syncCrossRegionNotices(): void {
+    const state = gameStore.getState();
+    const view = getCrossRegionView(state.crossRegion, crossRegionContext());
+    for (const quest of view.quests) {
+      if (quest.status === 'ready') {
+        if (!crossReadyNotified.has(quest.id)) {
+          crossReadyNotified.add(quest.id);
+          ui.toast(
+            `委托可交付 · ${quest.title}`,
+            `回星岚驿找${quest.giverName}交付。`,
+            'good',
+          );
+          audio.playUiClick();
+        }
+      } else if (quest.status !== 'completed') {
+        crossReadyNotified.delete(quest.id);
+      }
+    }
+    refreshJournalPanel();
+  }
+
+  function primeCrossRegionNotices(): void {
+    crossReadyNotified.clear();
+    const state = gameStore.getState();
+    const view = getCrossRegionView(state.crossRegion, crossRegionContext());
+    for (const quest of view.quests) {
+      if (quest.status === 'ready' || quest.status === 'completed') crossReadyNotified.add(quest.id);
+    }
+  }
+
+  function syncExplorationProgress(dt: number): void {
+    journalSyncTimer += dt;
+    if (journalSyncTimer < 0.5) return;
+    journalSyncTimer = 0;
+    observeJournalRuntime();
+    syncJournalFromState(true);
+    syncCrossRegionNotices();
+  }
+
+  function openJournal(tab: 'journal' | 'commissions' = journalTab): void {
+    if (mode !== 'playing' || overlays.isOpen()) return;
+    if (!canOpenLifePanel()) {
+      audio.playDenied();
+      ui.toast('此刻无法翻阅见闻录', '请先脱离战斗或完成当前动作。', 'warn');
+      return;
+    }
+    journalTab = tab;
+    overlays.open('journal');
+    syncOverlayMirrors();
+    input.setEnabled(false);
+    input.clearTransient();
+    input.releasePointerLock();
+    hideInteractionPrompt();
+    hideTutorialHintForOverlay();
+    audio.playUiClick();
+    syncJournalFromState(false);
+    ui.showJournal(buildJournalPanelView());
+  }
+
+  function closeJournal(): void {
+    if (overlays.top()?.kind !== 'journal') return;
+    overlays.closeTop();
+    syncOverlayMirrors();
+    ui.hideJournal();
+    resumeAfterLifeOverlay();
+    hudTimer = 1;
+  }
+
+  function handleJournalRead(id: string): void {
+    const state = gameStore.getState();
+    if (!state.journal.unread.includes(id)) return;
+    commitState('journal-read', (current) => ({
+      ...current,
+      journal: markJournalRead(current.journal, id),
+    }));
+    audio.playUiClick();
+    refreshJournalPanel();
+  }
+
+  function handleCrossRegionAction(id: string, action: 'accept' | 'turnin'): void {
+    const state = gameStore.getState();
+    const ctx = crossRegionContext();
+    const quest = CROSS_REGION_MAP.get(id as CrossRegionId);
+    if (action === 'accept') {
+      const result = acceptCrossRegion(state.crossRegion, id, ctx);
+      if (!result.ok) {
+        audio.playDenied();
+        const text =
+          result.reason === 'already-accepted'
+            ? '这项委托已经接取了。'
+            : result.reason === 'already-completed'
+              ? '这项委托已经完成过了。'
+              : '继续探索三域后，也许会有人向你提起这件事。';
+        ui.toast('暂无法接取委托', text, 'warn');
+        return;
+      }
+      commitState('cross-accept', (current) => ({ ...current, crossRegion: result.crossRegion }));
+      audio.playUiClick();
+      ui.toast(`驿使委托已接取 · ${quest?.title ?? '委托'}`, quest?.objective ?? '', 'good');
+      syncCrossRegionNotices();
+      refreshJournalPanel();
+      void persistGame('接取委托', false);
+      return;
+    }
+    const result = turnInCrossRegion(state.crossRegion, id, state.inventory, ctx);
+    if (!result.ok) {
+      audio.playDenied();
+      const text =
+        result.reason === 'already-completed'
+          ? '这份委托已经交付过了，不会重复发放奖励。'
+          : result.reason === 'not-accepted'
+            ? '请先接取这项委托。'
+            : result.reason === 'inventory-full'
+              ? '行囊已满，请先腾出一格再交付。'
+              : '交付所需的条件或材料还没有齐备。';
+      ui.toast('暂无法交付委托', text, 'warn');
+      refreshJournalPanel();
+      return;
+    }
+    commitState('cross-turnin', (current) => ({
+      ...current,
+      inventory: result.inventory,
+      crossRegion: result.crossRegion,
+    }));
+    if (result.xpEvent) awardProficiencyEvent(result.xpEvent, false);
+    // Completed commissions unlock their bond entry; suppress the extra toast
+    // because the completion toast below already names the journal.
+    syncJournalFromState(false);
+    syncCrossRegionNotices();
+    audio.playUiClick();
+    ui.toast(
+      `委托完成 · ${quest?.title ?? '委托'}`,
+      `获得 ${quest?.rewardText ?? '奖励'} · ${quest?.xpLabel ?? ''}。见闻录已记下新的一页。`,
+      'good',
+    );
+    refreshJournalPanel();
+    hudTimer = 1;
+    void persistGame('交付委托', true);
+  }
+
+  function hideTutorialHintForOverlay(): void {
+    if (tutorialActiveId === null) return;
+    tutorialActiveId = null;
+    tutorialCooldownUntil = performance.now() + 2200;
+    ui.hideTutorialHint();
+  }
+
+  function dismissTutorialHint(): void {
+    tutorialActiveId = null;
+    tutorialCooldownUntil = performance.now() + 2400;
+    ui.hideTutorialHint();
+  }
+
+  function disableTutorialHints(): void {
+    commitState('tutorial-disable', (current) => ({
+      ...current,
+      tutorial: setTutorialEnabled(current.tutorial, false),
+    }));
+    ui.setTutorialEnabled(false);
+    dismissTutorialHint();
+    void persistGame('关闭旅途提示', false);
+  }
+
+  function toggleTutorialHints(): boolean {
+    const state = gameStore.getState();
+    const next = !state.tutorial.enabled;
+    commitState('tutorial-toggle', (current) => ({
+      ...current,
+      tutorial: setTutorialEnabled(current.tutorial, next),
+    }));
+    ui.setTutorialEnabled(next);
+    if (!next) {
+      dismissTutorialHint();
+    } else {
+      tutorialCooldownUntil = performance.now() + 1800;
+    }
+    void persistGame(next ? '开启旅途提示' : '关闭旅途提示', false);
+    return next;
+  }
+
+  function showTutorialHintById(id: TutorialHintId, force = false): boolean {
+    const hint = TUTORIAL_HINT_MAP.get(id);
+    const state = gameStore.getState();
+    if (!hint || !state.tutorial.enabled) return false;
+    if (!force && state.tutorial.seen.includes(id)) return false;
+    if (!state.tutorial.seen.includes(id)) {
+      commitState('tutorial-seen', (current) => ({
+        ...current,
+        tutorial: markTutorialSeen(current.tutorial, id),
+      }));
+    }
+    tutorialActiveId = id;
+    tutorialHideAt = performance.now() + 9000;
+    ui.showTutorialHint(tutorialHintView(hint));
+    return true;
+  }
+
+  function tickTutorial(dt: number): void {
+    const now = performance.now();
+    const state = gameStore.getState();
+    tutorialRuntime.elapsed += dt;
+    tutorialRuntime.gatheredCount = state.life.totalGathered;
+    tutorialRuntime.journalUnlockedCount = state.journal.unlocked.length;
+    if (!state.tutorial.enabled) {
+      if (tutorialActiveId !== null) dismissTutorialHint();
+      return;
+    }
+    if (tutorialActiveId !== null) {
+      if (now >= tutorialHideAt) dismissTutorialHint();
+      return;
+    }
+    tutorialRuntime.anyPrompt = promptVisible && activeInteraction !== null;
+    tutorialRuntime.promptKind = activeInteraction?.kind ?? null;
+    const cooldown = Math.max(0, (tutorialCooldownUntil - now) / 1000);
+    const hint = pickTutorialHint(state.tutorial, tutorialRuntime, null, cooldown);
+    if (!hint) return;
+    commitState('tutorial-seen', (current) => ({
+      ...current,
+      tutorial: markTutorialSeen(current.tutorial, hint.id),
+    }));
+    tutorialActiveId = hint.id;
+    tutorialHideAt = now + 9000;
+    ui.showTutorialHint(tutorialHintView(hint));
+    void persistGame('旅途提示', false);
+  }
+
+  function resetTutorialRuntime(): void {
+    tutorialRuntime = createTutorialContext();
+    tutorialActiveId = null;
+    tutorialHideAt = 0;
+    tutorialCooldownUntil = 0;
+    ui.hideTutorialHint();
+  }
+
   let questSyncAccumulator = 0;
 
   function handleQuestEvents(events: readonly string[], quests: GameState['quests']): void {
@@ -2955,6 +3356,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     }
     overlays.open('questLog');
     syncOverlayMirrors();
+    hideTutorialHintForOverlay();
     input.setEnabled(false);
     input.clearTransient();
     input.releasePointerLock();
@@ -3914,7 +4316,16 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       npcChoices: { ...save.npcChoices },
       artisan: normalizeArtisan(save.artisan, save.worldTime.day),
       frostveil: { ...save.frostveil },
+      journal: cloneJournal(save.journal),
+      crossRegion: cloneCrossRegion(save.crossRegion),
+      tutorial: { seen: [...save.tutorial.seen], enabled: save.tutorial.enabled },
     }));
+    wetlandNightSeen = false;
+    frostveilArrivedSeen = false;
+    frostveilWeatherSeen.clear();
+    journalSyncTimer = 0;
+    syncJournalFromState(false);
+    primeCrossRegionNotices();
     frostveilSystem.setActive(false);
     frostveilSystem.setObservatoryLit(save.frostveil.observatoryLit);
     wetlandChests.update(0, save.wetland.openedChests);
@@ -3942,6 +4353,9 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     character.group.position.copy(player.position);
     character.group.rotation.y = player.facingYaw;
     cameraController.update(0, player.position, world.colliders, true);
+    resetTutorialRuntime();
+    ui.setTutorialEnabled(gameStore.getState().tutorial.enabled);
+    hudTimer = 1;
   }
 
   function enterPlaying(freshStart: boolean): void {
@@ -3972,6 +4386,11 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     updateHUDNow();
     drawMinimap(worldTime);
     updateInteractionPrompt();
+    resetTutorialRuntime();
+    ui.setTutorialEnabled(gameStore.getState().tutorial.enabled);
+    syncJournalFromState(false);
+    primeCrossRegionNotices();
+    refreshJournalPanel();
     if (freshStart) {
       void persistGame('旅程开始', true);
     }
@@ -4000,12 +4419,24 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         npcChoices: {},
         artisan: fresh.artisan,
         frostveil: fresh.frostveil,
+        journal: cloneJournal(fresh.journal),
+        crossRegion: cloneCrossRegion(fresh.crossRegion),
+        tutorial: { seen: [...fresh.tutorial.seen], enabled: true },
       };
     });
     frostveilSystem.setActive(false);
     frostveilSystem.setObservatoryLit(false);
     wetlandChests.update(0, []);
     wetlandLamp.setLit(false);
+    wetlandNightSeen = false;
+    frostveilArrivedSeen = false;
+    frostveilWeatherSeen.clear();
+    journalSyncTimer = 0;
+    crossReadyNotified.clear();
+    tutorialRuntime = createTutorialContext();
+    tutorialActiveId = null;
+    ui.hideTutorialHint();
+    ui.setTutorialEnabled(true);
     questSyncAccumulator = 0;
     lastWorldPhase = getTimePhase(gameStore.getState().worldTime.minuteOfDay);
     refreshDayNightEnvironment();
@@ -4559,6 +4990,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       minimapTimer = 0;
       drawMinimap(worldTime);
     }
+    syncExplorationProgress(dt);
   }
 
   function stepPlaying(dt: number): void {
@@ -4698,6 +5130,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     const lightRequested = input.consumeLightAttack();
     const heavyRequested = input.consumeHeavyAttack();
     const dodgeRequested = input.consumeDodge();
+    if (lightRequested || heavyRequested) tutorialRuntime.hasAttacked = true;
     if (lightRequested) playerCombat.requestLight();
     if (heavyRequested) playerCombat.requestHeavy();
     if (dodgeRequested) playerCombat.requestDodge();
@@ -4882,6 +5315,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     }
     if (mode !== 'playing') return;
 
+    tickTutorial(dt);
     tickPlayingTimers(dt);
   }
 
@@ -5011,6 +5445,40 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     onQuestLogClose() {
       closeQuestLog();
     },
+    onToggleJournal() {
+      if (journalOpen) closeJournal();
+      else if (!overlays.isOpen()) openJournal();
+    },
+    onJournalClose() {
+      closeJournal();
+    },
+    onJournalTab(tab) {
+      journalTab = tab;
+      audio.playUiClick();
+      refreshJournalPanel();
+    },
+    onJournalRead(id) {
+      handleJournalRead(id);
+    },
+    onCrossRegionAction(id, action) {
+      handleCrossRegionAction(id, action);
+    },
+    onTutorialDismiss() {
+      dismissTutorialHint();
+    },
+    onTutorialDisable() {
+      disableTutorialHints();
+    },
+    onTutorialToggle() {
+      return toggleTutorialHints();
+    },
+    onApplyRecommendedQuality() {
+      const name = deviceProfile.recommended;
+      applyQualityProfile(name);
+      saveQualityPreference(name);
+      ui.setQualitySelection(name);
+      ui.toast('已采用设备建议画质', getQualityProfile(name).notes, 'normal');
+    },
     onDialogueAdvance() {
       handleDialogueAdvance();
     },
@@ -5092,6 +5560,20 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         }
         return;
       }
+      if (top?.kind === 'journal') {
+        if (event.code === 'Escape' || event.code === 'KeyV') {
+          event.preventDefault();
+          closeJournal();
+        }
+        return;
+      }
+      return;
+    }
+    if (tutorialActiveId !== null && (event.code === 'Enter' || event.code === 'KeyX')) {
+      // Pointer lock routes mouse clicks to the canvas, so the hint card must also be
+      // dismissible from the keyboard while playing.
+      event.preventDefault();
+      dismissTutorialHint();
       return;
     }
     if (event.code === 'KeyB') {
@@ -5100,6 +5582,9 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     } else if (event.code === 'KeyL') {
       event.preventDefault();
       openQuestLog();
+    } else if (event.code === 'KeyV') {
+      event.preventDefault();
+      openJournal();
     }
   });
   window.addEventListener('pagehide', () => {
@@ -5992,6 +6477,65 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       applyQualityProfile(name);
       return getSnapshot();
     },
+    getDeviceProfile() {
+      return {
+        ...deviceProfile,
+        activeProfile: qualityProfileName,
+        savedPreference: readSavedQualityPreference(),
+      };
+    },
+    getJournalState() {
+      const state = gameStore.getState();
+      return {
+        journal: cloneJournal(state.journal),
+        view: getJournalView(state.journal),
+        crossRegion: cloneCrossRegion(state.crossRegion),
+        crossView: getCrossRegionView(state.crossRegion, crossRegionContext()),
+        activeTab: journalTab,
+        open: journalOpen,
+        runtime: {
+          biome: currentBiome,
+          frostveilArrived: frostveilArrivedSeen,
+          weatherSeen: [...frostveilWeatherSeen],
+        },
+      };
+    },
+    getTutorialState() {
+      return {
+        tutorial: { seen: [...gameStore.getState().tutorial.seen], enabled: gameStore.getState().tutorial.enabled },
+        activeHint: tutorialActiveId,
+        hintVisible: tutorialActiveId !== null,
+        context: { ...tutorialRuntime },
+      };
+    },
+    debugForceTutorial(id: string) {
+      if (TUTORIAL_HINT_MAP.has(id as TutorialHintId)) {
+        showTutorialHintById(id as TutorialHintId, true);
+      }
+      return getSnapshot();
+    },
+    debugDismissTutorial() {
+      dismissTutorialHint();
+      return getSnapshot();
+    },
+    debugSetTutorialEnabled(enabled: boolean) {
+      commitState('qa-tutorial-toggle', (current) => ({
+        ...current,
+        tutorial: setTutorialEnabled(current.tutorial, enabled),
+      }));
+      ui.setTutorialEnabled(enabled);
+      if (!enabled) dismissTutorialHint();
+      else tutorialCooldownUntil = performance.now() + 1200;
+      return getSnapshot();
+    },
+    debugAcceptCrossRegion(id: string) {
+      handleCrossRegionAction(id, 'accept');
+      return getSnapshot();
+    },
+    debugTurnInCrossRegion(id: string) {
+      handleCrossRegionAction(id, 'turnin');
+      return getSnapshot();
+    },
     artisanAction(action, itemId) {
       if (action === 'accept-side') handleArtisanSide('accept');
       else if (action === 'turnin-side') handleArtisanSide('turnin');
@@ -6229,6 +6773,11 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         equipmentUpgrades: { ...loaded.equipmentUpgrades },
         daily: sanitizeDaily(loaded.daily, loaded.worldTime.day),
         npcChoices: { ...loaded.npcChoices },
+        artisan: normalizeArtisan(loaded.artisan, loaded.worldTime.day),
+        frostveil: { ...loaded.frostveil },
+        journal: cloneJournal(loaded.journal),
+        crossRegion: cloneCrossRegion(loaded.crossRegion),
+        tutorial: { seen: [...loaded.tutorial.seen], enabled: loaded.tutorial.enabled },
       }));
       wetlandChests.update(0, loaded.wetland.openedChests);
       wetlandLamp.setLit(isDailyLampLit(gameStore.getState().daily));

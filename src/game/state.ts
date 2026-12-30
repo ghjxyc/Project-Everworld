@@ -45,6 +45,9 @@ import {
   createInitialFrostveil,
   type SaveFrostveil,
 } from './frostveilData';
+import { cloneJournal, createInitialJournal, type SaveJournal } from './journal';
+import { cloneCrossRegion, createInitialCrossRegion, type SaveCrossRegion } from './crossRegion';
+import { cloneTutorial, createInitialTutorial, type SaveTutorial } from './tutorial';
 
 /**
  * Single source of truth for cross-system game state. Rendering, UI, combat,
@@ -75,6 +78,9 @@ export interface GameState {
   npcChoices: NpcChoices;
   artisan: SaveArtisan;
   frostveil: SaveFrostveil;
+  journal: SaveJournal;
+  crossRegion: SaveCrossRegion;
+  tutorial: SaveTutorial;
 }
 
 export function createInitialGameState(): GameState {
@@ -102,6 +108,9 @@ export function createInitialGameState(): GameState {
     npcChoices: {},
     artisan: createInitialArtisan(),
     frostveil: createInitialFrostveil(),
+    journal: createInitialJournal(),
+    crossRegion: createInitialCrossRegion(),
+    tutorial: createInitialTutorial(),
   };
 }
 
@@ -136,12 +145,17 @@ export function createGameStateStore(initial?: SaveGame | null): Store<GameState
       captainDefeated: initial.wetland.captainDefeated,
       openedChests: [...initial.wetland.openedChests],
       dailyDrops: { ...initial.wetland.dailyDrops },
+      eventDay: initial.wetland.eventDay ?? 0,
+      eventClaims: initial.wetland.eventClaims ?? 0,
     },
     equipmentUpgrades: sanitizeEquipmentUpgrades(initial.equipmentUpgrades),
     daily: sanitizeDaily(initial.daily, initial.worldTime.day),
     npcChoices: sanitizeNpcChoices(initial.npcChoices),
     artisan: normalizeArtisan(initial.artisan, initial.worldTime.day),
     frostveil: cloneFrostveil(initial.frostveil),
+    journal: cloneJournal(initial.journal),
+    crossRegion: cloneCrossRegion(initial.crossRegion),
+    tutorial: cloneTutorial(initial.tutorial),
   });
 }
 
@@ -170,6 +184,9 @@ export function saveFromState(state: GameState, input: {
     npcChoices: state.npcChoices,
     artisan: cloneArtisan(state.artisan),
     frostveil: cloneFrostveil(state.frostveil),
+    journal: cloneJournal(state.journal),
+    crossRegion: cloneCrossRegion(state.crossRegion),
+    tutorial: cloneTutorial(state.tutorial),
     savedAt: input.savedAt,
   });
 }
