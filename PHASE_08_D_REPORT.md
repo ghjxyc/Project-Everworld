@@ -92,8 +92,24 @@
 7. 保存后刷新并继续，确认位置、线索、星环、镜片恢复；离开盐原返回星岚，确认旧区域正常、无明显持续掉帧。
 8. 在暂停菜单依次切换高/标准/低，观察是否卡顿、阴影/植被/远景/分辨率差异是否明显；并测试旧存档继续。
 
-## 6. 最终发布与线上验证
+## 6. 最终发布与线上验证（已确认）
 
-> 待执行：GitHub 分支提交/合并、Actions CI、Deploy Pages、线上探针；实际运行编号与结果将在确认后回填至本节与 `PHASE_08_FINAL_REPORT.md`。未确认前不宣称线上通过。
+| 项目 | 结果 |
+| --- | --- |
+| 功能分支 | `phase/08-a-resource-lifecycle` @ 提交 `3eebbc6`（已推送；未强推，未删历史分支） |
+| 合并到 develop | merge commit `14bfa2c`（`Merge Phase 08: Frostveil Saltlands vertical slice and experience stabilization`） |
+| develop CI | **CI #61 success**（run 52646929756） |
+| main | fast-forward 到 `14bfa2c`（`main` 从 `9074c8d` → `14bfa2c`） |
+| tag | `v1.1.0`（annotated，已推送） |
+| main CI | **CI #62 success**（run 52647241808） |
+| GitHub Pages | **Deploy to GitHub Pages #17 success**（run 52647241865） |
+| 线上探针 | `node scripts/pages-phase08-live-probe.mjs`（https://ghjxyc.github.io/Project-Everworld/）：**15/15 checks passed**，`consoleErrors=[]`、`failedRequests=[]`；证据 `docs/evidence/phase08-pages-live.json` 与 4 张 `phase08-pages-live-*.png` |
 
-**08-D 本地结论**：本地功能、回归、存档、性能预算与资源治理验收通过；Chrome/Firefox 未安装，真人视觉验收未完成（KI-42）；线上发布状态以 FINAL 报告为准。
+线上探针逐项（全部 true）：`httpOk`、`noConsoleErrors`、`noFailedRequests`、`titleMode`、`deployedVersion`（`phase08-visual`）、`deployedSchema`（v6）、`pregameQualityPicker`（标题页 3 档；点击 standard 写入独立设置且不创建进度）、`playing`、`movedWithKeyboard`、`glbHttp200AllEight`（8 个 GLB 全部 HTTP 200）、`frostveilLoadedFromGlb`（GLB 源，72 盐晶/46 风蚀岩）、`cluesComplete`、`observatoryComplete`（奖励已领且镜片数量 1、重复交互幂等）、`qualityLowApplied`（low 阴影 pass 关闭）、`grayboxNotPublished`（`graybox.html` HTTP 404）。
+
+> 说明：首次带 `HTTPS_PROXY` 环境变量运行 Node `fetch` 探测 `graybox.html` 时因 Node fetch 不走代理得到连接失败（status 0），不是线上 200；去掉代理环境变量直连重跑得到真实 404，探针通过。线上探针为无头 Edge 1440×900 自动测试，不是真人试玩。
+
+### 文档提交
+- 发布代码提交为 `14bfa2c`；D/FINAL 报告与线上探针证据随后作为文档提交推送到 main（只改文档/证据，不改运行时代码），其触发的 CI/Pages 运行结果记录在 `PHASE_08_FINAL_REPORT.md` §6。
+
+**08-D 结论**：本地功能、回归、存档、性能预算与资源治理验收通过，v1.1.0 已发布至 GitHub Pages 且线上探针 15/15 通过；Chrome/Firefox 未安装未测试，真人视觉验收未完成（KI-42），残余资源增长未完全归因（KI-41）。

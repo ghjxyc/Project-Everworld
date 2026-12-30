@@ -1,0 +1,183 @@
+{
+  "phase": "08",
+  "url": "https://ghjxyc.github.io/Project-Everworld/",
+  "startedAt": "2026-12-30T00:39:27.073Z",
+  "httpStatus": 200,
+  "title": "Project Everworld · 星岚驿",
+  "grayboxStatus": 404,
+  "titleSnapshot": {
+    "mode": "title",
+    "version": "phase08-visual",
+    "schemaVersion": null,
+    "pickerButtons": 3,
+    "qualityProfile": "high"
+  },
+  "afterPick": {
+    "profile": "standard",
+    "stored": "standard",
+    "hasProgress": false
+  },
+  "beforeWalk": {
+    "x": 0,
+    "z": 35
+  },
+  "afterWalkPos": {
+    "x": 0,
+    "z": 31.087128190256365
+  },
+  "snapshot": {
+    "version": "phase08-visual",
+    "schemaVersion": 6,
+    "frostveil": {
+      "active": true,
+      "playerInside": true,
+      "state": {
+        "visited": true,
+        "gateClue": true,
+        "basinClue": true,
+        "ridgeClue": true,
+        "observatoryLit": true,
+        "rewardClaimed": true
+      },
+      "clues": 3,
+      "observatoryReady": true,
+      "system": {
+        "status": "ready",
+        "loaded": true,
+        "saltSpireSource": "glb",
+        "observatorySource": "glb",
+        "saltSpires": 72,
+        "windRocks": 46,
+        "triangles": 14124,
+        "drawCalls": 5,
+        "scope": {
+          "id": "frostveil-region",
+          "liveResources": 27,
+          "liveByKind": {
+            "geometry": 14,
+            "material": 9,
+            "other": 3,
+            "texture": 1
+          },
+          "acquired": 27,
+          "released": 0,
+          "disposed": 0
+        },
+        "loadMs": 2364.1,
+        "error": null
+      }
+    },
+    "quality": {
+      "profile": "high",
+      "pixelRatio": 1,
+      "cameraFar": 460,
+      "shadows": true,
+      "shadowPassActive": true,
+      "bloom": true,
+      "fogDensity": 0.005817990665723029,
+      "vegetationScale": 1,
+      "lodBias": 1,
+      "shadowExtent": 44,
+      "vegetation": {
+        "wetlandReedsCastShadow": false,
+        "wetlandReedInstances": 680,
+        "wetlandSedgeInstances": 3600,
+        "reedSource": "glb",
+        "reedTrianglesPerClump": 98,
+        "reedShadowProxy": true,
+        "reedShadowTrianglesPerClump": 6,
+        "vegetationScale": 1,
+        "lodBias": 1,
+        "activeWetlandReeds": 680,
+        "activeWetlandSedge": 3600,
+        "activeGrass": 14500,
+        "activeTrees": 76,
+        "reedShadowShowDistance": 26
+      }
+    },
+    "lensCount": 1,
+    "render": {
+      "calls": 78,
+      "triangles": 230266,
+      "geometries": 370,
+      "textures": 71
+    },
+    "canvas": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  "lowRender": {
+    "shadowPassActive": false,
+    "calls": 33,
+    "triangles": 152480
+  },
+  "glbResponses": [
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/wetland-stone-lantern.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/npc-artisan.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/wetland-reed-cluster.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/npc-keeper.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/traveler-rigged.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/mire-marauder.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/frostveil-salt-spire.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/frostveil-observatory-arch.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    }
+  ],
+  "checks": {
+    "httpOk": true,
+    "noConsoleErrors": true,
+    "noFailedRequests": true,
+    "titleMode": true,
+    "deployedVersion": true,
+    "deployedSchema": true,
+    "pregameQualityPicker": true,
+    "playing": true,
+    "movedWithKeyboard": true,
+    "glbHttp200AllEight": true,
+    "frostveilLoadedFromGlb": true,
+    "cluesComplete": true,
+    "observatoryComplete": true,
+    "qualityLowApplied": true,
+    "grayboxNotPublished": true
+  },
+  "consoleErrors": [],
+  "failedRequests": [],
+  "screenshots": [
+    "phase08-pages-live-title.png",
+    "phase08-pages-live-frostveil-gate.png",
+    "phase08-pages-live-frostveil-basin.png",
+    "phase08-pages-live-frostveil-observatory.png"
+  ],
+  "passed": true
+}

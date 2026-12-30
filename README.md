@@ -10,7 +10,7 @@
 - 原创 GLB：**8 个**（新增 `frostveil-salt-spire.glb` 128 tris / 16,576 B、`frostveil-observatory-arch.glb` 1,148 tris / 2 材质 / 133,904 B），全部 author-owned、零第三方模型/贴图；记录于 `public/assets/models/ASSET_SOURCES.md`、`FROSTVEIL_ASSET_REPORT.md`
 - 地图：正式可玩 **三片**（星岚驿、沉星渡湿地、霜垣盐原垂直切片）；盐原边界 x∈[-56,56]、z∈[-192,-64]，北门走廊 x∈[-10,10]、z∈[-86,-56]
 - 本地验证（2026-12-30）：`npm run ci` PASS（ESLint 0、tsc 0、Vitest **31 文件 / 307 项**、Vite build）；Phase 08 E2E **16/16**、GLB fallback E2E 通过、Phase 07-D E2E **9/9**、Phase 06 回归 **173/173**；无头 300 s 长跑 Heap 32.524→35.068 MB（三轮 +2.544 MB；第 2 轮 +0.227、第 3 轮 −0.116），Renderer geometries 429→446（+17，Phase 07 +104）、textures 72→74（+2，Phase 07 +121），Detached 16 稳定、监听 71 稳定、区域作用域每轮 `liveResources=0`；有头 1080p 自动采样：霜垣盆地 high 87 calls / 230,094 tris、standard 87 / 221,949、low 44 / 153,456，原湿地战斗 high 594 calls / 704,686 tris（p95 12.5 ms、p99 20.7 ms、8 帧 >16.67 ms），画质切换 sync 3.9–6.9 ms / 最大帧间隔 ≤16.8 ms；首屏 titleReady 1263 ms、firstFrame 3186.4 ms；GPU 帧时间/显存 `null`（不可得）
-- 重要边界：无头/自动 E2E 不等于真人试玩；性能仅代表本机有头 Edge 1080p；低/标准档为软件限制模拟，非真实低端硬件；Chrome/Firefox 本机未安装未测试；第 3 轮残余 +8 geometries / +1 texture 尚未完全归因（KI-41）；线上结果见 `PHASE_08_FINAL_REPORT.md`，未确认前不宣称线上通过
+- 重要边界：无头/自动 E2E 不等于真人试玩；性能仅代表本机有头 Edge 1080p；低/标准档为软件限制模拟，非真实低端硬件；Chrome/Firefox 本机未安装未测试；第 3 轮残余 +8 geometries / +1 texture 尚未完全归因（KI-41）；线上已发布 **v1.1.0**（`14bfa2c`，tag `v1.1.0`，CI #61/#62 success、Deploy Pages #17 success、线上探针 15/15，详见 `PHASE_08_FINAL_REPORT.md` §4）；真人视觉验收仍未完成（KI-42）
 
 - 公开仓库：<https://github.com/ghjxyc/Project-Everworld>
 - 远程 CI：<https://github.com/ghjxyc/Project-Everworld/actions>

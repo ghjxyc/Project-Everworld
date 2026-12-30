@@ -2,7 +2,7 @@
 
 - 更新时间：2026-12-30（Asia/Shanghai）
 - 当前阶段：**Phase 08 — 霜垣盐原垂直切片与体验稳定化（v1.1.0 候选）**
-- 阶段状态：**本地实现与证据完成；线上发布结果见 `PHASE_08_FINAL_REPORT.md`**。
+- 阶段状态：**本地实现、证据与线上发布完成（v1.1.0）**。发布：`3eebbc6` → develop `14bfa2c` → main `14bfa2c` + tag `v1.1.0`；CI #61（develop）/ #62（main）success、Deploy Pages #17 success、线上探针 **15/15** `passed=true`（`docs/evidence/phase08-pages-live.json`，`PHASE_08_FINAL_REPORT.md` §4）。
 - 当前版本：`1.1.0` ｜ 存档：`SAVE_VERSION = 6`（未升版，additive `frostveil`）｜ 快照版本：`phase08-visual`
 - 可玩状态：**是**。正式可玩区域 **三片**：星岚驿、沉星渡湿地、霜垣盐原垂直切片（星岚北门→盐镜盆地→听风脊→旧观星台）。
 - 本地验证：ESLint 0 / tsc 0 / Vitest **31 文件 307 项** / Vite build v1.1.0；Phase 08 E2E **16/16**、GLB fallback 通过、Phase 07-D E2E **9/9**、Phase 06 回归 **173/173**；有头 1080p 霜垣盆地 high 87 calls / 230,094 tris、low 44 / 153,456，原湿地战斗 high 594 / 704,686（p95 12.5 / p99 20.7 ms，8 帧超 16.67 ms；预算 933 / 878,000 内）；画质切换 sync 3.9–6.9 ms、0 帧 >100 ms；300 s 长跑 Heap +2.544 MB、Renderer geo +17 / tex +2（第 2 轮平台，残余 KI-41），区域作用域每轮 `liveResources=0`；Chrome/Firefox 本机未安装；真人视觉验收未完成（KI-42）；GPU 帧时间/显存 `null`。
