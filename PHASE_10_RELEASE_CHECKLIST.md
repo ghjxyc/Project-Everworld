@@ -10,10 +10,10 @@
 | --- | --- | --- |
 | 版本号 `package.json` / `package-lock.json` = `1.3.0` | ✅ | 文件实值 |
 | 存档版本保持 `SAVE_VERSION = 6`，无新增字段 | ✅ | `src/game/save.ts`、整合 7/7、Phase 06 173/173 |
-| 所有 Phase 10 代码/脚本/测试/报告已提交 | ⏳ 发布后回填 | git log |
-| 工作区干净（历史证据未修改） | ⏳ 发布后回填 | `git status` |
-| 文档同步：README、CHANGELOG、GDD §23、KNOWN_ISSUES、TEST_REPORT、docs/PERFORMANCE §0-H、ASSET_SOURCES、ASSET_MANIFEST、TECHNICAL_ARCHITECTURE §14、10-A/B/C/D 报告与 6 份 10-D 交付报告 | ✅ | 文件已写入并提交（Phase 10 提交） |
-| 无密钥/凭证/`.env` 进入提交 | ⏳ 发布前扫描回填 | 密钥正则扫描 + `git diff --cached --check` |
+| 所有 Phase 10 代码/脚本/测试/报告已提交 | ✅ | 功能发布提交 `de73c8d`，合并 `develop f88e6ee` / `main 517e4fa`，tag `v1.3.0`（tag 对象 `73f38c4`） |
+| 工作区干净（历史证据未修改） | ✅ | 发布提交时 `git status` 干净；历史证据仅新增 `phase10-*`/`phase10d-*`，旧证据从 HEAD 还原 |
+| 文档同步：README、CHANGELOG、GDD §23、KNOWN_ISSUES、TEST_REPORT、docs/PERFORMANCE §0-H、ASSET_SOURCES、ASSET_MANIFEST、TECHNICAL_ARCHITECTURE §14、10-A/B/C/D 报告与 6 份 10-D 交付报告 | ✅ | 文件已写入并提交（`de73c8d`，发布结果回填提交仅改文档） |
+| 无密钥/凭证/`.env` 进入提交 | ✅ | `git diff --cached --check` 通过；staged diff 正则扫描 `ghp_/github_pat_/sk-/XING_VIDEO_API_KEY=` 无命中 |
 
 ## 2. 本地验证（最终构建）
 
@@ -39,16 +39,16 @@
 
 | 项 | 状态 / 值 |
 | --- | --- |
-| 发布提交（`phase/10-d-release` → `develop` → `main`） | 待回填 |
-| tag `v1.3.0` 指向 | 待回填 |
-| `develop` CI run（push） | 待回填 |
-| `main` CI run（push） | 待回填 |
-| `main` Deploy Pages run | 待回填 |
-| 线上探针 `scripts/pages-phase10-live-probe.mjs` | 待回填（证据 `docs/evidence/phase10-pages-live.json`） |
+| 发布提交（`phase/10-d-release` → `develop` → `main`） | `de73c8d` → `develop` **`f88e6ee`** → `main` **`517e4fa`**（均为 `--no-ff`，非强制推送） |
+| tag `v1.3.0` 指向 | annotated tag 对象 `73f38c48bc6e2d6e3ef6d21b9887f30df6fbc4e8` → commit `517e4fa981bc0c0e620dfc0a0a9013adb0ac0e0a` |
+| `develop` CI run（push） | **run 52681032423** `CI` **success**（2026-12-30 04:42:46Z → 04:43:45Z） |
+| `main` CI run（push） | **run 52681072933** `CI` **success**（2026-12-30 04:43:05Z → 04:43:50Z） |
+| `main` Deploy Pages run | **run 52681072896** `Deploy to GitHub Pages` **success**（2026-12-30 04:43:05Z → 04:44:16Z） |
+| 线上探针 `scripts/pages-phase10-live-probe.mjs` | **`passed=true` 23/23**（startedAt 2026-12-30T04:44:56.485Z，HTTP 200，无 console/page error、无失败请求，8 GLB 全 200，title `phase08-visual`/schema v6，Toast 调度/湿地夜间生态/霜垣风/存档恢复/scope 卸载全 true）；证据 `docs/evidence/phase10-pages-live.json`、`.log` + 4 张 `phase10-pages-live-{title,gate,salt-dust,observatory}.png` |
 | 线上地址 | <https://ghjxyc.github.io/Project-Everworld/> |
 | 仓库地址 | <https://github.com/ghjxyc/Project-Everworld> |
 
 ## 4. 最终结论
 
-- 代码、文档、测试、报告、CI、Pages、线上探针全部完成后回填本节；**KI-42、KI-43 保持未完成/外部验收项，不伪造勾选**。
-- 发布完成后本节由最终报告 §5 同步记录发布 tag、commit、CI、Pages 与探针实际结果。
+- **已完成发布**：代码、文档、测试、报告、CI、Pages、线上探针全部完成；v1.3.0 tag 与 `main` 发布 commit `517e4fa` 一致，线上探针 23/23 通过。**KI-42、KI-43 保持未完成/外部验收项，不伪造勾选**；KI-46/KI-41/KI-44 见最终报告 §4。
+- 最终报告 §5 与本节同步记录发布 tag、commit、CI、Pages 与探针实际结果；发布结果回填提交仅改文档（不改版本/代码/存档），其 CI/Pages 运行见最终交付说明。

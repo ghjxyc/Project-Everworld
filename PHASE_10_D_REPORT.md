@@ -98,11 +98,12 @@
 
 ## 6. 发布记录（v1.3.0）
 
-> 本节在合并/推送/CI/Pages/线上探针完成后回填；发布提交、tag、CI 与探针结果另见 `PHASE_10_RELEASE_CHECKLIST.md`、`docs/evidence/phase10-pages-live.json`。
+> 发布已完成回填：发布功能提交 `de73c8d`（含 10-D 代码修复、脚本、证据与报告），`phase/10-d-release` → `develop` **`f88e6ee`** → `main` **`517e4fa`**，annotated tag **`v1.3.0`**（tag 对象 `73f38c4` → `517e4fa`）；实际 CI/Pages/探针结果见 `PHASE_10_RELEASE_CHECKLIST.md` 与 `docs/evidence/phase10-pages-live.json`（`passed=true` 23/23）。
 
 - 版本号：`package.json` / `package-lock.json` `1.3.0`；新增/更新 npm scripts：`e2e:phase10`、`experience:phase10a`、`perf:phase10b`、`visual:phase10`、`liveliness:phase10c`、`resources:phase10d`、`boot:phase10d`、`perf:phase10`、`integration:phase10d`、`pages:probe:phase10`。
 - 发布流程：`phase/10-d-release` → `develop` → `main` → tag `v1.3.0` → push → 等待 `CI` 与 `Deploy Pages` → 运行 `scripts/pages-phase10-live-probe.mjs` 线上探针。
 - 回填：发布 commit、tag 指向、Actions 运行 ID/结论、Pages 部署、探针通过数见 `PHASE_10_RELEASE_CHECKLIST.md`。
+- 实际结果：`develop` CI run `52681032423` success（04:42:46Z→04:43:45Z）；`main` CI run `52681072933` success（04:43:05Z→04:43:50Z）；Deploy Pages run `52681072896` success（04:43:05Z→04:44:16Z）；线上探针 `passed=true` **23/23**（startedAt 2026-12-30T04:44:56.485Z，HTTP 200，无控制台/页面错误/失败请求，8 GLB 全 200，证据 `docs/evidence/phase10-pages-live.json` + 4 张截图）。
 
 ## 7. 阶段状态汇总
 
