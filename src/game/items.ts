@@ -63,8 +63,10 @@ export function describeModifiers(modifiers: readonly AttributeModifier[]): stri
 }
 
 export interface ItemUseEffect {
-  kind: 'heal' | 'lantern-oil';
+  kind: 'heal' | 'lantern-oil' | 'tonic';
   amount?: number;
+  /** Optional stamina restored by `tonic` items. */
+  stamina?: number;
   durationMs?: number;
 }
 
@@ -422,6 +424,39 @@ export const ITEM_DEFINITIONS: readonly ItemDefinition[] = [
     affixIds: ['warding', 'steadfast'],
     statsLabel: '装备：防御 +3 · 体力上限 +14',
   },
+  {
+    id: 'frost-salt-tonic',
+    name: '霜盐醒神饮',
+    description: '将一小撮霜垣盐晶化入星辉草煎液，入口先凉后辛，能迅速提神。使用后恢复生命 +14、体力 +32。',
+    icon: 'potion',
+    category: 'consumable',
+    stackLimit: 5,
+    usable: true,
+    equippable: false,
+    craftable: true,
+    baseQuantity: 1,
+    useEffect: { kind: 'tonic', amount: 14, stamina: 32 },
+    statsLabel: '使用：生命 +14 · 体力 +32',
+  },
+  {
+    id: 'frost-salt-charm',
+    name: '霜晶护符',
+    description: '以霜垣盐晶包裹星铁环，再用灯油封住棱面。盐晶在寒风中保持清亮，让佩戴者更能稳住呼吸。',
+    icon: 'charm',
+    category: 'equipment',
+    stackLimit: 1,
+    usable: false,
+    equippable: true,
+    craftable: true,
+    baseQuantity: 1,
+    equipSlot: 'charm',
+    baseModifiers: [
+      { id: 'frost-salt-charm-defense', stat: 'defense', mode: 'flat', value: 2 },
+      { id: 'frost-salt-charm-stamina', stat: 'maxStamina', mode: 'flat', value: 6 },
+    ],
+    affixIds: ['warding', 'steadfast'],
+    statsLabel: '装备：防御 +3 · 体力上限 +12',
+  },
 ] as const;
 
 export const RECIPE_DEFINITIONS: readonly RecipeDefinition[] = [
@@ -511,6 +546,31 @@ export const RECIPE_DEFINITIONS: readonly RecipeDefinition[] = [
     ],
     output: { itemId: 'gale-blade', count: 1 },
     craftTimeMs: 920,
+    requiresStation: 'workbench',
+  },
+  {
+    id: 'recipe-frost-salt-tonic',
+    name: '霜盐醒神饮',
+    description: '霜垣盐晶在星辉草煎液里化开，冷冽的咸味压住草药的苦，是盐原上恢复体力的常备饮剂。',
+    ingredients: [
+      { itemId: 'frost-salt', count: 1 },
+      { itemId: 'starlight-grass', count: 2 },
+    ],
+    output: { itemId: 'frost-salt-tonic', count: 1 },
+    craftTimeMs: 680,
+    requiresStation: 'workbench',
+  },
+  {
+    id: 'recipe-frost-salt-charm',
+    name: '霜晶护符',
+    description: '把霜垣盐晶嵌进星铁护符的环槽，以灯油浸润封边，是盐原观测者教给工坊的新手艺。',
+    ingredients: [
+      { itemId: 'frost-salt', count: 2 },
+      { itemId: 'star-ore', count: 1 },
+      { itemId: 'lamp-oil', count: 1 },
+    ],
+    output: { itemId: 'frost-salt-charm', count: 1 },
+    craftTimeMs: 860,
     requiresStation: 'workbench',
   },
 ] as const;

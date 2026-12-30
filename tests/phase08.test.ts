@@ -201,7 +201,7 @@ describe('Phase 08-C Frostveil Saltlands vertical slice', () => {
 
   it('completes the exploration loop with persistent clues and an idempotent reward', () => {
     let state = createInitialFrostveil();
-    expect(frostveilInteractions(state)).toHaveLength(4);
+    expect(frostveilInteractions(state)).toHaveLength(15);
     expect(observatoryReady(state)).toBe(false);
 
     let inventory = createInventory();

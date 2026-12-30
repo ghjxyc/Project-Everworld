@@ -14,6 +14,8 @@ export interface AudioSystem {
   getContextState(): string;
   setGateAwake(level: number): void;
   setNightAmbience(factor: number): void;
+  /** Phase 09-C: light wind bed for Frostveil cold-wind / salt-dust events. */
+  setWeatherAmbience(kind: 'calm' | 'cold-wind' | 'salt-dust'): void;
   update(time: number, dt: number, motion: AudioMotionState): void;
   playUiClick(): void;
   playInteract(): void;
@@ -63,6 +65,7 @@ export function createAudio(): AudioSystem {
   let enabled = true;
   let gateAwake = 0;
   let nightAmbience = 0;
+  let weatherAmbience: 'calm' | 'cold-wind' | 'salt-dust' = 'calm';
   let stepTimer = 0.25;
   let wadeTimer = 0;
 
@@ -314,12 +317,16 @@ export function createAudio(): AudioSystem {
     setNightAmbience(factor) {
       nightAmbience = clamp(factor, 0, 1);
     },
+    setWeatherAmbience(kind) {
+      weatherAmbience = kind === 'cold-wind' || kind === 'salt-dust' ? kind : 'calm';
+    },
     update(time, dt, motion) {
       if (!context || context.state !== 'running') return;
       const night = nightAmbience;
+      const weatherWind = weatherAmbience === 'cold-wind' ? 1 : weatherAmbience === 'salt-dust' ? 0.55 : 0;
       if (windFilter && windGain) {
-        windFilter.frequency.setTargetAtTime(400 + Math.sin(time * 0.13) * 150 + gateAwake * 180 - night * 90, context.currentTime, 0.25);
-        windGain.gain.setTargetAtTime(0.048 + Math.sin(time * 0.21) * 0.012 + gateAwake * 0.01 - night * 0.012, context.currentTime, 0.3);
+        windFilter.frequency.setTargetAtTime(400 + Math.sin(time * 0.13) * 150 + gateAwake * 180 - night * 90 + weatherWind * 170, context.currentTime, 0.25);
+        windGain.gain.setTargetAtTime(0.048 + Math.sin(time * 0.21) * 0.012 + gateAwake * 0.01 - night * 0.012 + weatherWind * 0.05, context.currentTime, 0.3);
       }
       if (rustleGain) {
         rustleGain.gain.setTargetAtTime(0.011 + Math.sin(time * 0.37 + 1.2) * 0.004 - night * 0.005, context.currentTime, 0.2);

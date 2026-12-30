@@ -820,8 +820,8 @@ async function main() {
     await page.waitForTimeout(320);
     s = await snap();
     check(
-      'phase03b/04b: E opens the workbench overlay with 3 original + 3 Phase 03-D equipment + 1 Phase 04-B ferry-charm recipes',
-      s.ui.stationOpen === true && s.ui.stationId === 'workbench' && (await page.locator('#station-screen').isVisible()) && (await page.locator('.recipe-card').count()) === 7 && (await page.locator('.recipe-card[data-recipe-id="recipe-healing-potion"]').count()) === 1 && (await page.locator('.recipe-card[data-recipe-id="recipe-lamp-oil"]').count()) === 1 && (await page.locator('.recipe-card[data-recipe-id="recipe-ward-charm"]').count()) === 1 && (await page.locator('.recipe-card[data-recipe-id="recipe-ferry-charm"]').count()) === 1,
+      'phase03b/04b/09: E opens the workbench overlay with 3 original + 3 Phase 03-D + 1 Phase 04-B + 2 Phase 09 frost-salt recipes',
+      s.ui.stationOpen === true && s.ui.stationId === 'workbench' && (await page.locator('#station-screen').isVisible()) && (await page.locator('.recipe-card').count()) === 9 && (await page.locator('.recipe-card[data-recipe-id="recipe-healing-potion"]').count()) === 1 && (await page.locator('.recipe-card[data-recipe-id="recipe-lamp-oil"]').count()) === 1 && (await page.locator('.recipe-card[data-recipe-id="recipe-ward-charm"]').count()) === 1 && (await page.locator('.recipe-card[data-recipe-id="recipe-ferry-charm"]').count()) === 1 && (await page.locator('.recipe-card[data-recipe-id="recipe-frost-salt-tonic"]').count()) === 1 && (await page.locator('.recipe-card[data-recipe-id="recipe-frost-salt-charm"]').count()) === 1,
       s.ui,
     );
     const shortageInfo = await page.evaluate(() => {
