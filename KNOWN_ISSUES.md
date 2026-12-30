@@ -4,6 +4,11 @@
 - 适用版本：v1.2.0 候选（Phase 09 — 三域体验验证与世界内容深化；存档 v6 未变；8 个原创 GLB + 程序化霜垣内容）
 - 说明：以下 Phase 09 复核为当前真实状态；Phase 08 及更早条目保留为历史记录。
 
+## Phase 10-C 复核（v1.3.0 开发中，2026-12-30）
+
+- **已完成并验证**：星岚 NPC 环境手势/接近招呼/低频闲谈；湿地芦苇风摆、夜间萤火（单 Points 64 粒）、4 涟漪（共享几何/材质）；霜垣确定性风向/阵风与粒子画质降采样（high 150/90、standard≈98/59、low≈68/41）；生境/天气音频偏置；世界时钟一致性。无头 E2E 11/11、有头自动观察 10/10、Vitest 34 文件/329 项。证据 `PHASE_10C_REPORT.md`、`docs/evidence/phase10c-liveliness.json` 与 9 张 `phase10c-*.png`。
+- **未新增外部资产**：无新 GLB/贴图/音频文件；萤火/涟漪为程序化常驻几何，芦苇风摆仅着色器；详见 `PHASE_10C_ASSET_AND_PERFORMANCE.md`。
+- **保持开放**：KI-42 真人试玩（有头自动≠真人）；KI-43 浏览器/设备覆盖（仍仅 Edge + RTX 5060 Laptop，无低端设备实测）；KI-46 湿地首入间歇停顿根因未定位；KI-41 残余资源增长对象级归因转入 10-D；KI-44 冷启动基线待 10-D 重建。
 ## Phase 10-B 复核（v1.3.0 开发中，2026-12-30）
 
 - **KI-45（已修复）**：`findInteractionTarget()` 对休息点候选距离加 0.68 权重、工作台 0.9；无头 E2E 在第 1 日 01:08 得到 `interaction.kind='rest'`，按 E 后 `restCount` 0→1，无残留 overlay。见 `PHASE_10_B_REPORT.md`、`docs/evidence/phase10-e2e.json`。

@@ -9,6 +9,10 @@
 
 ---
 
+## 0-G. Phase 10-C 观察（v1.3.0 开发中，2026-12-30）
+
+- **非标准 1080p 基准**：有头 Edge 1280×720 high（low 项单测），RTX 5060 Laptop；rAF 快照：星岚（含 NPC 闲谈）190.15 fps / p95 8.4 / max 11.7 ms；湿地夜间（萤火+涟漪）199.64 / 8.4 / 10.2 ms；听风脊 cold-wind 237.24 / 5.8 / 8.9 ms。GPU 帧时间/显存 `null`。**不与 10-B/Phase 09 的 1920×1080 数值直接比较**；正式 1080p 汇总在 10-D `PHASE_10_PERFORMANCE_REPORT.md`。
+- 生态新增渲染成本：湿地最多 +5 draw call（1 Points + 4 共享几何涟漪），low 最多 +3，离开湿地 0；芦苇风摆不增 draw call；无新贴图/音频资源（`PHASE_10C_ASSET_AND_PERFORMANCE.md`、`docs/evidence/phase10c-liveliness.json`）。
 ## 0-F. 最新基准：Phase 09-D（v1.2.0 候选 / 存档 v6 / 8 GLB + 程序化霜垣内容）
 
 > 证据：`docs/evidence/phase09d-perf.json`、`phase09d-perf.log`、`phase09d-perf-*.png`（有头 Edge 1920×1080 DPR1，RTX 5060 Laptop / i9-13900HX，Playwright 驱动，自动采样）；`phase09b-boot.json`（3 次独立冷启动首屏分段）；`phase09b-resources.json` / `.log`（KI-41 四轮 182.83 s 对象归因）。**不是真人体验、不是低端硬件**；GPU 帧时间/显存 `null`。

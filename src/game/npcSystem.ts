@@ -51,6 +51,7 @@ export interface NpcSystem {
     playerZ: number,
     nightFactor: number,
     simulationActive: boolean,
+    weatherKind?: string,
   ): void;
   snapToSchedule(minuteOfDay: number): void;
   setTalkingNpc(id: NpcId | null): void;
@@ -70,6 +71,15 @@ export interface NpcSystem {
     activeClip: string;
   }>;
   /** Phase 05-A: QA/debug view of LOD state for automated hysteresis checks. */
+  /** Phase 10-C: read-only liveliness state for QA/debug. */
+  getLivelinessState(): Array<{
+    id: NpcId;
+    activity: NpcActivity;
+    greetTimer: number;
+    greetCooldown: number;
+    nearPlayer: boolean;
+    weatherKind: string;
+  }>;
   getLodStates(): Array<{
     id: NpcId;
     visible: boolean;
@@ -107,6 +117,11 @@ interface NpcRuntime {
   skin: NpcSkin | null;
   turnTimer: number;
   lod: NpcLodState;
+  greetTimer: number;
+  greetCooldown: number;
+  nearPlayer: boolean;
+  greetedApproach: boolean;
+  gesturePhase: number;
 }
 
 function shadowMesh(
@@ -353,6 +368,11 @@ export function createNpcSystem(
         wantedVisible: true,
         shadowLod: createShadowLodController(model.root, NPC_SHADOW_LOD),
       },
+      greetTimer: 0,
+      greetCooldown: 1.5,
+      nearPlayer: false,
+      greetedApproach: false,
+      gesturePhase: runtimes.length * 1.7,
     };
     runtimes.push(runtime);
   }
@@ -370,6 +390,8 @@ export function createNpcSystem(
     const dist = Math.hypot(dx, dz);
     const talking = talkingNpcId === runtime.def.id;
     const previousYaw = runtime.yaw;
+    const distToPlayer = Math.hypot(playerX - runtime.x, playerZ - runtime.z);
+    const playerInRange = distToPlayer < 4.6;
 
     if (snap) {
       runtime.x = runtime.targetX;
@@ -392,6 +414,25 @@ export function createNpcSystem(
       // through the closure below.
       const toPlayerYaw = Math.atan2(playerX - runtime.x, playerZ - runtime.z);
       runtime.yaw = damp(runtime.yaw, toPlayerYaw, 9, dt);
+    }
+
+    // Phase 10-C: low-frequency daily-life gestures and a gentle greeting when
+    // the player walks into range. Purely visual; never edits schedule/labels.
+    if (!snap && dt > 0) {
+      runtime.greetTimer = Math.max(0, runtime.greetTimer - dt);
+      runtime.greetCooldown = Math.max(0, runtime.greetCooldown - dt);
+      if (!talking && playerInRange && !runtime.greetedApproach && runtime.greetCooldown <= 0) {
+        runtime.greetTimer = 1.5;
+        runtime.greetCooldown = 11;
+        runtime.greetedApproach = true;
+      }
+      if (!playerInRange) runtime.greetedApproach = false;
+      runtime.nearPlayer = playerInRange;
+      if (!talking && !runtime.moving && distToPlayer > 0.4 && distToPlayer < 4.6) {
+        const toPlayerYaw = Math.atan2(playerX - runtime.x, playerZ - runtime.z);
+        // Partial, slow head/body acknowledgement while keeping the scheduled stance.
+        runtime.yaw = damp(runtime.yaw, toPlayerYaw, 1.1, dt);
+      }
     }
 
     // Phase 06-B: drive the optional GLB skin's Turn clip from actual facing change.
@@ -418,10 +459,37 @@ export function createNpcSystem(
       : Math.sin(idlePhaseClock * 0.8 + runtime.idlePhase) * 0.015;
 
     const swing = runtime.moving ? Math.sin(runtime.walkPhase) * 0.55 : 0;
+    // Phase 10-C: activity-specific ambient gestures (work hands, rest breathing,
+    // occasional stretch) plus proximity greeting raise.
+    const gestureClock = idlePhaseClock * 1.0 + runtime.gesturePhase;
+    let rightGesture = 0;
+    let leftGesture = 0;
+    if (!runtime.moving) {
+      if (runtime.activity === 'work') {
+        leftGesture = Math.sin(gestureClock * 2.7) * 0.2 - 0.35;
+        rightGesture = Math.sin(gestureClock * 2.7 + 1.1) * 0.26 - 0.42;
+      } else if (runtime.activity === 'rest') {
+        const breathe = Math.sin(gestureClock * 0.7) * 0.04;
+        leftGesture = -0.16 + breathe;
+        rightGesture = -0.12 - breathe;
+        // Low-frequency, brief shoulder/arm stretch while resting.
+        const stretch = Math.max(0, Math.sin(gestureClock * 0.16 - 0.6) - 0.94) * 7.5;
+        rightGesture -= stretch * 0.9;
+      }
+    }
+    const greetProgress = runtime.greetTimer > 0 ? 1 - runtime.greetTimer / 1.5 : 0;
+    const greetEnvelope = runtime.greetTimer > 0 ? Math.sin(Math.min(1, Math.max(0, greetProgress)) * Math.PI) : 0;
+    const greetWave = greetEnvelope * (0.9 + Math.sin(idlePhaseClock * 9.0) * 0.14);
     runtime.leftLeg.rotation.x = swing;
     runtime.rightLeg.rotation.x = -swing;
-    runtime.leftArm.rotation.x = -swing * 0.62;
-    runtime.rightArm.rotation.x = runtime.def.id === 'ranger' ? swing * 0.24 - 0.22 : swing * 0.62;
+    runtime.leftArm.rotation.x = -swing * 0.62 + leftGesture;
+    runtime.rightArm.rotation.x =
+      (runtime.def.id === 'ranger' ? swing * 0.24 - 0.22 : swing * 0.62) + rightGesture - greetWave * 1.25;
+    runtime.rightArm.rotation.z = greetWave * -0.32;
+    // Phase 10-C: weather posture reaction (lightweight, presentation only).
+    const lean = currentWeatherKind === 'cold-wind' || currentWeatherKind === 'salt-dust' ? 0.035 : 0;
+    runtime.rig.rotation.x = lean;
+    runtime.head.rotation.x += lean * 0.6;
 
     runtime.collider.x = runtime.x;
     runtime.collider.z = runtime.z;
@@ -442,11 +510,13 @@ export function createNpcSystem(
   let idlePhaseClock = 0;
   let playerX = 0;
   let playerZ = 0;
+  let currentWeatherKind = 'calm';
 
   const system: NpcSystem = {
-    update(dt, minuteOfDay, px, pz, nightFactor, simulationActive) {
+    update(dt, minuteOfDay, px, pz, nightFactor, simulationActive, weatherKind) {
       playerX = px;
       playerZ = pz;
+      currentWeatherKind = weatherKind ?? 'calm';
       idlePhaseClock += dt;
       for (const runtime of runtimes) {
         applyPose(runtime, minuteOfDay, false, simulationActive ? dt : 0);
@@ -514,6 +584,16 @@ export function createNpcSystem(
         moving: runtime.moving,
         interactRadius: runtime.def.interactRadius,
         entityId: runtime.entityId,
+      }));
+    },
+    getLivelinessState() {
+      return runtimes.map((runtime) => ({
+        id: runtime.def.id,
+        activity: runtime.activity,
+        greetTimer: Math.round(runtime.greetTimer * 100) / 100,
+        greetCooldown: Math.round(runtime.greetCooldown * 100) / 100,
+        nearPlayer: runtime.nearPlayer,
+        weatherKind: currentWeatherKind,
       }));
     },
     getNpc(id) {

@@ -195,8 +195,25 @@ function createRockGeometry(seed: number): THREE.BufferGeometry {
   return colorize(geometry, makeColor('#777468'), 0.58, 1.1);
 }
 
+const WETLAND_FIREFLY_COUNT = 64;
+const WETLAND_RIPPLE_COUNT = 4;
+
+/** Phase 10-C: shared visual budget for wetland ecology across quality tiers. */
+export function wetlandEcologyBudget(vegetationScale: number, nightFactor: number): {
+  fireflies: number;
+  fireflyOpacity: number;
+  ripples: number;
+} {
+  const veg = Math.max(0.2, Math.min(1, Number.isFinite(vegetationScale) ? vegetationScale : 1));
+  const night = Math.max(0, Math.min(1, Number.isFinite(nightFactor) ? nightFactor : 0));
+  const fireflyOpacity = Math.max(0, Math.min(0.9, (night - 0.18) * 1.35));
+  const fireflies = fireflyOpacity > 0.01 ? Math.round(WETLAND_FIREFLY_COUNT * veg) : 0;
+  const ripples = veg >= 0.95 ? WETLAND_RIPPLE_COUNT : veg >= 0.62 ? 3 : 2;
+  return { fireflies, fireflyOpacity, ripples };
+}
+
 export interface NatureSystem {
-  update(time: number, focusX?: number, focusZ?: number): void;
+  update(time: number, focusX?: number, focusZ?: number, nightFactor?: number): void;
   /**
    * Phase 05-B: swap the instanced wetland reed geometry/material for the
    * original GLB clump. Keeps all 680 instance matrices and the Phase 05-A
@@ -221,6 +238,13 @@ export interface NatureSystem {
     activeGrass: number;
     activeTrees: number;
     reedShadowShowDistance: number;
+    wetlandEcology: {
+      reedWind: boolean;
+      sedgeCount: number;
+      fireflies: number;
+      firefliesVisible: boolean;
+      ripplesVisible: number;
+    };
   };
 }
 
@@ -228,6 +252,30 @@ export function createNature(scene: THREE.Scene, colliders: Collider[]): NatureS
   const rng = createRng(42077);
   const dummy = new THREE.Object3D();
   const windUniform = { value: 0 };
+  // Phase 10-C: directional reed sway shares the existing wind clock; also
+  // re-applied to the swapped-in GLB reed material.
+  const applyReedWind = (material: THREE.MeshStandardMaterial): THREE.MeshStandardMaterial => {
+    material.onBeforeCompile = (shader) => {
+      shader.uniforms.uWindTime = windUniform;
+      shader.vertexShader = `uniform float uWindTime;\n${shader.vertexShader}`;
+      shader.vertexShader = shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        /* glsl */ `
+          #include <begin_vertex>
+          #ifdef USE_INSTANCING
+            float reedPhase = instanceMatrix[3].x * 0.31 + instanceMatrix[3].z * 0.23;
+            float reedBend = sin(uWindTime * 1.9 + reedPhase) * 0.16 + sin(uWindTime * 3.7 + reedPhase * 1.7) * 0.045;
+            float reedHeight = clamp(position.y / 1.8, 0.0, 1.5);
+            transformed.x += reedBend * reedHeight * reedHeight;
+            transformed.z += reedBend * 0.35 * reedHeight * reedHeight;
+          #endif
+        `,
+      );
+    };
+    material.customProgramCacheKey = () => 'everworld-reed-wind';
+    material.needsUpdate = true;
+    return material;
+  };
 
   const treeGeometries = {
     ginkgo: buildTreeGeometry('ginkgo'),
@@ -507,6 +555,7 @@ export function createNature(scene: THREE.Scene, colliders: Collider[]): NatureS
     roughness: 0.94,
     side: THREE.DoubleSide,
   });
+  applyReedWind(wetlandReedMaterial);
   const wetlandCleared = (x: number, z: number): boolean => {
     const spots = [
       [WETLAND_SPOTS.entry.x, WETLAND_SPOTS.entry.z, 5.0],
@@ -651,6 +700,78 @@ export function createNature(scene: THREE.Scene, colliders: Collider[]): NatureS
   wetlandGrass.name = 'wetland-sedge';
   scene.add(wetlandGrass);
 
+  // Phase 10-C: lightweight wetland ecology. Fireflies are one Points draw call
+  // (only at dusk/night, thinned by quality); ripples are a handful of shared
+  // ring meshes near the ferry, tower and reed beds. No colliders, no combat
+  // interaction, no save fields.
+  const fireflyCount = WETLAND_FIREFLY_COUNT;
+  const fireflyBase = new Float32Array(fireflyCount * 3);
+  const fireflyPositions = new Float32Array(fireflyCount * 3);
+  const fireflyColors = new Float32Array(fireflyCount * 3);
+  const fireflyRng = createRng(77311);
+  for (let i = 0; i < fireflyCount; i += 1) {
+    const x = WETLAND_BOUNDS.minX + 2 + fireflyRng() * (WETLAND_BOUNDS.maxX - WETLAND_BOUNDS.minX - 4);
+    const z = WETLAND_BOUNDS.minZ + 2 + fireflyRng() * (WETLAND_BOUNDS.maxZ - WETLAND_BOUNDS.minZ - 4);
+    const y = Math.max(terrainHeightAt(x, z), WATER_LEVEL) + 0.55 + fireflyRng() * 1.4;
+    fireflyBase[i * 3] = x;
+    fireflyBase[i * 3 + 1] = y;
+    fireflyBase[i * 3 + 2] = z;
+    fireflyPositions[i * 3] = x;
+    fireflyPositions[i * 3 + 1] = y;
+    fireflyPositions[i * 3 + 2] = z;
+    fireflyColors[i * 3] = 0.72 + fireflyRng() * 0.2;
+    fireflyColors[i * 3 + 1] = 0.86 + fireflyRng() * 0.12;
+    fireflyColors[i * 3 + 2] = 0.5 + fireflyRng() * 0.18;
+  }
+  const fireflyGeometry = new THREE.BufferGeometry();
+  fireflyGeometry.setAttribute('position', new THREE.BufferAttribute(fireflyPositions, 3));
+  fireflyGeometry.setAttribute('color', new THREE.BufferAttribute(fireflyColors, 3));
+  const fireflyMaterial = new THREE.PointsMaterial({
+    name: 'WetlandFireflies',
+    size: 0.105,
+    sizeAttenuation: true,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const fireflies = new THREE.Points(fireflyGeometry, fireflyMaterial);
+  fireflies.name = 'wetland-fireflies';
+  fireflies.frustumCulled = false;
+  fireflies.visible = false;
+  scene.add(fireflies);
+
+  const rippleGeometry = new THREE.RingGeometry(0.18, 0.215, 20);
+  rippleGeometry.rotateX(-Math.PI / 2);
+  const rippleMaterial = new THREE.MeshBasicMaterial({
+    name: 'WetlandRipple',
+    color: '#cfe8df',
+    transparent: true,
+    opacity: 0.24,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  const rippleSpots: ReadonlyArray<readonly [number, number]> = [
+    [WETLAND_SPOTS.ferry.x + 4.6, WETLAND_SPOTS.ferry.z + 5.2],
+    [WETLAND_SPOTS.reeds.x - 2.2, WETLAND_SPOTS.reeds.z + 1.6],
+    [WETLAND_SPOTS.westPool.x + 1.4, WETLAND_SPOTS.westPool.z - 1.1],
+    [22.6, 104.2],
+  ];
+  const ripples: THREE.Mesh[] = [];
+  for (const [rx, rz] of rippleSpots) {
+    const mesh = new THREE.Mesh(rippleGeometry, rippleMaterial);
+    mesh.name = 'wetland-ripple';
+    mesh.position.set(rx, Math.max(terrainHeightAt(rx, rz), WATER_LEVEL) + 0.035, rz);
+    mesh.renderOrder = 2;
+    mesh.visible = false;
+    scene.add(mesh);
+    ripples.push(mesh);
+  }
+  let ecologyNight = 0;
+  let ecologyWetlandVisible = false;
+  let ecologyFirefliesShown = 0;
+
   // Phase 05-A LOD (KI-32): reeds keep their relaxed no-shadow baseline at
   // range, but near the player they cast contact shadows so the reed bed sits
   // in the light instead of floating. Hysteresis avoids shadow flicker at the
@@ -702,6 +823,9 @@ export function createNature(scene: THREE.Scene, colliders: Collider[]): NatureS
       const previousGeometry = wetlandReeds.geometry;
       const previousMaterial = wetlandReeds.material;
       wetlandReeds.geometry = geometry;
+      if ((material as THREE.MeshStandardMaterial).isMeshStandardMaterial) {
+        applyReedWind(material as THREE.MeshStandardMaterial);
+      }
       wetlandReeds.material = material as THREE.MeshStandardMaterial;
       wetlandReeds.computeBoundingSphere();
       previousGeometry.dispose();
@@ -724,10 +848,17 @@ export function createNature(scene: THREE.Scene, colliders: Collider[]): NatureS
       wetlandReeds.count = scaled(baseInstanceCounts.wetlandReeds);
       wetlandGrass.count = scaled(baseInstanceCounts.wetlandGrass);
       wetlandReedShadow.count = wetlandReeds.count;
+      // Phase 10-C: low tier keeps a lighter firefly cloud and fewer ripple rings.
+      fireflyGeometry.setDrawRange(0, Math.max(0, Math.round(fireflyCount * veg)));
+      const rippleSlots = wetlandEcologyBudget(veg, 0).ripples;
+      ripples.forEach((mesh, index) => {
+        mesh.userData.qualityEnabled = index < rippleSlots;
+        if (!mesh.userData.qualityEnabled) mesh.visible = false;
+      });
       reedShadowShowDistance = REED_SHADOW_SHOW_DISTANCE / lod;
       reedShadowHideDistance = REED_SHADOW_HIDE_DISTANCE / lod;
     },
-    update(time, focusX, focusZ) {
+    update(time, focusX, focusZ, nightFactor) {
       windUniform.value = time;
       if (focusX !== undefined && focusZ !== undefined) {
         const bedDistance = distanceToReedBeds(focusX, focusZ);
@@ -738,6 +869,41 @@ export function createNature(scene: THREE.Scene, colliders: Collider[]): NatureS
             : bedDistance <= reedShadowShowDistance;
         if (reedsShadowWanted !== previous) {
           wetlandReedShadow.visible = reedsShadowWanted;
+        }
+        // Phase 10-C: wetland ecology only evaluates/animates while the player
+        // is inside or near the wetland bounds (zero cost in Xinglan/Frostveil).
+        ecologyWetlandVisible =
+          focusX >= WETLAND_BOUNDS.minX - 8 &&
+          focusX <= WETLAND_BOUNDS.maxX + 8 &&
+          focusZ >= WETLAND_BOUNDS.minZ - 8 &&
+          focusZ <= WETLAND_BOUNDS.maxZ + 8;
+      }
+      ecologyNight = nightFactor ?? 0;
+      const budget = wetlandEcologyBudget(currentVegetationScale, ecologyWetlandVisible ? ecologyNight : 0);
+      const fireflyOpacity = ecologyWetlandVisible ? budget.fireflyOpacity : 0;
+      fireflyMaterial.opacity = fireflyOpacity;
+      fireflies.visible = fireflyOpacity > 0.01;
+      ecologyFirefliesShown = budget.fireflies;
+      if (fireflies.visible) {
+        const pos = fireflyGeometry.getAttribute('position') as THREE.BufferAttribute;
+        const arr = pos.array as Float32Array;
+        for (let i = 0; i < fireflyCount; i += 1) {
+          const base = i * 3;
+          const seed = i * 1.37;
+          arr[base] = fireflyBase[base]! + Math.sin(time * 0.37 + seed) * 0.75;
+          arr[base + 1] = fireflyBase[base + 1]! + Math.sin(time * 0.83 + seed * 1.9) * 0.32;
+          arr[base + 2] = fireflyBase[base + 2]! + Math.cos(time * 0.31 + seed * 0.7) * 0.75;
+        }
+        pos.needsUpdate = true;
+      }
+      for (let i = 0; i < ripples.length; i += 1) {
+        const mesh = ripples[i]!;
+        const enabled = mesh.userData.qualityEnabled !== false;
+        mesh.visible = ecologyWetlandVisible && enabled;
+        if (mesh.visible) {
+          const cycle = (time * 0.16 + i * 0.27) % 1;
+          const scale = 0.75 + cycle * 3.1;
+          mesh.scale.setScalar(scale);
         }
       }
     },
@@ -759,6 +925,13 @@ export function createNature(scene: THREE.Scene, colliders: Collider[]): NatureS
         activeGrass: grassMesh.count,
         activeTrees: baseInstanceCounts.trees,
         reedShadowShowDistance,
+        wetlandEcology: {
+          reedWind: true,
+          sedgeCount: wetlandGrass.count,
+          fireflies: fireflyCount,
+          firefliesVisible: fireflies.visible && ecologyFirefliesShown > 0,
+          ripplesVisible: ripples.filter((mesh) => mesh.visible).length,
+        },
       };
     },
   };

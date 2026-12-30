@@ -1,0 +1,360 @@
+{
+  "phase": "10-c",
+  "kind": "headed-automated-edge",
+  "humanPlaytest": false,
+  "viewport": "1280x720",
+  "quality": "high",
+  "startedAt": "2026-12-30T03:44:10.629Z",
+  "xinglanKeeper": {
+    "region": "xinglan",
+    "weatherKind": "calm",
+    "worldTime": {
+      "day": 1,
+      "minuteOfDay": 721.0432800000025
+    },
+    "npcs": [
+      {
+        "id": "keeper",
+        "activity": "patrol",
+        "greetTimer": 1.5,
+        "greetCooldown": 11,
+        "nearPlayer": true,
+        "weatherKind": "calm"
+      },
+      {
+        "id": "artisan",
+        "activity": "work",
+        "greetTimer": 1.5,
+        "greetCooldown": 11,
+        "nearPlayer": true,
+        "weatherKind": "calm"
+      },
+      {
+        "id": "ranger",
+        "activity": "rest",
+        "greetTimer": 0,
+        "greetCooldown": 0,
+        "nearPlayer": false,
+        "weatherKind": "calm"
+      }
+    ],
+    "wetland": {
+      "reedWind": true,
+      "sedgeCount": 3600,
+      "fireflies": 64,
+      "firefliesVisible": false,
+      "ripplesVisible": 0
+    },
+    "frostveil": {
+      "active": false,
+      "windAngle": 0.365,
+      "windGust": 0.959,
+      "particleScale": 1,
+      "activeDust": 150,
+      "activeWind": 90,
+      "weatherKind": "calm",
+      "weatherParticlesVisible": 0
+    },
+    "ambientChat": {
+      "count": 0,
+      "last": null,
+      "nextIn": 32.5
+    }
+  },
+  "xinglanArtisan": {
+    "region": "xinglan",
+    "weatherKind": "calm",
+    "worldTime": {
+      "day": 1,
+      "minuteOfDay": 721.790000000005
+    },
+    "npcs": [
+      {
+        "id": "keeper",
+        "activity": "patrol",
+        "greetTimer": 0.56,
+        "greetCooldown": 10.06,
+        "nearPlayer": true,
+        "weatherKind": "calm"
+      },
+      {
+        "id": "artisan",
+        "activity": "work",
+        "greetTimer": 0.56,
+        "greetCooldown": 10.06,
+        "nearPlayer": true,
+        "weatherKind": "calm"
+      },
+      {
+        "id": "ranger",
+        "activity": "rest",
+        "greetTimer": 0,
+        "greetCooldown": 0,
+        "nearPlayer": false,
+        "weatherKind": "calm"
+      }
+    ],
+    "wetland": {
+      "reedWind": true,
+      "sedgeCount": 3600,
+      "fireflies": 64,
+      "firefliesVisible": false,
+      "ripplesVisible": 0
+    },
+    "frostveil": {
+      "active": false,
+      "windAngle": 0.4,
+      "windGust": 0.895,
+      "particleScale": 1,
+      "activeDust": 150,
+      "activeWind": 90,
+      "weatherKind": "calm",
+      "weatherParticlesVisible": 0
+    },
+    "ambientChat": {
+      "count": 0,
+      "last": null,
+      "nextIn": 31.6
+    }
+  },
+  "ambientChat": {
+    "count": 1,
+    "last": "岑岚：炉上的水开了，歇一会儿再走。",
+    "nextIn": 78
+  },
+  "xinglanPerf": {
+    "frames": 279,
+    "avgFps": 185.03,
+    "p95FrameMs": 8.4,
+    "maxFrameMs": 12.6
+  },
+  "wetlandDay": {
+    "preview": {
+      "reedWind": true,
+      "sedgeCount": 3600,
+      "fireflies": 64,
+      "firefliesVisible": false,
+      "ripplesVisible": 4
+    },
+    "time": {
+      "day": 2,
+      "minuteOfDay": 600.01336
+    }
+  },
+  "wetlandNight": {
+    "preview": {
+      "reedWind": true,
+      "sedgeCount": 3600,
+      "fireflies": 64,
+      "firefliesVisible": true,
+      "ripplesVisible": 4
+    },
+    "time": {
+      "day": 2,
+      "minuteOfDay": 1320.666719999998
+    }
+  },
+  "wetlandPerf": {
+    "frames": 267,
+    "avgFps": 177.27,
+    "p95FrameMs": 8.4,
+    "maxFrameMs": 12.8
+  },
+  "wetlandLow": {
+    "preview": {
+      "reedWind": true,
+      "sedgeCount": 2340,
+      "fireflies": 64,
+      "firefliesVisible": true,
+      "ripplesVisible": 3
+    },
+    "time": {
+      "day": 2,
+      "minuteOfDay": 1322.6133599999869
+    }
+  },
+  "frostveilColdWind": {
+    "region": "frostveil",
+    "weatherKind": "cold-wind",
+    "worldTime": {
+      "day": 1,
+      "minuteOfDay": 600.1666399999999
+    },
+    "npcs": [
+      {
+        "id": "keeper",
+        "activity": "patrol",
+        "greetTimer": 0,
+        "greetCooldown": 0,
+        "nearPlayer": false,
+        "weatherKind": "cold-wind"
+      },
+      {
+        "id": "artisan",
+        "activity": "work",
+        "greetTimer": 0,
+        "greetCooldown": 0,
+        "nearPlayer": false,
+        "weatherKind": "cold-wind"
+      },
+      {
+        "id": "ranger",
+        "activity": "rest",
+        "greetTimer": 0,
+        "greetCooldown": 0,
+        "nearPlayer": false,
+        "weatherKind": "cold-wind"
+      }
+    ],
+    "wetland": {
+      "reedWind": true,
+      "sedgeCount": 3600,
+      "fireflies": 64,
+      "firefliesVisible": false,
+      "ripplesVisible": 0
+    },
+    "frostveil": {
+      "active": true,
+      "windAngle": -0.091,
+      "windGust": 0.723,
+      "particleScale": 1,
+      "activeDust": 150,
+      "activeWind": 90,
+      "weatherKind": "cold-wind",
+      "weatherParticlesVisible": 1
+    },
+    "ambientChat": {
+      "count": 1,
+      "last": "岑岚：炉上的水开了，歇一会儿再走。",
+      "nextIn": 76.3
+    }
+  },
+  "frostveilPerf": {
+    "frames": 351,
+    "avgFps": 233.83,
+    "p95FrameMs": 6.3,
+    "maxFrameMs": 8.4
+  },
+  "frostveilSaltDust": {
+    "region": "frostveil",
+    "weatherKind": "salt-dust",
+    "worldTime": {
+      "day": 3,
+      "minuteOfDay": 600.6666400000017
+    },
+    "npcs": [
+      {
+        "id": "keeper",
+        "activity": "patrol",
+        "greetTimer": 0,
+        "greetCooldown": 0,
+        "nearPlayer": false,
+        "weatherKind": "salt-dust"
+      },
+      {
+        "id": "artisan",
+        "activity": "work",
+        "greetTimer": 0,
+        "greetCooldown": 0,
+        "nearPlayer": false,
+        "weatherKind": "salt-dust"
+      },
+      {
+        "id": "ranger",
+        "activity": "rest",
+        "greetTimer": 0,
+        "greetCooldown": 0,
+        "nearPlayer": false,
+        "weatherKind": "salt-dust"
+      }
+    ],
+    "wetland": {
+      "reedWind": true,
+      "sedgeCount": 3600,
+      "fireflies": 64,
+      "firefliesVisible": false,
+      "ripplesVisible": 0
+    },
+    "frostveil": {
+      "active": true,
+      "windAngle": -0.117,
+      "windGust": 1.053,
+      "particleScale": 1,
+      "activeDust": 150,
+      "activeWind": 90,
+      "weatherKind": "salt-dust",
+      "weatherParticlesVisible": 1
+    },
+    "ambientChat": {
+      "count": 1,
+      "last": "岑岚：炉上的水开了，歇一会儿再走。",
+      "nextIn": 76.3
+    }
+  },
+  "frostveilLow": {
+    "active": true,
+    "windAngle": -0.119,
+    "windGust": 0.736,
+    "particleScale": 0.65,
+    "activeDust": 98,
+    "activeWind": 59,
+    "weatherKind": "salt-dust",
+    "weatherParticlesVisible": 1
+  },
+  "errors": [],
+  "finishedAt": "2026-12-30T03:45:16.465Z",
+  "checks": [
+    {
+      "name": "10-C headed: Xinglan keeper proactive greeting on approach",
+      "ok": true,
+      "detail": "{\"id\":\"keeper\",\"activity\":\"patrol\",\"greetTimer\":1.5,\"greetCooldown\":11,\"nearPlayer\":true,\"weatherKind\":\"calm\"}"
+    },
+    {
+      "name": "10-C headed: Xinglan artisan has schedule activity and near-player state",
+      "ok": true,
+      "detail": "{\"id\":\"artisan\",\"activity\":\"work\",\"greetTimer\":0.56,\"greetCooldown\":10.06,\"nearPlayer\":true,\"weatherKind\":\"calm\"}"
+    },
+    {
+      "name": "10-C headed: low-frequency ambient chat fires in Xinglan",
+      "ok": true,
+      "detail": "{\"count\":1,\"last\":\"岑岚：炉上的水开了，歇一会儿再走。\",\"nextIn\":78}"
+    },
+    {
+      "name": "10-C headed: wetland daytime reeds/ripples active, fireflies dormant",
+      "ok": true,
+      "detail": "{\"reedWind\":true,\"sedgeCount\":3600,\"fireflies\":64,\"firefliesVisible\":false,\"ripplesVisible\":4}"
+    },
+    {
+      "name": "10-C headed: wetland night fireflies visible",
+      "ok": true,
+      "detail": "{\"reedWind\":true,\"sedgeCount\":3600,\"fireflies\":64,\"firefliesVisible\":true,\"ripplesVisible\":4}"
+    },
+    {
+      "name": "10-C headed: low quality thins wetland ecology without changing time",
+      "ok": true,
+      "detail": "{\"reedWind\":true,\"sedgeCount\":2340,\"fireflies\":64,\"firefliesVisible\":true,\"ripplesVisible\":3}"
+    },
+    {
+      "name": "10-C headed: cold-wind drives ridge particles with live wind angle",
+      "ok": true,
+      "detail": "{\"active\":true,\"windAngle\":-0.091,\"windGust\":0.723,\"particleScale\":1,\"activeDust\":150,\"activeWind\":90,\"weatherKind\":\"cold-wind\",\"weatherParticlesVisible\":1}"
+    },
+    {
+      "name": "10-C headed: salt-dust particles use turning wind and time stays consistent",
+      "ok": true,
+      "detail": "{\"a\":{\"active\":true,\"windAngle\":-0.117,\"windGust\":1.053,\"particleScale\":1,\"activeDust\":150,\"activeWind\":90,\"weatherKind\":\"salt-dust\",\"weatherParticlesVisible\":1},\"b\":{\"active\":true,\"windAngle\":-0.12,\"windGust\":0.81,\"particleScale\":1,\"activeDust\":150,\"activeWind\":90,\"weatherKind\":\"salt-dust\",\"weatherParticlesVisible\":1},\"timeBefore\":{\"day\":3,\"minuteOfDay\":600.6666400000017},\"after\":{\"day\":3,\"minuteOfDay\":601.7462400000054}}"
+    },
+    {
+      "name": "10-C headed: low quality thins salt-dust motes",
+      "ok": true,
+      "detail": "{\"active\":true,\"windAngle\":-0.119,\"windGust\":0.736,\"particleScale\":0.65,\"activeDust\":98,\"activeWind\":59,\"weatherKind\":\"salt-dust\",\"weatherParticlesVisible\":1}"
+    },
+    {
+      "name": "10-C headed: no page errors or console errors",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "passed": 10,
+  "total": 10
+}
