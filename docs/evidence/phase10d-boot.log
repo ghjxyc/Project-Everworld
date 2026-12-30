@@ -1,0 +1,122 @@
+run 1 {"titleShownMs":1596.7,"firstFrameMs":3790.2,"firstRenderMs":2193.5,"worldCreateMs":583.4,"environmentMs":189.2,"systemsInitMs":198,"navDCL":1559.3,"wallApi":1625,"wallTitle":1632}
+run 2 {"titleShownMs":1749.9,"firstFrameMs":4254.3,"firstRenderMs":2504.4,"worldCreateMs":658.7,"environmentMs":240.8,"systemsInitMs":218.5,"navDCL":1719.4,"wallApi":1777,"wallTitle":1785}
+run 3 {"titleShownMs":1844.2,"firstFrameMs":4246.2,"firstRenderMs":2402,"worldCreateMs":547.1,"environmentMs":214,"systemsInitMs":211.5,"navDCL":1812.1,"wallApi":1861,"wallTitle":1866}
+WROTE E:\开放世界\docs\evidence\phase10d-boot.json
+{
+  "apiReadyWallMs": 1777,
+  "titleReadyWallMs": 1785,
+  "titleShownMs": 1749.9,
+  "firstFrameMs": 4246.2,
+  "firstRenderMs": 2402,
+  "uiInitMs": 0.8,
+  "rendererInitMs": 387.8,
+  "worldCreateMs": 583.4,
+  "environmentMs": 214,
+  "systemsInitMs": 211.5,
+  "saveLoadMs": 32.6,
+  "sceneLoadMs": 4246.2,
+  "domContentLoadedMs": 1719.4,
+  "responseEndMs": 11.8,
+  "stages": [
+    {
+      "name": "entry",
+      "atMsMedian": 217.5,
+      "deltaMsMedian": 217.5
+    },
+    {
+      "name": "ui-init",
+      "atMsMedian": 217.9,
+      "deltaMsMedian": 0.8
+    },
+    {
+      "name": "renderer-init",
+      "atMsMedian": 600.7,
+      "deltaMsMedian": 387.8
+    },
+    {
+      "name": "world:terrain",
+      "atMsMedian": 1022.1,
+      "deltaMsMedian": 385.1
+    },
+    {
+      "name": "world:peaks",
+      "atMsMedian": 1026.1,
+      "deltaMsMedian": 3.4
+    },
+    {
+      "name": "world:sky",
+      "atMsMedian": 1029.1,
+      "deltaMsMedian": 3
+    },
+    {
+      "name": "world:nature",
+      "atMsMedian": 1217.8,
+      "deltaMsMedian": 157.2
+    },
+    {
+      "name": "world:structures",
+      "atMsMedian": 1259.4,
+      "deltaMsMedian": 37.1
+    },
+    {
+      "name": "world-create",
+      "atMsMedian": 1259.4,
+      "deltaMsMedian": 0
+    },
+    {
+      "name": "environment-pmrem",
+      "atMsMedian": 1500.2,
+      "deltaMsMedian": 214
+    },
+    {
+      "name": "character-create",
+      "atMsMedian": 1517.8,
+      "deltaMsMedian": 16.2
+    },
+    {
+      "name": "enemies-create",
+      "atMsMedian": 1695.9,
+      "deltaMsMedian": 178.1
+    },
+    {
+      "name": "npcs-create",
+      "atMsMedian": 1718.7,
+      "deltaMsMedian": 22.8
+    },
+    {
+      "name": "systems-init",
+      "atMsMedian": 1718.7,
+      "deltaMsMedian": 0
+    },
+    {
+      "name": "save-load",
+      "atMsMedian": 1749.6,
+      "deltaMsMedian": 32.6
+    },
+    {
+      "name": "title-shown",
+      "atMsMedian": 1749.9,
+      "deltaMsMedian": 0.3
+    },
+    {
+      "name": "asset-prefetch-start",
+      "atMsMedian": 1749.9,
+      "deltaMsMedian": 0
+    },
+    {
+      "name": "shader-compile-start",
+      "atMsMedian": 1752.6,
+      "deltaMsMedian": 2.7
+    },
+    {
+      "name": "shader-compile-ready",
+      "atMsMedian": 1752.6,
+      "deltaMsMedian": 0
+    },
+    {
+      "name": "first-frame",
+      "atMsMedian": 4246.2,
+      "deltaMsMedian": 2400.5
+    }
+  ]
+}

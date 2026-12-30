@@ -26,6 +26,12 @@ export interface FrostveilDebugState {
   puzzleSolved: boolean;
   weatherKind: FrostveilWeatherKind;
   weatherParticlesVisible: number;
+  /** Phase 10-C: wind direction/gust and quality-scaled particle counts. */
+  windAngle: number;
+  windGust: number;
+  particleScale: number;
+  activeDust: number;
+  activeWind: number;
   scope: ScopeStats;
   loadMs: number;
   error: string | null;
@@ -39,6 +45,8 @@ export interface FrostveilSystem {
   setObservatoryLit(lit: boolean): void;
   /** Updates mirror orientation/glow from saved puzzle state (idempotent). */
   setPuzzleState(orientations: readonly [number, number, number], solved: boolean): void;
+  /** Phase 10-C: thins salt-dust/wind motes on standard/low without changing weather rules. */
+  setParticleScale(scale: number): void;
   update(
     time: number,
     dt?: number,
@@ -51,6 +59,13 @@ export interface FrostveilSystem {
 
 const SALT_SPIRE_URL = 'assets/models/frostveil-salt-spire.glb';
 const OBSERVATORY_ARCH_URL = 'assets/models/frostveil-observatory-arch.glb';
+
+/** Phase 10-C: deterministic slow-turning wind + low-frequency gusts for Frostveil. */
+export function frostveilWindAt(time: number): { angle: number; gust: number; dirX: number; dirZ: number } {
+  const angle = 0.18 + Math.sin(time * 0.11) * 0.34 + Math.sin(time * 0.037 + 1.2) * 0.12;
+  const gust = 0.78 + Math.sin(time * 0.63) * 0.22 + Math.sin(time * 1.37 + 0.8) * 0.1;
+  return { angle, gust, dirX: Math.cos(angle), dirZ: Math.sin(angle) * 0.85 };
+}
 
 export function isInsideFrostveil(x: number, z: number, margin = 0): boolean {
   const inRect =
@@ -158,6 +173,11 @@ export function createFrostveilSystem(options: FrostveilOptions): FrostveilSyste
   let windMaterial: THREE.PointsMaterial | null = null;
   let windBase: Float32Array | null = null;
   let weatherParticlesVisible = 0;
+  let frostParticleScale = 1;
+  let windAngle = 0.2;
+  let windGust = 1;
+  let activeDustCount = 150;
+  let activeWindCount = 90;
 
   function addRegionCollider(collider: Collider): void {
     colliders.push(collider);
@@ -274,7 +294,7 @@ export function createFrostveilSystem(options: FrostveilOptions): FrostveilSyste
       group.rotation.y = -(puzzleOrientations[index] ?? 0) * Math.PI / 2;
     });
     for (const material of mirrorMaterials) {
-      material.emissiveIntensity = puzzleSolved ? 0.95 : 0.3;
+      material.emissiveIntensity = puzzleSolved ? 0.85 : 0.24;
       material.color.set(puzzleSolved ? '#e8fbff' : '#cfe9ff');
     }
     if (claimGlowMaterial) {
@@ -309,7 +329,7 @@ export function createFrostveilSystem(options: FrostveilOptions): FrostveilSyste
       roughness: 0.35,
       metalness: 0.2,
       emissive: '#3b93b0',
-      emissiveIntensity: 0.45,
+      emissiveIntensity: 0.34,
     });
     currentScope.own(glint, 'material');
 
@@ -402,7 +422,7 @@ export function createFrostveilSystem(options: FrostveilOptions): FrostveilSyste
         metalness: 0.72,
         roughness: 0.12,
         emissive: '#3a6a80',
-        emissiveIntensity: 0.3,
+        emissiveIntensity: 0.24,
         side: THREE.DoubleSide,
       });
       currentScope.own(mirrorMaterial, 'material');
@@ -427,7 +447,7 @@ export function createFrostveilSystem(options: FrostveilOptions): FrostveilSyste
       roughness: 0.25,
       metalness: 0.35,
       emissive: '#7fd4f4',
-      emissiveIntensity: 0.18,
+      emissiveIntensity: 0.14,
     });
     currentScope.own(claimGlowMaterial, 'material');
     addMesh(claimPedestal, new THREE.OctahedronGeometry(0.19, 0), claimGlowMaterial, 0, 0.9, 0, 0, false);
@@ -602,10 +622,10 @@ export function createFrostveilSystem(options: FrostveilOptions): FrostveilSyste
     const material = new THREE.MeshStandardMaterial({
       name: 'FrostveilSaltMirror',
       color: '#c6e8f2',
-      roughness: 0.2,
-      metalness: 0.35,
+      roughness: 0.28,
+      metalness: 0.3,
       transparent: true,
-      opacity: 0.3,
+      opacity: 0.24,
       depthWrite: false,
       polygonOffset: true,
       polygonOffsetFactor: -1,
@@ -653,9 +673,9 @@ export function createFrostveilSystem(options: FrostveilOptions): FrostveilSyste
       const material = currentScope.own(new THREE.MeshStandardMaterial({
         name: 'FrostveilSaltSpireGLB',
         vertexColors: Boolean(geometry.getAttribute('color')),
-        roughness: 0.36,
-        metalness: 0.06,
-        color: 0xffffff,
+        roughness: 0.46,
+        metalness: 0.05,
+        color: 0xf2f6f7,
       }), 'material');
       saltAsset.dispose();
       buildSaltSpires(currentScope, geometry, material, 'glb');
@@ -667,9 +687,9 @@ export function createFrostveilSystem(options: FrostveilOptions): FrostveilSyste
       const material = currentScope.own(new THREE.MeshStandardMaterial({
         name: 'FrostveilSaltSpireFallback',
         vertexColors: true,
-        roughness: 0.42,
+        roughness: 0.52,
         metalness: 0.04,
-        color: 0xffffff,
+        color: 0xf2f6f7,
       }), 'material');
       buildSaltSpires(currentScope, geometry, material, 'procedural');
     }
@@ -856,6 +876,9 @@ export function createFrostveilSystem(options: FrostveilOptions): FrostveilSyste
       );
       applyPuzzleVisuals();
     },
+    setParticleScale(scale) {
+      frostParticleScale = Math.max(0.35, Math.min(1, Number.isFinite(scale) ? scale : 1));
+    },
     update(time, dt = 0, focus, weather) {
       if (beaconSprite && beaconMaterial) {
         if (!observatoryLit) {
@@ -867,44 +890,72 @@ export function createFrostveilSystem(options: FrostveilOptions): FrostveilSyste
         }
       }
       weatherKind = weather?.kind ?? 'calm';
+      // Phase 10-C: slowly turning wind + low-frequency gusts drive both layers.
+      const wind = frostveilWindAt(time);
+      windAngle = wind.angle;
+      windGust = wind.gust;
+      const windDirX = wind.dirX;
+      const windDirZ = wind.dirZ;
+      activeDustCount = Math.max(12, Math.round(150 * frostParticleScale));
+      activeWindCount = Math.max(8, Math.round(90 * frostParticleScale));
       // Salt-dust layer: slow diagonal drift, visible only during salt-dust.
       if (dustPoints && dustMaterial && dustBase) {
+        if (dustPoints.geometry.drawRange.count !== activeDustCount) {
+          dustPoints.geometry.setDrawRange(0, activeDustCount);
+        }
         const strength = weather?.kind === 'salt-dust' ? weather.dustStrength : 0;
         dustPoints.visible = active && strength > 0.02;
-        dustMaterial.opacity = Number.isFinite(dt) ? dustMaterial.opacity + (0.42 * strength - dustMaterial.opacity) * Math.min(1, dt * 1.8) : 0.42 * strength;
+        const dustTarget = 0.42 * strength * (0.86 + 0.14 * windGust);
+        dustMaterial.opacity = Number.isFinite(dt) ? dustMaterial.opacity + (dustTarget - dustMaterial.opacity) * Math.min(1, dt * 1.8) : dustTarget;
         if (dustPoints.visible) {
           const attribute = dustPoints.geometry.getAttribute('position') as THREE.BufferAttribute;
           const arr = attribute.array as Float32Array;
           const drift = dt > 0 ? dt : 0.016;
           for (let i = 0; i < 150; i += 1) {
-            let x = arr[i * 3] + drift * (3.4 + (i % 5) * 0.32);
+            const speed = (3.2 + (i % 5) * 0.32) * (0.65 + windGust * 0.55);
+            let x = arr[i * 3] + drift * speed * windDirX;
             let y = arr[i * 3 + 1] + Math.sin(time * 1.7 + i) * drift * 0.25;
+            let z = arr[i * 3 + 2] + drift * speed * windDirZ;
             if (x > 19) x = -19;
+            else if (x < -19) x = 19;
+            if (z > 19) z = -19;
+            else if (z < -19) z = 19;
             if (y > 7.2) y = 0.35;
             arr[i * 3] = x;
             arr[i * 3 + 1] = y;
+            arr[i * 3 + 2] = z;
           }
           attribute.needsUpdate = true;
           if (focus) dustPoints.position.set(focus.x, terrainHeightAt(focus.x, focus.z) + 1.2, focus.z);
         }
       }
-      // Cold-wind layer: faster pale motes streaming across the ridge.
+      // Cold-wind layer: faster pale motes streaming along the current wind direction.
       if (windPoints && windMaterial && windBase) {
+        if (windPoints.geometry.drawRange.count !== activeWindCount) {
+          windPoints.geometry.setDrawRange(0, activeWindCount);
+        }
         const strength = weather?.kind === 'cold-wind' ? weather.windStrength : 0;
         windPoints.visible = active && strength > 0.02;
-        windMaterial.opacity = Number.isFinite(dt) ? windMaterial.opacity + (0.3 * strength - windMaterial.opacity) * Math.min(1, dt * 2.2) : 0.3 * strength;
+        const windTarget = 0.3 * strength * (0.85 + 0.15 * windGust);
+        windMaterial.opacity = Number.isFinite(dt) ? windMaterial.opacity + (windTarget - windMaterial.opacity) * Math.min(1, dt * 2.2) : windTarget;
         if (windPoints.visible) {
           const attribute = windPoints.geometry.getAttribute('position') as THREE.BufferAttribute;
           const arr = attribute.array as Float32Array;
           const drift = dt > 0 ? dt : 0.016;
           for (let i = 0; i < 90; i += 1) {
-            let x = arr[i * 3] + drift * (8.5 + (i % 7) * 0.55);
+            const speed = (8.5 + (i % 7) * 0.55) * (0.7 + windGust * 0.45);
+            let x = arr[i * 3] + drift * speed * windDirX;
             let y = arr[i * 3 + 1] + Math.sin(time * 2.4 + i * 0.7) * drift * 0.6;
+            let z = arr[i * 3 + 2] + drift * speed * windDirZ;
             if (x > 17) x = -17;
+            else if (x < -17) x = 17;
+            if (z > 17) z = -17;
+            else if (z < -17) z = 17;
             if (y > 6) y = 0.4;
             if (y < 0.2) y = 5.7;
             arr[i * 3] = x;
             arr[i * 3 + 1] = y;
+            arr[i * 3 + 2] = z;
           }
           attribute.needsUpdate = true;
           if (focus) windPoints.position.set(focus.x, terrainHeightAt(focus.x, focus.z) + 1.0, focus.z);
@@ -931,6 +982,11 @@ export function createFrostveilSystem(options: FrostveilOptions): FrostveilSyste
         puzzleSolved,
         weatherKind,
         weatherParticlesVisible,
+        windAngle: Math.round(windAngle * 1000) / 1000,
+        windGust: Math.round(windGust * 1000) / 1000,
+        particleScale: frostParticleScale,
+        activeDust: activeDustCount,
+        activeWind: activeWindCount,
         scope: scope
           ? scope.stats
           : { id: 'frostveil-region-inactive', liveResources: 0, liveByKind: {}, acquired: 0, released: 0, disposed: 0 },

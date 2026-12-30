@@ -1588,6 +1588,10 @@ async function main() {
       s.inventory.open === false && s.combat.phase === 'dead' && (await page.locator('.toast.warn').last().innerText()).includes('此刻无法打开行囊'),
       { open: s.inventory.open, phase: s.combat.phase, toast: await page.locator('.toast.warn').last().innerText() },
     );
+    // Phase 10-D: wait out the 1.9s respawn timer before Playwright's rAF-polled wait,
+    // avoiding a polling starvation race seen on long headless runs (5s timeout expired
+    // while the page was still advancing; snapshot showed idle at z=35 once polled).
+    await page.waitForTimeout(2300);
     await page.waitForFunction(
       () => {
         const snapshot = window.__EVERWORLD__.getSnapshot();

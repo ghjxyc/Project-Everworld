@@ -1,0 +1,138 @@
+[1.19s] baseline heap=33.458/18.856MB (preGC 49.602) rend=g416/t72/p123 scene=g603/t15 scope=0 glb=8/2296572B dom=839/71 diffG=+0 diffT=+0
+[2.99s] routeA-xinglan-wetland-xinglan-1 heap=33.431/18.452MB (preGC 33.927) rend=g416/t72/p124 scene=g603/t15 scope=0 glb=8/2296572B dom=839/71 diffG=+0 diffT=+0
+[4.8s] routeA-xinglan-wetland-xinglan-2 heap=33.026/18.553MB (preGC 35.177) rend=g417/t73/p124 scene=g604/t16 scope=0 glb=8/2296572B dom=839/71 diffG=+1 diffT=+1
+[8.36s] routeB-xinglan-frostveil-xinglan-1 heap=33.354/18.899MB (preGC 35.951) rend=g417/t73/p125 scene=g603/t15 scope=0 glb=8/2296572B dom=839/71 diffG=+0 diffT=+0
+[11.46s] routeB-xinglan-frostveil-xinglan-2 heap=33.353/20.339MB (preGC 37.148) rend=g417/t73/p125 scene=g603/t15 scope=0 glb=8/2296572B dom=839/71 diffG=+0 diffT=+0
+[14.21s] routeC-xinglan-wetland-frostveil-wetland-xinglan-1 heap=32.514/19.756MB (preGC 35.311) rend=g417/t73/p126 scene=g604/t16 scope=0 glb=8/2296572B dom=839/71 diffG=+1 diffT=+1
+[16.95s] routeC-xinglan-wetland-frostveil-wetland-xinglan-2 heap=32.662/19.667MB (preGC 35.353) rend=g417/t73/p125 scene=g603/t15 scope=0 glb=8/2296572B dom=839/71 diffG=+0 diffT=+0
+[20.79s] combat-projectiles-1 heap=34.416/20.187MB (preGC 37.356) rend=g432/t74/p125 scene=g603/t15 scope=0 glb=8/2296572B dom=861/71 diffG=+0 diffT=+0
+[24.93s] ui-open-close-1 heap=33.344/19.39MB (preGC 33.608) rend=g432/t74/p126 scene=g604/t16 scope=0 glb=8/2296572B dom=999/71 diffG=+1 diffT=+1
+[26.76s] routeA-xinglan-wetland-xinglan-3 heap=33.332/20.3MB (preGC 34.145) rend=g432/t74/p126 scene=g604/t16 scope=0 glb=8/2296572B dom=975/71 diffG=+1 diffT=+1
+[29.88s] routeB-xinglan-frostveil-xinglan-4 heap=34.468/19.571MB (preGC 36.918) rend=g432/t74/p125 scene=g603/t15 scope=0 glb=8/2296572B dom=975/71 diffG=+0 diffT=+0
+[32.6s] routeC-xinglan-wetland-frostveil-wetland-xinglan-5 heap=33.019/19.616MB (preGC 35.926) rend=g432/t74/p126 scene=g604/t16 scope=0 glb=8/2296572B dom=975/71 diffG=+1 diffT=+1
+[36.46s] combat-projectiles-1 heap=33.562/19.929MB (preGC 34.747) rend=g432/t74/p127 scene=g604/t16 scope=0 glb=8/2296572B dom=991/71 diffG=+1 diffT=+1
+[40.56s] ui-open-close-2 heap=33.45/19.982MB (preGC 34.58) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=977/71 diffG=+0 diffT=+0
+[42.37s] routeA-xinglan-wetland-xinglan-8 heap=33.485/19.373MB (preGC 34.453) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=975/71 diffG=+0 diffT=+0
+[43.6s] quality-switch-6 heap=33.623/19.089MB (preGC 35.163) rend=g432/t74/p126 scene=g604/t16 scope=0 glb=8/2296572B dom=975/71 diffG=+1 diffT=+1
+[46.69s] routeB-xinglan-frostveil-xinglan-9 heap=33.939/20.216MB (preGC 36.535) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=975/71 diffG=+0 diffT=+0
+[49.44s] routeC-xinglan-wetland-frostveil-wetland-xinglan-10 heap=33.832/20.097MB (preGC 34.909) rend=g432/t74/p127 scene=g604/t16 scope=0 glb=8/2296572B dom=975/71 diffG=+1 diffT=+1
+[53.24s] combat-projectiles-2 heap=33.135/20.029MB (preGC 36.903) rend=g432/t74/p127 scene=g604/t16 scope=0 glb=8/2296572B dom=1005/71 diffG=+1 diffT=+1
+[57.31s] ui-open-close-3 heap=33.605/19.311MB (preGC 34.945) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=977/71 diffG=+0 diffT=+0
+[59.13s] routeA-xinglan-wetland-xinglan-13 heap=33.5/19.528MB (preGC 35.468) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=975/71 diffG=+0 diffT=+0
+[62.22s] routeB-xinglan-frostveil-xinglan-14 heap=33.564/20.226MB (preGC 34.899) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=975/71 diffG=+0 diffT=+0
+[63.45s] quality-switch-12 heap=33.024/20.118MB (preGC 34.887) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=975/71 diffG=+0 diffT=+0
+[66.21s] routeC-xinglan-wetland-frostveil-wetland-xinglan-15 heap=34.698/20.996MB (preGC 36.872) rend=g432/t74/p127 scene=g604/t16 scope=0 glb=8/2296572B dom=975/71 diffG=+1 diffT=+1
+[70.08s] combat-projectiles-3 heap=33.857/20.149MB (preGC 35.862) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=983/71 diffG=+0 diffT=+0
+[74.16s] ui-open-close-4 heap=33.813/19.611MB (preGC 35.985) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=1001/71 diffG=+0 diffT=+0
+[75.97s] routeA-xinglan-wetland-xinglan-18 heap=33.504/19.936MB (preGC 34.543) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=991/71 diffG=+0 diffT=+0
+[79.08s] routeB-xinglan-frostveil-xinglan-19 heap=34.544/20.792MB (preGC 35.213) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=975/71 diffG=+0 diffT=+0
+[81.81s] routeC-xinglan-wetland-frostveil-wetland-xinglan-20 heap=33.177/19.469MB (preGC 36.502) rend=g432/t74/p127 scene=g604/t16 scope=0 glb=8/2296572B dom=975/71 diffG=+1 diffT=+1
+[83.01s] quality-switch-18 heap=33.699/19.193MB (preGC 34.843) rend=g432/t74/p127 scene=g604/t16 scope=0 glb=8/2296572B dom=975/71 diffG=+1 diffT=+1
+[86.85s] combat-projectiles-4 heap=33.646/19.609MB (preGC 37.387) rend=g432/t74/p127 scene=g604/t16 scope=0 glb=8/2296572B dom=980/71 diffG=+1 diffT=+1
+[91s] ui-open-close-5 heap=33.085/19.961MB (preGC 33.87) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=993/71 diffG=+0 diffT=+0
+[92.82s] routeA-xinglan-wetland-xinglan-23 heap=34.355/20.278MB (preGC 35.135) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=975/71 diffG=+0 diffT=+0
+[95.92s] routeB-xinglan-frostveil-xinglan-24 heap=33.622/19.682MB (preGC 35.084) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=975/71 diffG=+0 diffT=+0
+[98.67s] routeC-xinglan-wetland-frostveil-wetland-xinglan-25 heap=33.556/19.543MB (preGC 34.375) rend=g432/t74/p127 scene=g604/t16 scope=0 glb=8/2296572B dom=975/71 diffG=+1 diffT=+1
+[102.58s] combat-projectiles-5 heap=33.219/20.175MB (preGC 35.669) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=979/71 diffG=+0 diffT=+0
+[103.82s] quality-switch-24 heap=33.813/21.003MB (preGC 35.119) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=991/71 diffG=+0 diffT=+0
+[107.85s] ui-open-close-6 heap=33.581/19.62MB (preGC 37.868) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=980/71 diffG=+0 diffT=+0
+[109.63s] routeA-xinglan-wetland-xinglan-28 heap=34.408/19.683MB (preGC 35.068) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=975/71 diffG=+0 diffT=+0
+[112.7s] routeB-xinglan-frostveil-xinglan-29 heap=34.959/20.466MB (preGC 38.322) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=975/71 diffG=+0 diffT=+0
+[115.44s] routeC-xinglan-wetland-frostveil-wetland-xinglan-30 heap=33.685/20.565MB (preGC 35.84) rend=g432/t74/p127 scene=g604/t16 scope=0 glb=8/2296572B dom=975/71 diffG=+1 diffT=+1
+[119.28s] combat-projectiles-6 heap=34.611/19.649MB (preGC 35.111) rend=g432/t74/p127 scene=g604/t16 scope=0 glb=8/2296572B dom=979/71 diffG=+1 diffT=+1
+[123.34s] ui-open-close-7 heap=33.668/20.225MB (preGC 34.541) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=978/71 diffG=+0 diffT=+0
+[124.61s] quality-switch-30 heap=34.039/20.278MB (preGC 34.048) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=975/71 diffG=+0 diffT=+0
+[126.44s] routeA-xinglan-wetland-xinglan-33 heap=33.28/20.131MB (preGC 35.448) rend=g432/t74/p126 scene=g604/t16 scope=0 glb=8/2296572B dom=975/71 diffG=+1 diffT=+1
+[129.57s] routeB-xinglan-frostveil-xinglan-34 heap=33.718/20.594MB (preGC 38.537) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=975/71 diffG=+0 diffT=+0
+[132.31s] routeC-xinglan-wetland-frostveil-wetland-xinglan-35 heap=33.95/20.873MB (preGC 34.943) rend=g432/t74/p127 scene=g604/t16 scope=0 glb=8/2296572B dom=975/71 diffG=+1 diffT=+1
+[136.2s] combat-projectiles-7 heap=34.346/19.535MB (preGC 35.11) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=979/71 diffG=+0 diffT=+0
+[140.29s] ui-open-close-8 heap=33.828/19.833MB (preGC 35.243) rend=g432/t74/p127 scene=g604/t16 scope=0 glb=8/2296572B dom=977/71 diffG=+1 diffT=+1
+[142.12s] routeA-xinglan-wetland-xinglan-38 heap=33.681/19.775MB (preGC 34.888) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=975/71 diffG=+0 diffT=+0
+[143.33s] quality-switch-36 heap=33.556/19.967MB (preGC 34.064) rend=g432/t74/p126 scene=g604/t16 scope=0 glb=8/2296572B dom=975/71 diffG=+1 diffT=+1
+[146.49s] routeB-xinglan-frostveil-xinglan-39 heap=33.492/20.733MB (preGC 36.631) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=991/71 diffG=+0 diffT=+0
+[149.24s] routeC-xinglan-wetland-frostveil-wetland-xinglan-40 heap=34.721/19.797MB (preGC 36.933) rend=g432/t74/p127 scene=g604/t16 scope=0 glb=8/2296572B dom=975/71 diffG=+1 diffT=+1
+[153.09s] combat-projectiles-8 heap=33.57/20.526MB (preGC 34.366) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=976/71 diffG=+0 diffT=+0
+[157.45s] ui-open-close-9 heap=34.267/19.83MB (preGC 35.47) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=982/71 diffG=+0 diffT=+0
+[159.32s] routeA-xinglan-wetland-xinglan-43 heap=34.611/20.213MB (preGC 35.314) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=975/71 diffG=+0 diffT=+0
+[162.44s] routeB-xinglan-frostveil-xinglan-44 heap=34.455/20.172MB (preGC 35.543) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=975/71 diffG=+0 diffT=+0
+[163.67s] quality-switch-42 heap=33.733/21.106MB (preGC 34.627) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=975/71 diffG=+0 diffT=+0
+[166.44s] routeC-xinglan-wetland-frostveil-wetland-xinglan-45 heap=34.564/21.154MB (preGC 37.418) rend=g432/t74/p126 scene=g604/t16 scope=0 glb=8/2296572B dom=975/71 diffG=+1 diffT=+1
+[170.37s] combat-projectiles-9 heap=33.4/20.146MB (preGC 36.554) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=979/71 diffG=+0 diffT=+0
+[174.5s] ui-open-close-10 heap=33.904/19.905MB (preGC 37.584) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=978/71 diffG=+0 diffT=+0
+[176.32s] routeA-xinglan-wetland-xinglan-48 heap=34.072/19.511MB (preGC 35.703) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=975/71 diffG=+0 diffT=+0
+[180.03s] routeB-xinglan-frostveil-xinglan-49 heap=33.674/21.04MB (preGC 38.311) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=975/71 diffG=+0 diffT=+0
+[183.21s] routeC-xinglan-wetland-frostveil-wetland-xinglan-50 heap=34.587/20.203MB (preGC 34.931) rend=g432/t74/p127 scene=g604/t16 scope=0 glb=8/2296572B dom=991/71 diffG=+1 diffT=+1
+[184.45s] quality-switch-48 heap=33.695/19.854MB (preGC 34.679) rend=g432/t74/p127 scene=g604/t16 scope=0 glb=8/2296572B dom=975/71 diffG=+1 diffT=+1
+[188.32s] combat-projectiles-10 heap=34/20.052MB (preGC 38.51) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=979/71 diffG=+0 diffT=+0
+[192.4s] ui-open-close-11 heap=33.703/20.32MB (preGC 36.151) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=978/71 diffG=+0 diffT=+0
+[194.19s] routeA-xinglan-wetland-xinglan-53 heap=33.708/20.206MB (preGC 35.331) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=975/71 diffG=+0 diffT=+0
+[197.26s] routeB-xinglan-frostveil-xinglan-54 heap=34.812/21.385MB (preGC 36.225) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=975/71 diffG=+0 diffT=+0
+[199.97s] routeC-xinglan-wetland-frostveil-wetland-xinglan-55 heap=34.698/20.623MB (preGC 34.886) rend=g432/t74/p127 scene=g604/t16 scope=0 glb=8/2296572B dom=975/71 diffG=+1 diffT=+1
+[203.82s] combat-projectiles-11 heap=33.577/19.776MB (preGC 36.349) rend=g432/t74/p127 scene=g604/t16 scope=0 glb=8/2296572B dom=981/71 diffG=+1 diffT=+1
+[205.06s] quality-switch-54 heap=34.822/19.84MB (preGC 35.539) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=975/71 diffG=+0 diffT=+0
+[209.16s] ui-open-close-12 heap=34.19/20.183MB (preGC 37.9) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=980/71 diffG=+0 diffT=+0
+[210.95s] routeA-xinglan-wetland-xinglan-58 heap=34.052/21.04MB (preGC 35.117) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=975/71 diffG=+0 diffT=+0
+[214.02s] routeB-xinglan-frostveil-xinglan-59 heap=34.898/20.999MB (preGC 37.514) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=975/71 diffG=+0 diffT=+0
+[216.75s] routeC-xinglan-wetland-frostveil-wetland-xinglan-60 heap=34.304/20.206MB (preGC 37.316) rend=g432/t74/p127 scene=g604/t16 scope=0 glb=8/2296572B dom=975/71 diffG=+1 diffT=+1
+[220.59s] combat-projectiles-12 heap=33.682/20.711MB (preGC 37.576) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=994/71 diffG=+0 diffT=+0
+[224.67s] ui-open-close-13 heap=34.139/20.008MB (preGC 37.822) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=1001/71 diffG=+0 diffT=+0
+[225.95s] quality-switch-60 heap=33.66/20.411MB (preGC 35.468) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=999/71 diffG=+0 diffT=+0
+[227.76s] routeA-xinglan-wetland-xinglan-63 heap=34.215/20.15MB (preGC 34.485) rend=g432/t74/p126 scene=g604/t16 scope=0 glb=8/2296572B dom=975/71 diffG=+1 diffT=+1
+[230.88s] routeB-xinglan-frostveil-xinglan-64 heap=35.182/20.487MB (preGC 38.964) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=975/71 diffG=+0 diffT=+0
+[233.6s] routeC-xinglan-wetland-frostveil-wetland-xinglan-65 heap=34.752/21.05MB (preGC 35.901) rend=g432/t74/p127 scene=g604/t16 scope=0 glb=8/2296572B dom=975/71 diffG=+1 diffT=+1
+[237.44s] combat-projectiles-13 heap=34.11/20.354MB (preGC 36.925) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=978/71 diffG=+0 diffT=+0
+[241.61s] ui-open-close-14 heap=33.393/20.37MB (preGC 34.561) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=1001/71 diffG=+0 diffT=+0
+[243.46s] routeA-xinglan-wetland-xinglan-68 heap=33.469/19.721MB (preGC 35.683) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=975/71 diffG=+0 diffT=+0
+[244.69s] quality-switch-66 heap=34.015/19.911MB (preGC 35.475) rend=g432/t74/p126 scene=g604/t16 scope=0 glb=8/2296572B dom=975/71 diffG=+1 diffT=+1
+[247.79s] routeB-xinglan-frostveil-xinglan-69 heap=34.887/20.287MB (preGC 37.282) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=975/71 diffG=+0 diffT=+0
+[250.51s] routeC-xinglan-wetland-frostveil-wetland-xinglan-70 heap=34.87/19.938MB (preGC 37.886) rend=g432/t74/p127 scene=g604/t16 scope=0 glb=8/2296572B dom=975/71 diffG=+1 diffT=+1
+[254.37s] combat-projectiles-14 heap=34.409/20.816MB (preGC 38.115) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=982/71 diffG=+0 diffT=+0
+[258.55s] ui-open-close-15 heap=33.855/19.877MB (preGC 35.896) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=999/71 diffG=+0 diffT=+0
+[260.4s] routeA-xinglan-wetland-xinglan-73 heap=34.098/19.575MB (preGC 34.552) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=975/71 diffG=+0 diffT=+0
+[263.51s] routeB-xinglan-frostveil-xinglan-74 heap=34.27/19.779MB (preGC 35.462) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=975/71 diffG=+0 diffT=+0
+[264.76s] quality-switch-72 heap=35.14/19.898MB (preGC 34.884) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=975/71 diffG=+0 diffT=+0
+[267.52s] routeC-xinglan-wetland-frostveil-wetland-xinglan-75 heap=34.47/20.347MB (preGC 37.354) rend=g432/t74/p127 scene=g604/t16 scope=0 glb=8/2296572B dom=975/71 diffG=+1 diffT=+1
+[271.4s] combat-projectiles-15 heap=34.112/21.035MB (preGC 35.182) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=979/71 diffG=+0 diffT=+0
+[275.56s] ui-open-close-16 heap=34.195/20.427MB (preGC 37.681) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=994/71 diffG=+0 diffT=+0
+[277.38s] routeA-xinglan-wetland-xinglan-78 heap=33.709/20MB (preGC 35.909) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=975/71 diffG=+0 diffT=+0
+[280.48s] routeB-xinglan-frostveil-xinglan-79 heap=34.076/21.532MB (preGC 35.68) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=975/71 diffG=+0 diffT=+0
+[283.22s] routeC-xinglan-wetland-frostveil-wetland-xinglan-80 heap=34.021/20.003MB (preGC 36.223) rend=g432/t74/p127 scene=g604/t16 scope=0 glb=8/2296572B dom=975/71 diffG=+1 diffT=+1
+[284.43s] quality-switch-78 heap=34.112/20.171MB (preGC 35.742) rend=g432/t74/p127 scene=g604/t16 scope=0 glb=8/2296572B dom=975/71 diffG=+1 diffT=+1
+[288.31s] combat-projectiles-16 heap=33.674/20.606MB (preGC 36.168) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=977/71 diffG=+0 diffT=+0
+[292.48s] ui-open-close-17 heap=33.627/20.364MB (preGC 36.051) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=978/71 diffG=+0 diffT=+0
+[294.29s] routeA-xinglan-wetland-xinglan-83 heap=34.13/19.797MB (preGC 35.043) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=975/71 diffG=+0 diffT=+0
+[297.44s] routeB-xinglan-frostveil-xinglan-84 heap=35.207/21.31MB (preGC 38.192) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=975/71 diffG=+0 diffT=+0
+[300.18s] routeC-xinglan-wetland-frostveil-wetland-xinglan-85 heap=33.773/21.101MB (preGC 34.793) rend=g432/t74/p127 scene=g604/t16 scope=0 glb=8/2296572B dom=975/71 diffG=+1 diffT=+1
+[304.09s] combat-projectiles-17 heap=33.64/20.328MB (preGC 35.84) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=979/71 diffG=+0 diffT=+0
+[305.35s] quality-switch-84 heap=35.054/21.328MB (preGC 35.368) rend=g432/t74/p127 scene=g604/t16 scope=0 glb=8/2296572B dom=976/71 diffG=+1 diffT=+1
+[309.49s] ui-open-close-18 heap=34.321/20.382MB (preGC 35.196) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=981/71 diffG=+0 diffT=+0
+[311.29s] routeA-xinglan-wetland-xinglan-88 heap=33.824/20.086MB (preGC 36.175) rend=g432/t74/p126 scene=g604/t16 scope=0 glb=8/2296572B dom=975/71 diffG=+1 diffT=+1
+[314.42s] routeB-xinglan-frostveil-xinglan-89 heap=35.275/20.95MB (preGC 37.794) rend=g432/t74/p126 scene=g603/t15 scope=0 glb=8/2296572B dom=975/71 diffG=+0 diffT=+0
+[317.21s] routeC-xinglan-wetland-frostveil-wetland-xinglan-90 heap=35.34/20.731MB (preGC 35.463) rend=g432/t74/p127 scene=g604/t16 scope=0 glb=8/2296572B dom=975/71 diffG=+1 diffT=+1
+[318.52s] final-settled heap=33.523/19.812MB (preGC 34.614) rend=g432/t74/p127 scene=g604/t16 scope=0 glb=8/2296572B dom=975/71 diffG=+1 diffT=+1
+PHASE10D RESOURCES: passed=true duration=318.52s checkpoints=112
+{
+  "checkpoints": 112,
+  "maxScopeLiveWhenUnloaded": 0,
+  "finalGeometriesDelta": 16,
+  "finalTexturesDelta": 2,
+  "finalHeapDeltaMB": 0.065,
+  "detachedDomNodes": 975,
+  "jsEventListeners": 71,
+  "glbCacheBuffers": 8,
+  "glbCacheBytes": 2296572,
+  "glbHits": 86,
+  "glbMisses": 8,
+  "finalSceneAddedGeometryOwners": [
+    "SphereGeometry|-|v=143|attrs=position,normal,uv|owner=Mesh<enemies"
+  ],
+  "finalSceneAddedTextureOwners": [
+    "1009|-|128x128|owner=SpriteMaterial.map"
+  ],
+  "finalSceneAddedMaterialOwners": [
+    "MeshStandardMaterial|-|owner=Mesh<enemies",
+    "SpriteMaterial|-|owner=Sprite"
+  ],
+  "consoleErrors": [],
+  "pageErrors": []
+}

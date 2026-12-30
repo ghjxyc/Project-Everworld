@@ -1,9 +1,38 @@
 # Known Issues
 
 - 更新时间：2026-12-30（Asia/Shanghai）
-- 适用版本：v1.2.0 候选（Phase 09 — 三域体验验证与世界内容深化；存档 v6 未变；8 个原创 GLB + 程序化霜垣内容）
-- 说明：以下 Phase 09 复核为当前真实状态；Phase 08 及更早条目保留为历史记录。
+- 适用版本：v1.3.0（Phase 10 — 三域沉浸体验与世界生命感；存档 v6 未变；8 个原创 GLB + 程序化生态/风尘内容）
+- 说明：以下 Phase 10-D 复核为当前真实状态；Phase 10-A/B/C 与 Phase 09 及更早条目保留为历史记录。
 
+## Phase 10-D 复核（v1.3.0，2026-12-30）
+
+- **KI-41（已归因，降级为对象级命名观察，不再作为泄漏风险开放）**：`scripts/resources-phase10d.mjs` 无头 Edge 1280×720 318.52 s / 112 检查点（90 轮区域往返、17 轮战斗投射物、UI 开关、画质切换）：强制 GC 后 Heap 33.458→33.523 MB（+0.065 MB，全程 32.5–35.3 MB 无单调增长）、JS 事件监听器 71→71；Renderer g416/t72/p123→g432/t74/p127（+16 geometries / +2 textures / +4 programs）约 30 s 到达平台期后不再增长；场景索引静止差集 0，瞬态仅 1 个在飞敌方投射物（共享 `SphereGeometry` + 128×128 SpriteMaterial.map + 每次新建并 dispose 的 SpriteMaterial）；霜垣 `ResourceScope` 固定 77 项、每轮卸载 `liveResources=0`、renderer 峰值 g485/t75 离开后回落 g432/t74；GLB 缓存 8 项/2,296,572 B/evictions 0。**剩余**：未逐一命名这 16 个几何与 2 张贴图（归因为首次进入湿地/霜垣才上传的场景内已有资源），GPU 帧时间/显存 `null`；不宣称零泄漏。DOM `nodes` 839→975 为首次打开 UI 懒创建后的总节点数稳定值（非 detached 指标；detached 沿用 Phase 09-B 16→16，测试条件不同）。证据 `PHASE_10_D_REPORT.md` §2、`docs/evidence/phase10d-resources.json`。
+- **KI-44（首屏冷启动，观察项，基线已重建）**：最终构建 3 次独立冷启动中位 titleShown **1749.9 ms** / firstFrame **4246.2 ms**（同口径 Phase 09-B 1467.8 / 3379.7 ms；10-D 第一组 1717.3 / 3992.2 ms）；主包大小未变（447.31 kB / gzip 152.61），renderer-init 未变慢，增量分散在 JS 创建阶段并有 session 抖动，原因未完全隔离。按 10-D-2 评估后未做代码级首屏优化（候选收益不可测或阻塞 0.8–1.9 s/损质量），保留原方案。见 `PHASE_10_PERFORMANCE_REPORT.md` §1。
+- **KI-42（真人试玩，仍开放）**：有头自动走查/生命感观察/性能/截图均不能替代真人；10-D 未发生真人完整体验。低负担清单 `PHASE_10A_PLAYTEST_CHECKLIST.md`（15–25 分钟），状态与反馈方式见 `PHASE_10_PLAYTEST_STATUS.md`。
+- **KI-43（浏览器/设备覆盖，仍开放）**：仍仅 Windows + Edge 159 + RTX 5060 Laptop 实测；Chrome/Firefox/Safari/移动端/真实低端设备未验证，`low` 档不是低端硬件验证。见 `PHASE_10_COMPATIBILITY_REPORT.md`。
+- **KI-45（已修复并回归）**：手动存档确认 Toast 在 3 条 good Toast 已占满时被挤压排队不可见 → `ui.ts` 对 `存档已写入|手动存档` 提高至优先级 3 可抢占；`phase10-e2e` 新增断言（12/12），Phase 06 回归 173/173。夜间余烬休息点竞争修复保持通过（10-B 权重方案）。
+- **KI-46（仍开放，观察项）**：湿地首次进入间歇停顿（10-B 3 次传送：8.3/424.6/216.8 ms，慢帧 JS ≤20 ms，疑似 GPU/呈现侧；离屏预热无收益已回退）；10-D 1080p 脚本湿地首次进入 max 45.9 ms / p99 19.0 ms 未复现 200–430 ms 级停顿。需 GPU trace 与真人步行复核。
+- **10-D 验证**：本地 CI（ESLint 0/tsc 0/Vitest 34 文件 329 项/build）、phase10-e2e 12/12、phase09 30/30、phase08 16/16、fallback 通过、phase07d 9/9、phase06 173/173、整合 7/7、性能 15 阶段、资源长跑 318.52 s。
+- **历史断言调整（未静默删除）**：Phase 09 E2E 的 calm-vs-salt-dust 绝对雾密度比较因采样时刻不同且 10-B 重调雾倍率而改为同帧归一化倍率比较（覆盖保留且更严格）；Phase 06 回归重生等待前加 2.3 s 以避开长跑无头 rAF 轮询竞态（断言不变）。详见 `PHASE_10_D_REPORT.md` §4.2。
+
+## Phase 10-C 复核（v1.3.0 开发中，2026-12-30）
+
+- **已完成并验证**：星岚 NPC 环境手势/接近招呼/低频闲谈；湿地芦苇风摆、夜间萤火（单 Points 64 粒）、4 涟漪（共享几何/材质）；霜垣确定性风向/阵风与粒子画质降采样（high 150/90、standard≈98/59、low≈68/41）；生境/天气音频偏置；世界时钟一致性。无头 E2E 11/11、有头自动观察 10/10、Vitest 34 文件/329 项。证据 `PHASE_10C_REPORT.md`、`docs/evidence/phase10c-liveliness.json` 与 9 张 `phase10c-*.png`。
+- **未新增外部资产**：无新 GLB/贴图/音频文件；萤火/涟漪为程序化常驻几何，芦苇风摆仅着色器；详见 `PHASE_10C_ASSET_AND_PERFORMANCE.md`。
+- **保持开放**：KI-42 真人试玩（有头自动≠真人）；KI-43 浏览器/设备覆盖（仍仅 Edge + RTX 5060 Laptop，无低端设备实测）；KI-46 湿地首入间歇停顿根因未定位；KI-41 残余资源增长对象级归因转入 10-D；KI-44 冷启动基线待 10-D 重建。
+## Phase 10-B 复核（v1.3.0 开发中，2026-12-30）
+
+- **KI-45（已修复）**：`findInteractionTarget()` 对休息点候选距离加 0.68 权重、工作台 0.9；无头 E2E 在第 1 日 01:08 得到 `interaction.kind='rest'`，按 E 后 `restCount` 0→1，无残留 overlay。见 `PHASE_10_B_REPORT.md`、`docs/evidence/phase10-e2e.json`。
+- **KI-46（新增，观察项，未关闭）**：湿地首次进入间歇性停顿。有头 Edge 1920×1080 high 3 次脚本传送：2/3 次首帧 216.8–424.6ms（中位最大帧 216.8ms），1/3 次无停顿；慢帧中 JS 逻辑 ≤20ms，停顿在 rAF 之外（GPU/呈现侧疑似）。离屏预热试验无可靠收益且自身阻塞 0.8–1.9s，已回退。历史 75ms 未稳定复现；需 GPU trace/真人步行复核。证据 `docs/evidence/phase10b-wetland-entry-before2.json`、`after4.json`。
+- **Toast / 天气**：调度器上限 3 可见/12 队列、去重与关键抢占经 `phase10-e2e` 验证；cold-wind 曝光 .90/雾 1.08、salt-dust 曝光 .87/雾 1.24，材质高光下调，AI 目检仅确认无明显泛白，真人观感仍开放（KI-42）。
+- **KI-42/KI-43/KI-44**：保持开放/观察。
+## Phase 10-A 复核（v1.3.0 开发中，2026-12-30）
+
+- **KI-42（真人体验，仍开放）**：10-A 已建立并自动执行三域脚本走查（有头 Edge，18/19，唯一失败见 KI-45），交付 `PHASE_10A_PLAYTEST_CHECKLIST.md`（约 15–25 分钟）。真人完整体验仍未发生，保留开放。
+- **KI-43（浏览器/设备覆盖，仍开放）**：本机仅安装 Edge；Chrome/Firefox/Safari 未安装、无移动端/真实低端设备。10-A 仅完成 Edge 实测 + 静态 API 扫描（`PHASE_10A_COMPATIBILITY_REPORT.md`），不宣称全平台兼容。
+- **KI-44（首屏冷启动，保持观察）**：Phase 10 尚未重建冷启动基线；计划在 10-D 同条件重测后决定是否安全微优化。
+- **KI-45（新增，交互竞争，10-B 修复）**：第 1 日 01:08 在星岚余烬休息点，夜间岑岚站位与休息点交互半径重叠，交互提示为 `npc/keeper`，按 E 打开对话而非休息，`restCount` 不增长；10-A 自动走查 4 次重试均复现，导致休息断言失败。10-B 修复并复测。
+- **10-A 自动走查证据**：`docs/evidence/phase10a-experience.json`、24 张 `phase10a-*.png`。rAF 快照（非正式性能报告）：星岚 185.88 FPS / p95 8.4ms；湿地 134.96 / 12.5ms；霜垣 210.08 / 8.4ms。
 ## Phase 09 复核（v1.2.0 候选，2026-12-30）
 
 - **KI-41（残余资源增长，部分归因 / 观察项，未关闭）**：`scripts/memory-phase09b.mjs` 无头 4 轮 182.83 s + CDP 强制 GC：Heap 20.672→19.390 MB（无增长）、Detached DOM 16→16、霜垣 `liveResources=0`；相对 baseline 场景差集仅为敌人在飞投射物：共享 `SphereGeometry(0.14,12,10)` v143（uuid `ae444d13…`）+ 共享 128×128 发光贴图（`49be6d03…`）+ 每次发射新建、命中/落地/超时即 `dispose()` 的 `SpriteMaterial`（`enemySystem.ts:841-856/1360-1420`），cycle-1/3 出现、cycle-2/4 归零，不是霜垣泄漏。GLB 缓存 6→8 项 / 2,296,572 B（上限 16 项 / 24 MiB，有界保留）。未能复现 Phase 08 的特定 +8 geometry/+1 texture 集合；Renderer 在 tick 189 出现一次 +14 geometry / +1 texture 台阶后持平（场景计数不变，仍为 655/16；未逐一命名这 14 个对象，不认定为“正常”，保留观察）。证据：`docs/evidence/phase09b-resources.json`、`PHASE_09_B_REPORT.md`。
@@ -18,6 +47,12 @@
 - 已关闭/已处理：KI-27（区域资源生命周期治理）、KI-40（相机 swept-sphere 避障与遮挡淡出，自动化通过、真人观感待补）、KI-38 低档切换停顿（Phase 08 自动采样 0 帧 >100 ms）。
 
 ## 已关闭
+
+### ~~KI-45 — 夜间余烬休息点被岑岚 NPC 交互抢占（已于 Phase 10-B 修复，Phase 10-D 回归）~~（已关闭 2026-12-30）
+
+- 现象：第 1 日 01:08 在星岚余烬休息点，`findInteractionTarget()` 解析为 `npc/keeper`，按 E 打开对话而非休息，`restCount` 不增；10-A 自动走查复现 4 次。
+- 处理：10-B `findInteractionTarget()` 对休息点候选距离施加 0.68 权重（工作台 0.9），`phase10-e2e` 验证夜间解析为 rest 且 `restCount` 0→1；10-D `phase10-e2e` 12/12、整合 7/7 继续通过。
+- 关联修复（10-D）：手动存档确认 Toast 在 3 条 good Toast 占满时不可见 → `ui.ts` 提高 `存档已写入|手动存档` 至优先级 3 可抢占，`phase10-e2e` 新增断言、Phase 06 回归 173/173。
 
 ### ~~KI-24 — 派生体力上限未进入玩家控制器（已于 Phase 03-D 关闭）~~（已关闭 2026-12-29）
 
@@ -67,29 +102,30 @@
 - Phase 08（`docs/evidence/phase08a-longrun.json`，301.99 s，3 个区域往返周期）：Heap 32.524→35.068 MB（三轮 +2.544 MB；第 2 轮 +0.227、第 3 轮 −0.116）；Renderer geometries 429→446（+17：+9/+0/+8）、textures 72→74（+2：+1/0/+1）、programs 98→128（+30 首次 shader 上载后 127→128）；Detached 16 稳定、监听 71 稳定；霜垣区域作用域每轮卸载后 `liveResources=0`；`consoleErrors/pageErrors=[]`。
 - 已确认并修复：区域独占资源无所有权/无释放入口、异步加载竞态、GLB LRU 无 pin 保护。仍存在第 3 轮 +8 geometries/+1 texture 未完全对象级归因（见 KI-41）。
 
-### KI-41 — 300 s 长跑末轮残余 Renderer 资源 +8 geometries / +1 texture（Phase 08-A 遗留，未关闭）
+### KI-41 — 300 s 长跑末轮残余 Renderer 资源（Phase 10-D 已归因为一次性预热台阶，降级为对象级命名观察）
 
-- 严重度：低
-- 现象：`phase08a-longrun.json` 第 2 轮卸载态与基线持平，第 3 轮卸载态 geometries 438→446、textures 73→74，而 `frostveil-region` 作用域 `liveResources=0`、JS Heap 第 3 轮为 −0.116 MB。未定位到具体对象。
-- 可能来源（假设，未证实）：战斗/掉落/粒子等临时网格或纹理在第三周期恰好未释放；Three.js 内部按需缓存。影响：3 个往返周期净增 17 geometries / 2 textures，远小于 Phase 07 的 +104/+121。
-- 后续：用场景遍历 UUID 差集 + `dispose` 埋点做对象级归因；当前不宣称已解决。
+- 严重度：低（观察项；**不宣称零泄漏**）
+- 现象：`phase08a-longrun.json` 第 3 轮卸载态 +8 geometries/+1 texture（未定位对象）；Phase 09-B 无头 182.83 s 差集仅投射物、Renderer 一次 +14 geometry/+1 texture 台阶（场景计数不变）。
+- Phase 10-D：`docs/evidence/phase10d-resources.json`（318.52 s / 112 检查点）确认 Renderer 由基线 g416/t72 升至 g432/t74 后 90 轮区域往返不再增长，场景索引静止差集 0、瞬态仅 1 个在飞敌方投射物；霜垣 77 项 scope 每轮卸载归 0；Heap 强制 GC 后 +0.065 MB。归因为湿地在内场景资源“首次可见才上传 GPU”的一次性预热，而非逐轮泄漏。剩余：16 个几何/2 张贴图未逐一命名；`resources-phase10d.mjs` 的 DOM 字段为总节点数而非 detached。后续若要彻底关闭，可对场景对象逐个打 owner 名并补 CDP Heap Snapshot。证据：`PHASE_10_D_REPORT.md` §2。
 
-### KI-42 — 真人视觉/操作验收未完成（Phase 08-D，未关闭）
+### KI-42 — 真人视觉/操作验收未完成（Phase 08-D 新增，Phase 10 仍未关闭）
 
 - 严重度：中（自动化证据充分，但观感/可操作性仍需真人确认）
-- 未完成：真人步行从星岚北门→盐镜盆地→听风脊→旧观星台；真实键盘移动/鼠标转向/相机观察/战斗/交互全流程；相机穿墙与遮挡淡出观感（KI-40 的观感部分）；盐晶是否过曝、盐镜反光是否影响观察、LOD 是否跳变；新 HUD 标题后的 4 张霜垣截图与 7 张 perf 截图逐张人工检查（仅人工查看了旧版 `phase08c-frostveil-basin.png`）。
-- 已完成：无头 E2E 16/16、fallback E2E、Phase 07-D E2E 9/9、Phase 06 回归 173/173、有头 1080p 自动性能采样。人工检查步骤见 `PHASE_08_D_REPORT.md` §5。
+- 10-D 状态：**仍未完成**；三域自动走查（10-A 18/19，KI-45 已修）、生命感有头自动观察（10-C 10/10）、1080p 性能与 318.52 s 资源长跑均已执行，但无真人完整步行/战斗/任务体验。清单 `PHASE_10A_PLAYTEST_CHECKLIST.md`（15–25 分钟），状态与反馈方式见 `PHASE_10_PLAYTEST_STATUS.md`。
+- 10-A 发现并修复：KI-45（夜间余烬休息点被岑岚交互抢占）已在 10-B 修复并在 10-D 回归；其余体验观察（cold-wind 泛白/雾浓已调曝光 0.90/雾 1.08；salt-dust 曝光 0.87/雾 1.24）仅 AI 目检，真人观感仍开放。
 
-### KI-43 — 多浏览器/真实低端硬件未验证（Phase 08-D）
+### KI-43 — 多浏览器/真实低端硬件未验证（Phase 08-D 新增，Phase 10 仍未关闭）
 
 - 严重度：低–中
 - 本机未安装 Chrome（标准路径/App Paths/Playwright 缓存均未找到）与 Firefox，仅 Edge（Chromium 内核，159+）完成自动化验证；Safari、移动端未测。
-- low 档为软件限制模拟档（pixelRatio 0.7、far 320、无阴影 pass、无 Bloom、植被 0.65），有头 1080p 自动采样不代表真实低端硬件；GPU 帧时间/显存 `null`。
+- low 档为软件限制模拟档（pixelRatio 0.7、far 320、无阴影 pass、无 Bloom、植被 0.65，10-C 增加霜垣/湿地粒子降采样），有头 1080p 自动采样不代表真实低端硬件；GPU 帧时间/显存 `null`。
+- 10-D 状态：仅新增 Edge 实测场景（10-C 生命感、10-D 性能/长跑/整合），矩阵未扩大；详见 `PHASE_10_COMPATIBILITY_REPORT.md`。
 
-### KI-44 — 首帧较 Phase 07 基线慢约 10.5%（观察项）
+### KI-44 — 首屏冷启动观察项（Phase 10-D 已重建基线）
 
 - 严重度：低
-- 有头 1080p：`firstFrame 3186.4 ms`（Phase 07 `2867.7 ms`），`titleReady 1263 ms`（Phase 07 `1220.7 ms`）。可能与地形网格扩大（180×256 段）及新增内容有关，未做分段归因；不影响标题/可操作，列为后续优化观察项。
+- 历史：Phase 08-D `firstFrame 3186.4 ms / titleReady 1263 ms`（Phase 07 2867.7 / 1220.7）；Phase 09-B 冷启动中位 `titleShown 1467.8 ms / firstFrame 3379.7 ms`（renderer-init 402.7 ms、首次渲染段 1951.3 ms）。
+- Phase 10-D：最终构建 3 次冷启动中位 **titleShown 1749.9 ms / firstFrame 4246.2 ms**（第一组 1717.3 / 3992.2；renderer-init 387.8 ms、world-create 583.4 ms、首次渲染段 2378.4 ms）；主包大小未变，增量分散在 JS 创建阶段并伴随 session 抖动，原因未完全隔离。评估后未做代码级首屏优化（无可靠收益/可能损质量），保留 Phase 09 原方案。详见 `PHASE_10_PERFORMANCE_REPORT.md` §1。
 
 ### KI-27-old — Heap 长跑锯齿与对象级归因（05-A/05-C 已补 300 s + Heap Snapshot；仍不宣称零泄漏）
 

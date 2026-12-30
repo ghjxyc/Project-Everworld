@@ -1,0 +1,31 @@
+PHASE09 E2E: 30/30 passed
+PASS 09-A Xinglan: WASD movement changes player position in playing mode
+PASS 09-A Xinglan: inventory opens with KeyB
+PASS 09-A wetland: teleport to ferry stone stays playing and renders
+PASS 09-C weather: cold-wind selected deterministically and drives particle layer + fog multiplier
+PASS 09-C weather: salt-dust selects stronger fog and dust particles without damaging player
+PASS 09-C weather: event ends back to calm, particles hide and fog restores
+PASS 09-C region GLBs still load and Phase 09 procedural quest props are registered
+PASS 09-C side quest A: archive case starts quest (stage 0 → 1)
+PASS 09-C side quest A: salt mirror investigation advances (stage 1 → 2)
+PASS 09-C side quest A: ridge ledger advances (stage 2 → 3)
+PASS 09-C side quest A: hand-in completes (stage 3 → 4) and grants frost-salt×3 + healing-potion×1 once
+PASS 09-C side quest A: reward idempotent on re-interaction
+PASS 09-C side quest B: wind strip starts quest (0 → 1)
+PASS 09-C side quest B: listening at ridge overlook advances (1 → 2)
+PASS 09-C side quest B: stele carving completes (2 → 3) and grants lamp-oil×2 + frost-salt×2
+PASS 09-C side quest B: reward idempotent on re-interaction
+PASS 09-C puzzle: claim before solving is rejected and grants nothing
+PASS 09-C puzzle: clue stele is readable without altering puzzle state
+PASS 09-C puzzle: failed attempts can be retried indefinitely (4 rotations return to start)
+PASS 09-C puzzle: aligning mirrors to [north, east, north] solves puzzle and updates region visuals
+PASS 09-C puzzle: claim grants frost-salt×2 + frost-salt-tonic×1 once
+PASS 09-C puzzle: reward idempotent on re-interaction
+PASS 09-C regression: Phase 08 observatory calibration still completes and grants unique lens once
+PASS 09-D save/reload restores side quests, puzzle state, rewards and observatory without duplication
+PASS 09-C recipes: workbench UI lists frost-salt-tonic and frost-salt-charm recipes
+PASS 09-C recipes: crafting via station UI consumes materials and grants both items atomically
+PASS 09-C lifecycle: leaving Frostveil releases Phase 09 scope-owned objects (liveResources=0)
+PASS 09-C lifecycle: re-entry rebuilds identical resource count and restores puzzle visuals from saved state
+PASS no browser console errors
+PASS no uncaught page errors

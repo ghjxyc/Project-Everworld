@@ -1,8 +1,8 @@
 # Asset Manifest
 
-- 更新时间：2026-12-29
-- 当前阶段：Phase 03-C — NPC、任务、昼夜与世界模拟（v0.5.0）
-- 结论：**所有游戏画面、角色、NPC、敌人、建筑、植被、资源节点、生活站点、贴图、音频与 UI 视觉仍在本仓库内以代码程序化生成；无任何外部模型、贴图、音频、音乐或字体文件。** Phase 03-A 新增的 `src/game/assetPipeline.ts`（GLB/DRACO/AnimationMixer 适配器）与 `docs/GRAPHICS_PIPELINE_RESEARCH.md` 保持为后续接入原创/合规高品质资产做架构准备，本阶段仍未引入真实 GLB 或解码器文件；Phase 03-C 新增 3 位程序化 NPC、动态昼夜天空/灯光与对话/任务 UI，仍沿用统一暮色风格与代码生成。
+- 更新时间：2026-12-30（v1.3.0 / Phase 10）
+- 当前阶段：Phase 10 — 三域沉浸体验与世界生命感（v1.3.0）
+- 当前资产事实（以此为准，下方 §1 表格为 Phase 03-C 历史快照）：仓库内共有 **8 个原创 GLB**（`traveler-rigged.glb`、`wetland-reed-cluster.glb`、`wetland-stone-lantern.glb`、`npc-keeper.glb`、`npc-artisan.glb`、`mire-marauder.glb`、`frostveil-salt-spire.glb`、`frostveil-observatory-arch.glb`，全部 author-owned，由 `tools/assetgen/` 生成，详见 `public/assets/models/ASSET_SOURCES.md` 与 `public/assets/models/asset-manifest.generated.json`），其余场景/植被/生态/UI/音频均为仓库内代码程序化生成或 WebAudio 合成；**无任何外部模型、贴图、音频、音乐或字体文件**。Phase 09 与 Phase 10 **未新增任何 GLB/贴图/音频资产**（Phase 10 新增的湿地萤火/涟漪、芦苇风摆、NPC 手势/招呼、霜垣风向/盐尘降采样均为程序化几何/材质/shader/既有节点）。
 
 ## 1. 项目自产资源（运行时代码生成，无独立二进制文件）
 

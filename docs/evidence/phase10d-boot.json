@@ -1,0 +1,1029 @@
+{
+  "phase": "10-D",
+  "kind": "KI-44 cold-load baseline (headed automated Edge 1920x1080 DPR1, fresh browser profile per run; cacheState: cold; not human playtest; not low-end hardware)",
+  "ranAt": "2026-12-30T04:31:45.297Z",
+  "runs": 3,
+  "runsData": [
+    {
+      "run": 1,
+      "domContentLoadedWallMs": 1578,
+      "apiReadyWallMs": 1625,
+      "titleReadyWallMs": 1632,
+      "profile": {
+        "stages": [
+          {
+            "name": "entry",
+            "atMs": 249.6,
+            "deltaMs": 249.6
+          },
+          {
+            "name": "ui-init",
+            "atMs": 250.5,
+            "deltaMs": 0.9
+          },
+          {
+            "name": "renderer-init",
+            "atMs": 587.9,
+            "deltaMs": 337.4
+          },
+          {
+            "name": "world:terrain",
+            "atMs": 973,
+            "deltaMs": 385.1
+          },
+          {
+            "name": "world:peaks",
+            "atMs": 976.3,
+            "deltaMs": 3.3
+          },
+          {
+            "name": "world:sky",
+            "atMs": 979.5,
+            "deltaMs": 3.2
+          },
+          {
+            "name": "world:nature",
+            "atMs": 1136.7,
+            "deltaMs": 157.2
+          },
+          {
+            "name": "world:structures",
+            "atMs": 1171.2,
+            "deltaMs": 34.5
+          },
+          {
+            "name": "world-create",
+            "atMs": 1171.3,
+            "deltaMs": 0.1
+          },
+          {
+            "name": "environment-pmrem",
+            "atMs": 1360.5,
+            "deltaMs": 189.2
+          },
+          {
+            "name": "character-create",
+            "atMs": 1375.3,
+            "deltaMs": 14.8
+          },
+          {
+            "name": "enemies-create",
+            "atMs": 1528.1,
+            "deltaMs": 152.8
+          },
+          {
+            "name": "npcs-create",
+            "atMs": 1558.5,
+            "deltaMs": 30.4
+          },
+          {
+            "name": "systems-init",
+            "atMs": 1558.5,
+            "deltaMs": 0
+          },
+          {
+            "name": "save-load",
+            "atMs": 1596.3,
+            "deltaMs": 37.8
+          },
+          {
+            "name": "title-shown",
+            "atMs": 1596.7,
+            "deltaMs": 0.4
+          },
+          {
+            "name": "asset-prefetch-start",
+            "atMs": 1596.7,
+            "deltaMs": 0
+          },
+          {
+            "name": "shader-compile-start",
+            "atMs": 1599.5,
+            "deltaMs": 2.8
+          },
+          {
+            "name": "shader-compile-ready",
+            "atMs": 1599.5,
+            "deltaMs": 0
+          },
+          {
+            "name": "first-frame",
+            "atMs": 3790.2,
+            "deltaMs": 2190.7
+          }
+        ],
+        "navigation": {
+          "domInteractiveMs": 22.3,
+          "domContentLoadedMs": 1559.3,
+          "loadEventEndMs": 1560.9,
+          "responseEndMs": 10.1
+        },
+        "resources": [
+          {
+            "name": "main-CrOvCqQ5.js",
+            "initiatorType": "script",
+            "durationMs": 41.1,
+            "transferSize": 151717,
+            "encodedBodySize": 151417
+          },
+          {
+            "name": "main-VJ9wo2n2.css",
+            "initiatorType": "link",
+            "durationMs": 26.7,
+            "transferSize": 9077,
+            "encodedBodySize": 8777
+          },
+          {
+            "name": "three-vendor-8R4d_FIc.js",
+            "initiatorType": "other",
+            "durationMs": 48.9,
+            "transferSize": 155771,
+            "encodedBodySize": 155471
+          },
+          {
+            "name": "gltf-loader-BKrMjORl.js",
+            "initiatorType": "script",
+            "durationMs": 41.7,
+            "transferSize": 13356,
+            "encodedBodySize": 13056
+          },
+          {
+            "name": "traveler-rigged.glb",
+            "initiatorType": "fetch",
+            "durationMs": 55.6,
+            "transferSize": 627800,
+            "encodedBodySize": 627500
+          },
+          {
+            "name": "npc-keeper.glb",
+            "initiatorType": "fetch",
+            "durationMs": 52.9,
+            "transferSize": 480276,
+            "encodedBodySize": 479976
+          },
+          {
+            "name": "npc-artisan.glb",
+            "initiatorType": "fetch",
+            "durationMs": 55.2,
+            "transferSize": 529504,
+            "encodedBodySize": 529204
+          },
+          {
+            "name": "mire-marauder.glb",
+            "initiatorType": "fetch",
+            "durationMs": 51.5,
+            "transferSize": 448380,
+            "encodedBodySize": 448080
+          },
+          {
+            "name": "wetland-stone-lantern.glb",
+            "initiatorType": "fetch",
+            "durationMs": 44.1,
+            "transferSize": 48660,
+            "encodedBodySize": 48360
+          },
+          {
+            "name": "wetland-reed-cluster.glb",
+            "initiatorType": "fetch",
+            "durationMs": 55.4,
+            "transferSize": 13272,
+            "encodedBodySize": 12972
+          }
+        ],
+        "firstFrameMs": 3790.2,
+        "titleShownMs": 1596.7,
+        "sceneLoadMs": 3790.2,
+        "uiInitMs": 0.9,
+        "rendererInitMs": 337.4,
+        "worldCreateMs": 583.4,
+        "environmentMs": 189.2,
+        "systemsInitMs": 198,
+        "saveLoadMs": 37.8,
+        "firstRenderMs": 2193.5
+      },
+      "navigation": {
+        "responseEndMs": 10.1,
+        "domInteractiveMs": 22.3,
+        "domContentLoadedMs": 1559.3,
+        "loadEventEndMs": 1560.9,
+        "transferSize": 4960,
+        "encodedBodySize": 4660
+      },
+      "resources": [
+        {
+          "name": "main-CrOvCqQ5.js",
+          "initiatorType": "script",
+          "durationMs": 41.1,
+          "transferSize": 151717,
+          "encodedBodySize": 151417
+        },
+        {
+          "name": "main-VJ9wo2n2.css",
+          "initiatorType": "link",
+          "durationMs": 26.7,
+          "transferSize": 9077,
+          "encodedBodySize": 8777
+        },
+        {
+          "name": "three-vendor-8R4d_FIc.js",
+          "initiatorType": "other",
+          "durationMs": 48.9,
+          "transferSize": 155771,
+          "encodedBodySize": 155471
+        },
+        {
+          "name": "favicon.svg",
+          "initiatorType": "other",
+          "durationMs": 35.2,
+          "transferSize": 1257,
+          "encodedBodySize": 957
+        },
+        {
+          "name": "gltf-loader-BKrMjORl.js",
+          "initiatorType": "script",
+          "durationMs": 41.7,
+          "transferSize": 13356,
+          "encodedBodySize": 13056
+        },
+        {
+          "name": "traveler-rigged.glb",
+          "initiatorType": "fetch",
+          "durationMs": 55.6,
+          "transferSize": 627800,
+          "encodedBodySize": 627500
+        },
+        {
+          "name": "npc-keeper.glb",
+          "initiatorType": "fetch",
+          "durationMs": 52.9,
+          "transferSize": 480276,
+          "encodedBodySize": 479976
+        },
+        {
+          "name": "npc-artisan.glb",
+          "initiatorType": "fetch",
+          "durationMs": 55.2,
+          "transferSize": 529504,
+          "encodedBodySize": 529204
+        },
+        {
+          "name": "mire-marauder.glb",
+          "initiatorType": "fetch",
+          "durationMs": 51.5,
+          "transferSize": 448380,
+          "encodedBodySize": 448080
+        },
+        {
+          "name": "wetland-stone-lantern.glb",
+          "initiatorType": "fetch",
+          "durationMs": 44.1,
+          "transferSize": 48660,
+          "encodedBodySize": 48360
+        },
+        {
+          "name": "wetland-reed-cluster.glb",
+          "initiatorType": "fetch",
+          "durationMs": 55.4,
+          "transferSize": 13272,
+          "encodedBodySize": 12972
+        }
+      ],
+      "env": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+        "hardwareConcurrency": 32,
+        "deviceMemoryGB": 16,
+        "dpr": 1.0000000298023224,
+        "viewport": {
+          "w": 1920,
+          "h": 1080
+        },
+        "webglRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVendor": "Google Inc. (NVIDIA)",
+        "webgl2": true
+      },
+      "quality": "high",
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "run": 2,
+      "domContentLoadedWallMs": 1742,
+      "apiReadyWallMs": 1777,
+      "titleReadyWallMs": 1785,
+      "profile": {
+        "stages": [
+          {
+            "name": "entry",
+            "atMs": 212.1,
+            "deltaMs": 212.1
+          },
+          {
+            "name": "ui-init",
+            "atMs": 212.9,
+            "deltaMs": 0.8
+          },
+          {
+            "name": "renderer-init",
+            "atMs": 600.7,
+            "deltaMs": 387.8
+          },
+          {
+            "name": "world:terrain",
+            "atMs": 1022.1,
+            "deltaMs": 421.4
+          },
+          {
+            "name": "world:peaks",
+            "atMs": 1026.1,
+            "deltaMs": 4
+          },
+          {
+            "name": "world:sky",
+            "atMs": 1029.1,
+            "deltaMs": 3
+          },
+          {
+            "name": "world:nature",
+            "atMs": 1217.8,
+            "deltaMs": 188.7
+          },
+          {
+            "name": "world:structures",
+            "atMs": 1259.4,
+            "deltaMs": 41.6
+          },
+          {
+            "name": "world-create",
+            "atMs": 1259.4,
+            "deltaMs": 0
+          },
+          {
+            "name": "environment-pmrem",
+            "atMs": 1500.2,
+            "deltaMs": 240.8
+          },
+          {
+            "name": "character-create",
+            "atMs": 1517.8,
+            "deltaMs": 17.6
+          },
+          {
+            "name": "enemies-create",
+            "atMs": 1695.9,
+            "deltaMs": 178.1
+          },
+          {
+            "name": "npcs-create",
+            "atMs": 1718.7,
+            "deltaMs": 22.8
+          },
+          {
+            "name": "systems-init",
+            "atMs": 1718.7,
+            "deltaMs": 0
+          },
+          {
+            "name": "save-load",
+            "atMs": 1749.6,
+            "deltaMs": 30.9
+          },
+          {
+            "name": "title-shown",
+            "atMs": 1749.9,
+            "deltaMs": 0.3
+          },
+          {
+            "name": "asset-prefetch-start",
+            "atMs": 1749.9,
+            "deltaMs": 0
+          },
+          {
+            "name": "shader-compile-start",
+            "atMs": 1752.6,
+            "deltaMs": 2.7
+          },
+          {
+            "name": "shader-compile-ready",
+            "atMs": 1752.6,
+            "deltaMs": 0
+          },
+          {
+            "name": "first-frame",
+            "atMs": 4254.3,
+            "deltaMs": 2501.7
+          }
+        ],
+        "navigation": {
+          "domInteractiveMs": 30.4,
+          "domContentLoadedMs": 1719.4,
+          "loadEventEndMs": 1720.7,
+          "responseEndMs": 13.5
+        },
+        "resources": [
+          {
+            "name": "main-CrOvCqQ5.js",
+            "initiatorType": "script",
+            "durationMs": 38.6,
+            "transferSize": 151717,
+            "encodedBodySize": 151417
+          },
+          {
+            "name": "main-VJ9wo2n2.css",
+            "initiatorType": "link",
+            "durationMs": 21.7,
+            "transferSize": 9077,
+            "encodedBodySize": 8777
+          },
+          {
+            "name": "three-vendor-8R4d_FIc.js",
+            "initiatorType": "other",
+            "durationMs": 42.5,
+            "transferSize": 155771,
+            "encodedBodySize": 155471
+          },
+          {
+            "name": "gltf-loader-BKrMjORl.js",
+            "initiatorType": "script",
+            "durationMs": 22.5,
+            "transferSize": 13356,
+            "encodedBodySize": 13056
+          },
+          {
+            "name": "traveler-rigged.glb",
+            "initiatorType": "fetch",
+            "durationMs": 30.3,
+            "transferSize": 627800,
+            "encodedBodySize": 627500
+          },
+          {
+            "name": "npc-keeper.glb",
+            "initiatorType": "fetch",
+            "durationMs": 27.1,
+            "transferSize": 480276,
+            "encodedBodySize": 479976
+          },
+          {
+            "name": "npc-artisan.glb",
+            "initiatorType": "fetch",
+            "durationMs": 29.2,
+            "transferSize": 529504,
+            "encodedBodySize": 529204
+          },
+          {
+            "name": "mire-marauder.glb",
+            "initiatorType": "fetch",
+            "durationMs": 28,
+            "transferSize": 448380,
+            "encodedBodySize": 448080
+          },
+          {
+            "name": "wetland-stone-lantern.glb",
+            "initiatorType": "fetch",
+            "durationMs": 23.5,
+            "transferSize": 48660,
+            "encodedBodySize": 48360
+          },
+          {
+            "name": "wetland-reed-cluster.glb",
+            "initiatorType": "fetch",
+            "durationMs": 29.8,
+            "transferSize": 13272,
+            "encodedBodySize": 12972
+          }
+        ],
+        "firstFrameMs": 4254.3,
+        "titleShownMs": 1749.9,
+        "sceneLoadMs": 4254.3,
+        "uiInitMs": 0.8,
+        "rendererInitMs": 387.8,
+        "worldCreateMs": 658.7,
+        "environmentMs": 240.8,
+        "systemsInitMs": 218.5,
+        "saveLoadMs": 30.9,
+        "firstRenderMs": 2504.4
+      },
+      "navigation": {
+        "responseEndMs": 13.5,
+        "domInteractiveMs": 30.4,
+        "domContentLoadedMs": 1719.4,
+        "loadEventEndMs": 1720.7,
+        "transferSize": 4960,
+        "encodedBodySize": 4660
+      },
+      "resources": [
+        {
+          "name": "main-CrOvCqQ5.js",
+          "initiatorType": "script",
+          "durationMs": 38.6,
+          "transferSize": 151717,
+          "encodedBodySize": 151417
+        },
+        {
+          "name": "main-VJ9wo2n2.css",
+          "initiatorType": "link",
+          "durationMs": 21.7,
+          "transferSize": 9077,
+          "encodedBodySize": 8777
+        },
+        {
+          "name": "three-vendor-8R4d_FIc.js",
+          "initiatorType": "other",
+          "durationMs": 42.5,
+          "transferSize": 155771,
+          "encodedBodySize": 155471
+        },
+        {
+          "name": "favicon.svg",
+          "initiatorType": "other",
+          "durationMs": 19.8,
+          "transferSize": 1257,
+          "encodedBodySize": 957
+        },
+        {
+          "name": "gltf-loader-BKrMjORl.js",
+          "initiatorType": "script",
+          "durationMs": 22.5,
+          "transferSize": 13356,
+          "encodedBodySize": 13056
+        },
+        {
+          "name": "traveler-rigged.glb",
+          "initiatorType": "fetch",
+          "durationMs": 30.3,
+          "transferSize": 627800,
+          "encodedBodySize": 627500
+        },
+        {
+          "name": "npc-keeper.glb",
+          "initiatorType": "fetch",
+          "durationMs": 27.1,
+          "transferSize": 480276,
+          "encodedBodySize": 479976
+        },
+        {
+          "name": "npc-artisan.glb",
+          "initiatorType": "fetch",
+          "durationMs": 29.2,
+          "transferSize": 529504,
+          "encodedBodySize": 529204
+        },
+        {
+          "name": "mire-marauder.glb",
+          "initiatorType": "fetch",
+          "durationMs": 28,
+          "transferSize": 448380,
+          "encodedBodySize": 448080
+        },
+        {
+          "name": "wetland-stone-lantern.glb",
+          "initiatorType": "fetch",
+          "durationMs": 23.5,
+          "transferSize": 48660,
+          "encodedBodySize": 48360
+        },
+        {
+          "name": "wetland-reed-cluster.glb",
+          "initiatorType": "fetch",
+          "durationMs": 29.8,
+          "transferSize": 13272,
+          "encodedBodySize": 12972
+        }
+      ],
+      "env": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+        "hardwareConcurrency": 32,
+        "deviceMemoryGB": 16,
+        "dpr": 1.0000000298023224,
+        "viewport": {
+          "w": 1920,
+          "h": 1080
+        },
+        "webglRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVendor": "Google Inc. (NVIDIA)",
+        "webgl2": true
+      },
+      "quality": "high",
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "run": 3,
+      "domContentLoadedWallMs": 1828,
+      "apiReadyWallMs": 1861,
+      "titleReadyWallMs": 1866,
+      "profile": {
+        "stages": [
+          {
+            "name": "entry",
+            "atMs": 217.5,
+            "deltaMs": 217.5
+          },
+          {
+            "name": "ui-init",
+            "atMs": 217.9,
+            "deltaMs": 0.4
+          },
+          {
+            "name": "renderer-init",
+            "atMs": 838.7,
+            "deltaMs": 620.8
+          },
+          {
+            "name": "world:terrain",
+            "atMs": 1187.4,
+            "deltaMs": 348.7
+          },
+          {
+            "name": "world:peaks",
+            "atMs": 1190.8,
+            "deltaMs": 3.4
+          },
+          {
+            "name": "world:sky",
+            "atMs": 1192.7,
+            "deltaMs": 1.9
+          },
+          {
+            "name": "world:nature",
+            "atMs": 1348.7,
+            "deltaMs": 156
+          },
+          {
+            "name": "world:structures",
+            "atMs": 1385.8,
+            "deltaMs": 37.1
+          },
+          {
+            "name": "world-create",
+            "atMs": 1385.8,
+            "deltaMs": 0
+          },
+          {
+            "name": "environment-pmrem",
+            "atMs": 1599.8,
+            "deltaMs": 214
+          },
+          {
+            "name": "character-create",
+            "atMs": 1616,
+            "deltaMs": 16.2
+          },
+          {
+            "name": "enemies-create",
+            "atMs": 1794.5,
+            "deltaMs": 178.5
+          },
+          {
+            "name": "npcs-create",
+            "atMs": 1811.3,
+            "deltaMs": 16.8
+          },
+          {
+            "name": "systems-init",
+            "atMs": 1811.3,
+            "deltaMs": 0
+          },
+          {
+            "name": "save-load",
+            "atMs": 1843.9,
+            "deltaMs": 32.6
+          },
+          {
+            "name": "title-shown",
+            "atMs": 1844.2,
+            "deltaMs": 0.3
+          },
+          {
+            "name": "asset-prefetch-start",
+            "atMs": 1844.2,
+            "deltaMs": 0
+          },
+          {
+            "name": "shader-compile-start",
+            "atMs": 1845.7,
+            "deltaMs": 1.5
+          },
+          {
+            "name": "shader-compile-ready",
+            "atMs": 1845.7,
+            "deltaMs": 0
+          },
+          {
+            "name": "first-frame",
+            "atMs": 4246.2,
+            "deltaMs": 2400.5
+          }
+        ],
+        "navigation": {
+          "domInteractiveMs": 24,
+          "domContentLoadedMs": 1812.1,
+          "loadEventEndMs": 1813.5,
+          "responseEndMs": 11.8
+        },
+        "resources": [
+          {
+            "name": "main-CrOvCqQ5.js",
+            "initiatorType": "script",
+            "durationMs": 34.7,
+            "transferSize": 151717,
+            "encodedBodySize": 151417
+          },
+          {
+            "name": "main-VJ9wo2n2.css",
+            "initiatorType": "link",
+            "durationMs": 18.2,
+            "transferSize": 9077,
+            "encodedBodySize": 8777
+          },
+          {
+            "name": "three-vendor-8R4d_FIc.js",
+            "initiatorType": "other",
+            "durationMs": 39.3,
+            "transferSize": 155771,
+            "encodedBodySize": 155471
+          },
+          {
+            "name": "gltf-loader-BKrMjORl.js",
+            "initiatorType": "script",
+            "durationMs": 22.2,
+            "transferSize": 13356,
+            "encodedBodySize": 13056
+          },
+          {
+            "name": "npc-keeper.glb",
+            "initiatorType": "fetch",
+            "durationMs": 32.9,
+            "transferSize": 480276,
+            "encodedBodySize": 479976
+          },
+          {
+            "name": "traveler-rigged.glb",
+            "initiatorType": "fetch",
+            "durationMs": 36.4,
+            "transferSize": 627800,
+            "encodedBodySize": 627500
+          },
+          {
+            "name": "npc-artisan.glb",
+            "initiatorType": "fetch",
+            "durationMs": 35.9,
+            "transferSize": 529504,
+            "encodedBodySize": 529204
+          },
+          {
+            "name": "mire-marauder.glb",
+            "initiatorType": "fetch",
+            "durationMs": 33.9,
+            "transferSize": 448380,
+            "encodedBodySize": 448080
+          },
+          {
+            "name": "wetland-stone-lantern.glb",
+            "initiatorType": "fetch",
+            "durationMs": 35.5,
+            "transferSize": 48660,
+            "encodedBodySize": 48360
+          },
+          {
+            "name": "wetland-reed-cluster.glb",
+            "initiatorType": "fetch",
+            "durationMs": 35.9,
+            "transferSize": 13272,
+            "encodedBodySize": 12972
+          }
+        ],
+        "firstFrameMs": 4246.2,
+        "titleShownMs": 1844.2,
+        "sceneLoadMs": 4246.2,
+        "uiInitMs": 0.4,
+        "rendererInitMs": 620.8,
+        "worldCreateMs": 547.1,
+        "environmentMs": 214,
+        "systemsInitMs": 211.5,
+        "saveLoadMs": 32.6,
+        "firstRenderMs": 2402
+      },
+      "navigation": {
+        "responseEndMs": 11.8,
+        "domInteractiveMs": 24,
+        "domContentLoadedMs": 1812.1,
+        "loadEventEndMs": 1813.5,
+        "transferSize": 4960,
+        "encodedBodySize": 4660
+      },
+      "resources": [
+        {
+          "name": "main-CrOvCqQ5.js",
+          "initiatorType": "script",
+          "durationMs": 34.7,
+          "transferSize": 151717,
+          "encodedBodySize": 151417
+        },
+        {
+          "name": "main-VJ9wo2n2.css",
+          "initiatorType": "link",
+          "durationMs": 18.2,
+          "transferSize": 9077,
+          "encodedBodySize": 8777
+        },
+        {
+          "name": "three-vendor-8R4d_FIc.js",
+          "initiatorType": "other",
+          "durationMs": 39.3,
+          "transferSize": 155771,
+          "encodedBodySize": 155471
+        },
+        {
+          "name": "favicon.svg",
+          "initiatorType": "other",
+          "durationMs": 21,
+          "transferSize": 1257,
+          "encodedBodySize": 957
+        },
+        {
+          "name": "gltf-loader-BKrMjORl.js",
+          "initiatorType": "script",
+          "durationMs": 22.2,
+          "transferSize": 13356,
+          "encodedBodySize": 13056
+        },
+        {
+          "name": "npc-keeper.glb",
+          "initiatorType": "fetch",
+          "durationMs": 32.9,
+          "transferSize": 480276,
+          "encodedBodySize": 479976
+        },
+        {
+          "name": "traveler-rigged.glb",
+          "initiatorType": "fetch",
+          "durationMs": 36.4,
+          "transferSize": 627800,
+          "encodedBodySize": 627500
+        },
+        {
+          "name": "npc-artisan.glb",
+          "initiatorType": "fetch",
+          "durationMs": 35.9,
+          "transferSize": 529504,
+          "encodedBodySize": 529204
+        },
+        {
+          "name": "mire-marauder.glb",
+          "initiatorType": "fetch",
+          "durationMs": 33.9,
+          "transferSize": 448380,
+          "encodedBodySize": 448080
+        },
+        {
+          "name": "wetland-stone-lantern.glb",
+          "initiatorType": "fetch",
+          "durationMs": 35.5,
+          "transferSize": 48660,
+          "encodedBodySize": 48360
+        },
+        {
+          "name": "wetland-reed-cluster.glb",
+          "initiatorType": "fetch",
+          "durationMs": 35.9,
+          "transferSize": 13272,
+          "encodedBodySize": 12972
+        }
+      ],
+      "env": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+        "hardwareConcurrency": 32,
+        "deviceMemoryGB": 16,
+        "dpr": 1.0000000298023224,
+        "viewport": {
+          "w": 1920,
+          "h": 1080
+        },
+        "webglRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVendor": "Google Inc. (NVIDIA)",
+        "webgl2": true
+      },
+      "quality": "high",
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  ],
+  "medians": {
+    "apiReadyWallMs": 1777,
+    "titleReadyWallMs": 1785,
+    "titleShownMs": 1749.9,
+    "firstFrameMs": 4246.2,
+    "firstRenderMs": 2402,
+    "uiInitMs": 0.8,
+    "rendererInitMs": 387.8,
+    "worldCreateMs": 583.4,
+    "environmentMs": 214,
+    "systemsInitMs": 211.5,
+    "saveLoadMs": 32.6,
+    "sceneLoadMs": 4246.2,
+    "domContentLoadedMs": 1719.4,
+    "responseEndMs": 11.8,
+    "stages": [
+      {
+        "name": "entry",
+        "atMsMedian": 217.5,
+        "deltaMsMedian": 217.5
+      },
+      {
+        "name": "ui-init",
+        "atMsMedian": 217.9,
+        "deltaMsMedian": 0.8
+      },
+      {
+        "name": "renderer-init",
+        "atMsMedian": 600.7,
+        "deltaMsMedian": 387.8
+      },
+      {
+        "name": "world:terrain",
+        "atMsMedian": 1022.1,
+        "deltaMsMedian": 385.1
+      },
+      {
+        "name": "world:peaks",
+        "atMsMedian": 1026.1,
+        "deltaMsMedian": 3.4
+      },
+      {
+        "name": "world:sky",
+        "atMsMedian": 1029.1,
+        "deltaMsMedian": 3
+      },
+      {
+        "name": "world:nature",
+        "atMsMedian": 1217.8,
+        "deltaMsMedian": 157.2
+      },
+      {
+        "name": "world:structures",
+        "atMsMedian": 1259.4,
+        "deltaMsMedian": 37.1
+      },
+      {
+        "name": "world-create",
+        "atMsMedian": 1259.4,
+        "deltaMsMedian": 0
+      },
+      {
+        "name": "environment-pmrem",
+        "atMsMedian": 1500.2,
+        "deltaMsMedian": 214
+      },
+      {
+        "name": "character-create",
+        "atMsMedian": 1517.8,
+        "deltaMsMedian": 16.2
+      },
+      {
+        "name": "enemies-create",
+        "atMsMedian": 1695.9,
+        "deltaMsMedian": 178.1
+      },
+      {
+        "name": "npcs-create",
+        "atMsMedian": 1718.7,
+        "deltaMsMedian": 22.8
+      },
+      {
+        "name": "systems-init",
+        "atMsMedian": 1718.7,
+        "deltaMsMedian": 0
+      },
+      {
+        "name": "save-load",
+        "atMsMedian": 1749.6,
+        "deltaMsMedian": 32.6
+      },
+      {
+        "name": "title-shown",
+        "atMsMedian": 1749.9,
+        "deltaMsMedian": 0.3
+      },
+      {
+        "name": "asset-prefetch-start",
+        "atMsMedian": 1749.9,
+        "deltaMsMedian": 0
+      },
+      {
+        "name": "shader-compile-start",
+        "atMsMedian": 1752.6,
+        "deltaMsMedian": 2.7
+      },
+      {
+        "name": "shader-compile-ready",
+        "atMsMedian": 1752.6,
+        "deltaMsMedian": 0
+      },
+      {
+        "name": "first-frame",
+        "atMsMedian": 4246.2,
+        "deltaMsMedian": 2400.5
+      }
+    ]
+  }
+}

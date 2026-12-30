@@ -391,6 +391,8 @@ interface DebugSnapshot {
       kind: FrostveilWeatherState['kind'];
       label: string;
       fogMultiplier: number;
+      exposureMultiplier: number;
+      bloomMultiplier: number;
       slotId: string;
       minutesRemaining: number;
     };
@@ -700,6 +702,18 @@ interface EverworldDebugApi {
   getRenderBreakdown(): RenderBreakdown;
   resetPerf(keepHeap?: boolean): PerfSummary;
   getBootProfile(): BootProfile;
+  debugToast(title: string, message?: string, tone?: 'normal' | 'good' | 'warn'): { visible: number; queued: number; priorities: number[]; titles: string[] };
+  getToastState(): { visible: number; queued: number; priorities: number[]; titles: string[] };
+  debugClearToasts(): { visible: number; queued: number; priorities: number[]; titles: string[] };
+  getLivelinessDebug(): {
+    region: string;
+    weatherKind: string;
+    worldTime: { day: number; minuteOfDay: number };
+    npcs: Array<{ id: string; activity: string; greetTimer: number; greetCooldown: number; nearPlayer: boolean; weatherKind: string }>;
+    wetland: { reedWind: boolean; sedgeCount: number; fireflies: number; firefliesVisible: boolean; ripplesVisible: number };
+    frostveil: { active: boolean; windAngle: number; windGust: number; particleScale: number; activeDust: number; activeWind: number; weatherKind: string; weatherParticlesVisible: number };
+    ambientChat: { count: number; last: string | null; nextIn: number };
+  };
   getRendererMemory(): { geometries: number; textures: number; programs: number };
   getSceneResourceReport(): {
     renderer: { geometries: number; textures: number; programs: number };
@@ -1014,6 +1028,14 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     }
   }
 
+  let lastRegionKey: string | null = null;
+  let currentBiome: 'xinglan' | 'wetland' | 'frostveil' = 'xinglan';
+  let activeWeatherKind = 'calm';
+  let ambientChatTimer = 34;
+  let ambientChatCount = 0;
+  let ambientChatLast: string | null = null;
+  let weatherExposureMult = 1;
+  let weatherBloomMult = 1;
   function startPhase05AssetLoad(): void {
     if (phase05AssetLoadStarted) return;
     phase05AssetLoadStarted = true;
@@ -1186,6 +1208,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       vegetationScale: profile.vegetationScale,
       lodBias: profile.lodBias,
     });
+    frostveilSystem.setParticleScale(profile.vegetationScale);
     ui.setQualitySelection(name);
   }
   applyQualityProfile(loadQualityPreference());
@@ -1226,8 +1249,10 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     // The interpolated palette is continuous; sampling at ~7 Hz is visually
     // indistinguishable from per-frame sampling while avoiding per-frame work.
     sampleDayNight(clock.minuteOfDay, dayNightSample);
-    renderer.toneMappingExposure = dayNightSample.exposure;
-    bloomPass.strength = dayNightSample.bloomStrength;
+    // Phase 10-B: Frostveil weather exposure/bloom multipliers keep cold-wind
+    // from washing out and salt-dust from flattening contrast.
+    renderer.toneMappingExposure = dayNightSample.exposure * weatherExposureMult;
+    bloomPass.strength = dayNightSample.bloomStrength * weatherBloomMult;
     audio.setNightAmbience(dayNightSample.lampFactor);
   }
   refreshDayNightEnvironment();
@@ -3540,6 +3565,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       radius: number,
       text: string,
       enabled = true,
+      distanceScale = 1,
     ): void => {
       candidates.push(
         createInteractionCandidate({
@@ -3548,7 +3574,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
           x,
           z,
           radius,
-          distance: Math.hypot(px - x, pz - z),
+          distance: Math.hypot(px - x, pz - z) * distanceScale,
           text,
           enabled,
         }),
@@ -3603,6 +3629,10 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         station.z,
         station.interactRadius,
         station.prompt,
+        true,
+        // Phase 10-B (KI-45): station prompts win when an NPC schedule anchor
+        // overlaps the ember/workbench approach spot at dusk/night.
+        station.kind === 'rest' ? 0.68 : 0.9,
       );
     }
 
@@ -3915,6 +3945,10 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
   }
 
   function enterPlaying(freshStart: boolean): void {
+    ui.clearToasts();
+    lastRegionKey = null;
+    weatherExposureMult = 1;
+    weatherBloomMult = 1;
     syncDailyState();
     if (freshStart) wetlandLamp.setLit(isDailyLampLit(gameStore.getState().daily));
     closeLifePanels();
@@ -4778,14 +4812,66 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     const weather = inFrostveil
       ? frostveilWeatherAt(liveState.worldTime.day, liveState.worldTime.minuteOfDay)
       : null;
-    frostveilSystem.update(worldTime, dt, { x: player.position.x, z: player.position.z }, weather);
-    audio.setWeatherAmbience(weather?.kind ?? 'calm');
+    weatherExposureMult = weather?.exposureMultiplier ?? 1;
+    weatherBloomMult = weather?.bloomMultiplier ?? 1;
+    {
+      const px = player.position.x;
+      const pz = player.position.z;
+      const inWetland =
+        !inFrostveil &&
+        ((px >= WETLAND_BOUNDS.minX && px <= WETLAND_BOUNDS.maxX && pz >= WETLAND_BOUNDS.minZ && pz <= WETLAND_BOUNDS.maxZ) ||
+          (px >= WETLAND_BOUNDS.corridorMinX && px <= WETLAND_BOUNDS.corridorMaxX && pz >= WETLAND_BOUNDS.corridorMinZ && pz <= WETLAND_BOUNDS.corridorMaxZ));
+      const regionKey = inFrostveil ? 'frostveil' : inWetland ? 'wetland' : 'xinglan';
+      if (lastRegionKey !== null && lastRegionKey !== regionKey) ui.clearToasts();
+      lastRegionKey = regionKey;
+      currentBiome = regionKey;
+      const windDist = Math.hypot(
+        px - FROSTVEIL_SPOTS.windRidge.x,
+        pz - FROSTVEIL_SPOTS.windRidge.z,
+      );
+      const windProximity = Math.max(0.4, Math.min(1, 1.15 - windDist / 220));
+      frostveilSystem.update(worldTime, dt, { x: px, z: pz }, weather);
+      activeWeatherKind = weather?.kind ?? 'calm';
+      audio.setWeatherAmbience(weather?.kind ?? 'calm', windProximity);
+      audio.setBiomeAmbience(regionKey);
+    }
     audio.update(worldTime, dt, {
       speed: player.speed,
       grounded: player.grounded,
       sprinting: player.sprinting,
       wading: player.wading,
     });
+    // Phase 10-C: low-frequency ambient chat between Xinglan's resident NPCs.
+    // Only fires when both are nearby and the player can plausibly overhear.
+    if (currentBiome === 'xinglan') {
+      ambientChatTimer -= dt;
+      if (ambientChatTimer <= 0) {
+        const keeper = npcSystem.getNpc('keeper');
+        const artisan = npcSystem.getNpc('artisan');
+        const pairClose =
+          keeper &&
+          artisan &&
+          Math.hypot(keeper.x - artisan.x, keeper.z - artisan.z) < 13 &&
+          Math.hypot(keeper.x - player.position.x, keeper.z - player.position.z) < 16;
+        if (pairClose) {
+          const lines = [
+            '岑岚：炉上的水开了，歇一会儿再走。',
+            '闻砚：这卷皮子还得再晾半个时辰。',
+            '岑岚：北边的风今天有点硬，出驿记得添衣。',
+            '闻砚：灯油放东架了，缺了就来取。',
+          ] as const;
+          const line = lines[ambientChatCount % lines.length]!;
+          ui.toast('星岚驿 · 闲谈', line, 'normal');
+          ambientChatLast = line;
+          ambientChatCount += 1;
+          ambientChatTimer = 78;
+        } else {
+          ambientChatTimer = 20;
+        }
+      }
+    } else if (ambientChatTimer < 24) {
+      ambientChatTimer = 24;
+    }
 
     const interactionTarget = updateInteractionPrompt();
     if (input.consumeInteract() && interactionTarget) {
@@ -5172,6 +5258,8 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
             kind: weather.kind,
             label: weather.label,
             fogMultiplier: weather.fogMultiplier,
+            exposureMultiplier: weather.exposureMultiplier,
+            bloomMultiplier: weather.bloomMultiplier,
             slotId: weather.slotId,
             minutesRemaining: weather.minutesRemaining,
           },
@@ -5705,6 +5793,43 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     getBootProfile() {
       return bootProfiler.getProfile();
     },
+    debugToast(title, message = '', tone = 'normal') {
+      ui.toast(title, message, tone);
+      return ui.getToastState();
+    },
+    getToastState() {
+      return ui.getToastState();
+    },
+    debugClearToasts() {
+      ui.clearToasts();
+      return ui.getToastState();
+    },
+    getLivelinessDebug() {
+      const stateNow = gameStore.getState();
+      const fv = frostveilSystem.getDebugState();
+      return {
+        region: lastRegionKey ?? 'xinglan',
+        weatherKind: activeWeatherKind,
+        worldTime: { day: stateNow.worldTime.day, minuteOfDay: stateNow.worldTime.minuteOfDay },
+        npcs: npcSystem.getLivelinessState(),
+        wetland: world.nature.getDebugState().wetlandEcology,
+        frostveil: {
+          active: frostveilSystem.active,
+          windAngle: fv.windAngle,
+          windGust: fv.windGust,
+          particleScale: fv.particleScale,
+          activeDust: fv.activeDust,
+          activeWind: fv.activeWind,
+          weatherKind: fv.weatherKind,
+          weatherParticlesVisible: fv.weatherParticlesVisible,
+        },
+        ambientChat: {
+          count: ambientChatCount,
+          last: ambientChatLast,
+          nextIn: Math.round(Math.max(0, ambientChatTimer) * 10) / 10,
+        },
+      };
+    },
     getRendererMemory() {
       return {
         geometries: renderer.info.memory.geometries,
@@ -5969,7 +6094,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     }
     const clockNow = gameStore.getState().worldTime.minuteOfDay;
     const npcSimActive = mode === 'playing' && overlays.size() === 0 && playerRespawnTimer <= 0;
-    npcSystem.update(dt, clockNow, player.position.x, player.position.z, dayNightSample.lampFactor, npcSimActive);
+    npcSystem.update(dt, clockNow, player.position.x, player.position.z, dayNightSample.lampFactor, npcSimActive, activeWeatherKind);
 
     if (mode === 'title' || mode === 'intro') {
       world.update(worldTime, visualDt, cameraController.camera, gateFocus, dayNightSample);
@@ -5997,6 +6122,12 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       if (mode === 'title' || mode === 'intro' || mode === 'complete') {
         frostveilSystem.setActive(false);
         audio.setWeatherAmbience('calm');
+        audio.setBiomeAmbience('xinglan');
+        activeWeatherKind = 'calm';
+        currentBiome = 'xinglan';
+        weatherExposureMult = 1;
+        weatherBloomMult = 1;
+        if (mode === 'title') lastRegionKey = null;
       }
       frostveilSystem.update(worldTime, 0, undefined, null);
     }

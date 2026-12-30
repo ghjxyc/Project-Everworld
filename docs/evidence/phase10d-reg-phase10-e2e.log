@@ -1,0 +1,13 @@
+PHASE10 E2E: 12/12 passed
+PASS 10-B toast: at most 3 normal toasts visible, 4th queued
+PASS 10-B toast: identical rapid toast is de-duplicated
+PASS 10-B toast: warn/critical preempts normal toast and is visible
+PASS 10-D toast: manual save confirmation preempts full good-toast tray
+PASS 10-B toast: region switch clears visible and queued toasts
+PASS 10-B KI-45: 01:08 at the ember resolves rest prompt and completes rest
+PASS 10-B weather: cold-wind/salt-dust carry exposure<1, bloom<1 and bounded fog
+PASS 10-C NPC: keeper resets when player leaves and greets on fresh approach
+PASS 10-C wetland: night ecology shows fireflies and ripples with reed wind
+PASS 10-C frostveil: salt-dust wind direction turns with gust and active particles
+PASS 10-C quality: low tier thins frostveil dust/wind and wetland ecology
+PASS 10-B/C: no page errors or console errors

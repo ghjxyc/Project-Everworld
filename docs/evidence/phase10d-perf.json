@@ -1,0 +1,2521 @@
+{
+  "phase": "10-D",
+  "ranAt": "2026-12-30T04:34:17.192Z",
+  "mode": "local headed Edge 1920x1080 DPR1 (automated browser run; not human playtest; RTX 5060 Laptop / i9-13900HX, not low-end hardware)",
+  "firstScreen": {
+    "apiReadyMs": 1795,
+    "titleReadyMs": 1802,
+    "wallTimeToPlayingMs": 8312,
+    "bootProfile": {
+      "stages": [
+        {
+          "name": "entry",
+          "atMs": 215.9,
+          "deltaMs": 215.9
+        },
+        {
+          "name": "ui-init",
+          "atMs": 216.8,
+          "deltaMs": 0.9
+        },
+        {
+          "name": "renderer-init",
+          "atMs": 596.5,
+          "deltaMs": 379.7
+        },
+        {
+          "name": "world:terrain",
+          "atMs": 1008.6,
+          "deltaMs": 412.1
+        },
+        {
+          "name": "world:peaks",
+          "atMs": 1012.3,
+          "deltaMs": 3.7
+        },
+        {
+          "name": "world:sky",
+          "atMs": 1014.8,
+          "deltaMs": 2.5
+        },
+        {
+          "name": "world:nature",
+          "atMs": 1187.5,
+          "deltaMs": 172.7
+        },
+        {
+          "name": "world:structures",
+          "atMs": 1222.3,
+          "deltaMs": 34.8
+        },
+        {
+          "name": "world-create",
+          "atMs": 1222.3,
+          "deltaMs": 0
+        },
+        {
+          "name": "environment-pmrem",
+          "atMs": 1477.2,
+          "deltaMs": 254.9
+        },
+        {
+          "name": "character-create",
+          "atMs": 1493.6,
+          "deltaMs": 16.4
+        },
+        {
+          "name": "enemies-create",
+          "atMs": 1698.5,
+          "deltaMs": 204.9
+        },
+        {
+          "name": "npcs-create",
+          "atMs": 1731.4,
+          "deltaMs": 32.9
+        },
+        {
+          "name": "systems-init",
+          "atMs": 1731.4,
+          "deltaMs": 0
+        },
+        {
+          "name": "save-load",
+          "atMs": 1766.4,
+          "deltaMs": 35
+        },
+        {
+          "name": "title-shown",
+          "atMs": 1766.8,
+          "deltaMs": 0.4
+        },
+        {
+          "name": "asset-prefetch-start",
+          "atMs": 1766.8,
+          "deltaMs": 0
+        },
+        {
+          "name": "shader-compile-start",
+          "atMs": 1769.4,
+          "deltaMs": 2.6
+        },
+        {
+          "name": "shader-compile-ready",
+          "atMs": 1769.4,
+          "deltaMs": 0
+        },
+        {
+          "name": "first-frame",
+          "atMs": 4058.2,
+          "deltaMs": 2288.8
+        }
+      ],
+      "navigation": {
+        "domInteractiveMs": 27.6,
+        "domContentLoadedMs": 1732,
+        "loadEventEndMs": 1733.3,
+        "responseEndMs": 13.2
+      },
+      "resources": [
+        {
+          "name": "main-CrOvCqQ5.js",
+          "initiatorType": "script",
+          "durationMs": 42.2,
+          "transferSize": 151717,
+          "encodedBodySize": 151417
+        },
+        {
+          "name": "three-vendor-8R4d_FIc.js",
+          "initiatorType": "other",
+          "durationMs": 45.3,
+          "transferSize": 155771,
+          "encodedBodySize": 155471
+        },
+        {
+          "name": "main-VJ9wo2n2.css",
+          "initiatorType": "link",
+          "durationMs": 24.2,
+          "transferSize": 9077,
+          "encodedBodySize": 8777
+        },
+        {
+          "name": "gltf-loader-BKrMjORl.js",
+          "initiatorType": "script",
+          "durationMs": 27.4,
+          "transferSize": 13356,
+          "encodedBodySize": 13056
+        },
+        {
+          "name": "traveler-rigged.glb",
+          "initiatorType": "fetch",
+          "durationMs": 39.4,
+          "transferSize": 627800,
+          "encodedBodySize": 627500
+        },
+        {
+          "name": "npc-keeper.glb",
+          "initiatorType": "fetch",
+          "durationMs": 38.3,
+          "transferSize": 480276,
+          "encodedBodySize": 479976
+        },
+        {
+          "name": "npc-artisan.glb",
+          "initiatorType": "fetch",
+          "durationMs": 39,
+          "transferSize": 529504,
+          "encodedBodySize": 529204
+        },
+        {
+          "name": "mire-marauder.glb",
+          "initiatorType": "fetch",
+          "durationMs": 37.2,
+          "transferSize": 448380,
+          "encodedBodySize": 448080
+        },
+        {
+          "name": "wetland-stone-lantern.glb",
+          "initiatorType": "fetch",
+          "durationMs": 25,
+          "transferSize": 48660,
+          "encodedBodySize": 48360
+        },
+        {
+          "name": "wetland-reed-cluster.glb",
+          "initiatorType": "fetch",
+          "durationMs": 35.7,
+          "transferSize": 13272,
+          "encodedBodySize": 12972
+        }
+      ],
+      "firstFrameMs": 4058.2,
+      "titleShownMs": 1766.7,
+      "sceneLoadMs": 4058.2,
+      "uiInitMs": 0.9,
+      "rendererInitMs": 379.7,
+      "worldCreateMs": 625.8,
+      "environmentMs": 254.9,
+      "systemsInitMs": 254.2,
+      "saveLoadMs": 35,
+      "firstRenderMs": 2291.5
+    }
+  },
+  "phases": {
+    "xinglanHigh": {
+      "requestedDurationMs": 6000,
+      "measuredDurationMs": 6027,
+      "summary": {
+        "sampleCount": 1388,
+        "elapsedSeconds": 6,
+        "fps": 231.2,
+        "frameMsAvg": 4.32,
+        "frameMsP50": 4.2,
+        "frameMsP95": 6.2,
+        "frameMsP99": 7.7,
+        "frameMsMax": 29.2,
+        "framesOver16_67": 2,
+        "framesOver33_33": 0,
+        "framesOver16_67Ratio": 0.0033,
+        "framesOver33_33Ratio": 0,
+        "cpuFrameMsAvg": 2.12,
+        "cpuFrameMsP95": 3.5,
+        "renderMsAvg": 1.64,
+        "renderMsP95": 2.7,
+        "drawCalls": 183,
+        "triangles": 283638,
+        "points": 260,
+        "geometries": 358,
+        "textures": 70,
+        "jsHeapMb": 44.65,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 6,
+        "heapTrendMb": {
+          "first": 36.63,
+          "last": 33.89,
+          "min": 33.89,
+          "max": 52.46,
+          "delta": -2.74
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 3840.699999988079,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "heap": {
+        "usedJSHeapMB": 47.01,
+        "totalJSHeapMB": 93.01
+      },
+      "quality": {
+        "profile": "high",
+        "pixelRatio": 1.0000000298023224,
+        "cameraFar": 460,
+        "shadows": true,
+        "shadowPassActive": true,
+        "bloom": true,
+        "fogDensity": 0.004090756369691306,
+        "vegetationScale": 1,
+        "lodBias": 1,
+        "shadowExtent": 44,
+        "vegetation": {
+          "wetlandReedsCastShadow": false,
+          "wetlandReedInstances": 680,
+          "wetlandSedgeInstances": 3600,
+          "reedSource": "glb",
+          "reedTrianglesPerClump": 98,
+          "reedShadowProxy": true,
+          "reedShadowTrianglesPerClump": 6,
+          "vegetationScale": 1,
+          "lodBias": 1,
+          "activeWetlandReeds": 680,
+          "activeWetlandSedge": 3600,
+          "activeGrass": 14500,
+          "activeTrees": 76,
+          "reedShadowShowDistance": 26,
+          "wetlandEcology": {
+            "reedWind": true,
+            "sedgeCount": 3600,
+            "fireflies": 64,
+            "firefliesVisible": false,
+            "ripplesVisible": 0
+          }
+        }
+      },
+      "weather": {
+        "kind": "cold-wind",
+        "label": "风寒",
+        "fogMultiplier": 1.08,
+        "exposureMultiplier": 0.9,
+        "bloomMultiplier": 0.82,
+        "slotId": "d1-s1",
+        "minutesRemaining": 334
+      },
+      "frostveil": {
+        "active": false,
+        "system": {
+          "status": "unloaded",
+          "loaded": false,
+          "saltSpireSource": "none",
+          "observatorySource": "none",
+          "saltSpires": 0,
+          "windRocks": 0,
+          "triangles": 0,
+          "drawCalls": 0,
+          "questObjects": 0,
+          "puzzleMirrors": [
+            0,
+            0,
+            0
+          ],
+          "puzzleSolved": false,
+          "weatherKind": "calm",
+          "weatherParticlesVisible": 0,
+          "windAngle": 0.568,
+          "windGust": 0.541,
+          "particleScale": 1,
+          "activeDust": 150,
+          "activeWind": 90,
+          "scope": {
+            "id": "frostveil-region-inactive",
+            "liveResources": 0,
+            "liveByKind": {},
+            "acquired": 0,
+            "released": 0,
+            "disposed": 0
+          },
+          "loadMs": 0,
+          "error": null
+        }
+      },
+      "render": {
+        "calls": 183,
+        "triangles": 283638,
+        "geometries": 358,
+        "textures": 70,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      }
+    },
+    "xinglanNpcHigh": {
+      "requestedDurationMs": 5000,
+      "measuredDurationMs": 5030,
+      "summary": {
+        "sampleCount": 714,
+        "elapsedSeconds": 5,
+        "fps": 142.8,
+        "frameMsAvg": 7.17,
+        "frameMsP50": 6.7,
+        "frameMsP95": 13.6,
+        "frameMsP99": 17.7,
+        "frameMsMax": 26.7,
+        "framesOver16_67": 8,
+        "framesOver33_33": 0,
+        "framesOver16_67Ratio": 0.0133,
+        "framesOver33_33Ratio": 0,
+        "cpuFrameMsAvg": 5.91,
+        "cpuFrameMsP95": 9.9,
+        "renderMsAvg": 5.17,
+        "renderMsP95": 8.9,
+        "drawCalls": 677,
+        "triangles": 560598,
+        "points": 260,
+        "geometries": 360,
+        "textures": 70,
+        "jsHeapMb": 44.48,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 5,
+        "heapTrendMb": {
+          "first": 42.21,
+          "last": 37.42,
+          "min": 37.42,
+          "max": 61.05,
+          "delta": -4.79
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 3840.699999988079,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "heap": {
+        "usedJSHeapMB": 47.5,
+        "totalJSHeapMB": 96.51
+      },
+      "quality": {
+        "profile": "high",
+        "pixelRatio": 1.0000000298023224,
+        "cameraFar": 460,
+        "shadows": true,
+        "shadowPassActive": true,
+        "bloom": true,
+        "fogDensity": 0.004080452226402915,
+        "vegetationScale": 1,
+        "lodBias": 1,
+        "shadowExtent": 44,
+        "vegetation": {
+          "wetlandReedsCastShadow": false,
+          "wetlandReedInstances": 680,
+          "wetlandSedgeInstances": 3600,
+          "reedSource": "glb",
+          "reedTrianglesPerClump": 98,
+          "reedShadowProxy": true,
+          "reedShadowTrianglesPerClump": 6,
+          "vegetationScale": 1,
+          "lodBias": 1,
+          "activeWetlandReeds": 680,
+          "activeWetlandSedge": 3600,
+          "activeGrass": 14500,
+          "activeTrees": 76,
+          "reedShadowShowDistance": 26,
+          "wetlandEcology": {
+            "reedWind": true,
+            "sedgeCount": 3600,
+            "fireflies": 64,
+            "firefliesVisible": false,
+            "ripplesVisible": 0
+          }
+        }
+      },
+      "weather": {
+        "kind": "cold-wind",
+        "label": "风寒",
+        "fogMultiplier": 1.08,
+        "exposureMultiplier": 0.9,
+        "bloomMultiplier": 0.82,
+        "slotId": "d1-s1",
+        "minutesRemaining": 329
+      },
+      "frostveil": {
+        "active": false,
+        "system": {
+          "status": "unloaded",
+          "loaded": false,
+          "saltSpireSource": "none",
+          "observatorySource": "none",
+          "saltSpires": 0,
+          "windRocks": 0,
+          "triangles": 0,
+          "drawCalls": 0,
+          "questObjects": 0,
+          "puzzleMirrors": [
+            0,
+            0,
+            0
+          ],
+          "puzzleSolved": false,
+          "weatherKind": "calm",
+          "weatherParticlesVisible": 0,
+          "windAngle": 0.638,
+          "windGust": 0.964,
+          "particleScale": 1,
+          "activeDust": 150,
+          "activeWind": 90,
+          "scope": {
+            "id": "frostveil-region-inactive",
+            "liveResources": 0,
+            "liveByKind": {},
+            "acquired": 0,
+            "released": 0,
+            "disposed": 0
+          },
+          "loadMs": 0,
+          "error": null
+        }
+      },
+      "render": {
+        "calls": 677,
+        "triangles": 560598,
+        "geometries": 360,
+        "textures": 70,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      }
+    },
+    "wetlandExploreHigh": {
+      "requestedDurationMs": 6000,
+      "measuredDurationMs": 6030,
+      "summary": {
+        "sampleCount": 753,
+        "elapsedSeconds": 6,
+        "fps": 125.5,
+        "frameMsAvg": 8.14,
+        "frameMsP50": 8.2,
+        "frameMsP95": 14.6,
+        "frameMsP99": 19,
+        "frameMsMax": 45.9,
+        "framesOver16_67": 15,
+        "framesOver33_33": 1,
+        "framesOver16_67Ratio": 0.025,
+        "framesOver33_33Ratio": 0.0017,
+        "cpuFrameMsAvg": 7,
+        "cpuFrameMsP95": 11.5,
+        "renderMsAvg": 6.22,
+        "renderMsP95": 10.4,
+        "drawCalls": 706,
+        "triangles": 723018,
+        "points": 260,
+        "geometries": 428,
+        "textures": 73,
+        "jsHeapMb": 38.49,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 6,
+        "heapTrendMb": {
+          "first": 42.61,
+          "last": 57.16,
+          "min": 41.96,
+          "max": 58.3,
+          "delta": 14.55
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 3840.699999988079,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "heap": {
+        "usedJSHeapMB": 41.45,
+        "totalJSHeapMB": 105.75
+      },
+      "quality": {
+        "profile": "high",
+        "pixelRatio": 1.0000000298023224,
+        "cameraFar": 460,
+        "shadows": true,
+        "shadowPassActive": true,
+        "bloom": true,
+        "fogDensity": 0.004069419020733603,
+        "vegetationScale": 1,
+        "lodBias": 1,
+        "shadowExtent": 44,
+        "vegetation": {
+          "wetlandReedsCastShadow": true,
+          "wetlandReedInstances": 680,
+          "wetlandSedgeInstances": 3600,
+          "reedSource": "glb",
+          "reedTrianglesPerClump": 98,
+          "reedShadowProxy": true,
+          "reedShadowTrianglesPerClump": 6,
+          "vegetationScale": 1,
+          "lodBias": 1,
+          "activeWetlandReeds": 680,
+          "activeWetlandSedge": 3600,
+          "activeGrass": 14500,
+          "activeTrees": 76,
+          "reedShadowShowDistance": 26,
+          "wetlandEcology": {
+            "reedWind": true,
+            "sedgeCount": 3600,
+            "fireflies": 64,
+            "firefliesVisible": false,
+            "ripplesVisible": 4
+          }
+        }
+      },
+      "weather": {
+        "kind": "cold-wind",
+        "label": "风寒",
+        "fogMultiplier": 1.08,
+        "exposureMultiplier": 0.9,
+        "bloomMultiplier": 0.82,
+        "slotId": "d1-s1",
+        "minutesRemaining": 324
+      },
+      "frostveil": {
+        "active": false,
+        "system": {
+          "status": "unloaded",
+          "loaded": false,
+          "saltSpireSource": "none",
+          "observatorySource": "none",
+          "saltSpires": 0,
+          "windRocks": 0,
+          "triangles": 0,
+          "drawCalls": 0,
+          "questObjects": 0,
+          "puzzleMirrors": [
+            0,
+            0,
+            0
+          ],
+          "puzzleSolved": false,
+          "weatherKind": "calm",
+          "weatherParticlesVisible": 0,
+          "windAngle": 0.545,
+          "windGust": 0.81,
+          "particleScale": 1,
+          "activeDust": 150,
+          "activeWind": 90,
+          "scope": {
+            "id": "frostveil-region-inactive",
+            "liveResources": 0,
+            "liveByKind": {},
+            "acquired": 0,
+            "released": 0,
+            "disposed": 0
+          },
+          "loadMs": 0,
+          "error": null
+        }
+      },
+      "render": {
+        "calls": 706,
+        "triangles": 723018,
+        "geometries": 428,
+        "textures": 73,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      }
+    },
+    "wetlandCombatHigh": {
+      "requestedDurationMs": 7000,
+      "measuredDurationMs": 7028,
+      "summary": {
+        "sampleCount": 1036,
+        "elapsedSeconds": 7.01,
+        "fps": 147.8,
+        "frameMsAvg": 6.26,
+        "frameMsP50": 6,
+        "frameMsP95": 10,
+        "frameMsP99": 12.5,
+        "frameMsMax": 15.5,
+        "framesOver16_67": 0,
+        "framesOver33_33": 0,
+        "framesOver16_67Ratio": 0,
+        "framesOver33_33Ratio": 0,
+        "cpuFrameMsAvg": 5.03,
+        "cpuFrameMsP95": 7.8,
+        "renderMsAvg": 4.4,
+        "renderMsP95": 7,
+        "drawCalls": 588,
+        "triangles": 703990,
+        "points": 260,
+        "geometries": 446,
+        "textures": 74,
+        "jsHeapMb": 41.49,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 7,
+        "heapTrendMb": {
+          "first": 44.67,
+          "last": 63.05,
+          "min": 43.3,
+          "max": 63.05,
+          "delta": 18.38
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 3840.699999988079,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "heap": {
+        "usedJSHeapMB": 43.82,
+        "totalJSHeapMB": 105.76
+      },
+      "quality": {
+        "profile": "high",
+        "pixelRatio": 1.0000000298023224,
+        "cameraFar": 460,
+        "shadows": true,
+        "shadowPassActive": true,
+        "bloom": true,
+        "fogDensity": 0.004057086739949837,
+        "vegetationScale": 1,
+        "lodBias": 1,
+        "shadowExtent": 44,
+        "vegetation": {
+          "wetlandReedsCastShadow": true,
+          "wetlandReedInstances": 680,
+          "wetlandSedgeInstances": 3600,
+          "reedSource": "glb",
+          "reedTrianglesPerClump": 98,
+          "reedShadowProxy": true,
+          "reedShadowTrianglesPerClump": 6,
+          "vegetationScale": 1,
+          "lodBias": 1,
+          "activeWetlandReeds": 680,
+          "activeWetlandSedge": 3600,
+          "activeGrass": 14500,
+          "activeTrees": 76,
+          "reedShadowShowDistance": 26,
+          "wetlandEcology": {
+            "reedWind": true,
+            "sedgeCount": 3600,
+            "fireflies": 64,
+            "firefliesVisible": false,
+            "ripplesVisible": 4
+          }
+        }
+      },
+      "weather": {
+        "kind": "cold-wind",
+        "label": "风寒",
+        "fogMultiplier": 1.08,
+        "exposureMultiplier": 0.9,
+        "bloomMultiplier": 0.82,
+        "slotId": "d1-s1",
+        "minutesRemaining": 318
+      },
+      "frostveil": {
+        "active": false,
+        "system": {
+          "status": "unloaded",
+          "loaded": false,
+          "saltSpireSource": "none",
+          "observatorySource": "none",
+          "saltSpires": 0,
+          "windRocks": 0,
+          "triangles": 0,
+          "drawCalls": 0,
+          "questObjects": 0,
+          "puzzleMirrors": [
+            0,
+            0,
+            0
+          ],
+          "puzzleSolved": false,
+          "weatherKind": "calm",
+          "weatherParticlesVisible": 0,
+          "windAngle": 0.289,
+          "windGust": 0.682,
+          "particleScale": 1,
+          "activeDust": 150,
+          "activeWind": 90,
+          "scope": {
+            "id": "frostveil-region-inactive",
+            "liveResources": 0,
+            "liveByKind": {},
+            "acquired": 0,
+            "released": 0,
+            "disposed": 0
+          },
+          "loadMs": 0,
+          "error": null
+        }
+      },
+      "render": {
+        "calls": 588,
+        "triangles": 703990,
+        "geometries": 446,
+        "textures": 74,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      }
+    },
+    "wetlandExploreWarmHigh": {
+      "requestedDurationMs": 6000,
+      "measuredDurationMs": 6028,
+      "summary": {
+        "sampleCount": 883,
+        "elapsedSeconds": 6.01,
+        "fps": 147,
+        "frameMsAvg": 6.89,
+        "frameMsP50": 6.6,
+        "frameMsP95": 12.5,
+        "frameMsP99": 15.2,
+        "frameMsMax": 24.7,
+        "framesOver16_67": 3,
+        "framesOver33_33": 0,
+        "framesOver16_67Ratio": 0.005,
+        "framesOver33_33Ratio": 0,
+        "cpuFrameMsAvg": 5.92,
+        "cpuFrameMsP95": 9.1,
+        "renderMsAvg": 5.24,
+        "renderMsP95": 8,
+        "drawCalls": 666,
+        "triangles": 713738,
+        "points": 260,
+        "geometries": 446,
+        "textures": 74,
+        "jsHeapMb": 50.86,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 6,
+        "heapTrendMb": {
+          "first": 43.76,
+          "last": 44.04,
+          "min": 43.12,
+          "max": 51.42,
+          "delta": 0.28
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 3840.699999988079,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "heap": {
+        "usedJSHeapMB": 53.24,
+        "totalJSHeapMB": 105.51
+      },
+      "quality": {
+        "profile": "high",
+        "pixelRatio": 1.0000000298023224,
+        "cameraFar": 460,
+        "shadows": true,
+        "shadowPassActive": true,
+        "bloom": true,
+        "fogDensity": 0.004044975578438143,
+        "vegetationScale": 1,
+        "lodBias": 1,
+        "shadowExtent": 44,
+        "vegetation": {
+          "wetlandReedsCastShadow": true,
+          "wetlandReedInstances": 680,
+          "wetlandSedgeInstances": 3600,
+          "reedSource": "glb",
+          "reedTrianglesPerClump": 98,
+          "reedShadowProxy": true,
+          "reedShadowTrianglesPerClump": 6,
+          "vegetationScale": 1,
+          "lodBias": 1,
+          "activeWetlandReeds": 680,
+          "activeWetlandSedge": 3600,
+          "activeGrass": 14500,
+          "activeTrees": 76,
+          "reedShadowShowDistance": 26,
+          "wetlandEcology": {
+            "reedWind": true,
+            "sedgeCount": 3600,
+            "fireflies": 64,
+            "firefliesVisible": false,
+            "ripplesVisible": 4
+          }
+        }
+      },
+      "weather": {
+        "kind": "cold-wind",
+        "label": "风寒",
+        "fogMultiplier": 1.08,
+        "exposureMultiplier": 0.9,
+        "bloomMultiplier": 0.82,
+        "slotId": "d1-s1",
+        "minutesRemaining": 313
+      },
+      "frostveil": {
+        "active": false,
+        "system": {
+          "status": "unloaded",
+          "loaded": false,
+          "saltSpireSource": "none",
+          "observatorySource": "none",
+          "saltSpires": 0,
+          "windRocks": 0,
+          "triangles": 0,
+          "drawCalls": 0,
+          "questObjects": 0,
+          "puzzleMirrors": [
+            0,
+            0,
+            0
+          ],
+          "puzzleSolved": false,
+          "weatherKind": "calm",
+          "weatherParticlesVisible": 0,
+          "windAngle": 0.023,
+          "windGust": 0.639,
+          "particleScale": 1,
+          "activeDust": 150,
+          "activeWind": 90,
+          "scope": {
+            "id": "frostveil-region-inactive",
+            "liveResources": 0,
+            "liveByKind": {},
+            "acquired": 0,
+            "released": 0,
+            "disposed": 0
+          },
+          "loadMs": 0,
+          "error": null
+        }
+      },
+      "render": {
+        "calls": 666,
+        "triangles": 713738,
+        "geometries": 446,
+        "textures": 74,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      }
+    },
+    "wetlandEcologyNightHigh": {
+      "requestedDurationMs": 6000,
+      "measuredDurationMs": 6026,
+      "summary": {
+        "sampleCount": 1047,
+        "elapsedSeconds": 6.01,
+        "fps": 174.3,
+        "frameMsAvg": 5.63,
+        "frameMsP50": 4.7,
+        "frameMsP95": 8.5,
+        "frameMsP99": 12.5,
+        "frameMsMax": 15.9,
+        "framesOver16_67": 0,
+        "framesOver33_33": 0,
+        "framesOver16_67Ratio": 0,
+        "framesOver33_33Ratio": 0,
+        "cpuFrameMsAvg": 4.87,
+        "cpuFrameMsP95": 7.7,
+        "renderMsAvg": 4.33,
+        "renderMsP95": 7.1,
+        "drawCalls": 669,
+        "triangles": 714186,
+        "points": 324,
+        "geometries": 447,
+        "textures": 74,
+        "jsHeapMb": 36.31,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 6,
+        "heapTrendMb": {
+          "first": 41.96,
+          "last": 58.79,
+          "min": 40,
+          "max": 59.95,
+          "delta": 16.83
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 3840.699999988079,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "heap": {
+        "usedJSHeapMB": 38.9,
+        "totalJSHeapMB": 106.25
+      },
+      "quality": {
+        "profile": "high",
+        "pixelRatio": 1.0000000298023224,
+        "cameraFar": 460,
+        "shadows": true,
+        "shadowPassActive": true,
+        "bloom": true,
+        "fogDensity": 0.0085,
+        "vegetationScale": 1,
+        "lodBias": 1,
+        "shadowExtent": 44,
+        "vegetation": {
+          "wetlandReedsCastShadow": true,
+          "wetlandReedInstances": 680,
+          "wetlandSedgeInstances": 3600,
+          "reedSource": "glb",
+          "reedTrianglesPerClump": 98,
+          "reedShadowProxy": true,
+          "reedShadowTrianglesPerClump": 6,
+          "vegetationScale": 1,
+          "lodBias": 1,
+          "activeWetlandReeds": 680,
+          "activeWetlandSedge": 3600,
+          "activeGrass": 14500,
+          "activeTrees": 76,
+          "reedShadowShowDistance": 26,
+          "wetlandEcology": {
+            "reedWind": true,
+            "sedgeCount": 3600,
+            "fireflies": 64,
+            "firefliesVisible": true,
+            "ripplesVisible": 4
+          }
+        }
+      },
+      "weather": {
+        "kind": "salt-dust",
+        "label": "盐尘",
+        "fogMultiplier": 1.24,
+        "exposureMultiplier": 0.87,
+        "bloomMultiplier": 0.74,
+        "slotId": "d2-s2",
+        "minutesRemaining": 115
+      },
+      "frostveil": {
+        "active": false,
+        "system": {
+          "status": "unloaded",
+          "loaded": false,
+          "saltSpireSource": "none",
+          "observatorySource": "none",
+          "saltSpires": 0,
+          "windRocks": 0,
+          "triangles": 0,
+          "drawCalls": 0,
+          "questObjects": 0,
+          "puzzleMirrors": [
+            0,
+            0,
+            0
+          ],
+          "puzzleSolved": false,
+          "weatherKind": "calm",
+          "weatherParticlesVisible": 0,
+          "windAngle": -0.116,
+          "windGust": 1.073,
+          "particleScale": 1,
+          "activeDust": 150,
+          "activeWind": 90,
+          "scope": {
+            "id": "frostveil-region-inactive",
+            "liveResources": 0,
+            "liveByKind": {},
+            "acquired": 0,
+            "released": 0,
+            "disposed": 0
+          },
+          "loadMs": 0,
+          "error": null
+        }
+      },
+      "render": {
+        "calls": 669,
+        "triangles": 714186,
+        "geometries": 447,
+        "textures": 74,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      }
+    },
+    "wetlandEcologyNightLow": {
+      "requestedDurationMs": 5000,
+      "measuredDurationMs": 5033,
+      "summary": {
+        "sampleCount": 863,
+        "elapsedSeconds": 5,
+        "fps": 172.5,
+        "frameMsAvg": 5.7,
+        "frameMsP50": 4.8,
+        "frameMsP95": 9,
+        "frameMsP99": 13.6,
+        "frameMsMax": 14.8,
+        "framesOver16_67": 0,
+        "framesOver33_33": 0,
+        "framesOver16_67Ratio": 0,
+        "framesOver33_33Ratio": 0,
+        "cpuFrameMsAvg": 4.87,
+        "cpuFrameMsP95": 7.6,
+        "renderMsAvg": 4.26,
+        "renderMsP95": 6.8,
+        "drawCalls": 579,
+        "triangles": 563855,
+        "points": 302,
+        "geometries": 447,
+        "textures": 63,
+        "jsHeapMb": 59.76,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 5,
+        "heapTrendMb": {
+          "first": 55.09,
+          "last": 44.96,
+          "min": 35.49,
+          "max": 55.89,
+          "delta": -10.13
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 3840.699999988079,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "heap": {
+        "usedJSHeapMB": 35.53,
+        "totalJSHeapMB": 106.26
+      },
+      "quality": {
+        "profile": "low",
+        "pixelRatio": 0.7000000208616256,
+        "cameraFar": 320,
+        "shadows": false,
+        "shadowPassActive": false,
+        "bloom": false,
+        "fogDensity": 0.009520000000000002,
+        "vegetationScale": 0.65,
+        "lodBias": 1.35,
+        "shadowExtent": 30,
+        "vegetation": {
+          "wetlandReedsCastShadow": true,
+          "wetlandReedInstances": 680,
+          "wetlandSedgeInstances": 3600,
+          "reedSource": "glb",
+          "reedTrianglesPerClump": 98,
+          "reedShadowProxy": true,
+          "reedShadowTrianglesPerClump": 6,
+          "vegetationScale": 0.65,
+          "lodBias": 1.35,
+          "activeWetlandReeds": 442,
+          "activeWetlandSedge": 2340,
+          "activeGrass": 9425,
+          "activeTrees": 76,
+          "reedShadowShowDistance": 19.25925925925926,
+          "wetlandEcology": {
+            "reedWind": true,
+            "sedgeCount": 2340,
+            "fireflies": 64,
+            "firefliesVisible": true,
+            "ripplesVisible": 3
+          }
+        }
+      },
+      "weather": {
+        "kind": "salt-dust",
+        "label": "盐尘",
+        "fogMultiplier": 1.24,
+        "exposureMultiplier": 0.87,
+        "bloomMultiplier": 0.74,
+        "slotId": "d2-s2",
+        "minutesRemaining": 110
+      },
+      "frostveil": {
+        "active": false,
+        "system": {
+          "status": "unloaded",
+          "loaded": false,
+          "saltSpireSource": "none",
+          "observatorySource": "none",
+          "saltSpires": 0,
+          "windRocks": 0,
+          "triangles": 0,
+          "drawCalls": 0,
+          "questObjects": 0,
+          "puzzleMirrors": [
+            0,
+            0,
+            0
+          ],
+          "puzzleSolved": false,
+          "weatherKind": "calm",
+          "weatherParticlesVisible": 0,
+          "windAngle": -0.083,
+          "windGust": 0.513,
+          "particleScale": 0.65,
+          "activeDust": 98,
+          "activeWind": 59,
+          "scope": {
+            "id": "frostveil-region-inactive",
+            "liveResources": 0,
+            "liveByKind": {},
+            "acquired": 0,
+            "released": 0,
+            "disposed": 0
+          },
+          "loadMs": 0,
+          "error": null
+        }
+      },
+      "render": {
+        "calls": 579,
+        "triangles": 563855,
+        "geometries": 447,
+        "textures": 63,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      }
+    },
+    "frostveilBasinHigh": {
+      "requestedDurationMs": 6000,
+      "measuredDurationMs": 6026,
+      "summary": {
+        "sampleCount": 1364,
+        "elapsedSeconds": 6.01,
+        "fps": 227,
+        "frameMsAvg": 4.36,
+        "frameMsP50": 4.2,
+        "frameMsP95": 7,
+        "frameMsP99": 8.4,
+        "frameMsMax": 11.7,
+        "framesOver16_67": 0,
+        "framesOver33_33": 0,
+        "framesOver16_67Ratio": 0,
+        "framesOver33_33Ratio": 0,
+        "cpuFrameMsAvg": 2.54,
+        "cpuFrameMsP95": 3.7,
+        "renderMsAvg": 1.96,
+        "renderMsP95": 3,
+        "drawCalls": 128,
+        "triangles": 231776,
+        "points": 350,
+        "geometries": 495,
+        "textures": 75,
+        "jsHeapMb": 39.11,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 6,
+        "heapTrendMb": {
+          "first": 36.81,
+          "last": 57.58,
+          "min": 36.81,
+          "max": 60.19,
+          "delta": 20.77
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 3840.699999988079,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "heap": {
+        "usedJSHeapMB": 41.21,
+        "totalJSHeapMB": 104.42
+      },
+      "quality": {
+        "profile": "high",
+        "pixelRatio": 1.0000000298023224,
+        "cameraFar": 460,
+        "shadows": true,
+        "shadowPassActive": true,
+        "bloom": true,
+        "fogDensity": 0.004419688833823261,
+        "vegetationScale": 1,
+        "lodBias": 1,
+        "shadowExtent": 44,
+        "vegetation": {
+          "wetlandReedsCastShadow": false,
+          "wetlandReedInstances": 680,
+          "wetlandSedgeInstances": 3600,
+          "reedSource": "glb",
+          "reedTrianglesPerClump": 98,
+          "reedShadowProxy": true,
+          "reedShadowTrianglesPerClump": 6,
+          "vegetationScale": 1,
+          "lodBias": 1,
+          "activeWetlandReeds": 680,
+          "activeWetlandSedge": 3600,
+          "activeGrass": 14500,
+          "activeTrees": 76,
+          "reedShadowShowDistance": 26,
+          "wetlandEcology": {
+            "reedWind": true,
+            "sedgeCount": 3600,
+            "fireflies": 64,
+            "firefliesVisible": false,
+            "ripplesVisible": 0
+          }
+        }
+      },
+      "weather": {
+        "kind": "cold-wind",
+        "label": "风寒",
+        "fogMultiplier": 1.08,
+        "exposureMultiplier": 0.9,
+        "bloomMultiplier": 0.82,
+        "slotId": "d1-s1",
+        "minutesRemaining": 335
+      },
+      "frostveil": {
+        "active": true,
+        "system": {
+          "status": "ready",
+          "loaded": true,
+          "saltSpireSource": "glb",
+          "observatorySource": "glb",
+          "saltSpires": 72,
+          "windRocks": 46,
+          "triangles": 14124,
+          "drawCalls": 43,
+          "questObjects": 38,
+          "puzzleMirrors": [
+            0,
+            0,
+            0
+          ],
+          "puzzleSolved": false,
+          "weatherKind": "cold-wind",
+          "weatherParticlesVisible": 1,
+          "windAngle": 0.099,
+          "windGust": 0.813,
+          "particleScale": 1,
+          "activeDust": 150,
+          "activeWind": 90,
+          "scope": {
+            "id": "frostveil-region",
+            "liveResources": 77,
+            "liveByKind": {
+              "geometry": 54,
+              "material": 19,
+              "other": 3,
+              "texture": 1
+            },
+            "acquired": 77,
+            "released": 0,
+            "disposed": 0
+          },
+          "loadMs": 43.8,
+          "error": null
+        }
+      },
+      "render": {
+        "calls": 128,
+        "triangles": 231776,
+        "geometries": 495,
+        "textures": 75,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      }
+    },
+    "frostveilBasinStandard": {
+      "requestedDurationMs": 6000,
+      "measuredDurationMs": 6026,
+      "summary": {
+        "sampleCount": 1416,
+        "elapsedSeconds": 6.01,
+        "fps": 235.7,
+        "frameMsAvg": 4.22,
+        "frameMsP50": 4.2,
+        "frameMsP95": 4.3,
+        "frameMsP99": 8.3,
+        "frameMsMax": 8.5,
+        "framesOver16_67": 0,
+        "framesOver33_33": 0,
+        "framesOver16_67Ratio": 0,
+        "framesOver33_33Ratio": 0,
+        "cpuFrameMsAvg": 2.59,
+        "cpuFrameMsP95": 3.7,
+        "renderMsAvg": 2.02,
+        "renderMsP95": 3,
+        "drawCalls": 128,
+        "triangles": 223631,
+        "points": 337,
+        "geometries": 495,
+        "textures": 75,
+        "jsHeapMb": 61.19,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 7,
+        "heapTrendMb": {
+          "first": 57.69,
+          "last": 61.19,
+          "min": 41.83,
+          "max": 61.19,
+          "delta": 3.5
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 3840.699999988079,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "heap": {
+        "usedJSHeapMB": 62.79,
+        "totalJSHeapMB": 104.42
+      },
+      "quality": {
+        "profile": "standard",
+        "pixelRatio": 0.850000025331974,
+        "cameraFar": 400,
+        "shadows": true,
+        "shadowPassActive": true,
+        "bloom": true,
+        "fogDensity": 0.00462781436883524,
+        "vegetationScale": 0.85,
+        "lodBias": 1.15,
+        "shadowExtent": 38,
+        "vegetation": {
+          "wetlandReedsCastShadow": false,
+          "wetlandReedInstances": 680,
+          "wetlandSedgeInstances": 3600,
+          "reedSource": "glb",
+          "reedTrianglesPerClump": 98,
+          "reedShadowProxy": true,
+          "reedShadowTrianglesPerClump": 6,
+          "vegetationScale": 0.85,
+          "lodBias": 1.15,
+          "activeWetlandReeds": 578,
+          "activeWetlandSedge": 3060,
+          "activeGrass": 12325,
+          "activeTrees": 76,
+          "reedShadowShowDistance": 22.608695652173914,
+          "wetlandEcology": {
+            "reedWind": true,
+            "sedgeCount": 3060,
+            "fireflies": 64,
+            "firefliesVisible": false,
+            "ripplesVisible": 0
+          }
+        }
+      },
+      "weather": {
+        "kind": "cold-wind",
+        "label": "风寒",
+        "fogMultiplier": 1.08,
+        "exposureMultiplier": 0.9,
+        "bloomMultiplier": 0.82,
+        "slotId": "d1-s1",
+        "minutesRemaining": 330
+      },
+      "frostveil": {
+        "active": true,
+        "system": {
+          "status": "ready",
+          "loaded": true,
+          "saltSpireSource": "glb",
+          "observatorySource": "glb",
+          "saltSpires": 72,
+          "windRocks": 46,
+          "triangles": 14124,
+          "drawCalls": 43,
+          "questObjects": 38,
+          "puzzleMirrors": [
+            0,
+            0,
+            0
+          ],
+          "puzzleSolved": false,
+          "weatherKind": "cold-wind",
+          "weatherParticlesVisible": 1,
+          "windAngle": 0.315,
+          "windGust": 0.911,
+          "particleScale": 0.85,
+          "activeDust": 128,
+          "activeWind": 77,
+          "scope": {
+            "id": "frostveil-region",
+            "liveResources": 77,
+            "liveByKind": {
+              "geometry": 54,
+              "material": 19,
+              "other": 3,
+              "texture": 1
+            },
+            "acquired": 77,
+            "released": 0,
+            "disposed": 0
+          },
+          "loadMs": 43.8,
+          "error": null
+        }
+      },
+      "render": {
+        "calls": 128,
+        "triangles": 223631,
+        "geometries": 495,
+        "textures": 75,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      }
+    },
+    "frostveilBasinLow": {
+      "requestedDurationMs": 6000,
+      "measuredDurationMs": 6026,
+      "summary": {
+        "sampleCount": 1425,
+        "elapsedSeconds": 6.01,
+        "fps": 237.2,
+        "frameMsAvg": 4.22,
+        "frameMsP50": 4.2,
+        "frameMsP95": 4.3,
+        "frameMsP99": 8.2,
+        "frameMsMax": 8.4,
+        "framesOver16_67": 0,
+        "framesOver33_33": 0,
+        "framesOver16_67Ratio": 0,
+        "framesOver33_33Ratio": 0,
+        "cpuFrameMsAvg": 2.22,
+        "cpuFrameMsP95": 3.1,
+        "renderMsAvg": 1.65,
+        "renderMsP95": 2.4,
+        "drawCalls": 77,
+        "triangles": 154986,
+        "points": 319,
+        "geometries": 495,
+        "textures": 64,
+        "jsHeapMb": 46.08,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 6,
+        "heapTrendMb": {
+          "first": 42.55,
+          "last": 44.84,
+          "min": 42.55,
+          "max": 60.74,
+          "delta": 2.29
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 3840.699999988079,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "heap": {
+        "usedJSHeapMB": 47.98,
+        "totalJSHeapMB": 105.43
+      },
+      "quality": {
+        "profile": "low",
+        "pixelRatio": 0.7000000208616256,
+        "cameraFar": 320,
+        "shadows": false,
+        "shadowPassActive": false,
+        "bloom": false,
+        "fogDensity": 0.004922373775241277,
+        "vegetationScale": 0.65,
+        "lodBias": 1.35,
+        "shadowExtent": 30,
+        "vegetation": {
+          "wetlandReedsCastShadow": false,
+          "wetlandReedInstances": 680,
+          "wetlandSedgeInstances": 3600,
+          "reedSource": "glb",
+          "reedTrianglesPerClump": 98,
+          "reedShadowProxy": true,
+          "reedShadowTrianglesPerClump": 6,
+          "vegetationScale": 0.65,
+          "lodBias": 1.35,
+          "activeWetlandReeds": 442,
+          "activeWetlandSedge": 2340,
+          "activeGrass": 9425,
+          "activeTrees": 76,
+          "reedShadowShowDistance": 19.25925925925926,
+          "wetlandEcology": {
+            "reedWind": true,
+            "sedgeCount": 2340,
+            "fireflies": 64,
+            "firefliesVisible": false,
+            "ripplesVisible": 0
+          }
+        }
+      },
+      "weather": {
+        "kind": "cold-wind",
+        "label": "风寒",
+        "fogMultiplier": 1.08,
+        "exposureMultiplier": 0.9,
+        "bloomMultiplier": 0.82,
+        "slotId": "d1-s1",
+        "minutesRemaining": 324
+      },
+      "frostveil": {
+        "active": true,
+        "system": {
+          "status": "ready",
+          "loaded": true,
+          "saltSpireSource": "glb",
+          "observatorySource": "glb",
+          "saltSpires": 72,
+          "windRocks": 46,
+          "triangles": 14124,
+          "drawCalls": 43,
+          "questObjects": 38,
+          "puzzleMirrors": [
+            0,
+            0,
+            0
+          ],
+          "puzzleSolved": false,
+          "weatherKind": "cold-wind",
+          "weatherParticlesVisible": 1,
+          "windAngle": 0.439,
+          "windGust": 0.743,
+          "particleScale": 0.65,
+          "activeDust": 98,
+          "activeWind": 59,
+          "scope": {
+            "id": "frostveil-region",
+            "liveResources": 77,
+            "liveByKind": {
+              "geometry": 54,
+              "material": 19,
+              "other": 3,
+              "texture": 1
+            },
+            "acquired": 77,
+            "released": 0,
+            "disposed": 0
+          },
+          "loadMs": 43.8,
+          "error": null
+        }
+      },
+      "render": {
+        "calls": 77,
+        "triangles": 154986,
+        "geometries": 495,
+        "textures": 64,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      }
+    },
+    "ridgeColdWindHigh": {
+      "requestedDurationMs": 6000,
+      "measuredDurationMs": 6026,
+      "summary": {
+        "sampleCount": 1409,
+        "elapsedSeconds": 6,
+        "fps": 234.7,
+        "frameMsAvg": 4.31,
+        "frameMsP50": 4.2,
+        "frameMsP95": 6.3,
+        "frameMsP99": 7.9,
+        "frameMsMax": 50,
+        "framesOver16_67": 1,
+        "framesOver33_33": 1,
+        "framesOver16_67Ratio": 0.0017,
+        "framesOver33_33Ratio": 0.0017,
+        "cpuFrameMsAvg": 1.98,
+        "cpuFrameMsP95": 3.3,
+        "renderMsAvg": 1.48,
+        "renderMsP95": 2.5,
+        "drawCalls": 103,
+        "triangles": 231492,
+        "points": 350,
+        "geometries": 495,
+        "textures": 75,
+        "jsHeapMb": 38.12,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 6,
+        "heapTrendMb": {
+          "first": 47.6,
+          "last": 55.07,
+          "min": 41.9,
+          "max": 63.4,
+          "delta": 7.47
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 3840.699999988079,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "heap": {
+        "usedJSHeapMB": 40.28,
+        "totalJSHeapMB": 106.4
+      },
+      "quality": {
+        "profile": "high",
+        "pixelRatio": 1.0000000298023224,
+        "cameraFar": 460,
+        "shadows": true,
+        "shadowPassActive": true,
+        "bloom": true,
+        "fogDensity": 0.004418999848365756,
+        "vegetationScale": 1,
+        "lodBias": 1,
+        "shadowExtent": 44,
+        "vegetation": {
+          "wetlandReedsCastShadow": false,
+          "wetlandReedInstances": 680,
+          "wetlandSedgeInstances": 3600,
+          "reedSource": "glb",
+          "reedTrianglesPerClump": 98,
+          "reedShadowProxy": true,
+          "reedShadowTrianglesPerClump": 6,
+          "vegetationScale": 1,
+          "lodBias": 1,
+          "activeWetlandReeds": 680,
+          "activeWetlandSedge": 3600,
+          "activeGrass": 14500,
+          "activeTrees": 76,
+          "reedShadowShowDistance": 26,
+          "wetlandEcology": {
+            "reedWind": true,
+            "sedgeCount": 3600,
+            "fireflies": 64,
+            "firefliesVisible": false,
+            "ripplesVisible": 0
+          }
+        }
+      },
+      "weather": {
+        "kind": "cold-wind",
+        "label": "风寒",
+        "fogMultiplier": 1.08,
+        "exposureMultiplier": 0.9,
+        "bloomMultiplier": 0.82,
+        "slotId": "d1-s1",
+        "minutesRemaining": 335
+      },
+      "frostveil": {
+        "active": true,
+        "system": {
+          "status": "ready",
+          "loaded": true,
+          "saltSpireSource": "glb",
+          "observatorySource": "glb",
+          "saltSpires": 72,
+          "windRocks": 46,
+          "triangles": 14124,
+          "drawCalls": 43,
+          "questObjects": 38,
+          "puzzleMirrors": [
+            0,
+            0,
+            0
+          ],
+          "puzzleSolved": false,
+          "weatherKind": "cold-wind",
+          "weatherParticlesVisible": 1,
+          "windAngle": 0.375,
+          "windGust": 0.494,
+          "particleScale": 1,
+          "activeDust": 150,
+          "activeWind": 90,
+          "scope": {
+            "id": "frostveil-region",
+            "liveResources": 77,
+            "liveByKind": {
+              "geometry": 54,
+              "material": 19,
+              "other": 3,
+              "texture": 1
+            },
+            "acquired": 77,
+            "released": 0,
+            "disposed": 0
+          },
+          "loadMs": 43.8,
+          "error": null
+        }
+      },
+      "render": {
+        "calls": 103,
+        "triangles": 231492,
+        "geometries": 495,
+        "textures": 75,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      }
+    },
+    "basinSaltDustHigh": {
+      "requestedDurationMs": 6000,
+      "measuredDurationMs": 6023,
+      "summary": {
+        "sampleCount": 1387,
+        "elapsedSeconds": 6.02,
+        "fps": 230.6,
+        "frameMsAvg": 4.35,
+        "frameMsP50": 4.2,
+        "frameMsP95": 7.1,
+        "frameMsP99": 8.4,
+        "frameMsMax": 9.5,
+        "framesOver16_67": 0,
+        "framesOver33_33": 0,
+        "framesOver16_67Ratio": 0,
+        "framesOver33_33Ratio": 0,
+        "cpuFrameMsAvg": 2.4,
+        "cpuFrameMsP95": 3.8,
+        "renderMsAvg": 1.85,
+        "renderMsP95": 3,
+        "drawCalls": 155,
+        "triangles": 240256,
+        "points": 410,
+        "geometries": 496,
+        "textures": 75,
+        "jsHeapMb": 38.64,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 6,
+        "heapTrendMb": {
+          "first": 44.96,
+          "last": 51.8,
+          "min": 39.81,
+          "max": 58.89,
+          "delta": 6.84
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 3840.699999988079,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "heap": {
+        "usedJSHeapMB": 40.73,
+        "totalJSHeapMB": 106.4
+      },
+      "quality": {
+        "profile": "high",
+        "pixelRatio": 1.0000000298023224,
+        "cameraFar": 460,
+        "shadows": true,
+        "shadowPassActive": true,
+        "bloom": true,
+        "fogDensity": 0.006314832011558775,
+        "vegetationScale": 1,
+        "lodBias": 1,
+        "shadowExtent": 44,
+        "vegetation": {
+          "wetlandReedsCastShadow": false,
+          "wetlandReedInstances": 680,
+          "wetlandSedgeInstances": 3600,
+          "reedSource": "glb",
+          "reedTrianglesPerClump": 98,
+          "reedShadowProxy": true,
+          "reedShadowTrianglesPerClump": 6,
+          "vegetationScale": 1,
+          "lodBias": 1,
+          "activeWetlandReeds": 680,
+          "activeWetlandSedge": 3600,
+          "activeGrass": 14500,
+          "activeTrees": 76,
+          "reedShadowShowDistance": 26,
+          "wetlandEcology": {
+            "reedWind": true,
+            "sedgeCount": 3600,
+            "fireflies": 64,
+            "firefliesVisible": false,
+            "ripplesVisible": 0
+          }
+        }
+      },
+      "weather": {
+        "kind": "salt-dust",
+        "label": "盐尘",
+        "fogMultiplier": 1.24,
+        "exposureMultiplier": 0.87,
+        "bloomMultiplier": 0.74,
+        "slotId": "d2-s2",
+        "minutesRemaining": 474
+      },
+      "frostveil": {
+        "active": true,
+        "system": {
+          "status": "ready",
+          "loaded": true,
+          "saltSpireSource": "glb",
+          "observatorySource": "glb",
+          "saltSpires": 72,
+          "windRocks": 46,
+          "triangles": 14124,
+          "drawCalls": 43,
+          "questObjects": 38,
+          "puzzleMirrors": [
+            0,
+            0,
+            0
+          ],
+          "puzzleSolved": false,
+          "weatherKind": "salt-dust",
+          "weatherParticlesVisible": 1,
+          "windAngle": 0.132,
+          "windGust": 0.92,
+          "particleScale": 1,
+          "activeDust": 150,
+          "activeWind": 90,
+          "scope": {
+            "id": "frostveil-region",
+            "liveResources": 77,
+            "liveByKind": {
+              "geometry": 54,
+              "material": 19,
+              "other": 3,
+              "texture": 1
+            },
+            "acquired": 77,
+            "released": 0,
+            "disposed": 0
+          },
+          "loadMs": 43.8,
+          "error": null
+        }
+      },
+      "render": {
+        "calls": 155,
+        "triangles": 240256,
+        "geometries": 496,
+        "textures": 75,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      }
+    },
+    "basinCalmHigh": {
+      "requestedDurationMs": 6000,
+      "measuredDurationMs": 6030,
+      "summary": {
+        "sampleCount": 1395,
+        "elapsedSeconds": 6.01,
+        "fps": 232,
+        "frameMsAvg": 4.28,
+        "frameMsP50": 4.2,
+        "frameMsP95": 6.7,
+        "frameMsP99": 8.2,
+        "frameMsMax": 8.4,
+        "framesOver16_67": 0,
+        "framesOver33_33": 0,
+        "framesOver16_67Ratio": 0,
+        "framesOver33_33Ratio": 0,
+        "cpuFrameMsAvg": 2.35,
+        "cpuFrameMsP95": 3.7,
+        "renderMsAvg": 1.83,
+        "renderMsP95": 2.9,
+        "drawCalls": 138,
+        "triangles": 237352,
+        "points": 260,
+        "geometries": 496,
+        "textures": 75,
+        "jsHeapMb": 61.98,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 6,
+        "heapTrendMb": {
+          "first": 58.71,
+          "last": 46.64,
+          "min": 43.42,
+          "max": 62.14,
+          "delta": -12.07
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 3840.699999988079,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "heap": {
+        "usedJSHeapMB": 64.12,
+        "totalJSHeapMB": 106.41
+      },
+      "quality": {
+        "profile": "high",
+        "pixelRatio": 1.0000000298023224,
+        "cameraFar": 460,
+        "shadows": true,
+        "shadowPassActive": true,
+        "bloom": true,
+        "fogDensity": 0.0085,
+        "vegetationScale": 1,
+        "lodBias": 1,
+        "shadowExtent": 44,
+        "vegetation": {
+          "wetlandReedsCastShadow": false,
+          "wetlandReedInstances": 680,
+          "wetlandSedgeInstances": 3600,
+          "reedSource": "glb",
+          "reedTrianglesPerClump": 98,
+          "reedShadowProxy": true,
+          "reedShadowTrianglesPerClump": 6,
+          "vegetationScale": 1,
+          "lodBias": 1,
+          "activeWetlandReeds": 680,
+          "activeWetlandSedge": 3600,
+          "activeGrass": 14500,
+          "activeTrees": 76,
+          "reedShadowShowDistance": 26,
+          "wetlandEcology": {
+            "reedWind": true,
+            "sedgeCount": 3600,
+            "fireflies": 64,
+            "firefliesVisible": false,
+            "ripplesVisible": 0
+          }
+        }
+      },
+      "weather": {
+        "kind": "calm",
+        "label": "风歇",
+        "fogMultiplier": 1,
+        "exposureMultiplier": 1,
+        "bloomMultiplier": 1,
+        "slotId": "d1-s0",
+        "minutesRemaining": 375
+      },
+      "frostveil": {
+        "active": true,
+        "system": {
+          "status": "ready",
+          "loaded": true,
+          "saltSpireSource": "glb",
+          "observatorySource": "glb",
+          "saltSpires": 72,
+          "windRocks": 46,
+          "triangles": 14124,
+          "drawCalls": 43,
+          "questObjects": 38,
+          "puzzleMirrors": [
+            0,
+            0,
+            0
+          ],
+          "puzzleSolved": false,
+          "weatherKind": "calm",
+          "weatherParticlesVisible": 0,
+          "windAngle": -0.122,
+          "windGust": 0.88,
+          "particleScale": 1,
+          "activeDust": 150,
+          "activeWind": 90,
+          "scope": {
+            "id": "frostveil-region",
+            "liveResources": 77,
+            "liveByKind": {
+              "geometry": 54,
+              "material": 19,
+              "other": 3,
+              "texture": 1
+            },
+            "acquired": 77,
+            "released": 0,
+            "disposed": 0
+          },
+          "loadMs": 43.8,
+          "error": null
+        }
+      },
+      "render": {
+        "calls": 138,
+        "triangles": 237352,
+        "geometries": 496,
+        "textures": 75,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      }
+    },
+    "observatoryHigh": {
+      "requestedDurationMs": 6000,
+      "measuredDurationMs": 6025,
+      "summary": {
+        "sampleCount": 1391,
+        "elapsedSeconds": 6,
+        "fps": 231.7,
+        "frameMsAvg": 4.4,
+        "frameMsP50": 4.2,
+        "frameMsP95": 7.3,
+        "frameMsP99": 8.3,
+        "frameMsMax": 8.4,
+        "framesOver16_67": 0,
+        "framesOver33_33": 0,
+        "framesOver16_67Ratio": 0,
+        "framesOver33_33Ratio": 0,
+        "cpuFrameMsAvg": 2.54,
+        "cpuFrameMsP95": 3.7,
+        "renderMsAvg": 1.91,
+        "renderMsP95": 2.8,
+        "drawCalls": 110,
+        "triangles": 228902,
+        "points": 350,
+        "geometries": 496,
+        "textures": 75,
+        "jsHeapMb": 41.39,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 6,
+        "heapTrendMb": {
+          "first": 60.13,
+          "last": 39.38,
+          "min": 38.21,
+          "max": 60.13,
+          "delta": -20.75
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 3840.699999988079,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "heap": {
+        "usedJSHeapMB": 43.47,
+        "totalJSHeapMB": 106.65
+      },
+      "quality": {
+        "profile": "high",
+        "pixelRatio": 1.0000000298023224,
+        "cameraFar": 460,
+        "shadows": true,
+        "shadowPassActive": true,
+        "bloom": true,
+        "fogDensity": 0.004418843873404593,
+        "vegetationScale": 1,
+        "lodBias": 1,
+        "shadowExtent": 44,
+        "vegetation": {
+          "wetlandReedsCastShadow": false,
+          "wetlandReedInstances": 680,
+          "wetlandSedgeInstances": 3600,
+          "reedSource": "glb",
+          "reedTrianglesPerClump": 98,
+          "reedShadowProxy": true,
+          "reedShadowTrianglesPerClump": 6,
+          "vegetationScale": 1,
+          "lodBias": 1,
+          "activeWetlandReeds": 680,
+          "activeWetlandSedge": 3600,
+          "activeGrass": 14500,
+          "activeTrees": 76,
+          "reedShadowShowDistance": 26,
+          "wetlandEcology": {
+            "reedWind": true,
+            "sedgeCount": 3600,
+            "fireflies": 64,
+            "firefliesVisible": false,
+            "ripplesVisible": 0
+          }
+        }
+      },
+      "weather": {
+        "kind": "cold-wind",
+        "label": "风寒",
+        "fogMultiplier": 1.08,
+        "exposureMultiplier": 0.9,
+        "bloomMultiplier": 0.82,
+        "slotId": "d1-s1",
+        "minutesRemaining": 335
+      },
+      "frostveil": {
+        "active": true,
+        "system": {
+          "status": "ready",
+          "loaded": true,
+          "saltSpireSource": "glb",
+          "observatorySource": "glb",
+          "saltSpires": 72,
+          "windRocks": 46,
+          "triangles": 14124,
+          "drawCalls": 43,
+          "questObjects": 38,
+          "puzzleMirrors": [
+            0,
+            0,
+            0
+          ],
+          "puzzleSolved": false,
+          "weatherKind": "cold-wind",
+          "weatherParticlesVisible": 1,
+          "windAngle": -0.271,
+          "windGust": 0.594,
+          "particleScale": 1,
+          "activeDust": 150,
+          "activeWind": 90,
+          "scope": {
+            "id": "frostveil-region",
+            "liveResources": 77,
+            "liveByKind": {
+              "geometry": 54,
+              "material": 19,
+              "other": 3,
+              "texture": 1
+            },
+            "acquired": 77,
+            "released": 0,
+            "disposed": 0
+          },
+          "loadMs": 43.8,
+          "error": null
+        }
+      },
+      "render": {
+        "calls": 110,
+        "triangles": 228902,
+        "geometries": 496,
+        "textures": 75,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      }
+    },
+    "archiveCaseHigh": {
+      "requestedDurationMs": 5000,
+      "measuredDurationMs": 5025,
+      "summary": {
+        "sampleCount": 1128,
+        "elapsedSeconds": 5,
+        "fps": 225.5,
+        "frameMsAvg": 4.36,
+        "frameMsP50": 4.2,
+        "frameMsP95": 7.2,
+        "frameMsP99": 8.5,
+        "frameMsMax": 9.1,
+        "framesOver16_67": 0,
+        "framesOver33_33": 0,
+        "framesOver16_67Ratio": 0,
+        "framesOver33_33Ratio": 0,
+        "cpuFrameMsAvg": 2.47,
+        "cpuFrameMsP95": 3.7,
+        "renderMsAvg": 1.92,
+        "renderMsP95": 3,
+        "drawCalls": 140,
+        "triangles": 232856,
+        "points": 350,
+        "geometries": 499,
+        "textures": 75,
+        "jsHeapMb": 56.69,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 5,
+        "heapTrendMb": {
+          "first": 38.6,
+          "last": 46.11,
+          "min": 38.6,
+          "max": 60.43,
+          "delta": 7.51
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 3840.699999988079,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "heap": {
+        "usedJSHeapMB": 59.14,
+        "totalJSHeapMB": 106.65
+      },
+      "quality": {
+        "profile": "high",
+        "pixelRatio": 1.0000000298023224,
+        "cameraFar": 460,
+        "shadows": true,
+        "shadowPassActive": true,
+        "bloom": true,
+        "fogDensity": 0.004408149254372237,
+        "vegetationScale": 1,
+        "lodBias": 1,
+        "shadowExtent": 44,
+        "vegetation": {
+          "wetlandReedsCastShadow": false,
+          "wetlandReedInstances": 680,
+          "wetlandSedgeInstances": 3600,
+          "reedSource": "glb",
+          "reedTrianglesPerClump": 98,
+          "reedShadowProxy": true,
+          "reedShadowTrianglesPerClump": 6,
+          "vegetationScale": 1,
+          "lodBias": 1,
+          "activeWetlandReeds": 680,
+          "activeWetlandSedge": 3600,
+          "activeGrass": 14500,
+          "activeTrees": 76,
+          "reedShadowShowDistance": 26,
+          "wetlandEcology": {
+            "reedWind": true,
+            "sedgeCount": 3600,
+            "fireflies": 64,
+            "firefliesVisible": false,
+            "ripplesVisible": 0
+          }
+        }
+      },
+      "weather": {
+        "kind": "cold-wind",
+        "label": "风寒",
+        "fogMultiplier": 1.08,
+        "exposureMultiplier": 0.9,
+        "bloomMultiplier": 0.82,
+        "slotId": "d1-s1",
+        "minutesRemaining": 330
+      },
+      "frostveil": {
+        "active": true,
+        "system": {
+          "status": "ready",
+          "loaded": true,
+          "saltSpireSource": "glb",
+          "observatorySource": "glb",
+          "saltSpires": 72,
+          "windRocks": 46,
+          "triangles": 14124,
+          "drawCalls": 43,
+          "questObjects": 38,
+          "puzzleMirrors": [
+            0,
+            0,
+            0
+          ],
+          "puzzleSolved": false,
+          "weatherKind": "cold-wind",
+          "weatherParticlesVisible": 1,
+          "windAngle": -0.243,
+          "windGust": 0.795,
+          "particleScale": 1,
+          "activeDust": 150,
+          "activeWind": 90,
+          "scope": {
+            "id": "frostveil-region",
+            "liveResources": 77,
+            "liveByKind": {
+              "geometry": 54,
+              "material": 19,
+              "other": 3,
+              "texture": 1
+            },
+            "acquired": 77,
+            "released": 0,
+            "disposed": 0
+          },
+          "loadMs": 43.8,
+          "error": null
+        }
+      },
+      "render": {
+        "calls": 140,
+        "triangles": 232856,
+        "geometries": 499,
+        "textures": 75,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      }
+    }
+  },
+  "regionLoads": [
+    {
+      "spot": "basin",
+      "ms": 490.2,
+      "status": "ready",
+      "active": true,
+      "loadMs": 43.8
+    },
+    {
+      "spot": "basin",
+      "ms": 72.5,
+      "status": "ready",
+      "active": true,
+      "loadMs": 17.4
+    },
+    {
+      "spot": "basin",
+      "ms": 51.9,
+      "status": "ready",
+      "active": true,
+      "loadMs": 6.2
+    }
+  ],
+  "roundTrips": [
+    {
+      "round": 1,
+      "wallMs": 3579,
+      "basinLoadMs": 72.5,
+      "frostveilActiveAfterUnload": false,
+      "scopeLive": 0,
+      "renderer": {
+        "geometries": 449,
+        "textures": 74,
+        "programs": 126
+      },
+      "scene": {
+        "geometries": 604,
+        "materials": 301,
+        "textures": 16,
+        "meshes": 662,
+        "instancedMeshes": 17,
+        "points": 2,
+        "sprites": 26,
+        "objects": 1062
+      },
+      "heap": {
+        "usedJSHeapMB": 51.78,
+        "totalJSHeapMB": 106.29
+      }
+    },
+    {
+      "round": 2,
+      "wallMs": 2669,
+      "basinLoadMs": 51.9,
+      "frostveilActiveAfterUnload": false,
+      "scopeLive": 0,
+      "renderer": {
+        "geometries": 449,
+        "textures": 74,
+        "programs": 126
+      },
+      "scene": {
+        "geometries": 603,
+        "materials": 299,
+        "textures": 15,
+        "meshes": 661,
+        "instancedMeshes": 17,
+        "points": 2,
+        "sprites": 25,
+        "objects": 1060
+      },
+      "heap": {
+        "usedJSHeapMB": 68.29,
+        "totalJSHeapMB": 106.56
+      }
+    }
+  ],
+  "switchTiming": [
+    {
+      "tier": "low",
+      "syncMs": 6.4,
+      "maxFrameMs": 9.1,
+      "framesOver100ms": 0,
+      "frames": 332
+    },
+    {
+      "tier": "high",
+      "syncMs": 4.7,
+      "maxFrameMs": 8.4,
+      "framesOver100ms": 0,
+      "frames": 334
+    },
+    {
+      "tier": "standard",
+      "syncMs": 5.6,
+      "maxFrameMs": 12.5,
+      "framesOver100ms": 0,
+      "frames": 338
+    },
+    {
+      "tier": "high",
+      "syncMs": 6.1,
+      "maxFrameMs": 9.9,
+      "framesOver100ms": 0,
+      "frames": 328
+    }
+  ],
+  "pipelineStats": {
+    "cachedBuffers": 8,
+    "cachedBytes": 2296572,
+    "hits": 10,
+    "misses": 8,
+    "prefetches": 6,
+    "evictions": 0,
+    "loaderPreloaded": true,
+    "cacheMaxEntries": 16,
+    "cacheMaxBytes": 25165824
+  },
+  "cacheHitRate": 0.556,
+  "finalMode": "playing",
+  "finalQuality": {
+    "profile": "high",
+    "pixelRatio": 1.0000000298023224,
+    "cameraFar": 460,
+    "shadows": true,
+    "shadowPassActive": true,
+    "bloom": true,
+    "fogDensity": 0.004063276594265543,
+    "vegetationScale": 1,
+    "lodBias": 1,
+    "shadowExtent": 44,
+    "vegetation": {
+      "wetlandReedsCastShadow": false,
+      "wetlandReedInstances": 680,
+      "wetlandSedgeInstances": 3600,
+      "reedSource": "glb",
+      "reedTrianglesPerClump": 98,
+      "reedShadowProxy": true,
+      "reedShadowTrianglesPerClump": 6,
+      "vegetationScale": 1,
+      "lodBias": 1,
+      "activeWetlandReeds": 680,
+      "activeWetlandSedge": 3600,
+      "activeGrass": 14500,
+      "activeTrees": 76,
+      "reedShadowShowDistance": 26,
+      "wetlandEcology": {
+        "reedWind": true,
+        "sedgeCount": 3600,
+        "fireflies": 64,
+        "firefliesVisible": false,
+        "ripplesVisible": 0
+      }
+    }
+  },
+  "frostveilSystem": {
+    "status": "unloaded",
+    "loaded": false,
+    "saltSpireSource": "none",
+    "observatorySource": "none",
+    "saltSpires": 0,
+    "windRocks": 0,
+    "triangles": 0,
+    "drawCalls": 0,
+    "questObjects": 0,
+    "puzzleMirrors": [
+      0,
+      0,
+      0
+    ],
+    "puzzleSolved": false,
+    "weatherKind": "calm",
+    "weatherParticlesVisible": 0,
+    "windAngle": 0.107,
+    "windGust": 0.856,
+    "particleScale": 1,
+    "activeDust": 150,
+    "activeWind": 90,
+    "scope": {
+      "id": "frostveil-region-inactive",
+      "liveResources": 0,
+      "liveByKind": {},
+      "acquired": 0,
+      "released": 0,
+      "disposed": 0
+    },
+    "loadMs": 6.2,
+    "error": null
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "gpuNote": "GPU frame time and VRAM are unavailable on this machine: null. Low tier is a software-limit profile, not real low-end hardware validation."
+}

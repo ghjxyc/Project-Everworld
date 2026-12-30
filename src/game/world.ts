@@ -246,7 +246,7 @@ export function createWorld(onStage?: (stage: string) => void): WorldSystem {
     structures,
     update(time, dt, camera, focus, dayNight) {
       sky.update(time, camera, focus, structures.getGateAwakeLevel(), dayNight);
-      nature.update(time, focus.x, focus.z);
+      nature.update(time, focus.x, focus.z, dayNight.lampFactor);
       structures.update(time, dt, dayNight.lampFactor);
     },
   };

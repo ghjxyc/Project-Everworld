@@ -15,7 +15,9 @@ export interface AudioSystem {
   setGateAwake(level: number): void;
   setNightAmbience(factor: number): void;
   /** Phase 09-C: light wind bed for Frostveil cold-wind / salt-dust events. */
-  setWeatherAmbience(kind: 'calm' | 'cold-wind' | 'salt-dust'): void;
+  setWeatherAmbience(kind: 'calm' | 'cold-wind' | 'salt-dust', proximity?: number): void;
+  /** Phase 10-C: subtle biome ambience bias (wetland reeds/night, frostveil wind). */
+  setBiomeAmbience(biome: 'xinglan' | 'wetland' | 'frostveil'): void;
   update(time: number, dt: number, motion: AudioMotionState): void;
   playUiClick(): void;
   playInteract(): void;
@@ -56,6 +58,8 @@ export function createAudio(): AudioSystem {
   let noiseBuffer: AudioBuffer | null = null;
   let windFilter: BiquadFilterNode | null = null;
   let windGain: GainNode | null = null;
+  let weatherProximity = 1;
+  let biomeAmbience: 'xinglan' | 'wetland' | 'frostveil' = 'xinglan';
   let rustleGain: GainNode | null = null;
   let nightGain: GainNode | null = null;
   let padFilter: BiquadFilterNode | null = null;
@@ -317,24 +321,31 @@ export function createAudio(): AudioSystem {
     setNightAmbience(factor) {
       nightAmbience = clamp(factor, 0, 1);
     },
-    setWeatherAmbience(kind) {
+    setWeatherAmbience(kind, proximity) {
       weatherAmbience = kind === 'cold-wind' || kind === 'salt-dust' ? kind : 'calm';
+      weatherProximity = Math.max(0.35, Math.min(1.2, proximity ?? 1));
+    },
+    setBiomeAmbience(biome) {
+      biomeAmbience = biome;
     },
     update(time, dt, motion) {
       if (!context || context.state !== 'running') return;
       const night = nightAmbience;
-      const weatherWind = weatherAmbience === 'cold-wind' ? 1 : weatherAmbience === 'salt-dust' ? 0.55 : 0;
+      const rawWeatherWind = weatherAmbience === 'cold-wind' ? 1 : weatherAmbience === 'salt-dust' ? 0.55 : 0;
+      const weatherWind = rawWeatherWind * weatherProximity;
+      const wetland = biomeAmbience === 'wetland' ? 1 : 0;
+      const frostveil = biomeAmbience === 'frostveil' ? 1 : 0;
       if (windFilter && windGain) {
-        windFilter.frequency.setTargetAtTime(400 + Math.sin(time * 0.13) * 150 + gateAwake * 180 - night * 90 + weatherWind * 170, context.currentTime, 0.25);
-        windGain.gain.setTargetAtTime(0.048 + Math.sin(time * 0.21) * 0.012 + gateAwake * 0.01 - night * 0.012 + weatherWind * 0.05, context.currentTime, 0.3);
+        windFilter.frequency.setTargetAtTime(400 + Math.sin(time * 0.13) * 150 + gateAwake * 180 - night * 90 + weatherWind * 170 + frostveil * 90, context.currentTime, 0.25);
+        windGain.gain.setTargetAtTime(0.048 + Math.sin(time * 0.21) * 0.012 + gateAwake * 0.01 - night * 0.012 + weatherWind * 0.05 + frostveil * 0.016, context.currentTime, 0.3);
       }
       if (rustleGain) {
-        rustleGain.gain.setTargetAtTime(0.011 + Math.sin(time * 0.37 + 1.2) * 0.004 - night * 0.005, context.currentTime, 0.2);
+        rustleGain.gain.setTargetAtTime(0.011 + Math.sin(time * 0.37 + 1.2) * 0.004 - night * 0.005 + wetland * (0.012 + Math.sin(time * 0.51) * 0.004), context.currentTime, 0.2);
       }
       if (padFilter && padGain && shimmerGain) {
-        padFilter.frequency.setTargetAtTime(520 + Math.sin(time * 0.07) * 170 + gateAwake * 520 - night * 140, context.currentTime, 0.5);
-        padGain.gain.setTargetAtTime(0.052 + gateAwake * 0.022 + night * 0.016, context.currentTime, 0.5);
-        shimmerGain.gain.setTargetAtTime(0.0035 + gateAwake * 0.02 + night * 0.006 + Math.sin(time * 0.6) * 0.0015, context.currentTime, 0.4);
+        padFilter.frequency.setTargetAtTime(520 + Math.sin(time * 0.07) * 170 + gateAwake * 520 - night * 140 + wetland * 70, context.currentTime, 0.5);
+        padGain.gain.setTargetAtTime(0.052 + gateAwake * 0.022 + night * 0.016 + wetland * 0.008, context.currentTime, 0.5);
+        shimmerGain.gain.setTargetAtTime(0.0035 + gateAwake * 0.02 + night * 0.006 + Math.sin(time * 0.6) * 0.0015 + wetland * (night > 0.35 ? 0.006 : 0.0015), context.currentTime, 0.4);
       }
       if (nightGain) {
         nightGain.gain.setTargetAtTime(night * (0.011 + Math.sin(time * 0.33) * 0.003), context.currentTime, 0.45);
