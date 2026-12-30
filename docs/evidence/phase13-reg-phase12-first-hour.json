@@ -1,0 +1,112 @@
+{
+  "phase": "12-c",
+  "kind": "headless-automated-edge",
+  "ranAt": "2026-12-30T10:09:23.475Z",
+  "humanPlaytest": false,
+  "fresh": {
+    "trackerFresh": "星岚札记 可接取 待接取 · 驿火重燃 与岑岚交谈接取委托 最近目标：岑岚 · 约 5 m 按 L 查看札记",
+    "guidance": "最近目标：岑岚 · 约 5 m",
+    "minimapObjective": {
+      "source": "main-quest",
+      "targetId": "keeper",
+      "x": 4.35,
+      "z": 31.85
+    },
+    "questGuidance": "最近目标：岑岚 · 约 5 m"
+  },
+  "errors": [],
+  "checks": [
+    {
+      "name": "12-C load: title reachable",
+      "ok": true,
+      "detail": "title"
+    },
+    {
+      "name": "12-C intro: Space advances to the next prologue line",
+      "ok": true,
+      "detail": "{\"line0\":\"星历初年，天穹与大地之间裂开一道无人能解释的缝隙。\",\"line1\":\"你是循旧信而来的旅者。关于你的出身，只有腰间那盏提灯记得答案。\",\"modeAfterSpace\":\"intro\"}"
+    },
+    {
+      "name": "12-C intro: Enter advances to the next prologue line",
+      "ok": true,
+      "detail": "{\"line1\":\"你是循旧信而来的旅者。关于你的出身，只有腰间那盏提灯记得答案。\",\"line2\":\"暮色正好，驿道尚长。\",\"modeAfterEnter\":\"intro\"}"
+    },
+    {
+      "name": "12-C intro: skip button enters play after keyboard advance",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "12-C tutorial: move hint appears on fresh start",
+      "ok": true,
+      "detail": "{\"active\":\"move\",\"seen\":[\"move\"]}"
+    },
+    {
+      "name": "12-C movement: player moves after dismissing hint",
+      "ok": true,
+      "detail": "1.3036092092485063"
+    },
+    {
+      "name": "12-C fresh: tracker shows first commission and keeper guidance",
+      "ok": true,
+      "detail": "{\"trackerFresh\":\"星岚札记 可接取 待接取 · 驿火重燃 与岑岚交谈接取委托 最近目标：岑岚 · 约 5 m 按 L 查看札记\",\"guidanceFresh\":\"最近目标：岑岚 · 约 5 m\"}"
+    },
+    {
+      "name": "12-C fresh: minimap objective follows main quest (keeper)",
+      "ok": true,
+      "detail": "{\"source\":\"main-quest\",\"targetId\":\"keeper\",\"x\":4.35,\"z\":31.85}"
+    },
+    {
+      "name": "12-C accept: ember becomes active and toast states the current objective",
+      "ok": true,
+      "detail": "{\"ember\":{\"status\":\"active\",\"step\":\"collect\"},\"acceptToast\":\"接受委托 已接取「驿火重燃」。当前目标：采集材料：星辉草 0/2 · 沉霜木 0/1。按 L 可翻阅任务札记。\"}"
+    },
+    {
+      "name": "12-C collect: guidance points to nearest needed herb node and minimap target matches",
+      "ok": true,
+      "detail": "{\"trackerCollect\":\"星岚札记 进行中 驿火重燃 采集材料：星辉草 0/2 · 沉霜木 0/1 最近目标：星辉草 · 约 9 m 按 L 查看札记\",\"obj\":{\"source\":\"main-quest\",\"targetId\":\"herb-2\",\"x\":6.2,\"z\":24.8}}"
+    },
+    {
+      "name": "12-C gather: after herb, guidance switches to frostwood node",
+      "ok": true,
+      "detail": "{\"trackerAfterHerb\":\"星岚札记 进行中 驿火重燃 采集材料：星辉草 2/2 · 沉霜木 0/1 最近目标：沉霜木 · 约 25 m 按 L 查看札记\",\"obj\":{\"source\":\"main-quest\",\"targetId\":\"wood-1\",\"x\":9.5,\"z\":21.5}}"
+    },
+    {
+      "name": "12-C craft step: guidance points to workbench",
+      "ok": true,
+      "detail": "{\"trackerCraft\":\"星岚札记 进行中 驿火重燃 到星岚工坊制作 1 瓶灯油 最近目标：星岚工坊 · 约 18 m 按 L 查看札记\",\"obj\":{\"source\":\"main-quest\",\"targetId\":\"workbench\",\"x\":-5.2,\"z\":33.4}}"
+    },
+    {
+      "name": "12-C deliver step: guidance returns to keeper with lamp oil in bag",
+      "ok": true,
+      "detail": "{\"oil\":1,\"trackerDeliver\":\"星岚札记 进行中 驿火重燃 把灯油交给驿火旁的岑岚 最近目标：岑岚 · 约 10 m 按 L 查看札记\",\"obj\":{\"source\":\"main-quest\",\"targetId\":\"keeper\",\"x\":4.35,\"z\":31.85}}"
+    },
+    {
+      "name": "12-C turn-in: ember completes and toast names the next quest",
+      "ok": true,
+      "detail": "{\"ember\":{\"status\":\"completed\",\"step\":\"done\"},\"turnInToast\":\"生活熟练度提升 · Lv.2 生命上限 +2 委托完成 「驿火重燃」已完成。奖励：基础恢复药剂 ×2。下一步：待接取 · 高地驱扰 · 与岑岚交谈接取委托。\"}"
+    },
+    {
+      "name": "12-C closure: tracker advances to highland offer at keeper",
+      "ok": true,
+      "detail": "星岚札记 可接取 待接取 · 高地驱扰 与岑岚交谈接取委托 就在附近：岑岚 按 L 查看札记"
+    },
+    {
+      "name": "12-C highland: clearing step guides to the old camp",
+      "ok": true,
+      "detail": "{\"highland\":{\"status\":\"active\",\"step\":\"clear\"},\"trackerHighland\":\"星岚札记 进行中 高地驱扰 肃清西南星风营地 最近目标：星风营地 · 约 28 m 按 L 查看札记\",\"obj\":{\"source\":\"main-quest\",\"targetId\":\"highland-camp\",\"x\":-16,\"z\":14}}"
+    },
+    {
+      "name": "12-C region: wetland keeps its own minimap objective and hides Xinglan distance line",
+      "ok": true,
+      "detail": "{\"obj\":{\"source\":\"gate-beacon\",\"targetId\":\"ridge\",\"x\":-26,\"z\":40},\"hidden\":true,\"guidance\":null}"
+    },
+    {
+      "name": "12-C console: no page errors or console errors",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "passed": true,
+  "summary": "18/18 passed"
+}

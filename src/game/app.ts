@@ -109,6 +109,7 @@ import {
   dropFromSlot,
   enhanceEquipment,
   equipFromSlot,
+  removeItem,
   unequipSlot,
 } from './inventory';
 import {
@@ -317,6 +318,30 @@ import {
   setModeState,
   type GameState,
 } from './state';
+import {
+  MAINLINE_TASKS,
+  acceptMainlineSide,
+  cloneMainline,
+  completeMainlineEnding,
+  completeMainlineSide,
+  completeMainlineTalk,
+  createMainlinePrefix,
+  getMainlineEndingNpcLine,
+  getMainlineEnemyActiveIds,
+  getMainlineNpcOffer,
+  getMainlineSideOffer,
+  getMainlineSideStatusLine,
+  getMainlineTask,
+  getMainlineTalkCopy,
+  getMainlineView,
+  recordMainlineEnemyDefeat,
+  sanitizeMainline,
+  syncMainline,
+  type MainlineContext,
+  type MainlineEnemyId,
+  type MainlineTaskId,
+  type MainlineTaskDefinition,
+} from './mainline';
 import { terrainHeightAt } from './terrain';
 import type { StorageBackend } from './storage';
 import {
@@ -438,6 +463,11 @@ interface DebugSnapshot {
     system: ReturnType<FrostveilSystem['getDebugState']>;
   };
   progress: GameProgress;
+  mainline: {
+    state: ReturnType<typeof cloneMainline>;
+    view: ReturnType<typeof getMainlineView>;
+    activeEnemyIds: MainlineEnemyId[];
+  };
   stats: {
     playTime: number;
     distanceTraveled: number;
@@ -805,6 +835,17 @@ interface EverworldDebugApi {
     hintVisible: boolean;
     context: TutorialContext;
   };
+  getMainlineState(): {
+    mainline: ReturnType<typeof cloneMainline>;
+    view: ReturnType<typeof getMainlineView>;
+    activeEnemyIds: MainlineEnemyId[];
+  };
+  debugAttack(heavy?: boolean): DebugSnapshot;
+  debugMainlineTalk(npcId: NpcId): DebugSnapshot;
+  /** QA fixture for focused boss/side E2E only; never used by full-run completion checks. */
+  debugPrepareMainline(taskId: MainlineTaskId): DebugSnapshot;
+  /** QA-only stress fixture: spawns all six mainline enemies at once for perf profiling. */
+  debugMainlineStressSpawn(): DebugSnapshot;
   debugForceTutorial(id: string): DebugSnapshot;
   debugDismissTutorial(): DebugSnapshot;
   debugSetTutorialEnabled(enabled: boolean): DebugSnapshot;
@@ -1446,6 +1487,12 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       onProjectileImpact: (_hit, dodged) => {
         if (dodged) showPlayerStatusText('闪避', 'dodge');
       },
+      onBossPhase: (enemy) => {
+        audio.playBeaconChime(3);
+        ui.toast(`${enemy.name} · 第二阶段`, '它的出手方式变了——留意新的地面预警与齐射节奏。', 'warn');
+        hudTimer = 1;
+        void persistGame('Boss 阶段转换', true);
+      },
     },
     gameStore.getState().combat.defeatedEnemies,
     gameEcs,
@@ -1543,6 +1590,27 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         ...objective,
         detail: `${objective.detail} 天气：${weatherLabel}。支线：${frostveilSideContentSummary(fv)}`,
       };
+    }
+    // Phase 13: once the mainline is accepted from 岑岚 it takes over HUD guidance;
+// untouched legacy saves / pre-mainline flow keep their exact old objectives.
+    if (state.mainline.started) {
+      const mv = getMainlineView(state.mainline);
+      objective = {
+        title: mv.endingSeen ? '长夜有灯 · 主线完成' : `${mv.actLabel} · ${mv.name}`,
+        detail: mv.endingSeen ? mv.detail : `${mv.objective}。${mv.detail}`,
+        progressText: mv.progressText,
+        complete: mv.endingSeen,
+      };
+    } else {
+      const waiting = getMainlineView(state.mainline);
+      if (waiting.taskId === 'main-04') {
+        objective = {
+          title: '主线 · 长夜将至',
+          detail: '三件旧委托已了结。回星岚驿找岑岚，问一问长夜与星火的异样。',
+          progressText: '星岚驿 · 岑岚',
+          complete: false,
+        };
+      }
     }
     const usedSlots = countUsedSlots(state.inventory);
     const lanternRemainingMs = Math.max(0, state.life.lanternOilUntil - Date.now());
@@ -2279,6 +2347,12 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
   }
 
   function eventDisplayName(eventId: string): string {
+    if (eventId.startsWith('mainline:')) {
+      const task = MAINLINE_TASKS.find((entry) => entry.proficiencyEvent === eventId);
+      return `主线「${task?.name ?? eventId.slice('mainline:'.length)}」`;
+    }
+    if (eventId === 'side:keeper-wick') return '完成支线「岑岚的旧灯芯」';
+    if (eventId === 'side:ranger-tag') return '完成支线「云朔的北行路签」';
     if (eventId.startsWith('landmark:')) {
       const id = eventId.slice('landmark:'.length);
       return `发现地标「${LANDMARKS.find((landmark) => landmark.id === id)?.name ?? id}」`;
@@ -2302,6 +2376,319 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     if (eventId === 'craft') return '制作';
     if (eventId === 'combat:repeat-kill') return '再次击败敌人';
     return eventId;
+  }
+
+  // ======================= Phase 13: mainline state machine & ending =======================
+  let mainlineSpawnSignature = '';
+  let qaMainlineStress = false;
+  let mainlineSyncAccumulator = 0;
+
+  function getMainlineRuntimeContext(): MainlineContext {
+    const state = gameStore.getState();
+    return {
+      quests: state.quests,
+      wetlandVisited: state.wetland.visited,
+      wetlandLoreCount: state.wetland.loreRead.length,
+      frostveilVisited: state.frostveil.visited,
+      frostveilMirrorSolved: state.frostveil.mirrorSolved,
+    };
+  }
+
+  function getDialogueMainlineContext(npcId: NpcId): NonNullable<DialogueContext['mainline']> {
+    const state = gameStore.getState();
+    const mainline = state.mainline;
+    const offer = getMainlineNpcOffer(mainline, npcId);
+    const copy = offer ? getMainlineTalkCopy(offer.task) : null;
+    const sideOffer = getMainlineSideOffer(mainline, npcId, {
+      starlightGrass: countItem(state.inventory, 'starlight-grass'),
+      sunkenSand: countItem(state.inventory, 'sunken-sand'),
+    });
+    return {
+      offerTaskId: offer?.task.id ?? null,
+      offerLabel: offer ? copy?.offerLabel ?? `主线 · ${offer.task.name}` : null,
+      offerLines: copy?.offerLines ?? [],
+      ackLines: copy?.ackLines ?? [],
+      endingSeen: mainline.endingSeen,
+      endingLine: getMainlineEndingNpcLine(npcId),
+      sideOfferLabel: sideOffer?.label ?? null,
+      sideOfferLines: sideOffer?.lines ?? [],
+      sideAckLines: sideOffer?.ackLines ?? [],
+      sideStatusLine: getMainlineSideStatusLine(mainline, npcId),
+    };
+  }
+
+  function handleMainlineSideTalk(npcId: NpcId): boolean {
+    if (npcId !== 'keeper' && npcId !== 'ranger') return true;
+    const state = gameStore.getState();
+    const mainline = state.mainline;
+    const stage = npcId === 'keeper' ? mainline.sideKeeperStage : mainline.sideRangerStage;
+    if (stage === 0) {
+      const next = acceptMainlineSide(mainline, npcId);
+      if (!next) return false;
+      commitState('mainline-side-accept', (current) => ({ ...current, mainline: next }));
+      audio.playInteract();
+      if (npcId === 'keeper') {
+        ui.toast('支线接取 · 岑岚的旧灯芯', '在星岚驿采集星辉草 ×2，带回给岑岚。', 'good');
+      } else {
+        ui.toast('支线接取 · 云朔的北行路签', '在沉星渡湿地取得沉星砂 ×1，带回给云朔。', 'good');
+      }
+      refreshQuestLogUI();
+      void persistGame('接取主线支线', true);
+      return true;
+    }
+    if (stage !== 1) return false;
+    const needItem = npcId === 'keeper' ? 'starlight-grass' : 'sunken-sand';
+    const needCount = npcId === 'keeper' ? 2 : 1;
+    const removed = removeItem(state.inventory, needItem, needCount);
+    if (!removed.ok) {
+      audio.playDenied();
+      ui.toast('支线材料不足', npcId === 'keeper' ? '还需要星辉草 ×2。' : '还需要沉星砂 ×1。', 'warn');
+      return false;
+    }
+    const rewardItem = npcId === 'keeper' ? 'healing-potion' : 'frost-salt-tonic';
+    const added = addItem(removed.inventory, rewardItem, 1);
+    if (!added.ok) {
+      audio.playDenied();
+      ui.toast('行囊已满', '先腾出一个空位再交付支线材料，本次未扣除物品。', 'warn');
+      return false;
+    }
+    const nextMainline = completeMainlineSide(mainline, npcId);
+    if (!nextMainline) return false;
+    commitState('mainline-side-complete', (current) => ({
+      ...current,
+      mainline: nextMainline,
+      inventory: added.inventory,
+    }));
+    awardProficiencyEvent(npcId === 'keeper' ? 'side:keeper-wick' : 'side:ranger-tag', true);
+    audio.playEquip();
+    ui.toast(
+      npcId === 'keeper' ? '支线完成 · 岑岚的旧灯芯' : '支线完成 · 云朔的北行路签',
+      npcId === 'keeper' ? '奖励：基础恢复药剂 ×1。旧灯芯的故事有了下文。' : '奖励：霜盐醒神饮 ×1。北行路上多了一枚夜里的路签。',
+      'good',
+    );
+    refreshQuestLogUI();
+    updateHUDNow();
+    void persistGame('完成主线支线', true);
+    return true;
+  }
+
+  function syncMainlineSpawns(force = false): void {
+    const mainline = gameStore.getState().mainline;
+    const activeIds = qaMainlineStress
+      ? (['elite-grove', 'elite-reed', 'elite-frost', 'boss-mire', 'boss-frost', 'boss-gate'] as MainlineEnemyId[])
+      : getMainlineEnemyActiveIds(mainline);
+    const signature = activeIds.join(',');
+    if (!force && signature === mainlineSpawnSignature) return;
+    mainlineSpawnSignature = signature;
+    enemySystem.setMainlineSpawns(
+      activeIds,
+      [...mainline.defeatedElites, ...mainline.defeatedBosses],
+      force,
+    );
+  }
+
+  function prepareMainlineSettlement(
+    current: GameState,
+    proposed: ReturnType<typeof cloneMainline>,
+  ): { mainline: ReturnType<typeof cloneMainline>; inventory: GameState['inventory']; granted: MainlineTaskDefinition[] } {
+    const mainline = cloneMainline(proposed);
+    let inventory = current.inventory;
+    const granted: MainlineTaskDefinition[] = [];
+    for (const task of MAINLINE_TASKS) {
+      if (!mainline.completed.includes(task.id) || mainline.claimedRewards.includes(task.id)) continue;
+      let nextInventory = inventory;
+      let ok = true;
+      for (const reward of task.rewards) {
+        const added = addItem(nextInventory, reward.itemId, reward.count);
+        if (!added.ok) {
+          ok = false;
+          break;
+        }
+        nextInventory = added.inventory;
+      }
+      if (ok) {
+        inventory = nextInventory;
+        mainline.claimedRewards.push(task.id);
+        mainline.claimedRewards = MAINLINE_TASKS.map((entry) => entry.id).filter((id) => mainline.claimedRewards.includes(id));
+        mainline.pendingRewards = mainline.pendingRewards.filter((id) => id !== task.id);
+        granted.push(task);
+      } else if (!mainline.pendingRewards.includes(task.id)) {
+        mainline.pendingRewards.push(task.id);
+      }
+    }
+    return { mainline, inventory, granted };
+  }
+
+  function commitMainlineProposal(
+    proposed: ReturnType<typeof cloneMainline>,
+    newlyCompleted: MainlineTaskDefinition[],
+    announce: boolean,
+    reason: string,
+  ): boolean {
+    const current = gameStore.getState();
+    const settled = prepareMainlineSettlement(current, proposed);
+    const stateChanged = JSON.stringify(settled.mainline) !== JSON.stringify(current.mainline);
+    const inventoryChanged = settled.inventory !== current.inventory;
+    if (!stateChanged && !inventoryChanged) {
+      syncMainlineSpawns();
+      return false;
+    }
+    commitState(reason, (state) => ({
+      ...state,
+      mainline: settled.mainline,
+      inventory: inventoryChanged ? settled.inventory : state.inventory,
+    }));
+    for (const task of newlyCompleted) {
+      const isLegacy = task.id === 'main-01' || task.id === 'main-02' || task.id === 'main-03';
+      if (announce && !isLegacy) {
+        const pending = settled.mainline.pendingRewards.includes(task.id);
+        if (task.id === 'main-15') {
+          ui.toast('主线完成 · 长夜有灯', '三域灯火同燃，星门完成黎明校准。通关标记已写入存档。', 'good');
+        } else if (pending) {
+          ui.toast(`主线完成 · ${task.name}`, `行囊已满，奖励「${task.rewardText}」已记录，腾出空位后自动补发。`, 'warn');
+        } else {
+          ui.toast(`主线完成 · ${task.name}`, `奖励：${task.rewardText}。${task.objective}`, 'good');
+        }
+      }
+      if (task.proficiencyEvent) awardProficiencyEvent(task.proficiencyEvent, announce && !isLegacy);
+    }
+    if (announce) {
+      for (const task of settled.granted) {
+        if (newlyCompleted.includes(task) || task.rewards.length === 0) continue;
+        if (task.id === 'main-01' || task.id === 'main-02' || task.id === 'main-03') continue;
+        ui.toast(`补发主线奖励 · ${task.name}`, task.rewardText, 'good');
+      }
+    }
+    syncMainlineSpawns();
+    if (announce && mode === 'playing') {
+      refreshQuestLogUI();
+      updateHUDNow();
+      void persistGame(reason, true);
+    }
+    return true;
+  }
+
+  function syncMainlineRuntime(announce = true, reason = '主线推进'): void {
+    const state = gameStore.getState();
+    const synced = syncMainline(state.mainline, getMainlineRuntimeContext());
+    if (synced.completedNow.length === 0 && JSON.stringify(synced.state) === JSON.stringify(state.mainline)) {
+      syncMainlineSpawns();
+      return;
+    }
+    commitMainlineProposal(synced.state, synced.completedNow, announce, reason);
+  }
+
+  function handleMainlineTalk(npcId: NpcId): boolean {
+    const before = gameStore.getState();
+    const ctx = getMainlineRuntimeContext();
+    const result = completeMainlineTalk(before.mainline, npcId, ctx);
+    if (!result.completed) {
+      audio.playDenied();
+      ui.toast('主线尚未到这一步', '先完成当前主线目标，再回来与故人交谈。', 'warn');
+      return false;
+    }
+    commitMainlineProposal(result.state, [result.completed, ...result.completedNow], true, `主线对话·${result.completed.name}`);
+    audio.playInteract();
+    return true;
+  }
+
+  function handleMainlineEnemyDefeated(enemy: EnemySnapshot): boolean {
+    if (enemy.group !== 'mainline') return false;
+    const id = enemy.id as MainlineEnemyId;
+    const before = gameStore.getState();
+    const recorded = recordMainlineEnemyDefeat(before.mainline, id);
+    const ctx = getMainlineRuntimeContext();
+    const synced = syncMainline(recorded.state, ctx);
+    const role = enemy.role === 'boss' ? 'Boss' : '精英';
+    if (recorded.firstKill) {
+      ui.toast(`${role}已击败 · ${enemy.name}`, '星络节点重新回应，战利品与成长奖励已结算。', 'good');
+    }
+    commitMainlineProposal(synced.state, synced.completedNow, true, `击败主线${role}·${enemy.name}`);
+    audio.playEnemyDeath();
+    hudTimer = 1;
+    return true;
+  }
+
+  function buildEndingView() {
+    const state = gameStore.getState();
+    const clock = formatWorldClock(state.worldTime);
+    const progressLabel = `主线 ${state.mainline.completed.length} / ${MAINLINE_TASKS.length}`;
+    const playClock = `${Math.floor(stats.playTime / 60)}:${String(Math.floor(stats.playTime % 60)).padStart(2, '0')}`;
+    return {
+      title: '长夜有灯',
+      subtitle: 'Project Everworld · Phase 13 正式结局',
+      paragraphs: [
+        '星门不再只是勉强亮着。星岚驿的驿火、沉星渡的潮灯、霜垣盐原的镜光沿环心汇到一处，像三股细流终于找到同一片河床。',
+        '守夜残影在光里停了一瞬。它没有脸，却像终于确认了什么，缓缓散成无数细小的光点。旧观测队留下的誓言没有消失，只是被重新写下：三域共守，不必再由一个人留在门里。',
+        '长夜退成清晨。湿地的潮雾沿栈道散去，盐原的风停了一刻，星岚驿的驿火重新变成暖色。你站在门前，听见远处有人推开窗，也听见自己脚下的路还在向前。',
+      ],
+      fates: [
+        { name: '岑岚 · 星岚守望者', line: '“灯不是用来困住一个人的。你把它带来了，我们都接得住。”她仍守着星岚驿，只是不再独自守夜。' },
+        { name: '闻砚 · 星岚匠人', line: '“灯芯我早该多打几枚。旧模不是让人守旧的，是让人把火传下去。”工坊的炉火重新暖了起来。' },
+        { name: '云朔 · 巡林人', line: '“北边的路我熟。以后巡林，不用一个人走了。”他把巡林线连到了湿地与北门之间。' },
+      ],
+      stats: [
+        { label: '通关标记', value: '长夜有灯 · 已记录' },
+        { label: '主线进度', value: progressLabel },
+        { label: '信标', value: `${getActivatedBeaconCount(progress)} / ${GATE_BEACON_COUNT}` },
+        { label: '用时', value: `${playClock} · ${clock.label}` },
+        { label: '行程', value: `${Math.round(stats.distanceTraveled)} m` },
+      ],
+      credits: [
+        'Project Everworld · v1.6.0 正式结局《长夜有灯》',
+        '游戏设计 / 程序 / 世界与文本：Project Everworld 开发组（AI 协作开发）',
+        '测试与发布：自动化回归 · 浏览器验证 · GitHub Actions · GitHub Pages',
+        '特别致谢：每一位仍在探索星岚驿、沉星渡与霜垣盐原的旅人。',
+      ],
+      continueLabel: '继续探索',
+    };
+  }
+
+  function showEndingOverlay(): void {
+    if (overlays.top()?.kind === 'ending') return;
+    // Close life panels first: closeLifePanels() clears the overlay stack.
+    closeLifePanels();
+    overlays.open('ending');
+    syncOverlayMirrors();
+    hideInteractionPrompt();
+    input.setEnabled(false);
+    input.clearTransient();
+    input.releasePointerLock();
+    ui.showEnding(buildEndingView());
+  }
+
+  function closeEnding(): void {
+    if (overlays.top()?.kind !== 'ending') return;
+    overlays.closeTop();
+    syncOverlayMirrors();
+    ui.hideEnding();
+    input.setEnabled(true);
+    input.clearTransient();
+    input.requestPointerLock();
+    audio.playUiClick();
+    hudTimer = 1;
+    updateHUDNow();
+    void persistGame('结局后继续探索', true);
+  }
+
+  function triggerMainlineEnding(): boolean {
+    const state = gameStore.getState();
+    const endingState = completeMainlineEnding(state.mainline);
+    if (!endingState) {
+      if (state.mainline.endingSeen) {
+        ui.toast('长夜有灯', '星门已完成黎明校准。通关状态已记录，世界仍可自由探索。', 'normal');
+      } else {
+        ui.toast('星门尚未回应', '先完成「守夜之试」，再回到星门完成仪式。', 'warn');
+      }
+      return false;
+    }
+    world.structures.setGateCompleted(true);
+    commitMainlineProposal(endingState, [getMainlineTask('main-15')], true, '正式结局·长夜有灯');
+    audio.playGateComplete();
+    showEndingOverlay();
+    updateHUDNow();
+    void persistGame('正式结局·长夜有灯', true);
+    return true;
   }
 
   /** Discovers named landmarks once the player steps inside their radius. */
@@ -2717,7 +3104,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     updateHUDNow();
   }
 
-  function getDialogueContext(): DialogueContext {
+  function getDialogueContext(npcId?: NpcId): DialogueContext {
     const state = gameStore.getState();
     const quests = state.quests;
     return {
@@ -2758,6 +3145,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         'lamp-oil': countItem(state.inventory, 'lamp-oil'),
         'healing-potion': countItem(state.inventory, 'healing-potion'),
       },
+      ...(npcId ? { mainline: getDialogueMainlineContext(npcId) } : {}),
     };
   }
 
@@ -2822,6 +3210,8 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     refreshQuestLogUI();
     updateHUDNow();
     void persistGame('完成委托', true);
+    // Legacy commission completions map to mainline main-01..03 (no duplicate reward/XP).
+    syncMainlineRuntime(true, '主线推进');
     return true;
   }
 
@@ -2846,6 +3236,9 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     if (action === 'npc-milestone:keeper') return handleNpcMilestoneAction('keeper');
     if (action === 'npc-milestone:artisan') return handleNpcMilestoneAction('artisan');
     if (action === 'npc-milestone:ranger') return handleNpcMilestoneAction('ranger');
+    if (action === 'mainline-talk') return dialogueNpcId ? handleMainlineTalk(dialogueNpcId) : true;
+    if (action === 'side-keeper') return handleMainlineSideTalk('keeper');
+    if (action === 'side-ranger') return handleMainlineSideTalk('ranger');
     if (action === 'accept-artisan-side') return handleArtisanSide('accept');
     if (action === 'turnin-artisan-side') return handleArtisanSide('turnin');
     if (action === 'accept-artisan-commission') return handleArtisanCommission('accept');
@@ -2891,7 +3284,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       ui.toast('此刻无法交谈', '请先脱离战斗或完成当前动作。', 'warn');
       return;
     }
-    const tree = buildDialogueTree(npcId, getDialogueContext());
+    const tree = buildDialogueTree(npcId, getDialogueContext(npcId));
     overlays.open('dialogue', npcId);
     tutorialRuntime.dialogueOpened = true;
     hideTutorialHintForOverlay();
@@ -2954,10 +3347,15 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     const result = chooseDialogueOption(dialogueTree, dialogueState, choiceIndex);
     dialogueState = result.state;
     const actionSucceeded = executeDialogueAction(result.action);
-    if (result.action && result.action.startsWith('turnin-') && !actionSucceeded && dialogueNpcId) {
+    if (
+      result.action &&
+      (result.action.startsWith('turnin-') || result.action.startsWith('side-')) &&
+      !actionSucceeded &&
+      dialogueNpcId
+    ) {
       // Failed turn-in (e.g. full bag) rolls the conversation back to the fresh
       // quest branch so the player never sees a false "thanks" line.
-      dialogueTree = buildDialogueTree(dialogueNpcId, getDialogueContext());
+      dialogueTree = buildDialogueTree(dialogueNpcId, getDialogueContext(dialogueNpcId));
       dialogueState = createDialogueSession(dialogueTree);
     }
     audio.playUiClick();
@@ -2972,7 +3370,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
   function buildQuestLogEntries(): QuestLogEntryView[] {
     const state = gameStore.getState();
     const entries: QuestLogEntry[] = getQuestLogEntries(state.quests, state.inventory);
-    return entries.map((entry) => ({
+    const legacyEntries: QuestLogEntryView[] = entries.map((entry) => ({
       id: entry.id,
       title: entry.title,
       giver: entry.giver,
@@ -2983,6 +3381,47 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       reward: QUEST_REWARD_TEXT[entry.id],
       progressText: entry.progress ?? '',
     }));
+    const mv = getMainlineView(state.mainline);
+    if (!mv.started && !mv.endingSeen) return legacyEntries;
+    const mainlineEntry: QuestLogEntryView = {
+      id: 'mainline',
+      title: `主线 · ${mv.name}`,
+      giver: '星岚驿 · 长夜有灯',
+      status: mv.endingSeen ? 'completed' : 'active',
+      statusLabel: mv.endingSeen ? '已完成' : '进行中',
+      stepLabel: mv.endingSeen ? mv.detail : `${mv.objective} · ${mv.progressText}`,
+      objective: mv.endingSeen ? mv.detail : `${mv.objective}。${mv.detail}`,
+      reward: mv.rewardText,
+      progressText: mv.progressText,
+    };
+    const entriesOut: QuestLogEntryView[] = [mainlineEntry];
+    if (state.mainline.sideKeeperStage === 1) {
+      entriesOut.push({
+        id: 'side-keeper',
+        title: '支线 · 岑岚的旧灯芯',
+        giver: '岑岚',
+        status: 'active',
+        statusLabel: '进行中',
+        stepLabel: `收集星辉草 ${Math.min(2, countItem(state.inventory, 'starlight-grass'))} / 2，交给岑岚`,
+        objective: '采集星辉草 ×2，回星岚驿交给岑岚补编旧灯芯。',
+        reward: '基础恢复药剂 ×1 · 生活熟练度',
+        progressText: `星辉草 ${Math.min(2, countItem(state.inventory, 'starlight-grass'))} / 2`,
+      });
+    }
+    if (state.mainline.sideRangerStage === 1) {
+      entriesOut.push({
+        id: 'side-ranger',
+        title: '支线 · 云朔的北行路签',
+        giver: '云朔',
+        status: 'active',
+        statusLabel: '进行中',
+        stepLabel: `取得沉星砂 ${Math.min(1, countItem(state.inventory, 'sunken-sand'))} / 1，交给云朔`,
+        objective: '在沉星渡湿地取得沉星砂 ×1，回星岚驿交给云朔做路签。',
+        reward: '霜盐醒神饮 ×1 · 探索熟练度',
+        progressText: `沉星砂 ${Math.min(1, countItem(state.inventory, 'sunken-sand'))} / 1`,
+      });
+    }
+    return [...entriesOut, ...legacyEntries];
   }
 
   function refreshQuestLogUI(): void {
@@ -3755,6 +4194,9 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
   }
 
   function handleEnemyDefeated(enemy: EnemySnapshot): void {
+    if (enemy.group === 'mainline' || enemy.role) {
+      if (handleMainlineEnemyDefeated(enemy)) return;
+    }
     const isMire = enemy.kind === 'mire-marauder';
     const isCaptain = enemy.kind === 'sentinel-captain';
     if (!isMire && !isCaptain) {
@@ -3881,6 +4323,8 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     player.exhausted = false;
     playerCombat.revive(Math.round(playerCombat.maxHp * 0.6));
     enemySystem.resetAll();
+    // Mainline elites/bosses respawn fresh at full HP after a player death.
+    syncMainlineSpawns(true);
     commitState('respawn', (state) => ({
       ...state,
       combat: {
@@ -4037,15 +4481,20 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       push('beacon', beacon.id, beacon.x, beacon.z, beacon.interactRadius, `唤醒 · ${beacon.name}`, !active);
     }
 
-    if (!progress.gateCompleted) {
+    const mainlineNow = state.mainline;
+    if (!progress.gateCompleted || mainlineNow.started || mainlineNow.endingSeen) {
       const remaining = GATE_BEACON_COUNT - getActivatedBeaconCount(progress);
+      let gateText = remaining === 0 ? '触碰 · 星门' : `触碰 · 星门（还需 ${remaining} 座星标）`;
+      if (mainlineNow.endingSeen) gateText = '触碰 · 星门（长夜有灯 · 可继续探索）';
+      else if (mainlineNow.activeTaskId === 'main-15') gateText = '触碰 · 星门 · 完成守夜仪式';
+      else if (mainlineNow.activeTaskId === 'main-14') gateText = '触碰 · 星门（守夜残影挡在门前）';
       push(
         'gate',
         ASTRAL_GATE.id,
         ASTRAL_GATE.x,
         ASTRAL_GATE.z,
         ASTRAL_GATE.interactRadius,
-        remaining === 0 ? '触碰 · 星门' : `触碰 · 星门（还需 ${remaining} 座星标）`,
+        gateText,
       );
     }
 
@@ -4312,6 +4761,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     hideInteractionPrompt();
     ui.hidePause();
     ui.hideComplete();
+    ui.hideEnding();
     ui.showHUD(false);
     ui.setCinematic(false);
     input.setEnabled(false);
@@ -4368,7 +4818,12 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       journal: cloneJournal(save.journal),
       crossRegion: cloneCrossRegion(save.crossRegion),
       tutorial: { seen: [...save.tutorial.seen], enabled: save.tutorial.enabled },
+      mainline: sanitizeMainline(save.mainline),
     }));
+    mainlineSpawnSignature = '';
+    mainlineSyncAccumulator = 0;
+    syncMainlineRuntime(false, '主线状态同步');
+    syncMainlineSpawns(true);
     wetlandNightSeen = false;
     frostveilArrivedSeen = false;
     frostveilWeatherSeen.clear();
@@ -4554,8 +5009,15 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         journal: cloneJournal(fresh.journal),
         crossRegion: cloneCrossRegion(fresh.crossRegion),
         tutorial: { seen: [...fresh.tutorial.seen], enabled: true },
+        mainline: cloneMainline(fresh.mainline),
       };
     });
+    overlays.close('ending');
+    ui.hideEnding();
+    mainlineSpawnSignature = '';
+    mainlineSyncAccumulator = 0;
+    syncMainlineSpawns(true);
+    syncMainlineRuntime(false, '新游戏主线同步');
     frostveilSystem.setActive(false);
     frostveilSystem.setObservatoryLit(false);
     wetlandChests.update(0, []);
@@ -4639,8 +5101,10 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     if (mode === 'loading' || mode === 'title' || mode === 'intro') return;
     closeLifePanels();
     hideInteractionPrompt();
+    overlays.close('ending');
     ui.hidePause();
     ui.hideComplete();
+    ui.hideEnding();
     ui.showHUD(false);
     input.setEnabled(false);
     input.clearTransient();
@@ -4691,6 +5155,19 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
   }
 
   function handleGateInteract(): void {
+    const mainlineState = gameStore.getState().mainline;
+    if (mainlineState.endingSeen) {
+      ui.toast('长夜有灯', '星门已完成黎明校准。通关状态已记录，可继续自由探索。', 'normal');
+      return;
+    }
+    if (mainlineState.activeTaskId === 'main-15') {
+      triggerMainlineEnding();
+      return;
+    }
+    if (mainlineState.activeTaskId === 'main-14') {
+      ui.toast('星门尚未回应 · 守夜之试', '守夜残影仍守在门前，先通过它的试炼。', 'warn');
+      return;
+    }
     if (progress.gateCompleted) return;
     const activated = getActivatedBeaconCount(progress);
     if (activated < GATE_BEACON_COUNT) {
@@ -5531,6 +6008,9 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     onContinueExplore() {
       continueExploring();
     },
+    onEndingContinue() {
+      closeEnding();
+    },
     onToggleInventory() {
       if (mode !== 'playing') return;
       if (inventoryOpen) closeInventory();
@@ -5656,6 +6136,18 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     if (mode !== 'playing') return;
     if (overlays.size() > 0) {
       const top = overlays.top();
+      if (top?.kind === 'ending') {
+        if (
+          event.code === 'Escape' ||
+          event.code === 'KeyE' ||
+          event.code === 'Space' ||
+          event.code === 'Enter'
+        ) {
+          event.preventDefault();
+          closeEnding();
+        }
+        return;
+      }
       if (top?.kind === 'inventory') {
         if (event.code === 'Escape' || event.code === 'KeyB') {
           event.preventDefault();
@@ -5894,6 +6386,11 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       progress: {
         activatedBeacons: [...progress.activatedBeacons],
         gateCompleted: progress.gateCompleted,
+      },
+      mainline: {
+        state: cloneMainline(state.mainline),
+        view: getMainlineView(state.mainline),
+        activeEnemyIds: getMainlineEnemyActiveIds(state.mainline),
       },
       stats: {
         playTime: stats.playTime,
@@ -6193,6 +6690,49 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
 
   window.__EVERWORLD__ = {
     getSnapshot,
+    getMainlineState() {
+      const mainline = gameStore.getState().mainline;
+      return {
+        mainline: cloneMainline(mainline),
+        view: getMainlineView(mainline),
+        activeEnemyIds: getMainlineEnemyActiveIds(mainline),
+      };
+    },
+    debugAttack(heavy = false) {
+      if (mode === 'playing' && overlays.size() === 0) {
+        if (heavy) playerCombat.requestHeavy();
+        else playerCombat.requestLight();
+      }
+      return getSnapshot();
+    },
+    debugMainlineTalk(npcId) {
+      if (mode === 'playing') handleMainlineTalk(npcId);
+      return getSnapshot();
+    },
+    debugPrepareMainline(taskId) {
+      if (mode === 'playing') {
+        qaMainlineStress = false;
+        const next = createMainlinePrefix(taskId);
+        commitState('qa-mainline-prefix', (current) => ({ ...current, mainline: next }));
+        mainlineSpawnSignature = '';
+        syncMainlineSpawns(true);
+        updateHUDNow();
+        drawMinimap(worldTime);
+      }
+      return getSnapshot();
+    },
+    debugMainlineStressSpawn() {
+      if (mode === 'playing') {
+        qaMainlineStress = true;
+        mainlineSpawnSignature = 'qa-mainline-stress';
+        enemySystem.setMainlineSpawns(
+          ['elite-grove', 'elite-reed', 'elite-frost', 'boss-mire', 'boss-frost', 'boss-gate'],
+          [],
+          true,
+        );
+      }
+      return getSnapshot();
+    },
     teleport(x, z, yaw = 0) {
       if (mode === 'playing') resetQaView(x, z, yaw);
       return getSnapshot();
@@ -6773,6 +7313,11 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       syncQuestWorld();
       syncLandmarks();
     }
+    mainlineSyncAccumulator -= dt;
+    if (mainlineSyncAccumulator <= 0) {
+      mainlineSyncAccumulator = 0.4;
+      if (mode === 'playing') syncMainlineRuntime(true, '主线推进');
+    }
     wetlandLamp.update(worldTime);
     dayNightSampleTimer += dt;
     if (dayNightSampleTimer >= 0.15) {
@@ -6921,6 +7466,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         journal: cloneJournal(loaded.journal),
         crossRegion: cloneCrossRegion(loaded.crossRegion),
         tutorial: { seen: [...loaded.tutorial.seen], enabled: loaded.tutorial.enabled },
+        mainline: sanitizeMainline(loaded.mainline),
       }));
       wetlandChests.update(0, loaded.wetland.openedChests);
       wetlandLamp.setLit(isDailyLampLit(gameStore.getState().daily));
@@ -6932,6 +7478,8 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       syncWorldFromProgress(true);
       enemySystem.resetAll(true);
       enemySystem.restoreDefeated(loaded.combat.defeatedEnemies);
+      mainlineSpawnSignature = '';
+      syncMainlineSpawns(true);
       // Equipment from the loaded inventory determines max HP before HP is restored.
       syncEquipmentStats(false);
       playerCombat.setHp(loaded.combat.playerHp);

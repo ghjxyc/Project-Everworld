@@ -67,6 +67,12 @@ import {
   sanitizeTutorial,
   type SaveTutorial,
 } from './tutorial';
+import {
+  cloneMainline,
+  createInitialMainline,
+  sanitizeMainline,
+  type SaveMainline,
+} from './mainline';
 
 export interface SaveNpcs {
   talked: Record<string, number>;
@@ -221,6 +227,8 @@ export interface SaveGame {
   crossRegion: SaveCrossRegion;
   /** Phase 11-C lightweight tutorial hint state (additive in save v6). */
   tutorial: SaveTutorial;
+  /** Phase 13 mainline, boss defeat, ending and optional side-story state (additive in save v6). */
+  mainline: SaveMainline;
 }
 
 export function createInitialEquipmentUpgrades(): Record<string, number> {
@@ -369,6 +377,7 @@ export function createSaveGame(input: {
   journal?: SaveJournal;
   crossRegion?: SaveCrossRegion;
   tutorial?: SaveTutorial;
+  mainline?: SaveMainline;
   savedAt?: string;
 }): SaveGame {
   return {
@@ -431,6 +440,7 @@ export function createSaveGame(input: {
       ? cloneCrossRegion(sanitizeCrossRegion(input.crossRegion))
       : createInitialCrossRegion(),
     tutorial: input.tutorial ? cloneTutorial(sanitizeTutorial(input.tutorial)) : createInitialTutorial(),
+    mainline: input.mainline ? cloneMainline(sanitizeMainline(input.mainline)) : createInitialMainline(),
   };
 }
 
@@ -515,6 +525,9 @@ function parseCommon(raw: Record<string, unknown>, now: number): SaveGame | null
     // Old v6 saves have no tutorial key at all: mark every hint seen so
     // returning players are not shown the newcomer notes again.
     tutorial: sanitizeTutorial(raw.tutorial, raw.tutorial === undefined),
+    // Phase 13 additive slice: legacy v1–v6 saves without `mainline` start at
+    // the untouched default and keep every earlier field verbatim.
+    mainline: sanitizeMainline(raw.mainline),
   };
 }
 

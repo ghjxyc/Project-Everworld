@@ -1,6 +1,6 @@
 {
   "name": "project-everworld",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "private": true,
   "description": "Project Everworld - browser-first 3D open-world game.",
   "type": "module",
@@ -87,7 +87,11 @@
     "firstHour:phase12": "node scripts/first-hour-audit-phase12.mjs",
     "compat:phase12": "node scripts/browser-compat-phase12.mjs",
     "firstScreen:phase12": "node scripts/first-screen-phase12.mjs",
-    "pages:probe:phase12": "node scripts/pages-phase12-live-probe.mjs"
+    "pages:probe:phase12": "node scripts/pages-phase12-live-probe.mjs",
+    "e2e:phase13": "node scripts/phase13-full-run.mjs",
+    "e2e:phase13:special": "node scripts/phase13-special-e2e.mjs",
+    "perf:phase13": "node scripts/phase13-perf.mjs",
+    "pages:probe:phase13": "node scripts/pages-phase13-live-probe.mjs"
   },
   "dependencies": {
     "three": "^0.188.0"

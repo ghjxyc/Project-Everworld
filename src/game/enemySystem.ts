@@ -24,8 +24,18 @@ export const ENEMY_LOD_HYSTERESIS: VisibilityHysteresis = { showDistance: 48, hi
 /** Near/mid shadow tier: shadow casting turns off beyond 44 m and back on within 36 m. */
 export const ENEMY_SHADOW_LOD = { fullUntil: 36, reducedUntil: 44, hysteresis: 0 };
 
-export type EnemyKind = 'marauder' | 'sentinel' | 'mire-marauder' | 'sentinel-captain';
-export type EnemyGroup = 'old-camp' | 'wetland-camp' | 'wetland-wild' | 'tower-front' | 'captain';
+export type EnemyKind =
+  | 'marauder'
+  | 'sentinel'
+  | 'mire-marauder'
+  | 'sentinel-captain'
+  | 'elite-grove'
+  | 'elite-reed'
+  | 'elite-frost'
+  | 'boss-mire'
+  | 'boss-frost'
+  | 'boss-gate';
+export type EnemyGroup = 'old-camp' | 'wetland-camp' | 'wetland-wild' | 'tower-front' | 'captain' | 'mainline';
 export type EnemyAIState =
   | 'idle'
   | 'patrol'
@@ -54,6 +64,11 @@ export interface EnemySnapshot {
   homeZ: number;
   group?: EnemyGroup;
   respawnRemaining?: number;
+  /** Phase 13 mainline enemies only; omitted for legacy enemies to keep old snapshots unchanged. */
+  role?: 'elite' | 'boss';
+  phase?: number;
+  maxPhase?: number;
+  pattern?: string;
 }
 
 export interface PlayerHitInfo {
@@ -90,6 +105,8 @@ export interface EnemySystemEvents {
   onDefeated?: (enemy: EnemySnapshot) => void;
   onCampCleared?: (group: 'old-camp' | 'wetland-camp') => void;
   onProjectileImpact?: (hit: boolean, dodged: boolean) => void;
+  /** Phase 13: fired once when a boss crosses into phase 2 (still alive). */
+  onBossPhase?: (enemy: EnemySnapshot) => void;
 }
 
 export interface EnemySystem {
@@ -120,6 +137,11 @@ export interface EnemySystem {
   getHudTarget(x: number, z: number): EnemySnapshot | null;
   getEnemyColliders(): Collider[];
   restoreDefeated(ids: readonly string[]): void;
+  /**
+   * Phase 13: dynamically add/remove mainline elites and bosses by task stage.
+   * Historical initial 9-enemy spawn plan and legacy save fields stay untouched.
+   */
+  setMainlineSpawns(activeIds: readonly string[], defeatedIds?: readonly string[], freshActive?: boolean): void;
   /** QA-only: shortens the captain's remaining respawn countdown for E2E timing. */
   setCaptainRespawnRemaining(seconds: number): void;
   /** Resets camp enemies; captain only resets when `includeCaptain` is true (default false). */
@@ -145,7 +167,7 @@ export function mireVariantFor(id: string): 'default' | 'elite' | 'alpha' {
   return 'default';
 }
 
-interface EnemyDefinition {
+export interface EnemyDefinition {
   kind: EnemyKind;
   name: string;
   maxHp: number;
@@ -166,6 +188,11 @@ interface EnemyDefinition {
   attackStyle: 'melee' | 'ranged';
   /** Optional independent respawn window in seconds (captain only). */
   respawnSeconds?: number;
+  /** Phase 13 role flags; legacy kinds omit them. */
+  isElite?: boolean;
+  isBoss?: boolean;
+  /** Boss phase 2 trigger expressed as remaining HP fraction (e.g. 0.5). */
+  phase2Threshold?: number;
 }
 
 const DEFINITIONS: Record<EnemyKind, EnemyDefinition> = {
@@ -246,6 +273,129 @@ const DEFINITIONS: Record<EnemyKind, EnemyDefinition> = {
     attackStyle: 'ranged',
     respawnSeconds: 120,
   },
+  'elite-grove': {
+    kind: 'elite-grove',
+    name: '林径狩影',
+    maxHp: 120,
+    attack: 12,
+    defense: 6,
+    speed: 3.05,
+    radius: 0.62,
+    aggroRange: 9,
+    leashRange: 24,
+    attackRange: 2.1,
+    attackArc: 1.8,
+    windupTime: 0.65,
+    recoverTime: 0.85,
+    attackCooldown: 1.25,
+    damage: 13,
+    patrolRadius: 1.4,
+    attackStyle: 'melee',
+    isElite: true,
+  },
+  'elite-reed': {
+    kind: 'elite-reed',
+    name: '芦影哨卫',
+    maxHp: 140,
+    attack: 13,
+    defense: 7,
+    speed: 2.6,
+    radius: 0.64,
+    aggroRange: 8.5,
+    leashRange: 24,
+    attackRange: 2.2,
+    attackArc: 1.8,
+    windupTime: 0.78,
+    recoverTime: 0.95,
+    attackCooldown: 1.5,
+    damage: 15,
+    patrolRadius: 1.2,
+    attackStyle: 'melee',
+    isElite: true,
+  },
+  'elite-frost': {
+    kind: 'elite-frost',
+    name: '听风残卫',
+    maxHp: 150,
+    attack: 13,
+    defense: 7,
+    speed: 2.1,
+    radius: 0.64,
+    aggroRange: 11,
+    leashRange: 26,
+    attackRange: 10.8,
+    attackArc: 1.2,
+    windupTime: 1.0,
+    recoverTime: 1.05,
+    attackCooldown: 2.3,
+    damage: 14,
+    patrolRadius: 1.2,
+    attackStyle: 'ranged',
+    isElite: true,
+  },
+  'boss-mire': {
+    kind: 'boss-mire',
+    name: '蚀潮沼主',
+    maxHp: 260,
+    attack: 15,
+    defense: 9,
+    speed: 2.45,
+    radius: 0.86,
+    aggroRange: 11,
+    leashRange: 28,
+    attackRange: 2.4,
+    attackArc: 2.0,
+    windupTime: 0.95,
+    recoverTime: 1.05,
+    attackCooldown: 1.7,
+    damage: 18,
+    patrolRadius: 0.8,
+    attackStyle: 'melee',
+    isBoss: true,
+    phase2Threshold: 0.5,
+  },
+  'boss-frost': {
+    kind: 'boss-frost',
+    name: '霜镜司辰',
+    maxHp: 300,
+    attack: 15,
+    defense: 10,
+    speed: 2.0,
+    radius: 0.82,
+    aggroRange: 12,
+    leashRange: 30,
+    attackRange: 11.3,
+    attackArc: 1.2,
+    windupTime: 1.05,
+    recoverTime: 1.0,
+    attackCooldown: 2.0,
+    damage: 16,
+    patrolRadius: 0.8,
+    attackStyle: 'ranged',
+    isBoss: true,
+    phase2Threshold: 0.55,
+  },
+  'boss-gate': {
+    kind: 'boss-gate',
+    name: '守夜残影·无相',
+    maxHp: 360,
+    attack: 16,
+    defense: 11,
+    speed: 2.5,
+    radius: 0.84,
+    aggroRange: 11.5,
+    leashRange: 28,
+    attackRange: 2.4,
+    attackArc: 2.0,
+    windupTime: 1.0,
+    recoverTime: 1.0,
+    attackCooldown: 1.65,
+    damage: 19,
+    patrolRadius: 0.8,
+    attackStyle: 'melee',
+    isBoss: true,
+    phase2Threshold: 0.5,
+  },
 };
 
 export const CAMP_CENTER = { x: -16, z: 15 } as const;
@@ -275,6 +425,22 @@ export const ENEMY_SPAWN_PLAN: readonly {
 export function getEnemyDefinition(kind: EnemyKind): Readonly<EnemyDefinition> {
   return DEFINITIONS[kind];
 }
+
+/** Phase 13 mainline enemy spawns (built only while their task is active). */
+export const MAINLINE_ENEMY_PLAN: readonly {
+  id: string;
+  kind: EnemyKind;
+  group: EnemyGroup;
+  x: number;
+  z: number;
+}[] = [
+  { id: 'elite-grove', kind: 'elite-grove', group: 'mainline', x: 22, z: 5 },
+  { id: 'elite-reed', kind: 'elite-reed', group: 'mainline', x: 34, z: 93 },
+  { id: 'boss-mire', kind: 'boss-mire', group: 'mainline', x: 18, z: 106 },
+  { id: 'elite-frost', kind: 'elite-frost', group: 'mainline', x: 16, z: -128 },
+  { id: 'boss-frost', kind: 'boss-frost', group: 'mainline', x: -10, z: -164 },
+  { id: 'boss-gate', kind: 'boss-gate', group: 'mainline', x: 0, z: -25 },
+];
 
 interface EnemyEntity {
   id: string;
@@ -320,6 +486,22 @@ interface EnemyEntity {
   shadowLod: ShadowLodController;
   /** Phase 11-D KI-46: sentinel/captain light kept active in enemyLights even when LOD hides the root. */
   light: THREE.PointLight | null;
+  /** Phase 13 mainline extensions (unused/default for legacy 9 spawns). */
+  isMainline: boolean;
+  phase: number;
+  specialIndex: number;
+  specialCooldown: number;
+  pattern: string;
+  attackWindupTime: number;
+  attackRecoverTime: number;
+  attackDamage: number;
+  pendingCooldown: number;
+  aoeRadius: number;
+  aoeX: number;
+  aoeZ: number;
+  followUps: number;
+  followUpTimer: number;
+  telegraph: THREE.Mesh | null;
 }
 
 interface EnemyVisualUpdate {
@@ -363,25 +545,29 @@ interface Projectile {
   owner: EnemySnapshot;
 }
 
-function createMarauderVisual(variant: 'default' | 'mire' = 'default'): EnemyVisual {
-  const mire = variant === 'mire';
+function createMarauderVisual(variant: 'default' | 'mire' | 'elite' | 'boss' = 'default'): EnemyVisual {
+  const mire = variant === 'mire' || variant === 'elite' || variant === 'boss';
+  const elite = variant === 'elite';
+  const boss = variant === 'boss';
   const root = new THREE.Group();
-  root.name = mire ? 'mire-marauder' : 'marauder';
-  if (mire) root.scale.setScalar(0.9);
+  root.name = boss ? 'boss-mire' : elite ? 'elite-grove' : mire ? 'mire-marauder' : 'marauder';
+  if (boss) root.scale.setScalar(1.62);
+  else if (elite) root.scale.setScalar(1.14);
+  else if (mire) root.scale.setScalar(0.9);
 
-  const cloakMat = new THREE.MeshStandardMaterial({ color: mire ? '#36503f' : '#3d4a35', roughness: 0.92, metalness: 0.02 });
-  const leatherMat = new THREE.MeshStandardMaterial({ color: mire ? '#3f4a36' : '#463126', roughness: 0.8 });
-  const armorMat = new THREE.MeshStandardMaterial({ color: mire ? '#56755c' : '#6f6553', roughness: 0.52, metalness: 0.55 });
-  const boneMat = new THREE.MeshStandardMaterial({ color: mire ? '#b6c79a' : '#d2bc93', roughness: 0.75 });
+  const cloakMat = new THREE.MeshStandardMaterial({ color: boss ? '#214c4a' : elite ? '#35573f' : mire ? '#36503f' : '#3d4a35', roughness: 0.92, metalness: 0.02 });
+  const leatherMat = new THREE.MeshStandardMaterial({ color: boss ? '#263e3f' : mire ? '#3f4a36' : '#463126', roughness: 0.8 });
+  const armorMat = new THREE.MeshStandardMaterial({ color: boss ? '#4f8c83' : elite ? '#8b7b4a' : mire ? '#56755c' : '#6f6553', roughness: 0.52, metalness: 0.55 });
+  const boneMat = new THREE.MeshStandardMaterial({ color: boss ? '#d3f3df' : elite ? '#e6d39b' : mire ? '#b6c79a' : '#d2bc93', roughness: 0.75 });
   const darkMat = new THREE.MeshStandardMaterial({ color: '#191c1b', roughness: 0.85 });
   const bladeMat = new THREE.MeshStandardMaterial({
-    color: '#9aa1a0',
+    color: boss ? '#93e8da' : '#9aa1a0',
     roughness: 0.36,
     metalness: 0.75,
-    emissive: '#b4612c',
+    emissive: boss ? '#3de0c4' : '#b4612c',
     emissiveIntensity: 0.35,
   });
-  const eyeMat = new THREE.MeshStandardMaterial({ color: '#ffbd66', emissive: '#ff9a3c', emissiveIntensity: 2.2, roughness: 0.2 });
+  const eyeMat = new THREE.MeshStandardMaterial({ color: boss ? '#9dfff0' : elite ? '#ffe08c' : '#ffbd66', emissive: boss ? '#59ffe2' : elite ? '#ffd36b' : '#ff9a3c', emissiveIntensity: 2.2, roughness: 0.2 });
 
   const body = new THREE.Group();
   root.add(body);
@@ -604,19 +790,44 @@ function createMarauderVisual(variant: 'default' | 'mire' = 'default'): EnemyVis
   };
 }
 
-function createSentinelVisual(variant: 'default' | 'captain' = 'default'): EnemyVisual {
+function createSentinelVisual(
+  variant: 'default' | 'captain' | 'elite-frost' | 'boss-frost' | 'boss-gate' = 'default',
+): EnemyVisual {
   const captain = variant === 'captain';
+  const eliteFrost = variant === 'elite-frost';
+  const bossFrost = variant === 'boss-frost';
+  const bossGate = variant === 'boss-gate';
+  const mainlineVariant = eliteFrost || bossFrost || bossGate;
   const root = new THREE.Group();
-  root.name = captain ? 'sentinel-captain' : 'sentinel';
+  root.name = captain
+    ? 'sentinel-captain'
+    : eliteFrost
+      ? 'elite-frost'
+      : bossFrost
+        ? 'boss-frost'
+        : bossGate
+          ? 'boss-gate'
+          : 'sentinel';
   if (captain) root.scale.setScalar(1.22);
+  else if (eliteFrost) root.scale.setScalar(1.1);
+  else if (bossFrost) root.scale.setScalar(1.55);
+  else if (bossGate) root.scale.setScalar(1.72);
   const hover = new THREE.Group();
   root.add(hover);
 
-  const brassMat = new THREE.MeshStandardMaterial({ color: captain ? '#7a5a36' : '#a6834e', roughness: 0.35, metalness: 0.85 });
-  const darkMetalMat = new THREE.MeshStandardMaterial({ color: captain ? '#4a3428' : '#37454a', roughness: 0.45, metalness: 0.8 });
+  const brassMat = new THREE.MeshStandardMaterial({
+    color: eliteFrost ? '#7d9ab0' : bossFrost ? '#9ab9d6' : bossGate ? '#b89b5a' : captain ? '#7a5a36' : '#a6834e',
+    roughness: 0.35,
+    metalness: 0.85,
+  });
+  const darkMetalMat = new THREE.MeshStandardMaterial({
+    color: eliteFrost || bossFrost ? '#2f4153' : bossGate ? '#3a3a4e' : captain ? '#4a3428' : '#37454a',
+    roughness: 0.45,
+    metalness: 0.8,
+  });
   const crystalMat = new THREE.MeshStandardMaterial({
-    color: captain ? '#ffd08a' : '#7fe5dd',
-    emissive: captain ? '#ff9c4a' : '#39c9bf',
+    color: eliteFrost ? '#c4f4ff' : bossFrost ? '#8fd6ff' : bossGate ? '#fff0b8' : captain ? '#ffd08a' : '#7fe5dd',
+    emissive: eliteFrost ? '#64d6ff' : bossFrost ? '#3ea8ff' : bossGate ? '#ffcf6a' : captain ? '#ff9c4a' : '#39c9bf',
     emissiveIntensity: 1.7,
     roughness: 0.16,
     metalness: 0.2,
@@ -684,9 +895,30 @@ function createSentinelVisual(variant: 'default' | 'captain' = 'default'): Enemy
     }
   }
 
+  if (mainlineVariant) {
+    // Phase 13: larger crown/halo silhouette for elites and bosses; no PointLight
+    // is attached for mainline entities (constant-active-light constraint KI-46).
+    for (let i = 0; i < 4; i += 1) {
+      const angle = (i / 4) * Math.PI * 2 + Math.PI / 4;
+      const shard = new THREE.Mesh(new THREE.OctahedronGeometry(bossFrost || bossGate ? 0.11 : 0.075, 0), crystalMat);
+      shard.position.set(Math.cos(angle) * 0.58, 0.34, Math.sin(angle) * 0.58);
+      hover.add(shard);
+    }
+    const crownRing = new THREE.Mesh(new THREE.TorusGeometry(bossFrost || bossGate ? 0.42 : 0.32, 0.03, 6, 24), brassMat);
+    crownRing.rotation.x = Math.PI / 2;
+    crownRing.position.y = 0.42;
+    hover.add(crownRing);
+    if (bossFrost || bossGate) {
+      const outerRing = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.024, 6, 28), crystalMat);
+      outerRing.rotation.x = Math.PI / 2;
+      outerRing.position.y = -0.16;
+      hover.add(outerRing);
+    }
+  }
+
   const glowMat = new THREE.SpriteMaterial({
     map: createGlowTexture(),
-    color: captain ? '#ffd08a' : '#7ff0e2',
+    color: eliteFrost ? '#a8e8ff' : bossFrost ? '#77c8ff' : bossGate ? '#ffe4a0' : captain ? '#ffd08a' : '#7ff0e2',
     transparent: true,
     opacity: 0.55,
     depthWrite: false,
@@ -694,10 +926,14 @@ function createSentinelVisual(variant: 'default' | 'captain' = 'default'): Enemy
   });
   const glow = new THREE.Sprite(glowMat);
   glow.position.y = 0.1;
-  glow.scale.setScalar(1.6);
+  glow.scale.setScalar(mainlineVariant ? 2.1 : 1.6);
   hover.add(glow);
 
-  const light = new THREE.PointLight('#78e8dc', 2.2, 7);
+  const light = new THREE.PointLight(
+    eliteFrost || bossFrost ? '#9cdcff' : bossGate ? '#ffe0a0' : '#78e8dc',
+    2.2,
+    7,
+  );
   // Phase 11-D KI-46: not parented under the LOD-hidden root; the enemy system
   // owns this light in its always-visible light group and zeroes intensity
   // while the enemy is culled/dead. Keeping the active light count constant
@@ -896,7 +1132,7 @@ export function createEnemySystem(
   }
 
   function snapshot(enemy: EnemyEntity): EnemySnapshot {
-    return {
+    const base: EnemySnapshot = {
       id: enemy.id,
       kind: enemy.def.kind,
       name: enemy.def.name,
@@ -914,6 +1150,31 @@ export function createEnemySystem(
       group: enemy.group,
       respawnRemaining: enemy.respawnTimer > 0 ? Number(enemy.respawnTimer.toFixed(2)) : 0,
     };
+    if (enemy.isMainline) {
+      base.role = enemy.def.isBoss ? 'boss' : 'elite';
+      base.phase = enemy.phase;
+      base.maxPhase = enemy.def.isBoss ? 2 : 1;
+      base.pattern = enemy.pattern;
+    }
+    return base;
+  }
+
+  /** Phase 13 shared ground warning ring (one MeshBasic ring per mainline elite/boss). */
+  function createTelegraphMesh(): THREE.Mesh {
+    const geometry = new THREE.RingGeometry(0.82, 1, 40);
+    const material = new THREE.MeshBasicMaterial({
+      color: '#ffb066',
+      transparent: true,
+      opacity: 0.5,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.visible = false;
+    mesh.renderOrder = 2;
+    mesh.name = 'enemy-telegraph';
+    return mesh;
   }
 
   function setState(enemy: EnemyEntity, state: EnemyAIState): void {
@@ -930,22 +1191,38 @@ export function createEnemySystem(
 
   function buildEnemy(plan: { id: string; kind: EnemyKind; group: EnemyGroup; x: number; z: number }): void {
     const def = DEFINITIONS[plan.kind];
+    const isMainline = plan.group === 'mainline';
     const spot = findFreeSpot(plan.x, plan.z, def.radius);
     const visual =
       plan.kind === 'marauder'
         ? createMarauderVisual()
         : plan.kind === 'mire-marauder'
           ? createMarauderVisual('mire')
-          : plan.kind === 'sentinel-captain'
-            ? createSentinelVisual('captain')
-            : createSentinelVisual();
+          : plan.kind === 'elite-grove'
+            ? createMarauderVisual('elite')
+            : plan.kind === 'boss-mire'
+              ? createMarauderVisual('boss')
+              : plan.kind === 'sentinel-captain'
+                ? createSentinelVisual('captain')
+                : plan.kind === 'elite-frost'
+                  ? createSentinelVisual('elite-frost')
+                  : plan.kind === 'boss-frost'
+                    ? createSentinelVisual('boss-frost')
+                    : plan.kind === 'boss-gate'
+                      ? createSentinelVisual('boss-gate')
+                      : createSentinelVisual();
     const root = visual.root;
     root.position.set(spot.x, walkableHeightAt(spot.x, spot.z), spot.z);
     group.add(root);
-    if (visual.light) {
-      visual.light.position.set(spot.x, root.position.y + 1.56, spot.z);
-      enemyLights.add(visual.light);
+    // Mainline units never add PointLights during play (KI-46: active light count
+    // must stay constant, otherwise Three.js recompiles visible materials).
+    const attachedLight = isMainline ? null : visual.light ?? null;
+    if (attachedLight) {
+      attachedLight.position.set(spot.x, root.position.y + 1.56, spot.z);
+      enemyLights.add(attachedLight);
     }
+    const telegraph = isMainline ? createTelegraphMesh() : null;
+    if (telegraph) group.add(telegraph);
 
     const entityId = ecs.createEntity();
     ecs.addComponent(entityId, 'transform', { x: spot.x, y: root.position.y, z: spot.z, yaw: 0 });
@@ -1000,7 +1277,22 @@ export function createEnemySystem(
       lodEnvelope: createLodEnvelope(),
       lodWantedVisible: true,
       shadowLod: createShadowLodController(root, ENEMY_SHADOW_LOD),
-      light: visual.light ?? null,
+      light: attachedLight,
+      isMainline,
+      phase: 1,
+      specialIndex: 0,
+      specialCooldown: 0,
+      pattern: 'basic',
+      attackWindupTime: def.windupTime,
+      attackRecoverTime: def.recoverTime,
+      attackDamage: def.damage,
+      pendingCooldown: def.attackCooldown,
+      aoeRadius: 0,
+      aoeX: spot.x,
+      aoeZ: spot.z,
+      followUps: 0,
+      followUpTimer: 0,
+      telegraph,
     };
     ecs.addComponent(entityId, 'ai', { state: enemy.state, homeX: enemy.homeX, homeZ: enemy.homeZ });
     enemies.push(enemy);
@@ -1034,6 +1326,20 @@ export function createEnemySystem(
     entity.knockVz = 0;
     entity.deadTimer = 0;
     entity.respawnTimer = 0;
+    entity.phase = 1;
+    entity.specialIndex = 0;
+    entity.specialCooldown = 0;
+    entity.pattern = 'basic';
+    entity.attackWindupTime = def.windupTime;
+    entity.attackRecoverTime = def.recoverTime;
+    entity.attackDamage = def.damage;
+    entity.pendingCooldown = def.attackCooldown;
+    entity.aoeRadius = 0;
+    entity.aoeX = entity.homeX;
+    entity.aoeZ = entity.homeZ;
+    entity.followUps = 0;
+    entity.followUpTimer = 0;
+    if (entity.telegraph) entity.telegraph.visible = false;
     entity.lodWantedVisible = true;
     entity.lodEnvelope.snap(true);
     entity.root.scale.setScalar(entity.baseScale);
@@ -1073,6 +1379,268 @@ export function createEnemySystem(
     respawnEnemy(entity);
   }
 
+  /** Phase 13: picks a mainline elite/boss pattern with fixed windup/recover and
+   *  a readable telegraph. Every special attack is announced before it can hit. */
+  function beginMainlineWindup(entity: EnemyEntity, context: EnemyUpdateContext, dxPlayer: number, dzPlayer: number, distPlayer: number): void {
+    const def = entity.def;
+    const phase2 = entity.phase >= 2;
+    entity.specialIndex += 1;
+    entity.hasFiredStrike = false;
+    let pattern = 'basic';
+    let aoeRadius = 0;
+    let aoeX = entity.x;
+    let aoeZ = entity.z;
+    let windup = def.windupTime;
+    let recover = def.recoverTime;
+    let cooldown = def.attackCooldown;
+    let damage = def.damage;
+    let specialCooldown = entity.specialCooldown;
+
+    const clampLungeTarget = (maxDistance: number): { x: number; z: number } => {
+      const length = Math.hypot(dxPlayer, dzPlayer) || 1;
+      const travel = Math.min(maxDistance, Math.max(0, distPlayer - 1.05));
+      return {
+        x: entity.x + (dxPlayer / length) * travel,
+        z: entity.z + (dzPlayer / length) * travel,
+      };
+    };
+
+    if (entity.kind === 'elite-grove') {
+      if (entity.specialIndex % 2 === 0) {
+        pattern = 'lunge';
+        const target = clampLungeTarget(4.4);
+        aoeX = target.x;
+        aoeZ = target.z;
+        aoeRadius = 2.4;
+        windup = 0.92;
+        recover = 1.0;
+        cooldown = 1.85;
+        damage = Math.round(def.damage * 1.15);
+        specialCooldown = 3.0;
+      } else {
+        windup = 0.62;
+        recover = 0.8;
+        cooldown = 1.15;
+      }
+    } else if (entity.kind === 'elite-reed') {
+      if (entity.specialIndex % 2 === 0) {
+        pattern = 'sweep';
+        aoeRadius = 3.2;
+        windup = 1.05;
+        recover = 1.05;
+        cooldown = 1.9;
+        damage = Math.round(def.damage * 1.15);
+        specialCooldown = 3.2;
+      } else {
+        windup = 0.74;
+        recover = 0.9;
+        cooldown = 1.4;
+      }
+    } else if (entity.kind === 'elite-frost') {
+      pattern = 'fan';
+      windup = 1.0;
+      recover = 1.05;
+      cooldown = 2.4;
+      damage = Math.round(def.damage * 0.85);
+      specialCooldown = 2.2;
+    } else if (entity.kind === 'boss-mire') {
+      if (!phase2) {
+        if (entity.specialIndex % 2 === 0 && specialCooldown <= 0) {
+          pattern = 'slam';
+          aoeRadius = 3.4;
+          windup = 1.2;
+          recover = 1.05;
+          cooldown = 1.9;
+          damage = Math.round(def.damage * 1.2);
+          specialCooldown = 4.4;
+        } else {
+          windup = 0.95;
+          recover = 1.0;
+          cooldown = 1.65;
+        }
+      } else if (specialCooldown <= 0 && entity.specialIndex % 2 === 0) {
+        pattern = 'slam';
+        aoeRadius = 4.4;
+        windup = 1.35;
+        recover = 1.0;
+        cooldown = 1.55;
+        damage = Math.round(def.damage * 1.25);
+        specialCooldown = 4.8;
+      } else if (entity.specialIndex % 2 === 1) {
+        pattern = 'combo';
+        windup = 0.62;
+        recover = 1.05;
+        cooldown = 1.1;
+        damage = Math.round(def.damage * 0.85);
+      } else {
+        windup = 0.82;
+        recover = 0.9;
+        cooldown = 1.15;
+      }
+    } else if (entity.kind === 'boss-frost') {
+      if (!phase2) {
+        windup = 1.05;
+        recover = 1.0;
+        cooldown = 1.95;
+      } else if (distPlayer < 5.4 && specialCooldown <= 0) {
+        pattern = 'ring';
+        aoeRadius = 3.8;
+        windup = 1.25;
+        recover = 1.1;
+        cooldown = 2.1;
+        damage = Math.round(def.damage * 1.15);
+        specialCooldown = 5.0;
+      } else {
+        pattern = 'fan';
+        windup = 1.0;
+        recover = 1.0;
+        cooldown = 1.85;
+        damage = Math.round(def.damage * 0.85);
+        specialCooldown = 1.4;
+      }
+    } else if (entity.kind === 'boss-gate') {
+      if (!phase2) {
+        if (entity.specialIndex % 2 === 0) {
+          pattern = 'bolt';
+          windup = 1.0;
+          recover = 1.05;
+          cooldown = 1.85;
+          damage = Math.round(def.damage * 0.9);
+        } else {
+          windup = 0.96;
+          recover = 1.0;
+          cooldown = 1.55;
+        }
+      } else if (distPlayer < 4.6 && specialCooldown <= 0) {
+        pattern = 'ring';
+        aoeRadius = 4.2;
+        windup = 1.25;
+        recover = 1.1;
+        cooldown = 1.75;
+        damage = Math.round(def.damage * 1.2);
+        specialCooldown = 4.6;
+      } else if (entity.specialIndex % 3 === 0) {
+        pattern = 'cross';
+        windup = 1.05;
+        recover = 1.05;
+        cooldown = 1.5;
+        damage = Math.round(def.damage * 0.8);
+        specialCooldown = 2.3;
+      } else if (entity.specialIndex % 2 === 0) {
+        pattern = 'bolt';
+        windup = 0.86;
+        recover = 0.9;
+        cooldown = 1.4;
+        damage = Math.round(def.damage * 0.9);
+      } else {
+        windup = 0.82;
+        recover = 0.86;
+        cooldown = 1.2;
+      }
+    }
+
+    entity.pattern = pattern;
+    entity.aoeRadius = aoeRadius;
+    entity.aoeX = aoeX;
+    entity.aoeZ = aoeZ;
+    entity.attackWindupTime = windup;
+    entity.attackRecoverTime = recover;
+    entity.attackDamage = damage;
+    entity.pendingCooldown = cooldown;
+    entity.specialCooldown = specialCooldown;
+    entity.attackCooldown = cooldown;
+    entity.followUps = 0;
+    entity.followUpTimer = 0;
+    entity.charge = 0;
+    setState(entity, 'windup');
+    void context;
+  }
+
+  function strikeMainline(enemy: EnemyEntity, context: EnemyUpdateContext, time: number, distPlayer: number, dxPlayer: number, dzPlayer: number): void {
+    const def = enemy.def;
+    const pattern = enemy.pattern;
+    const damage = enemy.attackDamage;
+    if (pattern === 'basic') {
+      if (def.attackStyle === 'ranged') {
+        spawnProjectile(enemy, context, time);
+      } else if (distPlayer <= def.attackRange + 0.55 && Math.abs(context.playerY - enemy.y) < 1.45) {
+        context.hitPlayer(damage, enemy.x, enemy.z, snapshot(enemy));
+      }
+      return;
+    }
+    if (pattern === 'bolt') {
+      spawnProjectile(enemy, context, time, 0, damage);
+      return;
+    }
+    if (pattern === 'fan') {
+      for (const offset of [-0.24, 0, 0.24] as const) {
+        spawnProjectile(enemy, context, time, offset, damage);
+      }
+      return;
+    }
+    if (pattern === 'cross') {
+      for (const offset of [0, Math.PI / 2, Math.PI, -Math.PI / 2] as const) {
+        spawnProjectile(enemy, context, time, offset, damage);
+      }
+      return;
+    }
+    if (pattern === 'lunge') {
+      const dx = enemy.aoeX - enemy.x;
+      const dz = enemy.aoeZ - enemy.z;
+      const distance = Math.hypot(dx, dz);
+      if (distance > 0.05) {
+        const resolved = resolveCircleMovementInBounds(enemy.x, enemy.z, dx, dz, def.radius, context.colliders, (x, z, radius) => {
+          const projected = clampToPlayableRegion(x, z, radius);
+          return { x: projected.x, z: projected.z, collided: projected.clamped };
+        });
+        enemy.x = resolved.x;
+        enemy.z = resolved.z;
+        enemy.y = walkableHeightAt(enemy.x, enemy.z);
+      }
+      const landingDx = context.playerX - enemy.x;
+      const landingDz = context.playerZ - enemy.z;
+      if (Math.hypot(landingDx, landingDz) <= 2.4 + 0.42 && Math.abs(context.playerY - enemy.y) < 1.45) {
+        context.hitPlayer(damage, enemy.x, enemy.z, snapshot(enemy));
+      }
+      return;
+    }
+    if (pattern === 'sweep' || pattern === 'slam' || pattern === 'ring') {
+      const verticalGap = Math.abs(context.playerY - enemy.y);
+      if (distPlayer <= enemy.aoeRadius + 0.42 && verticalGap < 1.6) {
+        context.hitPlayer(damage, enemy.x, enemy.z, snapshot(enemy));
+      }
+      return;
+    }
+    if (pattern === 'combo') {
+      const verticalGap = Math.abs(context.playerY - enemy.y);
+      if (
+        distPlayer <= def.attackRange + 0.7 &&
+        verticalGap < 1.45 &&
+        isInsideAttackArc(enemy.x, enemy.z, enemy.yaw, context.playerX, context.playerZ, def.attackRange, def.attackArc, 0.45)
+      ) {
+        context.hitPlayer(damage, enemy.x, enemy.z, snapshot(enemy));
+      }
+      enemy.followUps = 2;
+      enemy.followUpTimer = 0.3;
+      void dxPlayer;
+      void dzPlayer;
+    }
+  }
+
+  function syncTelegraph(enemy: EnemyEntity): void {
+    const telegraph = enemy.telegraph;
+    if (!telegraph) return;
+    const show = enemy.state === 'windup' && enemy.aoeRadius > 0 && enemy.stateTime > 0.02;
+    telegraph.visible = show;
+    if (!show) return;
+    telegraph.position.set(enemy.aoeX, walkableHeightAt(enemy.aoeX, enemy.aoeZ) + 0.08, enemy.aoeZ);
+    const progress = clamp(enemy.stateTime / Math.max(0.05, enemy.attackWindupTime), 0, 1);
+    telegraph.scale.setScalar(enemy.aoeRadius * (0.92 + progress * 0.08));
+    const material = telegraph.material as THREE.MeshBasicMaterial;
+    material.opacity = 0.32 + progress * 0.4;
+    material.color.set(enemy.kind === 'boss-frost' || enemy.kind === 'elite-frost' ? '#8fd8ff' : enemy.kind === 'boss-gate' ? '#ffe2a0' : '#ffb066');
+  }
+
   function updateEnemy(entity: EnemyEntity, dt: number, time: number, context: EnemyUpdateContext): void {
     const def = entity.def;
     const dxPlayer = context.playerX - entity.x;
@@ -1095,11 +1663,13 @@ export function createEnemySystem(
     const distHome = Math.hypot(entity.x - entity.homeX, entity.z - entity.homeZ);
     entity.stateTime += dt;
     entity.attackCooldown = Math.max(0, entity.attackCooldown - dt);
+    entity.specialCooldown = Math.max(0, entity.specialCooldown - dt);
     entity.hitFlash = Math.max(0, entity.hitFlash - dt * 3.6);
 
     if (entity.state === 'dead') {
       entity.deadTimer += dt;
       entity.charge = 0;
+      if (entity.telegraph) entity.telegraph.visible = false;
       // Captain-only independent respawn; camp enemies revive via resetAll().
       if (def.respawnSeconds && entity.respawnTimer > 0) {
         entity.respawnTimer = Math.max(0, entity.respawnTimer - dt);
@@ -1201,7 +1771,33 @@ export function createEnemySystem(
           break;
         }
         desiredYaw = towardPlayerYaw;
-        if (def.attackStyle === 'melee') {
+        if (entity.isMainline) {
+          const phaseSpeed = def.isBoss && entity.phase >= 2 ? 1.18 : 1;
+          if (def.attackStyle === 'melee') {
+            const engageRange = def.attackRange - 0.15;
+            if (distPlayer > engageRange) {
+              moveX = (dxPlayer / distPlayer) * def.speed * phaseSpeed;
+              moveZ = (dzPlayer / distPlayer) * def.speed * phaseSpeed;
+            } else if (entity.attackCooldown <= 0) {
+              beginMainlineWindup(entity, context, dxPlayer, dzPlayer, distPlayer);
+            }
+          } else {
+            const desiredRange = def.isBoss && entity.phase >= 2 ? 6.4 : 6.0;
+            if (distPlayer > def.attackRange) {
+              moveX = (dxPlayer / distPlayer) * def.speed * phaseSpeed;
+              moveZ = (dzPlayer / distPlayer) * def.speed * phaseSpeed;
+            } else if (distPlayer < desiredRange - 1.6 && !(def.kind === 'boss-frost' && entity.phase >= 2 && entity.specialCooldown <= 0)) {
+              moveX = -(dxPlayer / distPlayer) * def.speed * 0.8 * phaseSpeed;
+              moveZ = -(dzPlayer / distPlayer) * def.speed * 0.8 * phaseSpeed;
+            } else if (entity.attackCooldown <= 0 && distPlayer <= def.attackRange + 1.2) {
+              beginMainlineWindup(entity, context, dxPlayer, dzPlayer, distPlayer);
+            } else {
+              const side = entity.id.endsWith('1') ? 1 : -1;
+              moveX = (-dzPlayer / distPlayer) * def.speed * 0.32 * side * phaseSpeed;
+              moveZ = (dxPlayer / distPlayer) * def.speed * 0.32 * side * phaseSpeed;
+            }
+          }
+        } else if (def.attackStyle === 'melee') {
           if (distPlayer > 1.72) {
             moveX = (dxPlayer / distPlayer) * def.speed;
             moveZ = (dzPlayer / distPlayer) * def.speed;
@@ -1226,7 +1822,7 @@ export function createEnemySystem(
             moveZ = (dxPlayer / distPlayer) * def.speed * 0.3 * side;
           }
         }
-        if (entity.attackCooldown > 0 && def.attackStyle === 'melee' && distPlayer < 2.6) {
+        if (!entity.isMainline && entity.attackCooldown > 0 && def.attackStyle === 'melee' && distPlayer < 2.6) {
           const side = 1;
           moveX = (-dzPlayer / Math.max(distPlayer, 0.01)) * def.speed * 0.25 * side;
           moveZ = (dxPlayer / Math.max(distPlayer, 0.01)) * def.speed * 0.25 * side;
@@ -1234,30 +1830,55 @@ export function createEnemySystem(
         break;
       }
       case 'windup': {
-        const lockAt = def.windupTime * 0.68;
+        const windupTime = entity.isMainline ? entity.attackWindupTime : def.windupTime;
+        const lockAt = windupTime * 0.68;
         if (entity.stateTime < lockAt) {
           desiredYaw = towardPlayerYaw;
           entity.yaw = dampAngle(entity.yaw, desiredYaw, 12, dt);
         }
-        entity.charge = clamp(entity.stateTime / def.windupTime, 0, 1);
-        if (entity.stateTime >= def.windupTime) {
-          if (def.attackStyle === 'melee') {
-            const verticalGap = Math.abs(context.playerY - entity.y);
-            if (distPlayer <= def.attackRange + 0.55 && verticalGap < 1.45) {
-              context.hitPlayer(def.damage, entity.x, entity.z, snapshot(entity));
-            }
+        entity.charge = clamp(entity.stateTime / windupTime, 0, 1);
+        if (entity.stateTime >= windupTime) {
+          if (entity.isMainline) {
+            strikeMainline(entity, context, time, distPlayer, dxPlayer, dzPlayer);
+            entity.charge = 0;
+            entity.attackCooldown = entity.pendingCooldown;
+            entity.attackTimer = entity.attackRecoverTime;
+            if (entity.telegraph) entity.telegraph.visible = false;
+            setState(entity, 'recover');
           } else {
-            spawnProjectile(entity, context, time);
+            if (def.attackStyle === 'melee') {
+              const verticalGap = Math.abs(context.playerY - entity.y);
+              if (distPlayer <= def.attackRange + 0.55 && verticalGap < 1.45) {
+                context.hitPlayer(def.damage, entity.x, entity.z, snapshot(entity));
+              }
+            } else {
+              spawnProjectile(entity, context, time);
+            }
+            entity.charge = 0;
+            entity.attackCooldown = def.attackCooldown;
+            entity.attackTimer = def.recoverTime;
+            setState(entity, 'recover');
           }
-          entity.charge = 0;
-          entity.attackCooldown = def.attackCooldown;
-          entity.attackTimer = def.recoverTime;
-          setState(entity, 'recover');
         }
         break;
       }
       case 'recover': {
-        if (entity.stateTime >= entity.attackTimer) {
+        if (entity.isMainline && entity.followUps > 0) {
+          entity.followUpTimer -= dt;
+          if (entity.followUpTimer <= 0) {
+            const verticalGap = Math.abs(context.playerY - entity.y);
+            if (
+              distPlayer <= def.attackRange + 0.7 &&
+              verticalGap < 1.45 &&
+              isInsideAttackArc(entity.x, entity.z, entity.yaw, context.playerX, context.playerZ, def.attackRange, def.attackArc, 0.45)
+            ) {
+              context.hitPlayer(Math.max(1, Math.round(entity.attackDamage * 0.55)), entity.x, entity.z, snapshot(entity));
+            }
+            entity.followUps -= 1;
+            entity.followUpTimer = 0.32;
+          }
+        }
+        if (entity.followUps <= 0 && entity.stateTime >= entity.attackTimer) {
           if (distPlayer < def.leashRange + 4 && distHome < def.leashRange + 2) setState(entity, 'chase');
           else setState(entity, 'return');
         }
@@ -1359,8 +1980,8 @@ export function createEnemySystem(
       stride: entity.stride,
       state: entity.state,
       stateTime: entity.stateTime,
-      windupTime: def.windupTime,
-      recoverTime: def.recoverTime,
+      windupTime: entity.isMainline ? entity.attackWindupTime : def.windupTime,
+      recoverTime: entity.isMainline ? entity.attackRecoverTime : def.recoverTime,
       staggerDuration: entity.staggerDuration,
       charge: entity.charge,
       hitFlash: entity.hitFlash,
@@ -1369,18 +1990,33 @@ export function createEnemySystem(
     if (entity.skin) entity.skin.update({ ...visualInfo, distance: distPlayer });
     else entity.visual.update(enemyVisualUpdateFrom(visualInfo));
     syncEnemyLight(entity, showVisual);
+    syncTelegraph(entity);
   }
 
-  function spawnProjectile(enemy: EnemyEntity, context: EnemyUpdateContext, time: number): void {
+  function spawnProjectile(
+    enemy: EnemyEntity,
+    context: EnemyUpdateContext,
+    time: number,
+    angleOffset = 0,
+    damageOverride?: number,
+  ): void {
     const startX = enemy.x;
     const startY = enemy.y + 1.55;
     const startZ = enemy.z;
     const targetX = context.playerX;
     const targetY = context.playerY + 0.95;
     const targetZ = context.playerZ;
-    const dx = targetX - startX;
+    let dx = targetX - startX;
     const dy = targetY - startY;
-    const dz = targetZ - startZ;
+    let dz = targetZ - startZ;
+    if (angleOffset !== 0) {
+      const cos = Math.cos(angleOffset);
+      const sin = Math.sin(angleOffset);
+      const rx = dx * cos - dz * sin;
+      const rz = dx * sin + dz * cos;
+      dx = rx;
+      dz = rz;
+    }
     const length = Math.hypot(dx, dy, dz) || 1;
     const speed = 10.5;
     const mesh = new THREE.Mesh(projectileGeometry, projectileMaterial);
@@ -1388,7 +2024,7 @@ export function createEnemySystem(
     const glow = new THREE.Sprite(
       new THREE.SpriteMaterial({
         map: projectileGlowTexture,
-        color: '#82f4e7',
+        color: enemy.kind === 'boss-frost' || enemy.kind === 'elite-frost' ? '#a8e0ff' : enemy.kind === 'boss-gate' ? '#ffe2a0' : '#82f4e7',
         transparent: true,
         opacity: 0.8,
         depthWrite: false,
@@ -1408,7 +2044,7 @@ export function createEnemySystem(
       vy: (dy / length) * speed,
       vz: (dz / length) * speed,
       life: 2.6,
-      damage: enemy.def.damage,
+      damage: damageOverride ?? enemy.def.damage,
       owner: snapshot(enemy),
     });
     void time;
@@ -1447,8 +2083,76 @@ export function createEnemySystem(
     projectiles.splice(index, 1);
   }
 
+  function removeMainlineEnemy(enemy: EnemyEntity): void {
+    const index = enemies.indexOf(enemy);
+    if (index < 0) return;
+    for (let i = projectiles.length - 1; i >= 0; i -= 1) {
+      if (projectiles[i]!.owner.id === enemy.id) removeProjectile(i);
+    }
+    group.remove(enemy.root);
+    if (enemy.telegraph) {
+      group.remove(enemy.telegraph);
+      enemy.telegraph.geometry.dispose();
+      (enemy.telegraph.material as THREE.Material).dispose();
+      enemy.telegraph = null;
+    }
+    enemy.root.traverse((object) => {
+      const mesh = object as THREE.Mesh;
+      if (mesh.geometry && typeof (mesh.geometry as THREE.BufferGeometry).dispose === 'function') {
+        const attribute = mesh.geometry.getAttribute('position');
+        if (attribute) mesh.geometry.dispose();
+      }
+      const material = (mesh as THREE.Mesh).material;
+      if (Array.isArray(material)) {
+        for (const entry of material) entry.dispose();
+      } else if (material && typeof (material as THREE.Material).dispose === 'function') {
+        (material as THREE.Material).dispose();
+      }
+    });
+    enemies.splice(index, 1);
+  }
+
+  function setMainlineSpawns(activeIds: readonly string[], defeatedIds: readonly string[] = [], freshActive = false): void {
+    const active = new Set(activeIds);
+    const defeated = new Set(defeatedIds);
+    const plansById = new Map(MAINLINE_ENEMY_PLAN.map((plan) => [plan.id, plan]));
+    // Fresh loads / respawns rebuild active entities so HP, aggro and cooldowns
+    // never leak from the previous runtime session.
+    if (freshActive) {
+      for (let i = enemies.length - 1; i >= 0; i -= 1) {
+        const enemy = enemies[i]!;
+        if (enemy.isMainline) removeMainlineEnemy(enemy);
+      }
+    }
+    // Remove mainline entities no longer relevant to the active task.
+    for (let i = enemies.length - 1; i >= 0; i -= 1) {
+      const enemy = enemies[i]!;
+      if (!enemy.isMainline) continue;
+      if (!active.has(enemy.id) && !defeated.has(enemy.id)) removeMainlineEnemy(enemy);
+    }
+    for (const id of activeIds) {
+      const plan = plansById.get(id);
+      if (!plan) continue;
+      let existing = enemies.find((enemy) => enemy.id === id);
+      if (!existing) {
+        if (defeated.has(id)) continue;
+        buildEnemy(plan);
+        existing = enemies.find((enemy) => enemy.id === id);
+      }
+      if (!existing) continue;
+      if (defeated.has(id) && existing.state !== 'dead') {
+        existing.state = 'dead';
+        existing.hp = 0;
+        existing.deadTimer = 2;
+        existing.root.visible = false;
+        if (existing.telegraph) existing.telegraph.visible = false;
+      }
+    }
+  }
+
   function resetAll(includeCaptain = false): void {
     for (const enemy of enemies) {
+      if (enemy.isMainline) continue;
       if (enemy.group === 'captain' && !includeCaptain) continue;
       resetEnemyEntity(enemy);
     }
@@ -1462,7 +2166,7 @@ export function createEnemySystem(
     for (const enemy of enemies) {
       // Respawnable captain is never persisted as permanently dead; its
       // 120 s window is runtime state and the first-kill flag lives in wetland.
-      if (enemy.group === 'captain') continue;
+      if (enemy.group === 'captain' || enemy.isMainline) continue;
       if (!defeated.has(enemy.id)) continue;
       enemy.hp = 0;
       enemy.state = 'dead';
@@ -1527,6 +2231,13 @@ export function createEnemySystem(
     update(dt, time, context) {
       const safeDt = Math.min(Math.max(dt, 0), 0.05);
       for (const enemy of enemies) updateEnemy(enemy, safeDt, time, context);
+      // Unload mainline corpses once the short death beat has played.
+      for (let i = enemies.length - 1; i >= 0; i -= 1) {
+        const enemy = enemies[i]!;
+        if (enemy.isMainline && enemy.state === 'dead' && enemy.deadTimer >= 2.5) {
+          removeMainlineEnemy(enemy);
+        }
+      }
       updateProjectiles(safeDt, context);
       notifyCampClearedIfNeeded();
       ecs.update(safeDt);
@@ -1558,12 +2269,14 @@ export function createEnemySystem(
         const dx = enemy.x - player.x;
         const dz = enemy.z - player.z;
         const length = Math.hypot(dx, dz) || 1;
-        enemy.knockVx += (dx / length) * spec.knockback * 2.4;
-        enemy.knockVz += (dz / length) * spec.knockback * 2.4;
+        const knockScale = enemy.def.isBoss ? 0.22 : 1;
+        enemy.knockVx += (dx / length) * spec.knockback * 2.4 * knockScale;
+        enemy.knockVz += (dz / length) * spec.knockback * 2.4 * knockScale;
         enemy.aggro = true;
         enemy.charge = 0;
         enemy.root.visible = true;
         let killed = false;
+        let phaseChanged = false;
         if (enemy.hp <= 0) {
           killed = true;
           enemy.hp = 0;
@@ -1571,13 +2284,33 @@ export function createEnemySystem(
           enemy.stateTime = 0;
           enemy.deadTimer = 0;
           enemy.respawnTimer = enemy.def.respawnSeconds ?? 0;
+          if (enemy.telegraph) enemy.telegraph.visible = false;
           events.onDefeated?.(snapshot(enemy));
           notifyCampClearedIfNeeded();
+        } else if (
+          enemy.def.isBoss &&
+          enemy.phase === 1 &&
+          enemy.hp / enemy.def.maxHp <= (enemy.def.phase2Threshold ?? 0.5)
+        ) {
+          // Real phase shift: 1.15 s stagger window + new pattern set in chase.
+          enemy.phase = 2;
+          enemy.specialIndex = 0;
+          enemy.specialCooldown = 0;
+          enemy.followUps = 0;
+          enemy.attackCooldown = 0.35;
+          enemy.pattern = 'basic';
+          enemy.aoeRadius = 0;
+          if (enemy.telegraph) enemy.telegraph.visible = false;
+          enemy.state = 'stagger';
+          enemy.stateTime = 0;
+          enemy.staggerDuration = 1.15;
+          phaseChanged = true;
         } else {
           enemy.state = 'stagger';
           enemy.stateTime = 0;
           enemy.staggerDuration = 0.24 + spec.stagger * 0.35;
         }
+        if (phaseChanged) events.onBossPhase?.(snapshot(enemy));
         ecs.addComponent(enemy.entityId, 'health', { hp: enemy.hp, maxHp: enemy.def.maxHp });
         ecs.addComponent(enemy.entityId, 'ai', { state: enemy.state, homeX: enemy.homeX, homeZ: enemy.homeZ });
         hits.push({
@@ -1663,6 +2396,7 @@ export function createEnemySystem(
     restoreDefeated(ids) {
       restoreDefeated(ids);
     },
+    setMainlineSpawns,
     setCaptainRespawnRemaining(seconds) {
       for (const enemy of enemies) {
         if (enemy.group === 'captain' && enemy.state === 'dead') {

@@ -153,6 +153,21 @@ export const PROFICIENCY_ONCE_EVENTS: Record<string, ProficiencyEventRule> = {
   'cross:twin-winds': { track: 'exploration', xp: 20, repeatable: false },
   'cross:ferry-salt': { track: 'life', xp: 20, repeatable: false },
   'cross:north-road-ledger': { track: 'exploration', xp: 20, repeatable: false },
+  // Phase 13: mainline milestones, elites and bosses (once each, no grinding loop).
+  'mainline:act1-start': { track: 'exploration', xp: 30, repeatable: false },
+  'mainline:elite-grove': { track: 'combat', xp: 55, repeatable: false },
+  'mainline:act2-start': { track: 'exploration', xp: 45, repeatable: false },
+  'mainline:elite-reed': { track: 'combat', xp: 65, repeatable: false },
+  'mainline:boss-mire': { track: 'combat', xp: 90, repeatable: false },
+  'mainline:act2-end': { track: 'exploration', xp: 45, repeatable: false },
+  'mainline:act3-start': { track: 'exploration', xp: 60, repeatable: false },
+  'mainline:elite-frost': { track: 'combat', xp: 70, repeatable: false },
+  'mainline:boss-frost': { track: 'combat', xp: 100, repeatable: false },
+  'mainline:act3-end': { track: 'exploration', xp: 55, repeatable: false },
+  'mainline:boss-gate': { track: 'combat', xp: 120, repeatable: false },
+  // Phase 13-E optional NPC side stories.
+  'side:keeper-wick': { track: 'life', xp: 35, repeatable: false },
+  'side:ranger-tag': { track: 'exploration', xp: 35, repeatable: false },
 };
 
 export const PROFICIENCY_REPEAT_EVENTS: Record<string, ProficiencyEventRule> = {
