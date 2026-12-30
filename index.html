@@ -123,6 +123,13 @@
           <span id="interaction-text">互动</span>
         </div>
 
+        <div id="objective-compass" class="objective-compass hidden" aria-live="off">
+          <span id="objective-compass-arrow" class="objective-compass-arrow" aria-hidden="true">▲</span>
+          <span id="objective-compass-label" class="objective-compass-label"></span>
+        </div>
+
+        <div id="npc-nameplates" class="npc-nameplates" aria-hidden="true"></div>
+
         <div id="tutorial-hint" class="tutorial-hint hidden" role="status" aria-live="polite">
           <div class="tutorial-hint-head">
             <span class="tutorial-hint-kicker">旅途小笺</span>
@@ -397,6 +404,19 @@
           </div>
           <div class="modal-divider"></div>
           <div id="journal-grid" class="journal-grid" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section id="confirm-dialog" class="screen overlay confirm-screen hidden" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-hidden="true">
+        <div class="modal-card confirm-card">
+          <div id="confirm-kicker" class="panel-kicker">新的旅程</div>
+          <h2 id="confirm-title" class="modal-title">覆盖当前存档？</h2>
+          <div class="modal-divider"></div>
+          <p id="confirm-message" class="confirm-message"></p>
+          <div class="modal-actions">
+            <button id="btn-confirm-cancel" class="btn btn-secondary" type="button">保留存档</button>
+            <button id="btn-confirm-ok" class="btn btn-primary confirm-danger" type="button">覆盖并重新开始</button>
+          </div>
         </div>
       </section>
 

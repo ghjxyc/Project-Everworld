@@ -1,8 +1,22 @@
 # Known Issues
 
 - 更新时间：2026-12-30（Asia/Shanghai）
-- 适用版本：v1.7.0（Phase 14 — 三域体验深化与终局打磨；存档 v6 保持增量兼容；仍为 8 个原创 GLB）
-- 说明：以下 Phase 14 复核为当前真实状态；历史 Phase 13 及更早条目保留为历史记录。Phase 15 缺口见 `PROJECT_PHASE15_ROADMAP.md`。
+- 适用版本：v1.8.0（Phase 15 — 全面修复与代码质量审计；存档 v6 保持；仍为 8 个原创 GLB）
+- 说明：以下 Phase 15 复核为当前真实状态；历史 Phase 14 及更早条目保留为历史记录。Phase 15 缺口见 `PROJECT_PHASE15_ROADMAP.md`。
+
+## Phase 15 复核（v1.8.0，2026-12-30）
+
+- **KI-41（观察，仍不宣称零泄漏）**：本轮未新增 WebGL 几何/贴图（新增为 DOM/CSS：罗盘、NPC 名牌、确认框、紧凑媒体查询、对话框徽章），未重新采样渲染器资源计数；仍引用 Phase 14-D 基线（`phase14-perf.json`：baseline geo 596/tex 76 → 峰值 666/79 → ending 597/78，无无界增长证据）。GPU 帧时间/显存 `null` 边界不变。
+- **KI-42（真人试玩，仍开放）**：**`WAITING_FOR_USER_PLAYTEST`**。v1.7.0 真人反馈的 A–G 七类问题已修复并经自动化验证（`phase15-e2e` 35/35、`tests/phase15.test.ts` 14 项、历史回归 15/15），但**修复后的体感未经真人复验**，从开场到正式结局的真人完整通关仍未发生；`PHASE_14_PLAYTEST_GUIDE.md` 与 `PHASE_14_FEEDBACK_LOG.md` 继续有效。自动化浏览器测试不等同于真人体验。
+- **KI-43（浏览器/设备覆盖，仍开放）**：本轮仍仅本地 Windows + Edge（无头 E2E + 线上探针无头）。Safari、Chrome/Firefox（本轮未重跑兼容脚本）、真实移动设备、低端设备 `NOT_TESTED`；触屏未实现。`phase15-e2e` 的 5 分辨率布局校验是桌面视口模拟，不等于真机。
+- **KI-44（首屏/预热，观察）**：本轮 `first-screen-phase12` 重跑通过（冷启 errors=0，titleInteractive ~1.5 s，prewarm ~2.9 s）；未做分包/懒加载，不宣称提速。
+- **KI-46（区域首次进入/点光约束，观察）**：`ki46-phase11d` 重跑通过（3 次首入 max ≤ ~21 ms、>50 ms 0 次、LongTask 0）；未新增动态点光。
+- **KI-47（矮屏观感，新登记，P3）**：640×400 / 800×500 仅由自动化布局检查（重叠检测 + `elementFromPoint` 可点击性）与截图留证（`docs/evidence/phase15-{title,hud}-*.png`），未经真人目视确认观感。
+- **KI-48（性能基线未重建，新登记，P3）**：v1.8.0 未重跑有头性能采样（`phase14-perf`/`phase15-perf` 均未在 v1.8.0 上执行）；由于未改渲染逻辑/资源数量，FPS 数据沿用 v1.7.0 基线，不宣称 v1.8.0 的 FPS 数值。
+- **KI-49（历史回归脚本采样敏感，新登记，P3，仅测试脚本）**：`scripts/phase13-full-run.mjs` 的两项精英“telegraphed a windup”检查依赖 `phase13-common.mjs fightEnemy()` 对精英的 500 ms 预观察 + 约 100 ms 采样去捕捉被 `debugAttack` 打断的短暂 `windup` 状态，存在时序波动：本轮 4 次运行中 2 次 61/61、2 次 60/61（分别缺 `elite-reed`、`elite-grove` 的前摇采样，战斗 2.0–2.3 s 结束、无 console/page error）；同类精英前摇在 `phase13-special-e2e`（2000 ms 预观察）26/26 通过。不是游戏逻辑回归，未修改该历史脚本；如实记录，不掩盖。
+- **Phase 15 修复摘要**：21 项缺陷全部修复（见 `PHASE_15_BUG_TRACKER.md`）——输入恢复统一/pauseQueued 残留/对话数字键/双击误选；savedAt ISO 比较/同步镜像与外部写入保护/异常姿态净化/自动存档 dt；采集 arming/教学提示优先级/残留与连弹/耗尽反馈；开局单一目标/罗盘/小地图/名牌；矮屏布局；游戏内重开确认；低 FPS 时钟；新游戏 saveAnchor 重置。
+- **验证**：CI（ESLint 0 / tsc 0 / Vitest 40 文件 403 项 / build）；`phase15-e2e` 35/35；历史回归 15/15（明细见 `PHASE_15_REGRESSION_REPORT.md`）；线上探针见 `PHASE_15_FINAL_REPORT.md` §A。**不写“全部通过”式笼统结论**：KI-42/43 仍开放，KI-47/48 为新增观察项。
+- **发布验证（v1.8.0）**：见 `PHASE_15_FINAL_REPORT.md` §A（CI / Deploy Pages / 线上探针 / annotated tag `v1.8.0`，未覆盖历史 Tag）。
 
 ## Phase 14 复核（v1.7.0，2026-12-30）
 

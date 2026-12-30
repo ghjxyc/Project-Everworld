@@ -249,10 +249,11 @@ export function createMinimap(canvas: HTMLCanvasElement): Minimap {
       context.clip();
       context.drawImage(backdrop, 0, 0);
 
-      // Subtle dark edge gradient for contrast.
-      const edge = context.createRadialGradient(center, center, center * 0.62, center, center, center);
+      // Subtle dark edge gradient for contrast (Phase 15-A: lighter so the rim
+      // no longer swallows terrain, paths and markers).
+      const edge = context.createRadialGradient(center, center, center * 0.68, center, center, center);
       edge.addColorStop(0, 'rgba(8, 18, 22, 0)');
-      edge.addColorStop(1, 'rgba(8, 18, 22, 0.62)');
+      edge.addColorStop(1, 'rgba(8, 18, 22, 0.42)');
       context.fillStyle = edge;
       context.fillRect(0, 0, MAP_SIZE, MAP_SIZE);
 
@@ -309,19 +310,24 @@ export function createMinimap(canvas: HTMLCanvasElement): Minimap {
       context.fill();
       context.restore();
 
-      // Player arrow.
+      // Player arrow (Phase 15-A: dark backing disc + larger marker for contrast).
       context.save();
       context.translate(playerX, playerY);
+      context.beginPath();
+      context.arc(0, 0, 13, 0, Math.PI * 2);
+      context.fillStyle = 'rgba(8, 20, 24, 0.58)';
+      context.fill();
       context.rotate(-state.playerYaw);
       context.beginPath();
-      context.moveTo(0, -8.5);
-      context.lineTo(6, 6);
-      context.lineTo(0, 3.4);
-      context.lineTo(-6, 6);
+      context.moveTo(0, -11);
+      context.lineTo(7.6, 7.6);
+      context.lineTo(0, 4);
+      context.lineTo(-7.6, 7.6);
       context.closePath();
-      context.fillStyle = '#fff3da';
-      context.strokeStyle = '#22343d';
-      context.lineWidth = 2;
+      context.fillStyle = '#fff6e2';
+      context.strokeStyle = '#16262e';
+      context.lineWidth = 2.4;
+      context.lineJoin = 'round';
       context.fill();
       context.stroke();
       context.restore();
@@ -336,8 +342,8 @@ export function createMinimap(canvas: HTMLCanvasElement): Minimap {
       // Outer rim.
       context.beginPath();
       context.arc(center, center, center - 3, 0, Math.PI * 2);
-      context.strokeStyle = 'rgba(247, 224, 178, 0.62)';
-      context.lineWidth = 3;
+      context.strokeStyle = 'rgba(247, 224, 178, 0.82)';
+      context.lineWidth = 4;
       context.stroke();
 
       // Objective direction arrow on the outer rim (never points into the 4th
@@ -347,21 +353,29 @@ export function createMinimap(canvas: HTMLCanvasElement): Minimap {
         const dy = toMapY(state.objectiveZ) - playerY;
         if (Math.hypot(dx, dy) > 1.5) {
           const angle = Math.atan2(dy, dx);
-          const rimRadius = center - 12;
+          const rimRadius = center - 19;
           const ax = center + Math.cos(angle) * rimRadius;
           const ay = center + Math.sin(angle) * rimRadius;
           context.save();
           context.translate(ax, ay);
+          // Dark disc keeps the arrow readable over bright terrain.
+          context.beginPath();
+          context.arc(0, 0, 10.5, 0, Math.PI * 2);
+          context.fillStyle = 'rgba(9, 22, 26, 0.88)';
+          context.fill();
+          context.strokeStyle = 'rgba(255, 229, 174, 0.7)';
+          context.lineWidth = 1.2;
+          context.stroke();
           context.rotate(angle + Math.PI / 2);
           context.beginPath();
-          context.moveTo(0, -7);
-          context.lineTo(5, 4);
-          context.lineTo(0, 1.6);
-          context.lineTo(-5, 4);
+          context.moveTo(0, -8.6);
+          context.lineTo(6.2, 5);
+          context.lineTo(0, 2.2);
+          context.lineTo(-6.2, 5);
           context.closePath();
-          context.fillStyle = 'rgba(255, 229, 174, 0.95)';
-          context.strokeStyle = 'rgba(32, 43, 46, 0.85)';
-          context.lineWidth = 1.4;
+          context.fillStyle = '#ffe9b8';
+          context.strokeStyle = 'rgba(32, 43, 46, 0.9)';
+          context.lineWidth = 1.6;
           context.fill();
           context.stroke();
           context.restore();

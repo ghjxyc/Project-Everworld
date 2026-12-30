@@ -3027,3 +3027,549 @@ kbd {
   0% { opacity: 0; transform: translate(-50%, -10px) scale(0.97); }
   100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
 }
+
+/* ==========================================================================
+   Phase 15-A: HUD readability, objective compass, NPC nameplates, in-game
+   confirmation dialog and responsive layout for 640x400 / 800x500 /
+   1024x768 / 1280x720 / 1920x1080.
+   ========================================================================== */
+
+.interaction-prompt.disabled {
+  animation: none;
+  opacity: 0.86;
+  border-color: rgba(190, 205, 202, 0.28);
+  color: rgba(214, 222, 216, 0.86);
+  padding-left: 16px;
+}
+
+.interaction-prompt.disabled .keycap {
+  display: none;
+}
+
+.dialogue-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dialogue-choice-key {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 3px;
+  border: 1px solid rgba(248, 226, 178, 0.62);
+  background: rgba(20, 35, 37, 0.82);
+  color: var(--gold-bright);
+  font-family: Georgia, serif;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.dialogue-choice-label {
+  flex: 1 1 auto;
+}
+
+/* Tutorial notes move out of the centre of the view to the left column. */
+.tutorial-hint {
+  left: 28px;
+  bottom: 132px;
+  transform: none;
+  width: min(310px, calc(100vw - 56px));
+  animation: tutorialNoteInLeft 260ms ease-out;
+}
+
+@keyframes tutorialNoteInLeft {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Objective compass (top centre, under the cinema bar). */
+.objective-compass {
+  position: absolute;
+  top: 34px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px 5px 10px;
+  border-radius: 16px;
+  border: 1px solid rgba(226, 192, 131, 0.42);
+  background: linear-gradient(180deg, rgba(8, 24, 29, 0.86), rgba(6, 18, 22, 0.78));
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: #f6e8cc;
+  white-space: nowrap;
+  z-index: 16;
+  backdrop-filter: blur(6px);
+}
+
+.objective-compass.hidden {
+  display: none;
+}
+
+.objective-compass-arrow {
+  display: inline-block;
+  color: var(--gold-bright);
+  font-size: 13px;
+  line-height: 1;
+  text-shadow: 0 0 10px rgba(248, 226, 178, 0.65);
+  transition: transform 80ms linear;
+}
+
+.objective-compass-label {
+  font-family: var(--serif);
+}
+
+/* NPC nameplates projected above each Xinglan NPC. */
+.npc-nameplates {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 8;
+}
+
+.npc-nameplate {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 4px 12px 5px;
+  border-radius: 4px;
+  border: 1px solid rgba(248, 226, 178, 0.82);
+  background: linear-gradient(180deg, rgba(14, 32, 36, 0.94), rgba(6, 17, 21, 0.9));
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.5),
+    0 0 16px rgba(248, 226, 178, 0.28);
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.npc-nameplate.hidden {
+  display: none;
+}
+
+.npc-nameplate-name {
+  font-family: var(--serif);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #fff3d6;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+.npc-nameplate-role {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: rgba(240, 212, 154, 0.95);
+}
+
+/* Minimap readability. */
+.minimap-shell {
+  width: 204px;
+  height: 204px;
+  border: 2px solid rgba(232, 200, 142, 0.72);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.52),
+    inset 0 0 0 3px rgba(6, 17, 21, 0.86),
+    inset 0 0 22px rgba(0, 0, 0, 0.4),
+    0 0 20px rgba(232, 200, 142, 0.16);
+}
+
+.minimap-caption {
+  font-size: 11px;
+  color: #fbeed4;
+  background: rgba(5, 15, 19, 0.88);
+  border-color: rgba(226, 192, 131, 0.46);
+}
+
+.quest-tracker-guidance {
+  font-size: 12px;
+  color: #ffe0a6;
+}
+
+.quest-tracker-guidance::before {
+  content: '➤ ';
+  color: var(--gold-bright);
+}
+
+.quest-tracker-guidance.hidden::before {
+  content: '';
+}
+
+/* In-game confirmation dialog (replaces window.confirm). */
+.confirm-screen {
+  z-index: 62;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(3, 10, 13, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+.confirm-screen.hidden {
+  display: none;
+}
+
+.confirm-card {
+  width: min(480px, 100%);
+  text-align: left;
+}
+
+.confirm-message {
+  margin: 0 0 18px;
+  font-size: 14px;
+  line-height: 1.75;
+  color: rgba(236, 228, 212, 0.9);
+}
+
+.confirm-card .modal-actions {
+  justify-content: flex-end;
+}
+
+.confirm-danger {
+  border-color: rgba(226, 120, 100, 0.72);
+  background: linear-gradient(180deg, rgba(126, 46, 38, 0.92), rgba(86, 28, 24, 0.94));
+  color: #ffe9df;
+}
+
+.confirm-danger:hover,
+.confirm-danger:focus-visible {
+  border-color: rgba(255, 170, 148, 0.92);
+  color: #fff6ef;
+}
+
+/* --- 640x400 & 800x500 (short viewports): compact HUD, no overlaps ---------- */
+@media (max-height: 560px) {
+  .hud-left {
+    top: 8px;
+    left: 10px;
+    gap: 6px;
+  }
+
+  .locale-card {
+    padding: 5px 10px 5px 8px;
+    gap: 8px;
+  }
+
+  .locale-sigil {
+    width: 24px;
+    height: 24px;
+    font-size: 11px;
+  }
+
+  .locale-name {
+    font-size: 15px;
+    letter-spacing: 0.14em;
+  }
+
+  .locale-sub {
+    display: none;
+  }
+
+  .world-clock {
+    padding: 3px 9px;
+    font-size: 10px;
+  }
+
+  .objective-card {
+    width: min(260px, 44vw);
+    padding: 7px 10px 8px;
+  }
+
+  .objective-card::before,
+  .objective-card::after {
+    width: 8px;
+    height: 8px;
+  }
+
+  .objective-title {
+    font-size: 13px;
+  }
+
+  .objective-detail {
+    font-size: 10px;
+    line-height: 1.45;
+    max-height: 2.9em;
+    overflow: hidden;
+  }
+
+  .objective-pips {
+    margin-top: 5px;
+  }
+
+  .proficiency-hud {
+    display: none;
+  }
+
+  .quest-tracker {
+    width: min(260px, 44vw);
+    padding: 6px 10px 7px;
+  }
+
+  .quest-tracker-title {
+    margin-top: 2px;
+    font-size: 12.5px;
+  }
+
+  .quest-tracker-step {
+    margin-top: 2px;
+    font-size: 10.5px;
+    line-height: 1.4;
+  }
+
+  .quest-tracker-guidance {
+    margin-top: 4px;
+    padding-top: 4px;
+    font-size: 10px;
+  }
+
+  .quest-tracker-more {
+    display: none;
+  }
+
+  .hud-right {
+    top: 8px;
+    right: 10px;
+    gap: 6px;
+  }
+
+  .minimap-shell {
+    width: 118px;
+    height: 118px;
+    padding: 3px;
+  }
+
+  .minimap-caption {
+    display: none;
+  }
+
+  .hud-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 4px;
+    max-width: 190px;
+  }
+
+  .icon-button {
+    padding: 4px 7px;
+    font-size: 10px;
+  }
+
+  .hud-bottom {
+    left: 10px;
+    right: 10px;
+    bottom: 8px;
+    gap: 8px;
+  }
+
+  .vital-card {
+    width: 190px;
+    padding: 6px 9px 7px;
+  }
+
+  .vital-head {
+    margin-bottom: 4px;
+    font-size: 10px;
+  }
+
+  .traveler-badge {
+    font-size: 11px;
+  }
+
+  .vital-meta {
+    margin-top: 3px;
+    font-size: 9px;
+  }
+
+  .controls-hint {
+    display: none;
+  }
+
+  .enemy-bar {
+    width: 190px;
+    padding: 6px 9px 7px;
+  }
+
+  .interaction-prompt {
+    bottom: 88px;
+    padding: 6px 12px 6px 8px;
+    font-size: 12px;
+    gap: 7px;
+  }
+
+  .keycap {
+    width: 20px;
+    height: 20px;
+    font-size: 11px;
+  }
+
+  .tutorial-hint {
+    left: auto;
+    right: 10px;
+    bottom: 84px;
+    width: min(210px, 34vw);
+    padding: 6px 8px;
+  }
+
+  .tutorial-hint-head {
+    margin-bottom: 2px;
+  }
+
+  .tutorial-hint-actions button {
+    padding: 3px 7px;
+    font-size: 10px;
+  }
+
+  .tutorial-hint strong {
+    font-size: 12.5px;
+  }
+
+  .tutorial-hint p {
+    margin: 2px 0 5px;
+    font-size: 10.5px;
+    line-height: 1.45;
+  }
+
+  .tutorial-hint-foot {
+    display: none;
+  }
+
+  .objective-compass {
+    top: 8px;
+    padding: 3px 10px 3px 8px;
+    font-size: 10px;
+  }
+
+  .npc-nameplate {
+    padding: 2px 8px 3px;
+  }
+
+  .npc-nameplate-name {
+    font-size: 12px;
+  }
+
+  .npc-nameplate-role {
+    font-size: 9px;
+  }
+
+  .toast-layer {
+    top: 34px;
+  }
+
+  .toast {
+    min-width: 180px;
+    padding: 7px 12px;
+  }
+
+  .toast-title {
+    font-size: 11.5px;
+  }
+
+  .toast-message {
+    font-size: 10px;
+  }
+
+  .boss-banner {
+    top: 78px;
+  }
+
+  /* Title screen: keep actions and quality picker clear of the footer. */
+  .title-screen {
+    justify-content: flex-start;
+    padding: 12px 16px 8px;
+    overflow-y: auto;
+  }
+
+  .title-ornament {
+    display: none;
+  }
+
+  .title-kicker {
+    margin-bottom: 6px;
+    font-size: 9.5px;
+    letter-spacing: 0.2em;
+  }
+
+  .game-title {
+    font-size: 40px;
+  }
+
+  .title-en {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+  }
+
+  .title-rule {
+    margin: 6px auto;
+  }
+
+  .title-copy {
+    margin-bottom: 8px;
+    max-width: 620px;
+    font-size: 11.5px;
+    line-height: 1.55;
+  }
+
+  .title-actions {
+    gap: 8px;
+    margin-bottom: 0;
+  }
+
+  .title-actions .btn {
+    padding: 6px 16px;
+    font-size: 12.5px;
+  }
+
+  .title-actions .btn-sub {
+    display: none;
+  }
+
+  .quality-picker {
+    margin-top: 8px;
+  }
+
+  .quality-picker-label {
+    margin-bottom: 4px;
+    font-size: 10px;
+  }
+
+  .quality-option {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+
+  .quality-option small {
+    display: none;
+  }
+
+  .title-footer {
+    position: static;
+    margin-top: 8px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    font-size: 9px;
+  }
+
+  /* Dialogue and modal cards keep their buttons reachable. */
+  .modal-card {
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
+  }
+
+  .dialogue-card {
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
+  }
+}
+

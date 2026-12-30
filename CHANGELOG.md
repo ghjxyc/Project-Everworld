@@ -1,5 +1,39 @@
 # Changelog
 
+## [1.8.0] — 2026-12-30（Phase 15：全面修复与代码质量审计）
+
+### Added
+- **15-A 输入与对话**：`src/game/dialogueKeys.ts`（数字键 1–9 / 小键盘映射、选项武装延迟判定）；`InputManager.resetState()/isEnabled()/clearTransientQueue()`；统一输入恢复入口 `restoreGameplayInput()` 与 `recoverInputFocus()`；对话选项序号徽章与“按 1–9 或点击选择 · Esc 离开”提示；260 ms 可信点击武装延迟（防双击误选，编程式点击豁免）。
+- **15-A 存档与恢复**：`SaveStorage.saveSync()/loadFallback()`（`localStorage` 同步镜像）、`saveStamp()`（同时识别 number 与 ISO 字符串 `savedAt`）、`pickNewerSave()`、外部写入保护；`buildSaveGame()` 姿态/相机/时间净化与 `saveAnchor` 安全落点；`pagehide`/`visibilitychange(hidden)` 同步落盘；`resetForNewGame()` 重置 `saveAnchor`。
+- **15-A 采集与教学提示**：`interactionRules.ts` 新增 `updateGatherArming()/shouldCancelGatherForMove()`（按住移动键也能开始采集）；`tutorial.ts` `pickTutorialHint` 按 `promptKind` 优先专项提示；采集完成清提示 + 4 s 冷却；已采尽节点置灰再生提示（`.interaction-prompt.disabled`）；教学小笺自动隐藏后 16 s 冷却、6.5 s 展示、通道/死亡/治疗中不弹，桌面移左侧、矮屏移右下。
+- **15-A 开局导航与 HUD**：HUD 目标卡与任务追踪条统一（开局仅一个目标；信标开始推进后恢复旧信标目标与 pips）；`#objective-compass` 罗盘方向箭头（唯一最近目标，<2.5 m 隐藏）；`#npc-nameplates` 三位 NPC 头顶名牌；小地图对比度/箭头/外圈加强；`@media (max-height:560px)` 矮屏紧凑布局（640×400 / 800×500 无重叠）。
+- **15-A 重开确认**：游戏内确认框 `#confirm-dialog`（`ui.showConfirm()`，默认聚焦“保留存档”，Esc/遮罩取消，说明后果），移除 `window.confirm`。
+- **测试与证据**：`tests/phase15.test.ts`（14 项：数字键映射/武装延迟、采集 arming、存档镜像选择/ISO 时间、教学提示优先级、10–144 FPS 时钟一致性）；`scripts/phase15-e2e.mjs`（35 项，含 5 分辨率布局、A–G 专项、真实鼠标点击武装、刷新不回档、重开确认框）；`scripts/phase15-history-regression.mjs`（15 套历史回归汇总）；`scripts/pages-phase15-live-probe.mjs`（v1.8.0 线上探针）；证据 `docs/evidence/phase15-*.{json,png}`。
+- **15 文档**：`PHASE_15_A_REPAIR_REPORT.md`、`PHASE_15_FULL_CODE_AUDIT.md`、`PHASE_15_BUG_TRACKER.md`、`PHASE_15_REGRESSION_REPORT.md`、`PHASE_15_FINAL_REPORT.md`。
+
+### Changed
+- 版本 `1.7.0 → 1.8.0`；`package.json` 新增 `e2e:phase15`、`regression:phase15:history`、`pages:probe:phase15`。
+- 结局副标题/制作名单版本标识 `v1.7.0 → v1.8.0`；`scripts/phase14-e2e.mjs` 对应版本字面量断言同步更新（其余历史测试未删除、未放宽）。
+- 存档保持 `SAVE_VERSION = 6`（无新增字段，旧档/无 mainline 档/损坏 mainline 档兼容）。
+- 未改：剧情/任务/地图/敌人与 Boss 数值/经济数值/昼夜周期（`DEFAULT_TIME_SCALE = 0.8` 分钟/秒，30 分钟游戏日）/结局文本/核心系统。
+
+### Fixed
+- 对话结束后键盘输入偶发失效、Esc 不可用、暂停继续后焦点异常、继续后被再次暂停（时间冻结）。
+- 对话选项数字键 1–9 无法选择；鼠标快速点击误选其他选项。
+- 自动存档滞后、行程 50 m→43 m 回退、时间回退、异常相机/姿态被保存恢复。
+- 靠近沉霜木按 E 只弹教程提示 / 需连续按键才采集成功 / 采集后提示残留 / HUD 计数滞后 / 采尽无反馈。
+- 开局双目标冲突、旅途小笺连弹遮挡中央视野、最近目标无方向箭头、小地图可读性差、NPC 名牌不醒目。
+- 640×400 HUD 面板遮挡、800×500 标题页文字与画质卡重叠。
+- 重开依赖 `window.confirm`。
+- 低于 20 FPS 时昼夜推进变慢（世界时钟不再复用 0.05 s 模拟钳制）。
+- 审计新发现：`resetForNewGame()` 未重置 `saveAnchor`。
+- 全项目审计共登记 21 项缺陷（P1×6、P2×13、P3×2），全部修复；6 项残留风险（P15-R01..R06：KI-42/43/41/44/46、未重建性能基线、矮屏观感、历史脚本采样波动）保持开放/观察。
+
+### Known limitations
+- 以上均为自动化验证（Vitest + 无头 Edge E2E + 历史回归），**无真人复验**；KI-42 仍 `WAITING_FOR_USER_PLAYTEST`。
+- 未重建性能基线（未改渲染逻辑/资源数量）；FPS 仍引用 Phase 14-D 基线。
+- Safari、真实移动设备、低端硬件、触屏仍未验证/未实现（KI-43）。
+
 ## [1.7.0] — 2026-12-30（Phase 14：三域体验深化与终局打磨）
 
 ### Added

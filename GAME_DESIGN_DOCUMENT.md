@@ -2,8 +2,8 @@
 
 - 文档状态：**正式基线（用户已确认，后续开发的约束文档）**
 - 更新时间：2026-12-30
-- 适用版本：Phase 14 — 三域体验深化与终局打磨（v1.7.0，存档 v6；§27 为最新实现记录；§26 及之前为历史阶段）
-- 说明：本文记录用户已确认的设计决策、长期开发规范，以及截至 Phase 14 已经实际实现并验证的内容；当前代码基线为 **v1.7.0** / `SAVE_VERSION = 6`（存档 schema 未变）。§26 记录 Phase 13 主线/结局/精英 Boss/成长弧线，§27 记录 Phase 14 的引导、战斗反馈、结局演出与验证边界（真人试玩 KI-42 仍 `WAITING_FOR_USER_PLAYTEST`）。
+- 适用版本：Phase 15 — 全面修复与代码质量审计（v1.8.0，存档 v6；§28 为最新实现记录；§27 及之前为历史阶段）
+- 说明：本文记录用户已确认的设计决策、长期开发规范，以及截至 Phase 15 已经实际实现并验证的内容；当前代码基线为 **v1.8.0** / `SAVE_VERSION = 6`（存档 schema 未变）。§26 记录 Phase 13 主线/结局/精英 Boss/成长弧线，§27 记录 Phase 14 的引导、战斗反馈、结局演出与验证边界，§28 记录 Phase 15 的质量修复与全项目审计（真人试玩 KI-42 仍 `WAITING_FOR_USER_PLAYTEST`）。
 
 ## 1. 项目定位
 
@@ -581,3 +581,14 @@ Phase 02 是验证未来完整游戏技术与核心体验的**样板**，不是�
 - 14-A 真人闭环：`PHASE_14_PLAYTEST_GUIDE.md`（17 步试玩指南）与 `PHASE_14_FEEDBACK_LOG.md`（A/B/C/D/E 分类，D 类 `WAITING_FOR_USER_PLAYTEST`，0 条真实反馈）。
 - 验证：Vitest 39 文件 389 项（含 `tests/phase14.test.ts` 9 项）；`phase14-e2e` 26/26；`phase14-perf` 10/10（7 场景有头 1920×1080，title 80.5 / xinglan 222 / wetlandExplore 198.5 / wetlandCombat 170 / frostveilExplore 237 / frostveilCombat 234.5 / ending 223.1 FPS；titleReady 1650ms、firstEnter 1899ms；GPU 帧时间/显存 null）；全量回归 Phase 13 61/61、special 26/26、Phase 12 首小时 18/18/兼容 20/20/首屏 errors=0、Phase 11 28/28、Phase 10 12/12/整合 7/7、Phase 09 30/30、Phase 08 16/16 + fallback PASS、Phase 07-A 21/21/07-B 14/14/07-D 9/9、Phase 06 173/173；线上探针见 `PHASE_14_FINAL_REPORT.md` §A。
 - 边界：KI-42 真人完整通关仍未发生（`WAITING_FOR_USER_PLAYTEST`）；KI-43 仍开放；KI-41/44/46 观察；自动化测试不等同真人体验或低端设备验证。
+
+## 28. Phase 15 — 全面修复与代码质量审计（v1.8.0，已完成开发并发布）
+
+- 设计边界：**质量修复版本**，不新增地图/主线/Boss/联机/玩法/经济/付费，不改剧情文本、任务结构、战斗与经济数值、30 分钟昼夜周期与核心系统；正常工作的系统保持现状；只做已反馈问题修复 + 全项目审计发现的最小必要修复（每项均说明范围与回归）。
+- 15-A 输入与对话（A）：统一输入恢复入口 `restoreGameplayInput()`（覆盖对话结束、暂停继续、继续探索、结局关闭、窗口失焦/可见性恢复），`InputManager.resetState()/clearTransientQueue()` 清空 `pauseQueued` 等瞬态队列；隐藏面板 blur 焦点；对话选项数字键 1–9/Numpad（`dialogueKeys.ts`）与序号徽章；260 ms 可信点击武装延迟防双击误选（编程式点击豁免）。
+- 15-A 存档与恢复（B）：`SAVE_VERSION = 6` 不变；`storage.ts` 支持 ISO `savedAt` 比较、主/备镜像取新、`pagehide` 同步落盘镜像、外部写入保护；`buildSaveGame()` 对死亡/半空/越界/覆盖层打开等瞬态回退 `saveAnchor`，`worldTime` 非法回退初始值；自动存档按真实帧间隔节流（20 s，不每帧写）。
+- 15-A 采集与导航（C/D/E/F）：采集通道移动武装（按住移动键可按 E 采集）、资源/NPC/生活站专项教学提示优先、采集后清提示 + 4 s 冷却、已采尽置灰再生提示；开局单一目标（尚无信标进度时用追踪条目标并隐藏旧 pips，开始点信标后恢复旧信标目标与 pips）、旅途小笺降频（6.5 s 展示 / 16 s 冷却）并移至左侧或矮屏右下、顶部最近目标罗盘箭头、NPC 头顶名牌、小地图对比加强；`max-height:560px` 紧凑布局覆盖 640×400/800×500；游戏内 `#confirm-dialog` 替代 `window.confirm`。
+- 15-G 昼夜时间：确认 0.8 游戏分钟/秒（30 分钟游戏日）基线不改；世界时钟改用独立 `rawClockDt`（上限 0.25 s），修复 <20 FPS 时昼夜变慢；仅 playing 且无覆盖层推进。
+- 审计（15-B）：全项目 77 个源文件约 3.5 万行；21 项缺陷（P1×6、P2×13、P3×2）全部修复（其中 `resetForNewGame` 未重置 `saveAnchor` 为审计新发现）；6 项残留风险（KI-42 真人、KI-43 设备、性能基线未重建、资源残留观察、矮屏观感、历史脚本采样波动 KI-49）保持开放/观察。
+- 验证：Vitest 40 文件 403 项（新增 `tests/phase15.test.ts` 14 项）；`phase15-e2e` 35/35；历史回归 15/15（含 `browser-phase06-regression` 173/173、`phase13-full-run` 61/61、`phase13-special-e2e` 26/26、`phase14-e2e` 26/26）；详见 `PHASE_15_A_REPAIR_REPORT.md`、`PHASE_15_FULL_CODE_AUDIT.md`、`PHASE_15_BUG_TRACKER.md`、`PHASE_15_REGRESSION_REPORT.md`、`PHASE_15_FINAL_REPORT.md`。
+- 边界：KI-42 仍 `WAITING_FOR_USER_PLAYTEST`（修复后体感未经真人复验）；KI-43 仍开放；KI-47 矮屏观感、KI-48 性能基线未重建为新观察项；自动化不等同真人体验或低端设备验证。

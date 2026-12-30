@@ -1,5 +1,16 @@
 # Test Report
 
+## Phase 15 — 全面修复与代码质量审计 / v1.8.0（2026-12-30）
+
+- 证据来源：本地真实执行（Windows 11 / PowerShell；本地 Vitest；无头 Edge 自动化 E2E；`vite preview` 4173；历史回归 15 套件）+ GitHub Actions / Pages 线上探针（发布后回填，见 `PHASE_15_FINAL_REPORT.md` §A）。**非真人试玩；非 Safari；非真实移动设备；非低端硬件；未重建有头性能基线。**
+- 本地最终 CI（`npm run ci`，bump 1.8.0 后）：ESLint 0、`tsc --noEmit` 0、Vitest **40 文件 / 403 项**（含新增 `tests/phase15.test.ts` 14 项）、Vite build 成功（main 550.45 kB / gzip 190.14；three-vendor 632.93 / 156.63；gltf-loader 44.90 / 13.16；CSS 52.57 / 12.08）。
+- Phase 15 专项 E2E（`node scripts/phase15-e2e.mjs`，证据 `docs/evidence/phase15-e2e.json` + 10 张 `phase15-{title,hud}-*.png`）：**35/35 PASS**，consoleErrors=0；覆盖 5 分辨率（640×400、800×500、1024×768、1280×720、1920×1080）标题/HUD 布局与可点击性；开局目标卡与追踪条一致、罗盘方向文字、NPC 名牌；采集专项教学提示优先/按住 W 按 E 进通道/单次 E 成功/后提示清除/采尽置灰再生提示/背包计数即时刷新；对话序号徽章、真实鼠标在武装窗口内点击被忽略、Digit1 选择、对话 Esc 关闭、对话后 Esc 可暂停、暂停→继续保持 playing 且焦点离开隐藏按钮、继续后 WASD 与时钟正常；走动 1.2 s 后立即刷新读档距离/时钟不回退、`SAVE_VERSION` 6；重开确认框（默认聚焦取消、Esc 取消保留存档、确认进入序章，原生 dialog 0 次）。
+- 全量历史回归（`node scripts/phase15-history-regression.mjs`，`docs/evidence/phase15-history-regression.json` + `.log`）：**15/15 套件通过**（约 11 分钟）——phase14-e2e **26/26**、phase13-full-run **61/61**、phase13-special-e2e **26/26**、first-hour-audit-phase12 通过（无 error）、browser-compat-phase12 通过、first-screen-phase12 3 次冷启 errors=0（titleInteractive 1.58–1.90 s）、phase11-e2e 通过、ki46-phase11d 通过（首入 max ≤ 20.8 ms、>50 ms 0 次、LongTask 0）、phase10-e2e 通过、browser-phase09-e2e 通过、browser-phase08-e2e exit 0、browser-phase07a-e2e exit 0、browser-phase07b-e2e exit 0（passedCount 14）、browser-phase07d-e2e exit 0、browser-phase06-regression **173/173**。
+- 回归真实记录的迭代修复：① 选项武装延迟初版误伤编程式 `.click()`（历史脚本点击被吞）→ 仅拦截 `isTrusted` 真实点击（`phase15-e2e` A2 改用真实鼠标）→ phase13/special/phase12 恢复通过；② 初版开局目标统一范围过宽使旧信标流程 HUD 目标被替代、`pagehide` 同步落盘覆盖“页面存活期外部注入原始旧档”场景 → 仅在尚无信标进度时用 tracker 目标 + `saveSync` 外部写入保护 → `browser-phase06-regression` 由 150/159 恢复到 **173/173**；③ `phase13-full-run` 精英“telegraphed a windup”检查对采样时序敏感（4 次运行 2 次 60/61、2 次 61/61，缺项分别为 elite-reed / elite-grove；同类前摇在 `phase13-special-e2e` 26/26 通过）→ 未改历史脚本，如实记录为 KI-49。
+- 未验证：KI-42 真人复验与真人完整通关（`WAITING_FOR_USER_PLAYTEST`，本轮修复体感未经真人确认）；KI-43 Safari/真实移动/低端/触屏；KI-48 未重建 v1.8.0 有头性能基线（FPS 仍引用 v1.7.0 §0-I）；KI-47 矮屏观感；120 s 长跑与 detached DOM 专项未重跑。
+
+---
+
 ## Phase 14 — 三域体验深化与终局打磨 / v1.7.0（2026-12-30）
 
 - 证据来源：本地真实执行（Windows 11 / PowerShell；Node 实测；无头 Edge 自动化 E2E；有头 Edge 1920×1080 性能；Playwright + `vite preview` 4173）+ GitHub Actions / Pages 线上探针（发布后）。**非真人试玩；非 Safari；非真实移动设备；非低端硬件。**

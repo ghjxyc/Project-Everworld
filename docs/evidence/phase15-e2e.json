@@ -1,0 +1,186 @@
+{
+  "phase": "15-e2e",
+  "kind": "headless-automated-edge",
+  "ranAt": "2026-12-30T15:36:49.710Z",
+  "humanPlaytest": false,
+  "checks": [
+    {
+      "name": "layout title (640x400)",
+      "ok": true,
+      "detail": "{\"viewport\":\"640x400\",\"sizes\":{\".title-kicker\":\"277x12@182,12\",\".game-title\":\"149x40@246,30\",\".title-copy\":\"608x36@16,124\",\".title-actions\":\"360x40@140,168\",\"#title-quality-picker\":\"406x110@117,216\",\".title-footer\":\"374x12@133,334\"}}"
+    },
+    {
+      "name": "layout hud (640x400)",
+      "ok": true,
+      "detail": "{\"viewport\":\"640x400\",\"sizes\":{\".locale-card\":\"103x34@10,8\",\".world-clock\":\"160x20@10,48\",\".objective-card\":\"260x79@10,74\",\".quest-tracker\":\"260x89@10,159\",\".minimap-shell\":\"118x118@512,8\",\".hud-actions\":\"190x52@440,132\",\".vital-card\":\"190x85@10,307\",\"#interaction-prompt\":\"153x34@244,277\",\"#tutorial-hint\":\"210x113@420,203\"}}"
+    },
+    {
+      "name": "layout title (800x500)",
+      "ok": true,
+      "detail": "{\"viewport\":\"800x500\",\"sizes\":{\".title-kicker\":\"277x12@262,12\",\".game-title\":\"149x40@326,30\",\".title-copy\":\"620x36@90,124\",\".title-actions\":\"360x40@220,168\",\"#title-quality-picker\":\"406x110@197,216\",\".title-footer\":\"374x12@213,334\"}}"
+    },
+    {
+      "name": "layout hud (800x500)",
+      "ok": true,
+      "detail": "{\"viewport\":\"800x500\",\"sizes\":{\".locale-card\":\"103x34@10,8\",\".world-clock\":\"160x20@10,48\",\".objective-card\":\"260x79@10,74\",\".quest-tracker\":\"260x89@10,159\",\".minimap-shell\":\"118x118@672,8\",\".hud-actions\":\"190x52@600,132\",\".vital-card\":\"190x85@10,407\",\"#interaction-prompt\":\"153x34@324,377\",\"#tutorial-hint\":\"210x113@580,303\"}}"
+    },
+    {
+      "name": "layout title (1024x768)",
+      "ok": true,
+      "detail": "{\"viewport\":\"1024x768\",\"sizes\":{\".title-kicker\":\"401x16@311,120\",\".game-title\":\"343x92@341,158\",\".title-copy\":\"620x59@202,344\",\".title-actions\":\"360x73@332,436\",\"#title-quality-picker\":\"553x125@235,523\",\".title-footer\":\"1024x15@0,718\"}}"
+    },
+    {
+      "name": "layout hud (1024x768)",
+      "ok": true,
+      "detail": "{\"viewport\":\"1024x768\",\"sizes\":{\".locale-card\":\"195x59@28,26\",\".world-clock\":\"179x25@28,99\",\".objective-card\":\"372x111@28,138\",\".quest-tracker\":\"280x140@28,263\",\".minimap-shell\":\"204x204@794,24\",\".hud-actions\":\"130x145@868,238\",\".vital-card\":\"276x92@28,654\",\"#interaction-prompt\":\"198x46@413,602\",\"#tutorial-hint\":\"310x165@28,471\"}}"
+    },
+    {
+      "name": "layout title (1280x720)",
+      "ok": true,
+      "detail": "{\"viewport\":\"1280x720\",\"sizes\":{\".title-kicker\":\"401x16@439,79\",\".game-title\":\"417x112@432,117\",\".title-copy\":\"620x67@330,327\",\".title-actions\":\"360x73@460,429\",\"#title-quality-picker\":\"553x125@363,516\",\".title-footer\":\"1280x15@0,673\"}}"
+    },
+    {
+      "name": "layout hud (1280x720)",
+      "ok": true,
+      "detail": "{\"viewport\":\"1280x720\",\"sizes\":{\".locale-card\":\"195x59@28,26\",\".world-clock\":\"179x25@28,99\",\".objective-card\":\"372x111@28,138\",\".quest-tracker\":\"280x140@28,263\",\".minimap-shell\":\"204x204@1050,24\",\".hud-actions\":\"130x145@1124,238\",\".vital-card\":\"276x92@28,606\",\"#interaction-prompt\":\"198x46@541,561\",\"#tutorial-hint\":\"310x165@28,423\"}}"
+    },
+    {
+      "name": "layout title (1920x1080)",
+      "ok": true,
+      "detail": "{\"viewport\":\"1920x1080\",\"sizes\":{\".title-kicker\":\"401x16@759,258\",\".game-title\":\"417x112@752,296\",\".title-copy\":\"620x70@650,506\",\".title-actions\":\"360x73@780,610\",\"#title-quality-picker\":\"553x125@683,697\",\".title-footer\":\"1920x15@0,1016\"}}"
+    },
+    {
+      "name": "layout hud (1920x1080)",
+      "ok": true,
+      "detail": "{\"viewport\":\"1920x1080\",\"sizes\":{\".locale-card\":\"195x59@28,26\",\".world-clock\":\"179x25@28,99\",\".objective-card\":\"372x111@28,138\",\".quest-tracker\":\"280x140@28,263\",\".minimap-shell\":\"204x204@1690,24\",\".hud-actions\":\"130x145@1764,238\",\".vital-card\":\"276x92@28,966\",\"#interaction-prompt\":\"198x46@861,865\",\"#tutorial-hint\":\"310x165@28,783\"}}"
+    },
+    {
+      "name": "D1 opening objective card matches quest tracker (no dual goals)",
+      "ok": true,
+      "detail": "{\"card\":\"待接取 · 驿火重燃\",\"tracker\":\"待接取 · 驿火重燃\",\"compassHidden\":false,\"compassLabel\":\"岑岚 · 约 5 m\"}"
+    },
+    {
+      "name": "D2 objective compass visible with direction label at spawn",
+      "ok": true,
+      "detail": "{\"card\":\"待接取 · 驿火重燃\",\"tracker\":\"待接取 · 驿火重燃\",\"compassHidden\":false,\"compassLabel\":\"岑岚 · 约 5 m\"}"
+    },
+    {
+      "name": "D3 NPC nameplate visible and legible near 岑岚",
+      "ok": true,
+      "detail": "[{\"hidden\":false,\"text\":\"岑岚星岚守望者\",\"transform\":\"translate3d(537px, 263px, 0px) translate(-50%, -100%)\"},{\"hidden\":false,\"text\":\"闻砚星岚工坊匠人\",\"transform\":\"translate3d(439px, 261px, 0px) translate(-50%, -100%)\"},{\"hidden\":false,\"text\":\"云朔夜巡旅人\",\"transform\":\"translate3d(617px, 274px, 0px) translate(-50%, -100%)\"}]"
+    },
+    {
+      "name": "C1 gather tutorial note matches resource prompt (prefers gather hint)",
+      "ok": true,
+      "detail": "{\"hidden\":false,\"title\":\"路边的材料\",\"text\":\"发亮的资源点可以采集。材料会自动放进背包，也会随日子重新长出来。\",\"prompt\":\"采集 · 南林沉霜木\"}"
+    },
+    {
+      "name": "C2 E starts gather channel even while movement key is still held",
+      "ok": true,
+      "detail": "{\"started\":true,\"gathering\":\"wood-1\"}"
+    },
+    {
+      "name": "C3 gather succeeds without repeated E presses",
+      "ok": true,
+      "detail": "{\"gathered\":true,\"beforeTotal\":0,\"after\":2}"
+    },
+    {
+      "name": "C4 tutorial note cleared after harvest",
+      "ok": true,
+      "detail": "{\"hintAfter\":true}"
+    },
+    {
+      "name": "C5 stale E prompt gone; depleted node shows muted regen note",
+      "ok": true,
+      "detail": "{\"hidden\":false,\"disabled\":true,\"text\":\"南林沉霜木已采尽 · 18 秒后再生\"}"
+    },
+    {
+      "name": "C6 HUD inventory count updates immediately after harvest",
+      "ok": true,
+      "detail": "{\"beforeUsed\":0,\"after\":1,\"hudUsed\":\"行囊 1 / 12 · B\"}"
+    },
+    {
+      "name": "A1 dialogue choices show number key badges (1..n)",
+      "ok": true,
+      "detail": "[{\"key\":\"1\",\"label\":\"1接下委托 · 驿火重燃\"},{\"key\":\"2\",\"label\":\"2我先四处看看\"}]"
+    },
+    {
+      "name": "A2 immediate trusted click right after choices render is ignored (no mis-select)",
+      "ok": true,
+      "detail": "{\"clicked\":true,\"beforeText\":\"火盆缺一缕灯油。若你愿意，去采两株星辉草和一段沉霜木，在星岚工坊熬一瓶灯油回来。\",\"afterText\":\"火盆缺一缕灯油。若你愿意，去采两株星辉草和一段沉霜木，在星岚工坊熬一瓶灯油回来。\",\"beforeLine\":1,\"afterLine\":1,\"open\":true}"
+    },
+    {
+      "name": "A3 Digit1 selects the first dialogue option",
+      "ok": true,
+      "detail": "{\"beforeText\":\"火盆缺一缕灯油。若你愿意，去采两株星辉草和一段沉霜木，在星岚工坊熬一瓶灯油回来。\",\"afterText\":\"工坊就在广场西侧。星辉草长在东径与南坡，沉霜木在南侧林缘。\",\"open\":true}"
+    },
+    {
+      "name": "A4 dialogue closes cleanly with Escape",
+      "ok": true,
+      "detail": "{\"open\":false,\"overlayTop\":null}"
+    },
+    {
+      "name": "A5 Escape pauses the game after a dialogue ended",
+      "ok": true,
+      "detail": "{\"mode\":\"paused\"}"
+    },
+    {
+      "name": "A6 pause → resume stays playing (no stale pause re-trigger)",
+      "ok": true,
+      "detail": "{\"mode\":\"playing\"}"
+    },
+    {
+      "name": "A7 focus leaves the hidden pause button after resume",
+      "ok": true,
+      "detail": "{\"before\":\"\",\"after\":\"\"}"
+    },
+    {
+      "name": "A8 keyboard movement works immediately after dialogue + resume",
+      "ok": true,
+      "detail": "{\"moved\":0.76}"
+    },
+    {
+      "name": "A9 world clock advances while playing after resume",
+      "ok": true,
+      "detail": "{\"before\":1055.9800799999005,\"after\":1056.4600799998927}"
+    },
+    {
+      "name": "B1 reload immediately after walking keeps latest distance (no 50m→43m rollback)",
+      "ok": true,
+      "detail": "{\"pre\":1.0488887849604631,\"restored\":1.0488887849604631}"
+    },
+    {
+      "name": "B2 reload keeps world clock (no time rollback)",
+      "ok": true,
+      "detail": "{\"pre\":1057.5243199998731,\"restored\":1058.0169599998703}"
+    },
+    {
+      "name": "B3 restored save keeps SAVE_VERSION 6",
+      "ok": true,
+      "detail": "{\"schema\":6}"
+    },
+    {
+      "name": "F1 restart uses in-game confirm dialog (no native confirm)",
+      "ok": true,
+      "detail": "{\"visible\":true,\"title\":\"覆盖当前存档？\",\"message\":\"开始新的旅程会清除现有进度：信标、任务、行囊、采集点与主线记录都会从零开始，且无法恢复。\",\"okLabel\":\"覆盖并重新开始\",\"cancelLabel\":\"保留存档\",\"active\":\"btn-confirm-cancel\",\"mode\":\"title\",\"nativeDialogs\":[]}"
+    },
+    {
+      "name": "F2 confirm dialog explains consequences and defaults to cancel",
+      "ok": true,
+      "detail": "{\"visible\":true,\"title\":\"覆盖当前存档？\",\"message\":\"开始新的旅程会清除现有进度：信标、任务、行囊、采集点与主线记录都会从零开始，且无法恢复。\",\"okLabel\":\"覆盖并重新开始\",\"cancelLabel\":\"保留存档\",\"active\":\"btn-confirm-cancel\",\"mode\":\"title\"}"
+    },
+    {
+      "name": "F3 Escape cancels confirm and preserves the save",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"mode\":\"title\",\"hasContinue\":true}"
+    },
+    {
+      "name": "F4 confirming starts a new journey (intro) and closes the dialog",
+      "ok": true,
+      "detail": "{\"mode\":\"intro\",\"hidden\":true}"
+    }
+  ],
+  "consoleErrors": [],
+  "passed": true,
+  "summary": "35/35 passed, consoleErrors=0"
+}
