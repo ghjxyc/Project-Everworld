@@ -70,6 +70,7 @@
 | main CI | **CI #62 success**（run 52647241808） |
 | Deploy to GitHub Pages | **#17 success**（run 52647241865） |
 | 线上探针 | **15/15 checks passed**，`consoleErrors=[]`、`failedRequests=[]`（`docs/evidence/phase08-pages-live.json`，4 张 `phase08-pages-live-*.png`） |
+| 文档/证据提交 | `99ee913`（仅文档与线上证据）；**CI #63 success**（run 52647912040）、**Deploy Pages #18 success**（run 52647911927）；部署代码仍为 `14bfa2c` |
 
 线上探针确认：部署版本 `phase08-visual`、存档 schema v6、标题页 3 档画质且选择独立持久化/不创建进度、键盘移动有效、8 个 GLB 全部 HTTP 200、霜垣由 GLB 加载（72 盐晶 / 46 风蚀岩）、三线索完成、观星台奖励领取且镜片唯一、low 档阴影 pass 关闭、`graybox.html` HTTP 404、无 console/页面错误/失败请求。
 
