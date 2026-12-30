@@ -1,5 +1,7 @@
 import type { SaveQuests } from './quests';
 import type { NpcId } from './npcData';
+import { formatGuidanceText } from './firstHour';
+import { WETLAND_SPOTS, ASTRAL_GATE, FROSTVEIL_SPOTS } from './config';
 
 /**
  * Phase 13: unified mainline state machine (additive save v6 slice).
@@ -816,4 +818,209 @@ export function createMainlinePrefix(taskId: MainlineTaskId): SaveMainline {
     defeatedElites,
     defeatedBosses,
   });
+}
+
+/** Phase 14-B: nearest-goal guidance for the active mainline task (HUD + minimap). */
+export interface MainlineGuidanceView {
+  targetId: string;
+  label: string;
+  x: number;
+  z: number;
+  distance: number;
+  text: string;
+}
+
+const NPC_GUIDANCE_FALLBACK: Record<NpcId, { x: number; z: number }> = {
+  keeper: { x: 2, z: 35 },
+  artisan: { x: -2.6, z: 34.35 },
+  ranger: { x: 10, z: 33 },
+};
+
+export function getMainlineGuidance(
+  save: SaveMainline,
+  ctx: Pick<MainlineContext, 'wetlandVisited' | 'frostveilVisited'>,
+  playerX: number,
+  playerZ: number,
+  npcPositions?: Partial<Record<NpcId, { x: number; z: number }>>,
+): MainlineGuidanceView | null {
+  if (!save.started || save.endingSeen || !save.activeTaskId) return null;
+  let targetId = '';
+  let label = '';
+  let x = 0;
+  let z = 0;
+  const npc = (id: NpcId, text: string): void => {
+    const pos = npcPositions?.[id] ?? NPC_GUIDANCE_FALLBACK[id];
+    targetId = `npc-${id}`;
+    label = text;
+    x = pos.x;
+    z = pos.z;
+  };
+  switch (save.activeTaskId) {
+    case 'main-04':
+    case 'main-13':
+      npc('keeper', '星岚驿 · 岑岚');
+      break;
+    case 'main-05':
+      targetId = 'elite-grove';
+      label = '东林小径 · 林径狩影';
+      x = 22;
+      z = 5;
+      break;
+    case 'main-06':
+      if (!ctx.wetlandVisited) {
+        targetId = 'wetland-entry';
+        label = '南坡缺口 · 沉星渡渡口';
+        x = WETLAND_SPOTS.entry.x;
+        z = WETLAND_SPOTS.entry.z;
+      } else {
+        targetId = 'wetland-ferry-log';
+        label = '古渡口 · 旧记录';
+        x = WETLAND_SPOTS.ferryLog.x;
+        z = WETLAND_SPOTS.ferryLog.z;
+      }
+      break;
+    case 'main-07':
+      targetId = 'elite-reed';
+      label = '芦苇栈道东侧 · 芦影哨卫';
+      x = 34;
+      z = 93;
+      break;
+    case 'main-08':
+      targetId = 'boss-mire';
+      label = '落星台潮门 · 蚀潮沼主';
+      x = 18;
+      z = 106;
+      break;
+    case 'main-09':
+      npc('ranger', '星岚驿 · 云朔');
+      break;
+    case 'main-10':
+      if (!ctx.frostveilVisited) {
+        targetId = 'frostveil-gate';
+        label = '星岚北门 · 盐碑';
+        x = FROSTVEIL_SPOTS.northGate.x;
+        z = FROSTVEIL_SPOTS.northGate.z;
+      } else {
+        targetId = 'frostveil-mirrors';
+        label = '旧观星台 · 三面观星镜';
+        x = FROSTVEIL_SPOTS.observatory.x;
+        z = FROSTVEIL_SPOTS.observatory.z;
+      }
+      break;
+    case 'main-11':
+      targetId = 'elite-frost';
+      label = '听风脊旧路 · 听风残卫';
+      x = 16;
+      z = -128;
+      break;
+    case 'main-12':
+      targetId = 'boss-frost';
+      label = '旧观星台前 · 霜镜司辰';
+      x = -10;
+      z = -164;
+      break;
+    case 'main-14':
+      targetId = 'boss-gate';
+      label = '星门南侧 · 守夜残影·无相';
+      x = 0;
+      z = -25;
+      break;
+    case 'main-15':
+      targetId = 'astral-gate';
+      label = '星门';
+      x = ASTRAL_GATE.x;
+      z = ASTRAL_GATE.z;
+      break;
+    default:
+      return null;
+  }
+  const distance = Math.hypot(x - playerX, z - playerZ);
+  return { targetId, label, x, z, distance, text: formatGuidanceText(label, distance, false) };
+}
+
+/** Phase 14-B: act-transition toast copy shown once when the next act becomes active. */
+export function getActTransitionCopy(taskId: MainlineTaskId): { title: string; message: string } | null {
+  if (taskId === 'main-06') {
+    return {
+      title: '第二幕 · 沉星渡湿地',
+      message: '驿火的异样指向南方潮雾。从星岚南坡缺口下行，去沉星渡湿地读一处旧记录。',
+    };
+  }
+  if (taskId === 'main-10') {
+    return {
+      title: '第三幕 · 霜垣盐原',
+      message: '云朔的北行旧路指向霜垣。从星岚北门盐碑进入盐原，到旧观星台对齐三面观星镜。',
+    };
+  }
+  if (taskId === 'main-15') {
+    return {
+      title: '终章 · 长夜有灯',
+      message: '星门已在眼前。走近星门按 E，把三域灯火汇入环心。',
+    };
+  }
+  return null;
+}
+
+/** Phase 14-B: context-sensitive progress hint appended to an NPC's opening dialogue lines. */
+export function getMainlineProgressHint(save: SaveMainline, npcId: NpcId): string | null {
+  if (!save.started || save.endingSeen || !save.activeTaskId) return null;
+  if (getMainlineNpcOffer(save, npcId)) return null;
+  const taskId = save.activeTaskId;
+  if (npcId === 'keeper') {
+    switch (taskId) {
+      case 'main-05':
+        return '东林那边的树影比往常沉。沿东侧林径走，留意旧校准纹的痕迹；它一蓄力就侧开，别硬接。';
+      case 'main-06':
+        return '南边的雾又压过来了。从南坡缺口下去就是沉星渡，渡口和塔边都有旧记录，读一页就好。';
+      case 'main-07':
+        return '湿地的芦影哨卫盘在栈道东侧。它横扫之前地上会亮圈，先退出去再回来。';
+      case 'main-08':
+        return '潮门在落星台前。蚀潮沼主半血后会连爪，看清预警再贴近，别贪最后一刀。';
+      case 'main-10':
+        return '出了北门先看盐碑。进了盐原别急着往深处闯，旧观星台的三面镜子会给你提示。';
+      case 'main-11':
+        return '听风脊上的残卫会用扇形霜晶远射。别站在它正前方，从侧面贴近。';
+      case 'main-12':
+        return '霜镜司辰半血后会开裂。它贴上来时会绽开霜环，先拉开距离，等它收招。';
+      case 'main-14':
+        return '星门前那道残影是在守旧规矩。看清地上的环和十字星爆，从空隙穿出去。';
+      case 'main-15':
+        return '只差最后一步了。去星门，把三域灯火汇进环心。天亮之后，这里还是你的家。';
+      default:
+        return null;
+    }
+  }
+  if (npcId === 'ranger') {
+    switch (taskId) {
+      case 'main-05':
+        return '东林的影子跑得快。它一蓄力你就侧开，等它突进落空再还击。';
+      case 'main-06':
+        return '渡口旧日志写着潮雾的来路。读完一页，星络就会把下一处异动标出来。';
+      case 'main-07':
+        return '芦影哨卫的横扫范围不小，但收招慢。退开预警圈，趁它收招再上。';
+      case 'main-08':
+        return '沼主第二阶段会震地也会连爪。别站在圈里硬拼，留一点体力闪避。';
+      case 'main-10':
+        return '从北门盐碑一路往北，听风脊后再到旧观星台。三面镜子对齐，星晷才会亮。';
+      case 'main-11':
+        return '听风残卫的霜晶是三连扇形，往它侧翼绕着走，别直线后退。';
+      case 'main-12':
+        return '霜镜司辰近身会放霜环。它冲上来时先拉开，等环散了再贴回去。';
+      case 'main-14':
+        return '残影的十字星爆看着密，其实中间有空隙。别站在环心，也别贪刀。';
+      case 'main-15':
+        return '星门在等你。去吧，云朔。';
+      default:
+        return null;
+    }
+  }
+  if (npcId === 'artisan') {
+    if (taskId === 'main-05' || taskId === 'main-07' || taskId === 'main-11') {
+      return '要出门打架，先把武器强化一级，再带足恢复药剂。工坊的炉子一直热着。';
+    }
+    if (taskId === 'main-08' || taskId === 'main-12' || taskId === 'main-14') {
+      return 'Boss 半血后会换招。别省药剂，也别把体力一次用空。';
+    }
+  }
+  return null;
 }

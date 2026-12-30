@@ -46,6 +46,7 @@ import {
   type RecipeView,
   type StationView,
   type JournalPanelView,
+  type UISystem,
 } from './ui';
 import { createOverlayStack } from './overlay';
 import { createNpcSystem, type NpcSystem } from './npcSystem';
@@ -328,7 +329,10 @@ import {
   createMainlinePrefix,
   getMainlineEndingNpcLine,
   getMainlineEnemyActiveIds,
+  getMainlineGuidance,
   getMainlineNpcOffer,
+  getMainlineProgressHint,
+  getActTransitionCopy,
   getMainlineSideOffer,
   getMainlineSideStatusLine,
   getMainlineTask,
@@ -339,12 +343,15 @@ import {
   syncMainline,
   type MainlineContext,
   type MainlineEnemyId,
+  type MainlineGuidanceView,
   type MainlineTaskId,
   type MainlineTaskDefinition,
 } from './mainline';
+import { getMainlineEncounterBanner } from './combatFeedback';
 import { terrainHeightAt } from './terrain';
 import type { StorageBackend } from './storage';
 import {
+  ENDING_DAWN_MINUTE,
   REST_TIME_ADVANCE_MINUTES,
   advanceWorldTime,
   advanceWorldTimeByGameMinutes,
@@ -467,6 +474,17 @@ interface DebugSnapshot {
     state: ReturnType<typeof cloneMainline>;
     view: ReturnType<typeof getMainlineView>;
     activeEnemyIds: MainlineEnemyId[];
+  };
+  mainlineGuidance: MainlineGuidanceView | null;
+  bossBanner: ReturnType<UISystem['getBossBannerState']>;
+  ending: {
+    visible: boolean;
+    chapter: string;
+    subtitle: string;
+    title: string;
+    continueLabel: string;
+    continueHint: string;
+    credits: string[];
   };
   stats: {
     playTime: number;
@@ -1363,10 +1381,13 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
   let dayNightSampleTimer = 0;
 
   function refreshDayNightEnvironment(): void {
-    const clock = gameStore.getState().worldTime;
+    const state = gameStore.getState();
+    const clock = state.worldTime;
+    // Phase 14-D: after the formal ending the sky settles into dawn permanently.
+    const sampleMinute = state.mainline.endingSeen ? ENDING_DAWN_MINUTE : clock.minuteOfDay;
     // The interpolated palette is continuous; sampling at ~7 Hz is visually
     // indistinguishable from per-frame sampling while avoiding per-frame work.
-    sampleDayNight(clock.minuteOfDay, dayNightSample);
+    sampleDayNight(sampleMinute, dayNightSample);
     // Phase 10-B: Frostveil weather exposure/bloom multipliers keep cold-wind
     // from washing out and salt-dust from flattening contrast.
     renderer.toneMappingExposure = dayNightSample.exposure * weatherExposureMult;
@@ -1471,12 +1492,23 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     }
     wetlandEventMarker.update(worldTime, st.wetland.visited);
   };
+  const announcedMainlineEncounters = new Set<string>();
   const enemySystem: EnemySystem = createEnemySystem(
     world.colliders,
     {
-      onAlert: () => {
+      onAlert: (enemy) => {
         audio.playEnemyAlert();
         hudTimer = 1;
+        if (
+          enemy.group === 'mainline' &&
+          enemy.role === 'boss' &&
+          !qaMainlineStress &&
+          !announcedMainlineEncounters.has(enemy.id)
+        ) {
+          announcedMainlineEncounters.add(enemy.id);
+          const copy = getMainlineEncounterBanner(enemy.id, 'intro');
+          if (copy) ui.showBossBanner(copy);
+        }
       },
       onDefeated: (enemy) => {
         handleEnemyDefeated(enemy);
@@ -1488,8 +1520,13 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         if (dodged) showPlayerStatusText('闪避', 'dodge');
       },
       onBossPhase: (enemy) => {
-        audio.playBeaconChime(3);
-        ui.toast(`${enemy.name} · 第二阶段`, '它的出手方式变了——留意新的地面预警与齐射节奏。', 'warn');
+        audio.playBossPhase();
+        const copy = getMainlineEncounterBanner(enemy.id, 'phase2');
+        if (copy) {
+          ui.showBossBanner(copy);
+        } else {
+          ui.toast(`${enemy.name} · 第二阶段`, '它的出手方式变了——留意新的地面预警与齐射节奏。', 'warn');
+        }
         hudTimer = 1;
         void persistGame('Boss 阶段转换', true);
       },
@@ -1595,9 +1632,10 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
 // untouched legacy saves / pre-mainline flow keep their exact old objectives.
     if (state.mainline.started) {
       const mv = getMainlineView(state.mainline);
+      const mainGuide = getMainlineGuidanceNow(state);
       objective = {
         title: mv.endingSeen ? '长夜有灯 · 主线完成' : `${mv.actLabel} · ${mv.name}`,
-        detail: mv.endingSeen ? mv.detail : `${mv.objective}。${mv.detail}`,
+        detail: mv.endingSeen ? mv.detail : `${mv.objective}。${mv.detail}${mainGuide ? ` ${mainGuide.text}。` : ''}`,
         progressText: mv.progressText,
         complete: mv.endingSeen,
       };
@@ -1634,8 +1672,8 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       inventoryUsed: usedSlots,
       inventoryCapacity: state.inventory.capacity,
       lanternRemainingMs,
-      worldClockLabel: clock.label,
-      worldPhase: getTimePhase(state.worldTime.minuteOfDay),
+      worldClockLabel: state.mainline.endingSeen ? '天明 · 长夜有灯' : clock.label,
+      worldPhase: state.mainline.endingSeen ? 'dawn' : getTimePhase(state.worldTime.minuteOfDay),
       questTracker: tracker
         ? {
             questId: tracker.questId,
@@ -2414,7 +2452,23 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       sideOfferLines: sideOffer?.lines ?? [],
       sideAckLines: sideOffer?.ackLines ?? [],
       sideStatusLine: getMainlineSideStatusLine(mainline, npcId),
+      progressHint: getMainlineProgressHint(mainline, npcId),
     };
+  }
+
+  function getMainlineGuidanceNow(state: GameState = gameStore.getState()): MainlineGuidanceView | null {
+    const npcPositions: Partial<Record<NpcId, { x: number; z: number }>> = {};
+    for (const id of ['keeper', 'artisan', 'ranger'] as const) {
+      const npc = npcSystem.getNpc(id);
+      if (npc) npcPositions[id] = { x: npc.x, z: npc.z };
+    }
+    return getMainlineGuidance(
+      state.mainline,
+      { wetlandVisited: state.wetland.visited, frostveilVisited: state.frostveil.visited },
+      player.position.x,
+      player.position.z,
+      npcPositions,
+    );
   }
 
   function handleMainlineSideTalk(npcId: NpcId): boolean {
@@ -2558,6 +2612,10 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         if (task.id === 'main-01' || task.id === 'main-02' || task.id === 'main-03') continue;
         ui.toast(`补发主线奖励 · ${task.name}`, task.rewardText, 'good');
       }
+      if (mode === 'playing' && settled.mainline.activeTaskId && settled.mainline.activeTaskId !== current.mainline.activeTaskId) {
+        const transition = getActTransitionCopy(settled.mainline.activeTaskId);
+        if (transition) ui.toast(transition.title, transition.message, 'normal');
+      }
     }
     syncMainlineSpawns();
     if (announce && mode === 'playing') {
@@ -2600,7 +2658,11 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     const ctx = getMainlineRuntimeContext();
     const synced = syncMainline(recorded.state, ctx);
     const role = enemy.role === 'boss' ? 'Boss' : '精英';
-    if (recorded.firstKill) {
+    announcedMainlineEncounters.delete(enemy.id);
+    const defeatBanner = getMainlineEncounterBanner(enemy.id, 'defeat');
+    if (recorded.firstKill && defeatBanner) {
+      ui.showBossBanner(defeatBanner);
+    } else if (recorded.firstKill) {
       ui.toast(`${role}已击败 · ${enemy.name}`, '星络节点重新回应，战利品与成长奖励已结算。', 'good');
     }
     commitMainlineProposal(synced.state, synced.completedNow, true, `击败主线${role}·${enemy.name}`);
@@ -2615,8 +2677,9 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     const progressLabel = `主线 ${state.mainline.completed.length} / ${MAINLINE_TASKS.length}`;
     const playClock = `${Math.floor(stats.playTime / 60)}:${String(Math.floor(stats.playTime % 60)).padStart(2, '0')}`;
     return {
+      chapter: '终章 · 长夜有灯',
       title: '长夜有灯',
-      subtitle: 'Project Everworld · Phase 13 正式结局',
+      subtitle: 'Project Everworld · v1.7.0 正式结局',
       paragraphs: [
         '星门不再只是勉强亮着。星岚驿的驿火、沉星渡的潮灯、霜垣盐原的镜光沿环心汇到一处，像三股细流终于找到同一片河床。',
         '守夜残影在光里停了一瞬。它没有脸，却像终于确认了什么，缓缓散成无数细小的光点。旧观测队留下的誓言没有消失，只是被重新写下：三域共守，不必再由一个人留在门里。',
@@ -2635,12 +2698,13 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         { label: '行程', value: `${Math.round(stats.distanceTraveled)} m` },
       ],
       credits: [
-        'Project Everworld · v1.6.0 正式结局《长夜有灯》',
+        'Project Everworld · v1.7.0 正式结局《长夜有灯》',
         '游戏设计 / 程序 / 世界与文本：Project Everworld 开发组（AI 协作开发）',
         '测试与发布：自动化回归 · 浏览器验证 · GitHub Actions · GitHub Pages',
         '特别致谢：每一位仍在探索星岚驿、沉星渡与霜垣盐原的旅人。',
       ],
       continueLabel: '继续探索',
+      continueHint: '通关标记已保存 · 世界已转入清晨，仍可自由探索三域',
     };
   }
 
@@ -2685,6 +2749,8 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     world.structures.setGateCompleted(true);
     commitMainlineProposal(endingState, [getMainlineTask('main-15')], true, '正式结局·长夜有灯');
     audio.playGateComplete();
+    audio.playEndingDawn();
+    refreshDayNightEnvironment();
     showEndingOverlay();
     updateHUDNow();
     void persistGame('正式结局·长夜有灯', true);
@@ -4416,6 +4482,12 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       npcPositions,
     });
     if (base.source === 'daily') return base;
+    if (state.mainline.started) {
+      const mainGuide = getMainlineGuidanceNow(state);
+      if (mainGuide) {
+        return { source: 'main-quest', targetId: mainGuide.targetId, x: mainGuide.x, z: mainGuide.z };
+      }
+    }
     const guidance = getFirstHourGuidance(state);
     if (guidance) {
       return { source: 'main-quest', targetId: guidance.targetId, x: guidance.x, z: guidance.z };
@@ -6392,6 +6464,17 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         view: getMainlineView(state.mainline),
         activeEnemyIds: getMainlineEnemyActiveIds(state.mainline),
       },
+      mainlineGuidance: getMainlineGuidanceNow(state),
+      bossBanner: ui.getBossBannerState(),
+      ending: {
+        visible: overlays.top()?.kind === 'ending',
+        chapter: document.getElementById('ending-chapter')?.textContent ?? '',
+        subtitle: document.getElementById('ending-subtitle')?.textContent ?? '',
+        title: document.getElementById('ending-title')?.textContent ?? '',
+        continueLabel: document.getElementById('btn-ending-continue')?.textContent ?? '',
+        continueHint: document.getElementById('ending-continue-hint')?.textContent ?? '',
+        credits: Array.from(document.querySelectorAll('#ending-credits div')).map((el) => el.textContent ?? ''),
+      },
       stats: {
         playTime: stats.playTime,
         distanceTraveled: stats.distanceTraveled,
@@ -6712,6 +6795,8 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     debugPrepareMainline(taskId) {
       if (mode === 'playing') {
         qaMainlineStress = false;
+        announcedMainlineEncounters.clear();
+        ui.hideBossBanner();
         const next = createMainlinePrefix(taskId);
         commitState('qa-mainline-prefix', (current) => ({ ...current, mainline: next }));
         mainlineSpawnSignature = '';
@@ -6724,6 +6809,8 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     debugMainlineStressSpawn() {
       if (mode === 'playing') {
         qaMainlineStress = true;
+        announcedMainlineEncounters.clear();
+        ui.hideBossBanner();
         mainlineSpawnSignature = 'qa-mainline-stress';
         enemySystem.setMainlineSpawns(
           ['elite-grove', 'elite-reed', 'elite-frost', 'boss-mire', 'boss-frost', 'boss-gate'],

@@ -230,6 +230,7 @@ export interface PauseData {
 }
 
 export interface EndingView {
+  chapter?: string;
   title: string;
   subtitle: string;
   paragraphs: string[];
@@ -237,6 +238,14 @@ export interface EndingView {
   stats: { label: string; value: string }[];
   credits: string[];
   continueLabel: string;
+  continueHint?: string;
+}
+
+export interface BossBannerView {
+  kicker: string;
+  title: string;
+  hint: string;
+  tone: 'elite' | 'boss' | 'phase';
 }
 
 export interface UIHooks {
@@ -311,6 +320,9 @@ export interface UISystem {
   hideComplete(): void;
   showEnding(view: EndingView): void;
   hideEnding(): void;
+  showBossBanner(view: BossBannerView): void;
+  hideBossBanner(): void;
+  getBossBannerState(): { visible: boolean; kicker: string; title: string; hint: string; tone: string };
   setCinematic(active: boolean): void;
   showFatalError(message: string): void;
   showInventory(view: InventoryView): void;
@@ -384,13 +396,19 @@ export function createUI(): UISystem {
   const pauseScreen = requireElement<HTMLElement>('pause-screen');
   const completeScreen = requireElement<HTMLElement>('complete-screen');
   const endingScreen = requireElement<HTMLElement>('ending-screen');
+  const endingChapter = requireElement<HTMLElement>('ending-chapter');
   const endingSubtitle = requireElement<HTMLElement>('ending-subtitle');
   const endingTitle = requireElement<HTMLElement>('ending-title');
   const endingParagraphs = requireElement<HTMLElement>('ending-paragraphs');
   const endingFates = requireElement<HTMLElement>('ending-fates');
   const endingStats = requireElement<HTMLElement>('ending-stats');
   const endingCredits = requireElement<HTMLElement>('ending-credits');
+  const endingContinueHint = requireElement<HTMLElement>('ending-continue-hint');
   const btnEndingContinue = requireElement<HTMLButtonElement>('btn-ending-continue');
+  const bossBanner = requireElement<HTMLElement>('boss-banner');
+  const bossBannerKicker = requireElement<HTMLElement>('boss-banner-kicker');
+  const bossBannerTitle = requireElement<HTMLElement>('boss-banner-title');
+  const bossBannerHint = requireElement<HTMLElement>('boss-banner-hint');
   const hud = requireElement<HTMLElement>('hud');
   const fadeLayer = requireElement<HTMLDivElement>('fade-layer');
   const fatalError = requireElement<HTMLDivElement>('fatal-error');
@@ -457,6 +475,8 @@ export function createUI(): UISystem {
     // Explicit manual save is direct user feedback and must preempt visible good toasts
     // (Phase 10-D regression: 3 level-up/beacon toasts could hide the save confirmation).
     if (/存档已写入|手动存档/.test(text)) return 3;
+    // Phase 14-B: act transitions are pacing beats and should preempt minor pickups.
+    if (/第二幕|第三幕|终章 ·/.test(title)) return 3;
     if (tone === 'warn') return 3;
     if (tone === 'good' || /任务|委托|完成|奖励|护符|谜题/.test(text)) return 2;
     if (/已保存|自动存档|存档完成/.test(text)) return 0;
@@ -635,6 +655,7 @@ export function createUI(): UISystem {
   let introActive = false;
   let loadingHideTimer: number | null = null;
   let saveFlashTimer: number | null = null;
+  let bossBannerTimer: number | null = null;
   let inventoryVisible = false;
   let stationVisible = false;
   let journalVisible = false;
@@ -1658,48 +1679,96 @@ export function createUI(): UISystem {
     },
 
     showEnding(view) {
+      endingChapter.textContent = view.chapter ?? '';
+      endingChapter.classList.toggle('hidden', !view.chapter);
       endingSubtitle.textContent = view.subtitle;
       endingTitle.textContent = view.title;
       endingParagraphs.replaceChildren();
-      for (const paragraph of view.paragraphs) {
+      view.paragraphs.forEach((paragraph, index) => {
         const p = document.createElement('p');
         p.textContent = paragraph;
+        p.style.setProperty('--ending-delay', `${0.18 + index * 0.22}s`);
         endingParagraphs.append(p);
-      }
+      });
       endingFates.replaceChildren();
-      for (const fate of view.fates) {
+      view.fates.forEach((fate, index) => {
         const row = document.createElement('div');
         row.className = 'ending-fate';
+        row.style.setProperty('--ending-delay', `${0.5 + index * 0.14}s`);
         const name = document.createElement('strong');
         name.textContent = fate.name;
         const line = document.createElement('span');
         line.textContent = fate.line;
         row.append(name, line);
         endingFates.append(row);
-      }
+      });
       endingStats.replaceChildren();
-      for (const stat of view.stats) {
+      view.stats.forEach((stat, index) => {
         const item = document.createElement('div');
+        item.style.setProperty('--ending-delay', `${0.68 + index * 0.08}s`);
         const label = document.createElement('span');
         label.textContent = stat.label;
         const value = document.createElement('strong');
         value.textContent = stat.value;
         item.append(label, value);
         endingStats.append(item);
-      }
+      });
       endingCredits.replaceChildren();
-      for (const credit of view.credits) {
+      view.credits.forEach((credit) => {
         const line = document.createElement('div');
         line.textContent = credit;
         endingCredits.append(line);
-      }
+      });
+      endingContinueHint.textContent = view.continueHint ?? '';
+      endingContinueHint.classList.toggle('hidden', !view.continueHint);
       btnEndingContinue.textContent = view.continueLabel;
       endingScreen.classList.remove('hidden');
+      endingScreen.classList.remove('ending-enter');
+      // Restart the golden dawn CSS transition each time the ending opens.
+      void endingScreen.offsetWidth;
+      endingScreen.classList.add('ending-enter');
       system.hidePrompt();
+      system.hideBossBanner();
     },
 
     hideEnding() {
       endingScreen.classList.add('hidden');
+      endingScreen.classList.remove('ending-enter');
+    },
+
+    showBossBanner(view) {
+      bossBannerKicker.textContent = view.kicker;
+      bossBannerTitle.textContent = view.title;
+      bossBannerHint.textContent = view.hint;
+      bossBanner.dataset.tone = view.tone;
+      bossBanner.classList.remove('hidden');
+      bossBanner.classList.remove('boss-banner-enter');
+      void bossBanner.offsetWidth;
+      bossBanner.classList.add('boss-banner-enter');
+      if (bossBannerTimer !== null) window.clearTimeout(bossBannerTimer);
+      bossBannerTimer = window.setTimeout(() => {
+        bossBanner.classList.add('hidden');
+        bossBannerTimer = null;
+      }, view.tone === 'phase' ? 4600 : 3800);
+    },
+
+    hideBossBanner() {
+      if (bossBannerTimer !== null) {
+        window.clearTimeout(bossBannerTimer);
+        bossBannerTimer = null;
+      }
+      bossBanner.classList.add('hidden');
+      bossBanner.classList.remove('boss-banner-enter');
+    },
+
+    getBossBannerState() {
+      return {
+        visible: !bossBanner.classList.contains('hidden'),
+        kicker: bossBannerKicker.textContent ?? '',
+        title: bossBannerTitle.textContent ?? '',
+        hint: bossBannerHint.textContent ?? '',
+        tone: bossBanner.dataset.tone ?? '',
+      };
     },
 
     setCinematic(active) {

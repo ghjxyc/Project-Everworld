@@ -2859,7 +2859,24 @@ kbd {
 }
 
 .ending-screen {
-  background: radial-gradient(circle at 50% 20%, rgba(255, 210, 138, 0.2), rgba(8, 13, 20, 0.88) 58%);
+  background:
+    radial-gradient(circle at 50% 8%, rgba(255, 224, 168, 0.34), rgba(255, 176, 96, 0.08) 34%, rgba(8, 13, 20, 0) 62%),
+    radial-gradient(circle at 50% 20%, rgba(255, 210, 138, 0.2), rgba(8, 13, 20, 0.88) 58%);
+}
+
+.ending-screen.ending-enter {
+  animation: ending-dawn-wash 1.15s ease-out both;
+}
+
+.ending-screen.ending-enter .ending-card {
+  animation: ending-card-rise 0.85s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.ending-chapter {
+  margin-bottom: 4px;
+  color: rgba(255, 224, 168, 0.9);
+  font-size: 12px;
+  letter-spacing: 0.28em;
 }
 
 .ending-card {
@@ -2867,6 +2884,8 @@ kbd {
   max-height: calc(100vh - 36px);
   overflow-y: auto;
   text-align: left;
+  border-color: rgba(255, 216, 154, 0.32);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55), 0 0 46px rgba(255, 196, 118, 0.12);
 }
 
 .ending-title {
@@ -2874,12 +2893,20 @@ kbd {
   font-size: clamp(26px, 4vw, 40px);
   letter-spacing: 0.14em;
   color: #ffe6b0;
+  text-shadow: 0 0 22px rgba(255, 196, 118, 0.28);
 }
 
 .ending-copy p {
   margin: 0 0 12px;
   line-height: 1.8;
   color: #dbe4e8;
+}
+
+.ending-enter .ending-copy p,
+.ending-enter .ending-fate,
+.ending-enter .ending-stats > div {
+  animation: ending-line-in 0.65s ease-out both;
+  animation-delay: var(--ending-delay, 0.1s);
 }
 
 .ending-fates {
@@ -2915,6 +2942,88 @@ kbd {
   line-height: 1.7;
 }
 
+.ending-continue-hint {
+  margin-top: 10px;
+  color: rgba(255, 224, 168, 0.72);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
 .ending-card .modal-actions {
   margin-top: 16px;
+}
+
+@keyframes ending-dawn-wash {
+  0% { opacity: 0; backdrop-filter: brightness(1.4); }
+  30% { opacity: 1; backdrop-filter: brightness(1.18); }
+  100% { opacity: 1; backdrop-filter: brightness(1); }
+}
+
+@keyframes ending-card-rise {
+  0% { transform: translateY(18px) scale(0.985); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+@keyframes ending-line-in {
+  0% { transform: translateY(8px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+/* Phase 14-C: boss / elite encounter banner. */
+.boss-banner {
+  position: fixed;
+  top: 13%;
+  left: 50%;
+  z-index: 70;
+  width: min(620px, calc(100vw - 36px));
+  padding: 14px 22px 15px;
+  transform: translateX(-50%);
+  text-align: center;
+  pointer-events: none;
+  border-top: 1px solid rgba(255, 208, 140, 0.55);
+  border-bottom: 1px solid rgba(255, 208, 140, 0.55);
+  background: linear-gradient(90deg, rgba(10, 14, 20, 0) 0%, rgba(12, 17, 24, 0.88) 18%, rgba(12, 17, 24, 0.88) 82%, rgba(10, 14, 20, 0) 100%);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
+}
+
+.boss-banner.boss-banner-enter {
+  animation: boss-banner-in 0.45s cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.boss-banner[data-tone='phase'] {
+  border-color: rgba(255, 134, 96, 0.7);
+  background: linear-gradient(90deg, rgba(20, 8, 8, 0) 0%, rgba(28, 12, 12, 0.9) 18%, rgba(28, 12, 12, 0.9) 82%, rgba(20, 8, 8, 0) 100%);
+}
+
+.boss-banner[data-tone='elite'] {
+  border-color: rgba(156, 230, 210, 0.55);
+}
+
+.boss-banner-kicker {
+  color: #ffd79a;
+  font-size: 11px;
+  letter-spacing: 0.32em;
+}
+
+.boss-banner[data-tone='phase'] .boss-banner-kicker {
+  color: #ffad8c;
+}
+
+.boss-banner-title {
+  margin: 4px 0 5px;
+  color: #fff0d2;
+  font-family: var(--font-display, inherit);
+  font-size: clamp(20px, 2.6vw, 30px);
+  letter-spacing: 0.16em;
+}
+
+.boss-banner-hint {
+  color: rgba(232, 238, 240, 0.86);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+@keyframes boss-banner-in {
+  0% { opacity: 0; transform: translate(-50%, -10px) scale(0.97); }
+  100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
 }

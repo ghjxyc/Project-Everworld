@@ -2,15 +2,26 @@
 
 浏览器首发的原创 3D 开放世界游戏：**3D 开放世界动作 RPG + 生活模拟 + 沙盒冒险**。原创东西方融合幻想世界，第三人称越肩视角，TypeScript + Three.js + WebGL。
 
-> **当前状态：Phase 13 — 核心玩法与完整剧情《长夜有灯》（v1.6.0，存档 v6 增量兼容）。** 三幕主线 15 个任务（`main-01..main-15`）贯通星岚驿 → 沉星渡湿地 → 霜垣盐原，旧三件委托自动映射主线起点；三域各 1 精英 + 1 两阶段 Boss（林径狩影/芦影哨卫/听风残卫、蚀潮沼主/霜镜司辰/守夜残影·无相），击败后奖励 6 件唯一装备；新增可选支线「岑岚的旧灯芯」「云朔的北行路签」与三位重要 NPC 的阶段/结局对白；星门触发正式结局《长夜有灯》（结局演出文本、NPC 归宿、统计、制作名单、通关标记），结局后继续探索、刷新保留通关状态、重复星门不重播/不重发奖励。存档保持 `SAVE_VERSION = 6`（`mainline` 增量切片，旧档/无 mainline 档/损坏档可恢复）。自动化全流程从正式开场打到正式结局 61/61、专项失败场景 26/26、性能 5/5；历史回归全部通过。**真人完整通关仍未发生，KI-42 保持 `WAITING_FOR_USER_PLAYTEST`；自动化浏览器测试不等同于真人体验或真实低端设备验证。**
+> **当前状态：Phase 14 — 三域体验深化与终局打磨（v1.7.0，存档 v6 增量兼容）。** 在 v1.6.0 完整主线《长夜有灯》基础上，14-B 新增主线最近目标引导（含 `main-06` 渡口旧记录、`main-10` 北门盐碑→旧观星台两段式）、小地图主线优先箭头、HUD“最近目标：… · 约 N m”、NPC 当前任务进度提示与幕切换 toast（第二幕/第三幕/终章抢可见槽位）；14-C 新增三精英 + 三 Boss 的进场/二阶段/击败横幅（含潮怒、镜裂、无相与真实机制提示）、Boss 转阶段音效与真实输入验证，**Boss/装备数值经审计保持不变**；14-D 结局演出新增加章节“终章 · 长夜有灯”、`v1.7.0` 标识、分段入场与晨曦动效、黎明音效与结局后永久清晨（HUD“天明 · 长夜有灯”）、通关保存提示，不改结局核心文本与触发、防重、刷新恢复；性能基线与全量回归（含 Phase 13 61/61、special 26/26、Phase 06 173/173）全部通过。**14-A 真人试玩指南与反馈台账已就绪，但真人完整通关仍未发生，KI-42 保持 `WAITING_FOR_USER_PLAYTEST`；自动化浏览器测试不等同于真人体验或真实低端设备验证。**
+
+### 版本与验证摘要（v1.7.0 / Phase 14）
+
+- 版本：`1.7.0` ｜ 存档：`SAVE_VERSION = 6`（未升版）｜ 原创 GLB 仍 **8 个** ｜ 地图仍三片 ｜ 未增加联机/经济/账号/付费/社交系统
+- 本地 CI：ESLint 0、`tsc` 0、Vitest **39 文件 / 389 项**（含 `tests/phase14.test.ts` 9 项）、Vite build 成功
+- Phase 14 专项：`node scripts/phase14-e2e.mjs` **26/26 PASS**（主线引导/小地图/HUD 距离、渡口目标切换、对话 hint、幕切换 toast、真实 F 闪避、boss-gate 进场→二阶段→击败 banner、真实致死 1.9s 重生、结局章节/v1.7.0/晨曦/Continue/防重/刷新恢复）；`node scripts/phase14-perf.mjs` **10/10 PASS**（7 场景有头 1920×1080 Edge/RTX 5060：title 80.5 / xinglan 222 / wetlandExplore 198.5 / wetlandCombat 170 / frostveilExplore 237 / frostveilCombat 234.5 / ending 223.1 FPS；titleReady 1650ms、firstEnter 1899ms；GPU 帧时间/显存 `null`）
+- 全量回归：Phase 13 全流程 **61/61**、special **26/26**、Phase 12 首小时 **18/18**、兼容 **20/20**、首屏 3 次冷启 errors=0、Phase 11 **28/28**、Phase 10 **12/12**、整合 **7/7**、Phase 09 **30/30**、Phase 08 **16/16** + fallback PASS、Phase 07-A **21/21**、07-B **14/14**、07-D **9/9**、Phase 06 **173/173**
+- 重要边界：自动化/无头 Edge 不等于真人试玩（KI-42 `WAITING_FOR_USER_PLAYTEST`；台账 `PHASE_14_FEEDBACK_LOG.md` 当前 0 条真人反馈）；KI-43 仍开放（Safari/真实移动/真实低端 `NOT_TESTED`，触屏未实现）；KI-41/44/46 观察
+- 文档入口（Phase 14）：`PHASE_14_AUDIT.md`、`PHASE_14_PLAYTEST_GUIDE.md`、`PHASE_14_FEEDBACK_LOG.md`、`PHASE_14_A_REPORT.md`、`PHASE_14_QUEST_PACING_AUDIT.md`、`PHASE_14_B_REPORT.md`、`PHASE_14_C_REPORT.md`、`PHASE_14_COMBAT_BALANCE.md`、`PHASE_14_D_REPORT.md`、`PHASE_14_FINAL_REPORT.md`、`PROJECT_PHASE15_ROADMAP.md`
+- 线上发布记录见 `PHASE_14_FINAL_REPORT.md` §A（发布后回填实际提交与探针编号）
+
+> **上一版本（v1.6.0）：Phase 13 — 核心玩法与完整剧情《长夜有灯》（v1.6.0，存档 v6 增量兼容）。** 三幕主线 15 个任务（`main-01..main-15`）贯通星岚驿 → 沉星渡湿地 → 霜垣盐原，旧三件委托自动映射主线起点；三域各 1 精英 + 1 两阶段 Boss（林径狩影/芦影哨卫/听风残卫、蚀潮沼主/霜镜司辰/守夜残影·无相），击败后奖励 6 件唯一装备；新增可选支线「岑岚的旧灯芯」「云朔的北行路签」与三位重要 NPC 的阶段/结局对白；星门触发正式结局《长夜有灯》（结局演出文本、NPC 归宿、统计、制作名单、通关标记），结局后继续探索、刷新保留通关状态、重复星门不重播/不重发奖励。存档保持 `SAVE_VERSION = 6`（`mainline` 增量切片，旧档/无 mainline 档/损坏档可恢复）。自动化全流程从正式开场打到正式结局 61/61、专项失败场景 26/26、性能 5/5；历史回归全部通过。**真人完整通关仍未发生，KI-42 保持 `WAITING_FOR_USER_PLAYTEST`；自动化浏览器测试不等同于真人体验或真实低端设备验证。**
 
 ### 版本与验证摘要（v1.6.0 / Phase 13）
 
 - 版本：`1.6.0` ｜ 存档：`SAVE_VERSION = 6`（增量 `mainline`，未升版）｜ 原创 GLB 仍 **8 个** ｜ 地图仍三片（无第四地图）｜ 未增加联机/经济/账号/付费/社交系统
-- 测试（本地）：ESLint 0 error、`tsc --noEmit` 0 error、Vitest **38 文件 / 380 项**、Vite build 成功；`scripts/phase13-full-run.mjs` **61/61**（真实开场→旧委托→主线 15 任务→3 精英+3 Boss 真实攻击→结局→继续探索→刷新恢复→结局后对话/重复星门/自由探索；不直接写主线状态）；`scripts/phase13-special-e2e.mjs` **26/26**（旧 v6 无 mainline 档、损坏 mainline 修复、任务中刷新、支线接取/无材料拒绝/唯一奖励/持久化、区域往返、玩家 Boss 战死亡→复活 Boss 满血重置、Boss 不再生成/不重复领奖）；`scripts/phase13-perf.mjs` **5/5**（有头 1920×1080 Edge/RTX 5060：3 Boss+3 精英同时存在 QA 压力、战斗特效采样、战后卸载、Boss 击败卸载、霜垣首次进入时间；GPU 帧时间/显存 `null`）
-- 历史回归（`docs/evidence/phase13-reg-*.json`）：Phase 11 **28/28**、Phase 10 **12/12**、整合 **7/7**、Phase 09 **30/30**、Phase 08 **16/16** + fallback PASS、Phase 07-D **9/9**、Phase 06 **173/173**、Phase 12 首小时审查 **18/18**
-- 重要边界：自动化/无头 Edge 不等于真人试玩（KI-42 `WAITING_FOR_USER_PLAYTEST`）；KI-43 仍开放（Safari/真实移动/真实低端 `NOT_TESTED`，触屏未实现）；KI-44/46 观察；KI-41 观察（战斗后纹理 +3 未逐张命名，不宣称零泄漏）
-- 线上发布：**v1.6.0 已发布** — annotated tag `v1.6.0`（tag 对象 `5594252` → `main` 合并提交 `2f57982`；develop 合并 `cdfc8aa`；feature 功能提交 `337805c`）；develop CI `52729500441` success；main CI `52729764249` success、Deploy Pages `52729764127` success；线上探针 **13/13** `passed=true`（2026-12-30T10:22:41Z，HTTP 200、无错误、schema v6、新档空主线/真实点击“星岚的异象”进入 `main-05`/`elite-grove` 生成/刷新恢复/结局屏《长夜有灯》/8 GLB 全 200；`graybox.html` 经 curl 复核 404）；证据 `docs/evidence/phase13-pages-live*.{json,png}`，详见 `PHASE_13_FINAL_REPORT.md` §A
+- 测试（本地）：ESLint 0 error、`tsc --noEmit` 0 error、Vitest **38 文件 / 380 项**、Vite build 成功；`scripts/phase13-full-run.mjs` **61/61**；`scripts/phase13-special-e2e.mjs` **26/26**；`scripts/phase13-perf.mjs` **5/5**
+- 重要边界：自动化/无头 Edge 不等于真人试玩（KI-42 `WAITING_FOR_USER_PLAYTEST`）；KI-43 仍开放（Safari/真实移动/真实低端 `NOT_TESTED`，触屏未实现）；KI-44/46 观察；KI-41 观察
+- 线上发布：**v1.6.0 已发布** — annotated tag `v1.6.0`（tag 对象 `5594252` → `main` 合并提交 `2f57982`）；线上探针 **13/13**（2026-12-30T10:22:41Z）；证据 `docs/evidence/phase13-pages-live*.{json,png}`，详见 `PHASE_13_FINAL_REPORT.md` §A
 
 ### 文档入口（Phase 13）
 - `PHASE_13_AUDIT.md`、`PHASE_13A_MAIN_STORY_DESIGN.md`、`PHASE_13A_REPORT.md`、`PHASE_13B_REPORT.md`、`PHASE_13C_REPORT.md`、`PHASE_13D_REPORT.md`、`PHASE_13E_REPORT.md`、`PHASE_13_FINAL_REPORT.md`、`PROJECT_PHASE15_ROADMAP.md`

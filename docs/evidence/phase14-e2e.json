@@ -1,0 +1,140 @@
+{
+  "phase": "14-e2e",
+  "kind": "headless-automated-edge",
+  "ranAt": "2026-12-30T11:21:04.155Z",
+  "humanPlaytest": false,
+  "checks": [
+    {
+      "name": "14-B guidance: main-06 starts by pointing to wetland entry",
+      "ok": true,
+      "detail": "{\"targetId\":\"wetland-entry\",\"label\":\"南坡缺口 · 沉星渡渡口\",\"x\":0,\"z\":68,\"distance\":18,\"text\":\"最近目标：南坡缺口 · 沉星渡渡口 · 约 18 m\"}"
+    },
+    {
+      "name": "14-B guidance: minimap uses active mainline target",
+      "ok": true,
+      "detail": "{\"source\":\"main-quest\",\"targetId\":\"wetland-entry\",\"x\":0,\"z\":68}"
+    },
+    {
+      "name": "14-B guidance: HUD objective detail includes distance text",
+      "ok": true,
+      "detail": "进入沉星渡湿地并阅读一处旧记录。星岚驿火衰弱与南边潮雾有关。前往沉星渡湿地，在古渡口或观测塔一带阅读任意旧记录。 最近目标：南坡缺口 · 沉星渡渡口 · 约 18 m。"
+    },
+    {
+      "name": "14-B guidance: after entering wetland, main-06 target switches to ferry log",
+      "ok": true,
+      "detail": "{\"targetId\":\"wetland-ferry-log\",\"label\":\"古渡口 · 旧记录\",\"x\":-20,\"z\":87.5,\"distance\":26.575364531836627,\"text\":\"最近目标：古渡口 · 旧记录 · 约 27 m\"}"
+    },
+    {
+      "name": "14-B dialogue: keeper adds contextual progress hint for main-05",
+      "ok": true,
+      "detail": "[\"你是新来的旅人吧。星岚驿的驿火快到换焰的时候了。\",\"火盆缺一缕灯油。若你愿意，去采两株星辉草和一段沉霜木，在星岚工坊熬一瓶灯油回来。\",\"东林那边的树影比往常沉。沿东侧林径走，留意旧校准纹的痕迹；它一蓄力就侧开，别硬接。\"]"
+    },
+    {
+      "name": "14-B transition: defeating elite-grove advances to main-06 with real combat",
+      "ok": true,
+      "detail": "{\"fight\":{\"ok\":true,\"observed\":{\"role\":\"elite\",\"maxHp\":120,\"startHp\":120,\"sawWindup\":false,\"sawTelegraphPattern\":[],\"reachedPhase2\":false,\"maxPhase\":1,\"playerHpMin\":120,\"samples\":21,\"elapsedMs\":1618}},\"active\":\"main-06\"}"
+    },
+    {
+      "name": "14-B transition: act-2 toast appears once on entering main-06",
+      "ok": true,
+      "detail": "主线完成 · 林径的异动 奖励：林径风针 ×1。击败星岚精英「林径狩影」 战斗熟练度提升 · Lv.2 攻击 +1 · 生命上限 +2 第二幕 · 沉星渡湿地 驿火的异样指向南方潮雾。从星岚南坡缺口下行，去沉星渡湿地读一处旧记录。"
+    },
+    {
+      "name": "14-C combat: real F dodge input increments dodgeCount",
+      "ok": true,
+      "detail": "{\"before\":0,\"after\":1}"
+    },
+    {
+      "name": "14-C boss: boss-gate intro banner appears on alert",
+      "ok": true,
+      "detail": "{\"visible\":true,\"kicker\":\"BOSS · 守夜试炼\",\"title\":\"守夜残影·无相\",\"hint\":\"一阶段留意雷矢与近身横扫；半血会释放十字星爆与星环。\",\"tone\":\"boss\"}"
+    },
+    {
+      "name": "14-C boss: real attacks drive boss-gate to phase 2 with telegraph",
+      "ok": true,
+      "detail": "{\"introBanner\":{\"visible\":true,\"kicker\":\"BOSS · 守夜试炼\",\"title\":\"守夜残影·无相\",\"hint\":\"一阶段留意雷矢与近身横扫；半血会释放十字星爆与星环。\",\"tone\":\"boss\"},\"phaseBanner\":{\"visible\":true,\"kicker\":\"第二阶段 · PHASE II\",\"title\":\"守夜残影·无相 · 无相\",\"hint\":\"星环贴着脚下亮起，十字星爆从四面扩散——远离环心，从十字空隙穿出去。\",\"tone\":\"phase\"},\"defeatBanner\":{\"visible\":true,\"kicker\":\"BOSS 已击败\",\"title\":\"守夜残影·无相\",\"hint\":\"残影散入晨雾，星门环心亮起，只等你走近。\",\"tone\":\"boss\"},\"reachedPhase2\":true,\"sawWindup\":true}"
+    },
+    {
+      "name": "14-C boss: phase-two banner names 无相 and cross/ring hint",
+      "ok": true,
+      "detail": "{\"visible\":true,\"kicker\":\"第二阶段 · PHASE II\",\"title\":\"守夜残影·无相 · 无相\",\"hint\":\"星环贴着脚下亮起，十字星爆从四面扩散——远离环心，从十字空隙穿出去。\",\"tone\":\"phase\"}"
+    },
+    {
+      "name": "14-C boss: defeat banner appears after kill",
+      "ok": true,
+      "detail": "{\"visible\":true,\"kicker\":\"BOSS 已击败\",\"title\":\"守夜残影·无相\",\"hint\":\"残影散入晨雾，星门环心亮起，只等你走近。\",\"tone\":\"boss\"}"
+    },
+    {
+      "name": "14-C boss: boss-gate kill advances mainline to main-15",
+      "ok": true,
+      "detail": "{\"started\":true,\"activeTaskId\":\"main-15\",\"completed\":[\"main-01\",\"main-02\",\"main-03\",\"main-04\",\"main-05\",\"main-06\",\"main-07\",\"main-08\",\"main-09\",\"main-10\",\"main-11\",\"main-12\",\"main-13\",\"main-14\"],\"claimedRewards\":[\"main-01\",\"main-02\",\"main-03\",\"main-04\",\"main-05\",\"main-06\",\"main-07\",\"main-08\",\"main-09\",\"main-10\",\"main-11\",\"main-12\",\"main-13\",\"main-14\"],\"pendingRewards\":[],\"defeatedElites\":[\"elite-grove\",\"elite-reed\",\"elite-frost\"],\"defeatedBosses\":[\"boss-mire\",\"boss-frost\",\"boss-gate\"],\"endingSeen\":false,\"endingCount\":0,\"sideKeeperStage\":0,\"sideRangerStage\":0}"
+    },
+    {
+      "name": "14-C death: lethal damage enters dead state",
+      "ok": true,
+      "detail": "{\"phase\":\"dead\",\"hp\":0}"
+    },
+    {
+      "name": "14-C death: respawn restores HP and keeps main-15 progress",
+      "ok": true,
+      "detail": "{\"phase\":\"idle\",\"hp\":74,\"active\":\"main-15\"}"
+    },
+    {
+      "name": "14-D ending: overlay opens with chapter + v1.7.0 subtitle and credits",
+      "ok": true,
+      "detail": "{\"visible\":true,\"chapter\":\"终章 · 长夜有灯\",\"subtitle\":\"Project Everworld · v1.7.0 正式结局\",\"title\":\"长夜有灯\",\"continueLabel\":\"继续探索\",\"continueHint\":\"通关标记已保存 · 世界已转入清晨，仍可自由探索三域\",\"credits\":[\"Project Everworld · v1.7.0 正式结局《长夜有灯》\",\"游戏设计 / 程序 / 世界与文本：Project Everworld 开发组（AI 协作开发）\",\"测试与发布：自动化回归 · 浏览器验证 · GitHub Actions · GitHub Pages\",\"特别致谢：每一位仍在探索星岚驿、沉星渡与霜垣盐原的旅人。\"]}"
+    },
+    {
+      "name": "14-D ending: staged dawn entry animation class is applied",
+      "ok": true,
+      "detail": "screen overlay ending-screen ending-enter"
+    },
+    {
+      "name": "14-D ending: continue keeps single continue button with save hint",
+      "ok": true,
+      "detail": "{\"label\":\"继续探索\",\"hint\":\"通关标记已保存 · 世界已转入清晨，仍可自由探索三域\"}"
+    },
+    {
+      "name": "14-D ending: world settles into dawn while overlay is open",
+      "ok": true,
+      "detail": "{\"env\":\"dawn\"}"
+    },
+    {
+      "name": "14-D ending: ending state recorded exactly once (15/15, endingCount=1)",
+      "ok": true,
+      "detail": "{\"started\":true,\"activeTaskId\":null,\"completed\":[\"main-01\",\"main-02\",\"main-03\",\"main-04\",\"main-05\",\"main-06\",\"main-07\",\"main-08\",\"main-09\",\"main-10\",\"main-11\",\"main-12\",\"main-13\",\"main-14\",\"main-15\"],\"claimedRewards\":[\"main-01\",\"main-02\",\"main-03\",\"main-04\",\"main-05\",\"main-06\",\"main-07\",\"main-08\",\"main-09\",\"main-10\",\"main-11\",\"main-12\",\"main-13\",\"main-14\",\"main-15\"],\"pendingRewards\":[],\"defeatedElites\":[\"elite-grove\",\"elite-reed\",\"elite-frost\"],\"defeatedBosses\":[\"boss-mire\",\"boss-frost\",\"boss-gate\"],\"endingSeen\":true,\"endingCount\":1,\"sideKeeperStage\":0,\"sideRangerStage\":0}"
+    },
+    {
+      "name": "14-D post-ending: Continue closes overlay and returns to exploration",
+      "ok": true,
+      "detail": "{\"top\":null,\"mode\":\"playing\"}"
+    },
+    {
+      "name": "14-D post-ending: dawn persists after closing overlay and HUD clock shows 天明",
+      "ok": true,
+      "detail": "{\"env\":\"dawn\",\"clock\":\"天明 · 长夜有灯\"}"
+    },
+    {
+      "name": "14-D post-ending: no duplicate rewards on continue",
+      "ok": true,
+      "detail": "{\"before\":\"[{\\\"itemId\\\":\\\"grove-pin\\\",\\\"count\\\":1},{\\\"itemId\\\":\\\"dawnbreak-charm\\\",\\\"count\\\":1},null,null,null,null,null,null,null,null,null,null]\",\"after\":\"[{\\\"itemId\\\":\\\"grove-pin\\\",\\\"count\\\":1},{\\\"itemId\\\":\\\"dawnbreak-charm\\\",\\\"count\\\":1},null,null,null,null,null,null,null,null,null,null]\"}"
+    },
+    {
+      "name": "14-D post-ending: gate does not re-open ending or increment endingCount",
+      "ok": true,
+      "detail": "{\"top\":null,\"count\":1}"
+    },
+    {
+      "name": "14-D persistence: reload after ending restores post-game dawn state",
+      "ok": true,
+      "detail": "{\"endingSeen\":true,\"env\":\"dawn\"}"
+    },
+    {
+      "name": "14-e2e console: no page or console errors",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "passed": true,
+  "summary": "26/26 checks passed"
+}
