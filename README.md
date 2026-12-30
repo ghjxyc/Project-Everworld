@@ -11,7 +11,7 @@
 - Phase 12 专项：首小时自动化审查 **18/18**；兼容 `phase12-compat-{edge,chrome,firefox,mobile}.json` 各 **20/20**；全量回归 Phase 11 **28/28**、Phase 10 **12/12**、整合 **7/7**、Phase 09 **30/30**、Phase 08 **16/16**、fallback PASS、Phase 07-D **9/9**、Phase 06 **173/173**（证据 `docs/evidence/phase12d-reg-*.json`）
 - 性能：统一首屏规范 v1（无头 Edge 1280×720 本地 preview，3 次冷启动中位概算）：HTML 11.8 / JS load 109.1 / Three 初始化 836.4 / scene 1164.6 / firstRender 4896.9 / titleInteractive 2092.2 / GLB settled 11178.9 / playingFirstRaf 12134.2 ms（**与 Phase 11 口径不同，禁止直接比较**）；KI-46 复测首入 max 58.3/21.1/20.9 ms（LongTask 0，残余观察）；120 s 长跑 82 轮 / avg 160.3 FPS / Heap 29.86→31.52 MB 无单调增长 / scene live 差集 0 / 霜垣 scope 卸载 0；16 场景有头 1080p avg FPS 77.8–235.5、p95 ≤21.8 ms（`archiveCaseHigh` 单帧 175 ms 未归因）；GPU 帧时间/显存 `null`
 - 重要边界：自动化≠真人（KI-42 `WAITING_FOR_USER_PLAYTEST`）；KI-43 仍开放（Chrome for Testing/Firefox 无头 PASS、Safari/真实移动/真实低端 `NOT_TESTED`、触屏未实现）；KI-44 口径统一但不宣称提速；KI-46/KI-41 观察
-- 线上发布：**v1.5.0 发布记录待合并 main 后回填**（见 `PHASE_12D_FINAL_REPORT.md` §6）
+- 线上发布：**v1.5.0 已发布** — tag `v1.5.0`（annotated，tag 对象 `c32a395` → `main` 合并提交 `7ec0329`；develop `e7d79ad`）；develop 最终 CI `52712857903` success；main CI `52713085525` success、Deploy Pages `52713085644` success；线上探针 **17/17** `passed=true`（2026-12-30T08:37:07.604Z，HTTP 200、无错误、schema v6、序章 Space/Enter、新档 guidance / 接取/采集/制作指引 / 刷新恢复、8 GLB 全 200、graybox 404）；证据 `docs/evidence/phase12-pages-live.json` 与 3 张 `phase12-pages-live-*.png`，详见 `PHASE_12D_FINAL_REPORT.md` §6
 
 - 公开仓库：<https://github.com/ghjxyc/Project-Everworld>
 - 远程 CI：<https://github.com/ghjxyc/Project-Everworld/actions>

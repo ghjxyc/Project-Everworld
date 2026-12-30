@@ -11,7 +11,7 @@
 - KI-41 长跑（`EVERWORLD_SOAK_MS=120000 node scripts/soak-phase11d.mjs`，`phase12d-soak.json`）：120.7 s / 82 轮 / 19,353 帧 / avg 160.3 FPS / p95 12.5 / max 529.1 ms / >100 ms 3 帧；Heap 29.86→31.52 MB；Renderer geo 383→432（平台期）tex 70→72 programs 46→48；scene live 差集 0；Frostveil scope 每轮卸载 0；errors []；detached DOM 未测。
 - 全量性能（`scripts/perf-phase11d.mjs`，`phase12d-perf.json`）：16 场景有头 1080p avg FPS **77.8–235.5**、p95 ≤21.8 ms；`archiveCaseHigh` 单帧 175 ms 未归因；画质切换同步 7.2–9.9 ms、切换后最大帧 ≤12.7 ms、>100 ms 帧 0；console/page errors 0；GPU 帧时间/显存 `null`。
 - 全量回归（全部重跑，`docs/evidence/phase12d-reg-*.json`）：Phase 11 **28/28**、Phase 10 **12/12**、整合 **7/7**、Phase 09 **30/30**、Phase 08 **16/16**、Phase 08-C fallback PASS、Phase 07-D **9/9**、Phase 06 **173/173**。
-- 线上探针（`scripts/pages-phase12-live-probe.mjs`）：见 `PHASE_12D_FINAL_REPORT.md` §6（发布后回填）。
+- 线上探针（`scripts/pages-phase12-live-probe.mjs`，`docs/evidence/phase12-pages-live.json` + 3 张截图）：**17/17 PASS**（`passed=true`，2026-12-30T08:37:07.604Z，https://ghjxyc.github.io/Project-Everworld/ HTTP 200、graybox 404、8 GLB 全 200、无错误；标题/schema v6/画质选择器/设备画像 high/预热 done 3136.1 ms/序章 Space+Enter/新档 guidance/接取 Toast/采草→沉木→工坊制作指引/刷新恢复 ember craft 在线验证）。
 - 未验证：KI-42 真人试玩（`WAITING_FOR_USER_PLAYTEST`）；Safari/真实移动/真实低端；触屏操作未实现；GPU 指标不可得。
 
 ---

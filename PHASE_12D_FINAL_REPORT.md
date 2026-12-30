@@ -14,7 +14,7 @@
 | 12-A 真人试玩与反馈分析 | 解决 KI-42 | 自动化体验审查完成（`scripts/first-hour-audit-phase12.mjs`，18/18，含 3 张截图）；反馈/优先级/分析三份文档完成；**用户尚未真人试玩，KI-42 保持 `WAITING_FOR_USER_PLAYTEST`**；复用 Phase 11 试玩方案与模板 |
 | 12-B 兼容性补测与设备适配 | 解决 KI-43 | Edge 159、Chrome for Testing 161、Playwright Firefox 162 无头自动化各 **20/20 PASS**；移动视口模拟 20/20（键鼠驱动，推荐 low）；Safari/真实移动端/真实低端设备 `NOT_TESTED`；触屏未实现；三份 12-B 报告完成 |
 | 12-C 首小时体验优化 | 首小时自然进入核心玩法 | 修复 3 项：序章 Space/Enter 键盘推进；主委托世界目标指引 + HUD 距离行 + 小地图目标；接取/交付 Toast 当前目标/下一步。新增 `firstHour.ts`、9 项单测、18 项 E2E；三份 12-C 文档完成 |
-| 12-D 首屏、整合与发布 | KI-44/KI-46/KI-41、全量回归、正式发布 | 统一首屏规范 v1（3 cold runs 基线）；KI-46 复测 3 runs；KI-41 120 s 长跑；16 场景性能；全量回归全通过；本地 CI PASS；`v1.5.0` 发布流程见 §6；`PROJECT_PHASE15_ROADMAP.md` 建立 |
+| 12-D 首屏、整合与发布 | KI-44/KI-46/KI-41、全量回归、正式发布 | 统一首屏规范 v1（3 cold runs 基线）；KI-46 复测 3 runs；KI-41 120 s 长跑；16 场景性能；全量回归全通过；本地 CI PASS；`v1.5.0` 已发布：`main@7ec0329`、tag `v1.5.0`、CI `52713085525` / Pages `52713085644` success、线上探针 17/17（见 §6）；`PROJECT_PHASE15_ROADMAP.md` 建立 |
 
 ## 2. 代码变更
 
@@ -55,7 +55,14 @@
 
 ## 6. GitHub 发布状态（v1.5.0）
 
-_待合并 develop/main 后回填（真实提交哈希、CI run、Pages run、线上探针结果与 Tag）。_
+- **功能分支**：`feature/phase12-first-hour-experience` → `d736916`（feat(phase12) 主提交）+ `7ea8cc7`（线上探针脚本修正：显式拉取按需加载的霜垣 GLB）。
+- **develop**：合并 `acc25d1`（merge: Phase 12 into develop），随后探针修正合并 `e7d79ad`；develop CI：`52712156244` success（`acc25d1`）、最终 `52712857903` success（`e7d79ad`）。
+- **main**：合并 `02e3834`（merge: Phase 12 (v1.5.0) into main），探针修正合并 `7ec0329`（v1.5.0 发布提交）；main CI 最终 `52713085525` success、Deploy to GitHub Pages 最终 `52713085644` success（首次 `52712422105` success / `52712422159` success）。
+- **Tag**：annotated `v1.5.0`，tag 对象 `c32a395` → `main` 合并提交 `7ec0329`（`7ec0329b96234415c7a0c7867d2891e0843530dd`）；未覆盖 `v1.4.0` 或任何历史 Tag。
+- **线上探针**（`scripts/pages-phase12-live-probe.mjs`，目标 `https://ghjxyc.github.io/Project-Everworld/`，`startedAt 2026-12-30T08:37:07.604Z`）：**`passed=true`，17/17 项全部通过**（HTTP 200、graybox 404、无 console/page error、无失败请求、标题模式、schema v6、画质选择器 3 档+推荐行、设备画像 high、标题预热 `done` 3136.1 ms、序章 Space/Enter 推进并跳过、新档 guidance 含岑岚 + `main-quest`/keeper、接取 ember Toast 含当前目标、采草后转沉霜木、工坊制作指引、刷新后继续游戏恢复 ember craft + 星辉草 ≥2 + tutorial move、8 个 GLB 全 HTTP 200（6 个在首小时流程中实际请求，霜垣 2 个由探针显式 HTTP 拉取核验）、灰色盒未发布 404）。
+- **探针证据**：`docs/evidence/phase12-pages-live.json`、`phase12-pages-live-title.png`、`phase12-pages-live-guidance.png`、`phase12-pages-live-ember.png`（本回填提交）。
+- **诚实注记**：第一次线上探针因只统计浏览器网络请求、未包含按需加载的霜垣 2 个 GLB 而返回 `glbHttp200AllEight=false`（其余 16 项均通过）；随后修改探针对按需 GLB 做显式 HTTP 200 核验，按 feature→develop→main 流程重新合并并通过 CI/Pages 后复跑，最终 17/17。
+- 本地最终 CI（bump 1.5.0 后）与线上 CI 一致：ESLint 0 / tsc 0 / Vitest 36 文件 366 项 / Vite build 成功。
 
 ## 7. 遗留问题与风险
 
@@ -77,7 +84,7 @@ _待合并 develop/main 后回填（真实提交哈希、CI run、Pages run、�
 | 性能 | **B（本机有头 Edge 1080p + 无头首屏冷启动自动化）** | GPU 帧时/显存不可得；无低端硬件 |
 | 资源治理 | **B-** | 120 s 长跑平台期；detached DOM 未测 |
 | 视觉/主观体验/首小时手感 | **D（未真人）** | 仅截图与代码审查；等待 KI-42 |
-| 发布与线上 | 见 §6 | 真实 CI/Pages/探针后回填 |
+| 发布与线上 | **A（线上探针 17/17 通过 + CI/Pages success）** | 真实 GitHub Actions/Pages 部署与线上探针；桌面 Chromium 系线上验证 |
 
 ## 9. 下一步建议（Phase 13 方案：v1.6.0 — 核心玩法与完整剧情）
 

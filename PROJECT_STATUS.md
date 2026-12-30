@@ -2,7 +2,7 @@
 
 - 更新时间：2026-12-30（Asia/Shanghai）
 - 当前阶段：**Phase 12 — 首小时体验定型、兼容性补测与体验优化（v1.5.0）**
-- 阶段状态：**开发、测试、文档已完成；发布状态见 `PHASE_12D_FINAL_REPORT.md` §6**（真实合并/CI/Pages/探针后回填）。
+- 阶段状态：**完成并发布 v1.5.0** — `develop` `e7d79ad`、`main` `7ec0329`、tag `v1.5.0`；develop CI `52712857903` success、main CI `52713085525` success、Deploy Pages `52713085644` success、线上探针 **17/17** `passed=true`（2026-12-30T08:37:07.604Z）；详见 `PHASE_12D_FINAL_REPORT.md` §6。
 - 当前版本：`1.5.0` ｜ 存档：`SAVE_VERSION = 6`（未升版；无新增字段；guidance 运行时派生）｜ 快照版本：`phase08-visual` ｜ 原创 GLB 仍 8 个 ｜ 地图仍三片
 - 可玩状态：**是**（自动化验证）。星岚驿首小时指引完善：序章 Space/Enter 推进、主线世界目标 + HUD 距离行 + 小地图 `main-quest`、接取/交付 Toast 当前目标/下一步；设备画像/画质推荐、9 条行为新手引导、3 条跨区域委托、24 条见闻录保持。
 - 本地验证（bump 1.5.0 后）：ESLint 0 / tsc 0 / Vitest **36 文件 366 项** / Vite build v1.5.0；首小时 18/18；兼容 Edge/Chrome for Testing/Firefox 无头各 20/20（移动模拟 20/20 仅键鼠）；全量回归 Phase 11 28/28、Phase 10 12/12、整合 7/7、Phase 09 30/30、Phase 08 16/16、fallback PASS、Phase 07-D 9/9、Phase 06 173/173；统一首屏规范 v1 基线建立；KI-46 首入 max 58.3/21.1/20.9 ms（LongTask 0）；120 s 长跑平台期、scene live 差集 0；16 场景 avg FPS 77.8–235.5（`archiveCaseHigh` 单帧 175 ms 未归因）；GPU 帧时间/显存 `null`。

@@ -1,0 +1,278 @@
+{
+  "phase": "12",
+  "url": "https://ghjxyc.github.io/Project-Everworld/",
+  "startedAt": "2026-12-30T08:37:07.604Z",
+  "httpStatus": 200,
+  "title": "Project Everworld · 星岚驿",
+  "grayboxStatus": 404,
+  "titleInfo": {
+    "mode": "title",
+    "snapshotVersion": "phase08-visual",
+    "schemaVersion": null,
+    "pickerButtons": 3,
+    "applyButtonVisible": true,
+    "recommendationVisible": true
+  },
+  "deviceProfile": {
+    "tier": "high",
+    "recommended": "high",
+    "confidence": "high",
+    "reasons": [
+      "检测到高性能 GPU（ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) D）",
+      "32 线程 · 内存 16GB"
+    ],
+    "signals": {
+      "webgl2": true,
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "vendor": "Google Inc. (NVIDIA)",
+      "dpr": 1,
+      "viewportWidth": 1440,
+      "viewportHeight": 900,
+      "deviceMemoryGb": 16,
+      "hardwareConcurrency": 32,
+      "pointerCoarse": false,
+      "reducedMotion": false
+    },
+    "unavailable": {
+      "gpuModel": false,
+      "vram": true,
+      "deviceMemory": false
+    },
+    "recommendationText": "设备建议：高画质（可随时在设置中切换）",
+    "generatedAt": 1798619834084,
+    "activeProfile": "high",
+    "savedPreference": null
+  },
+  "prewarmAtTitle": {
+    "state": "done",
+    "durationMs": 3136.1
+  },
+  "introCheck": {
+    "spaceAdvanced": true,
+    "enterAdvanced": true,
+    "stayedIntroAfterKeys": true,
+    "skippedIntoPlaying": true,
+    "line0": "星历初年，天穹与大地之间裂开一道无人能解释的缝隙。",
+    "line1": "你是循旧信而来的旅者。关于你的出身，只有腰间那盏提灯记得答案。",
+    "line2": "暮色正好，驿道尚长。"
+  },
+  "freshCheck": {
+    "tracker": "星岚札记 可接取 待接取 · 驿火重燃 与岑岚交谈接取委托 最近目标：岑岚 · 约 5 m 按 L 查看札记",
+    "guidance": "最近目标：岑岚 · 约 5 m",
+    "guidanceVisible": true,
+    "minimapObjective": {
+      "source": "main-quest",
+      "targetId": "keeper",
+      "x": 4.35,
+      "z": 31.85
+    },
+    "guidanceState": "最近目标：岑岚 · 约 5 m"
+  },
+  "accept": {
+    "quest": {
+      "status": "active",
+      "step": "collect"
+    },
+    "toast": "接受委托 已接取「驿火重燃」。当前目标：采集材料：星辉草 0/2 · 沉霜木 0/1。按 L 可翻阅任务札记。",
+    "tracker": "星岚札记 进行中 驿火重燃 采集材料：星辉草 0/2 · 沉霜木 0/1 最近目标：星辉草 · 约 9 m 按 L 查看札记",
+    "minimapObjective": {
+      "source": "main-quest",
+      "targetId": "herb-2",
+      "x": 6.2,
+      "z": 24.8
+    }
+  },
+  "afterHerb": {
+    "quest": {
+      "status": "active",
+      "step": "collect"
+    },
+    "tracker": "星岚札记 进行中 驿火重燃 采集材料：星辉草 2/2 · 沉霜木 0/1 最近目标：沉霜木 · 约 6 m 按 L 查看札记",
+    "minimapObjective": {
+      "source": "main-quest",
+      "targetId": "wood-1",
+      "x": 9.5,
+      "z": 21.5
+    }
+  },
+  "craft": {
+    "quest": {
+      "status": "active",
+      "step": "craft"
+    },
+    "tracker": "星岚札记 进行中 驿火重燃 到星岚工坊制作 1 瓶灯油 最近目标：星岚工坊 · 约 18 m 按 L 查看札记",
+    "minimapObjective": {
+      "source": "main-quest",
+      "targetId": "workbench",
+      "x": -5.2,
+      "z": 33.4
+    }
+  },
+  "restored": {
+    "schemaVersion": 6,
+    "quests": {
+      "ember": {
+        "status": "active",
+        "step": "craft"
+      },
+      "highland": {
+        "status": "not-started",
+        "step": ""
+      },
+      "night": {
+        "status": "not-started",
+        "step": ""
+      },
+      "flags": {
+        "campCleared": false,
+        "rewardEmber": false,
+        "rewardHighland": false,
+        "rewardNight": false
+      },
+      "patrolSites": {
+        "square": false,
+        "grove": false,
+        "pool": false
+      },
+      "patrolVisited": 0,
+      "tracker": {
+        "questId": "ember",
+        "title": "驿火重燃",
+        "step": "到星岚工坊制作 1 瓶灯油",
+        "hint": "星岚工坊在驿堡西侧；配方需要星辉草 ×2、沉霜木 ×1。",
+        "status": "active"
+      },
+      "guidance": "最近目标：星岚工坊 · 约 18 m"
+    },
+    "inventorySlots": [
+      {
+        "itemId": "starlight-grass",
+        "count": 2
+      },
+      {
+        "itemId": "frostwood",
+        "count": 2
+      }
+    ],
+    "tutorial": {
+      "seen": [
+        "move",
+        "interact",
+        "gather"
+      ],
+      "enabled": true
+    }
+  },
+  "checks": {
+    "httpOk": true,
+    "noConsoleErrors": true,
+    "noPageErrors": true,
+    "noFailedRequests": true,
+    "titleMode": true,
+    "schemaV6": true,
+    "pregameQualityPicker": true,
+    "deviceProfileLive": true,
+    "scenePrewarmSettled": true,
+    "introKeyboardAdvance": true,
+    "freshGuidanceShown": true,
+    "emberAcceptedWithGuidance": true,
+    "herbThenWoodGuidance": true,
+    "craftGuidance": true,
+    "saveReloadRestored": true,
+    "glbHttp200AllEight": true,
+    "grayboxNotPublished": true
+  },
+  "glbResponses": [
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/mire-marauder.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/traveler-rigged.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/npc-keeper.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/wetland-reed-cluster.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/wetland-stone-lantern.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/npc-artisan.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/traveler-rigged.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/npc-keeper.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/npc-artisan.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/mire-marauder.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/wetland-stone-lantern.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/wetland-reed-cluster.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/frostveil-observatory-arch.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/frostveil-salt-spire.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/frostveil-observatory-arch.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary",
+      "fetchedByProbe": true
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/frostveil-salt-spire.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary",
+      "fetchedByProbe": true
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "screenshots": [
+    "phase12-pages-live-title.png",
+    "phase12-pages-live-guidance.png",
+    "phase12-pages-live-ember.png"
+  ],
+  "passed": true
+}

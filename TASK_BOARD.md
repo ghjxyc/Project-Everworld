@@ -13,7 +13,7 @@
 | P12-C | 首小时体验优化 | 已完成 | `firstHour.ts`、`tests/phase12.test.ts` 9 项、首小时 E2E 18/18；`PHASE_12C_*` 三份 |
 | P12-D-1 | KI-44 统一首屏、KI-46 复测、KI-41 长跑、16 场景性能 | 已完成（观察项保留） | `phase12d-first-screen.json`、`phase12d-ki46.json`、`phase12d-soak.json`、`phase12d-perf.json`；`PHASE_12D_PERFORMANCE_REPORT.md` |
 | P12-D-2 | 全量回归与本地 CI | 已完成 | `phase12d-reg-*.json` ×8；Vitest 36 文件 366 项；`PHASE_12D_REGRESSION_REPORT.md` |
-| P12-D-3 | 版本/文档/CI/合并 develop→main/Pages/线上探针/tag v1.5.0 | 待发布（发布后回填真实结果） | `PHASE_12D_FINAL_REPORT.md` §6 |
+| P12-D-3 | 版本/文档/CI/合并 develop→main/Pages/线上探针/tag v1.5.0 | 已完成 | develop `e7d79ad`、main `7ec0329`、tag `v1.5.0`；CI `52712857903`/`52713085525`、Pages `52713085644` success；线上探针 17/17 `passed=true`；`PHASE_12D_FINAL_REPORT.md` §6 |
 | P12-D-4 | Phase 15 倒推路线台账 | 已完成 | `PROJECT_PHASE15_ROADMAP.md` |
 
 ## Phase 11（v1.4.0）
