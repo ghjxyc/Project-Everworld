@@ -1,0 +1,358 @@
+xinglanHigh: fps=231.2 p50=4.2 p95=6.2 p99=7.7 over=2 calls=183 tris=283638 g=358 t=70 heap=47.01 weather=cold-wind tier=high
+xinglanNpcHigh: fps=142.8 p50=6.7 p95=13.6 p99=17.7 over=8 calls=677 tris=560598 g=360 t=70 heap=47.5 weather=cold-wind tier=high
+wetlandExploreHigh: fps=125.5 p50=8.2 p95=14.6 p99=19 over=15 calls=706 tris=723018 g=428 t=73 heap=41.45 weather=cold-wind tier=high
+wetlandCombatHigh: fps=147.8 p50=6 p95=10 p99=12.5 over=0 calls=588 tris=703990 g=446 t=74 heap=43.82 weather=cold-wind tier=high
+wetlandExploreWarmHigh: fps=147 p50=6.6 p95=12.5 p99=15.2 over=3 calls=666 tris=713738 g=446 t=74 heap=53.24 weather=cold-wind tier=high
+wetlandEcologyNightHigh: fps=174.3 p50=4.7 p95=8.5 p99=12.5 over=0 calls=669 tris=714186 g=447 t=74 heap=38.9 weather=salt-dust tier=high
+wetlandEcologyNightLow: fps=172.5 p50=4.8 p95=9 p99=13.6 over=0 calls=579 tris=563855 g=447 t=63 heap=35.53 weather=salt-dust tier=low
+frostveilBasinHigh: fps=227 p50=4.2 p95=7 p99=8.4 over=0 calls=128 tris=231776 g=495 t=75 heap=41.21 weather=cold-wind tier=high
+frostveilBasinStandard: fps=235.7 p50=4.2 p95=4.3 p99=8.3 over=0 calls=128 tris=223631 g=495 t=75 heap=62.79 weather=cold-wind tier=standard
+frostveilBasinLow: fps=237.2 p50=4.2 p95=4.3 p99=8.2 over=0 calls=77 tris=154986 g=495 t=64 heap=47.98 weather=cold-wind tier=low
+ridgeColdWindHigh: fps=234.7 p50=4.2 p95=6.3 p99=7.9 over=1 calls=103 tris=231492 g=495 t=75 heap=40.28 weather=cold-wind tier=high
+basinSaltDustHigh: fps=230.6 p50=4.2 p95=7.1 p99=8.4 over=0 calls=155 tris=240256 g=496 t=75 heap=40.73 weather=salt-dust tier=high
+basinCalmHigh: fps=232 p50=4.2 p95=6.7 p99=8.2 over=0 calls=138 tris=237352 g=496 t=75 heap=64.12 weather=calm tier=high
+observatoryHigh: fps=231.7 p50=4.2 p95=7.3 p99=8.3 over=0 calls=110 tris=228902 g=496 t=75 heap=43.47 weather=cold-wind tier=high
+archiveCaseHigh: fps=225.5 p50=4.2 p95=7.2 p99=8.5 over=0 calls=140 tris=232856 g=499 t=75 heap=59.14 weather=cold-wind tier=high
+roundTrip 1: wall=3579ms basinLoad=72.5ms scopeLive=0 renderer=g449/t74/p126
+roundTrip 2: wall=2669ms basinLoad=51.9ms scopeLive=0 renderer=g449/t74/p126
+{
+  "firstScreen": {
+    "apiReadyMs": 1795,
+    "titleReadyMs": 1802,
+    "wallTimeToPlayingMs": 8312,
+    "firstFrameMs": 4058.2
+  },
+  "cacheHitRate": 0.556,
+  "pipelineStats": {
+    "cachedBuffers": 8,
+    "cachedBytes": 2296572,
+    "hits": 10,
+    "misses": 8,
+    "prefetches": 6,
+    "evictions": 0,
+    "loaderPreloaded": true,
+    "cacheMaxEntries": 16,
+    "cacheMaxBytes": 25165824
+  },
+  "regionLoads": [
+    {
+      "spot": "basin",
+      "ms": 490.2,
+      "status": "ready",
+      "active": true,
+      "loadMs": 43.8
+    },
+    {
+      "spot": "basin",
+      "ms": 72.5,
+      "status": "ready",
+      "active": true,
+      "loadMs": 17.4
+    },
+    {
+      "spot": "basin",
+      "ms": 51.9,
+      "status": "ready",
+      "active": true,
+      "loadMs": 6.2
+    }
+  ],
+  "roundTrips": [
+    {
+      "round": 1,
+      "wallMs": 3579,
+      "basinLoadMs": 72.5,
+      "frostveilActiveAfterUnload": false,
+      "scopeLive": 0,
+      "renderer": {
+        "geometries": 449,
+        "textures": 74,
+        "programs": 126
+      },
+      "scene": {
+        "geometries": 604,
+        "materials": 301,
+        "textures": 16,
+        "meshes": 662,
+        "instancedMeshes": 17,
+        "points": 2,
+        "sprites": 26,
+        "objects": 1062
+      },
+      "heap": {
+        "usedJSHeapMB": 51.78,
+        "totalJSHeapMB": 106.29
+      }
+    },
+    {
+      "round": 2,
+      "wallMs": 2669,
+      "basinLoadMs": 51.9,
+      "frostveilActiveAfterUnload": false,
+      "scopeLive": 0,
+      "renderer": {
+        "geometries": 449,
+        "textures": 74,
+        "programs": 126
+      },
+      "scene": {
+        "geometries": 603,
+        "materials": 299,
+        "textures": 15,
+        "meshes": 661,
+        "instancedMeshes": 17,
+        "points": 2,
+        "sprites": 25,
+        "objects": 1060
+      },
+      "heap": {
+        "usedJSHeapMB": 68.29,
+        "totalJSHeapMB": 106.56
+      }
+    }
+  ],
+  "switchTiming": [
+    {
+      "tier": "low",
+      "syncMs": 6.4,
+      "maxFrameMs": 9.1,
+      "framesOver100ms": 0,
+      "frames": 332
+    },
+    {
+      "tier": "high",
+      "syncMs": 4.7,
+      "maxFrameMs": 8.4,
+      "framesOver100ms": 0,
+      "frames": 334
+    },
+    {
+      "tier": "standard",
+      "syncMs": 5.6,
+      "maxFrameMs": 12.5,
+      "framesOver100ms": 0,
+      "frames": 338
+    },
+    {
+      "tier": "high",
+      "syncMs": 6.1,
+      "maxFrameMs": 9.9,
+      "framesOver100ms": 0,
+      "frames": 328
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "phaseSummary": {
+    "xinglanHigh": {
+      "fps": 231.2,
+      "p50": 4.2,
+      "p95": 6.2,
+      "p99": 7.7,
+      "over16": 2,
+      "calls": 183,
+      "tris": 283638,
+      "g": 358,
+      "t": 70,
+      "heap": 47.01,
+      "weather": "cold-wind",
+      "tier": "high"
+    },
+    "xinglanNpcHigh": {
+      "fps": 142.8,
+      "p50": 6.7,
+      "p95": 13.6,
+      "p99": 17.7,
+      "over16": 8,
+      "calls": 677,
+      "tris": 560598,
+      "g": 360,
+      "t": 70,
+      "heap": 47.5,
+      "weather": "cold-wind",
+      "tier": "high"
+    },
+    "wetlandExploreHigh": {
+      "fps": 125.5,
+      "p50": 8.2,
+      "p95": 14.6,
+      "p99": 19,
+      "over16": 15,
+      "calls": 706,
+      "tris": 723018,
+      "g": 428,
+      "t": 73,
+      "heap": 41.45,
+      "weather": "cold-wind",
+      "tier": "high"
+    },
+    "wetlandCombatHigh": {
+      "fps": 147.8,
+      "p50": 6,
+      "p95": 10,
+      "p99": 12.5,
+      "over16": 0,
+      "calls": 588,
+      "tris": 703990,
+      "g": 446,
+      "t": 74,
+      "heap": 43.82,
+      "weather": "cold-wind",
+      "tier": "high"
+    },
+    "wetlandExploreWarmHigh": {
+      "fps": 147,
+      "p50": 6.6,
+      "p95": 12.5,
+      "p99": 15.2,
+      "over16": 3,
+      "calls": 666,
+      "tris": 713738,
+      "g": 446,
+      "t": 74,
+      "heap": 53.24,
+      "weather": "cold-wind",
+      "tier": "high"
+    },
+    "wetlandEcologyNightHigh": {
+      "fps": 174.3,
+      "p50": 4.7,
+      "p95": 8.5,
+      "p99": 12.5,
+      "over16": 0,
+      "calls": 669,
+      "tris": 714186,
+      "g": 447,
+      "t": 74,
+      "heap": 38.9,
+      "weather": "salt-dust",
+      "tier": "high"
+    },
+    "wetlandEcologyNightLow": {
+      "fps": 172.5,
+      "p50": 4.8,
+      "p95": 9,
+      "p99": 13.6,
+      "over16": 0,
+      "calls": 579,
+      "tris": 563855,
+      "g": 447,
+      "t": 63,
+      "heap": 35.53,
+      "weather": "salt-dust",
+      "tier": "low"
+    },
+    "frostveilBasinHigh": {
+      "fps": 227,
+      "p50": 4.2,
+      "p95": 7,
+      "p99": 8.4,
+      "over16": 0,
+      "calls": 128,
+      "tris": 231776,
+      "g": 495,
+      "t": 75,
+      "heap": 41.21,
+      "weather": "cold-wind",
+      "tier": "high"
+    },
+    "frostveilBasinStandard": {
+      "fps": 235.7,
+      "p50": 4.2,
+      "p95": 4.3,
+      "p99": 8.3,
+      "over16": 0,
+      "calls": 128,
+      "tris": 223631,
+      "g": 495,
+      "t": 75,
+      "heap": 62.79,
+      "weather": "cold-wind",
+      "tier": "standard"
+    },
+    "frostveilBasinLow": {
+      "fps": 237.2,
+      "p50": 4.2,
+      "p95": 4.3,
+      "p99": 8.2,
+      "over16": 0,
+      "calls": 77,
+      "tris": 154986,
+      "g": 495,
+      "t": 64,
+      "heap": 47.98,
+      "weather": "cold-wind",
+      "tier": "low"
+    },
+    "ridgeColdWindHigh": {
+      "fps": 234.7,
+      "p50": 4.2,
+      "p95": 6.3,
+      "p99": 7.9,
+      "over16": 1,
+      "calls": 103,
+      "tris": 231492,
+      "g": 495,
+      "t": 75,
+      "heap": 40.28,
+      "weather": "cold-wind",
+      "tier": "high"
+    },
+    "basinSaltDustHigh": {
+      "fps": 230.6,
+      "p50": 4.2,
+      "p95": 7.1,
+      "p99": 8.4,
+      "over16": 0,
+      "calls": 155,
+      "tris": 240256,
+      "g": 496,
+      "t": 75,
+      "heap": 40.73,
+      "weather": "salt-dust",
+      "tier": "high"
+    },
+    "basinCalmHigh": {
+      "fps": 232,
+      "p50": 4.2,
+      "p95": 6.7,
+      "p99": 8.2,
+      "over16": 0,
+      "calls": 138,
+      "tris": 237352,
+      "g": 496,
+      "t": 75,
+      "heap": 64.12,
+      "weather": "calm",
+      "tier": "high"
+    },
+    "observatoryHigh": {
+      "fps": 231.7,
+      "p50": 4.2,
+      "p95": 7.3,
+      "p99": 8.3,
+      "over16": 0,
+      "calls": 110,
+      "tris": 228902,
+      "g": 496,
+      "t": 75,
+      "heap": 43.47,
+      "weather": "cold-wind",
+      "tier": "high"
+    },
+    "archiveCaseHigh": {
+      "fps": 225.5,
+      "p50": 4.2,
+      "p95": 7.2,
+      "p99": 8.5,
+      "over16": 0,
+      "calls": 140,
+      "tris": 232856,
+      "g": 499,
+      "t": 75,
+      "heap": 59.14,
+      "weather": "cold-wind",
+      "tier": "high"
+    }
+  }
+}

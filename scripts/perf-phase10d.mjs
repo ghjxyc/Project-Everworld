@@ -320,7 +320,7 @@ async function main() {
       pageErrors,
       gpuNote: 'GPU frame time and VRAM are unavailable on this machine: null. Low tier is a software-limit profile, not real low-end hardware validation.',
     };
-    await writeFile(path.join(evidenceDir, 'phase09d-perf.json'), JSON.stringify(evidence, null, 2));
+    await writeFile(path.join(evidenceDir, 'phase10d-perf.json'), JSON.stringify(evidence, null, 2));
     console.log(JSON.stringify({ firstScreen: { apiReadyMs, titleReadyMs, wallTimeToPlayingMs, firstFrameMs: bootProfile.firstFrameMs }, cacheHitRate, pipelineStats, regionLoads, roundTrips, switchTiming, consoleErrors, pageErrors, phaseSummary: Object.fromEntries(Object.entries(phases).map(([k, v]) => [k, { fps: v.summary.fps, p50: v.summary.frameMsP50, p95: v.summary.frameMsP95, p99: v.summary.frameMsP99, over16: v.summary.framesOver16_67, calls: v.summary.drawCalls, tris: v.summary.triangles, g: v.render.geometries, t: v.render.textures, heap: v.heap?.usedJSHeapMB ?? null, weather: v.weather?.kind ?? null, tier: v.quality.profile }])) }, null, 2));
   } finally {
     if (browser) await browser.close();

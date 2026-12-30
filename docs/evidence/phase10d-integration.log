@@ -1,0 +1,8 @@
+PHASE10D INTEGRATION: 7/7 passed
+PASS 10-D travel: Xinglan -> Wetland -> Frostveil -> Xinglan keeps regions/time coherent
+PASS 10-D weather: deterministic cold-wind/salt-dust and Frostveil scope fully released on exit
+PASS 10-D UI: region switch clears toasts and NPC interaction/dialogue still works
+PASS 10-D quality: low/standard reduce vegetation without changing progress/tasks/time
+PASS 10-D save: v6 save restores rest/gather/inventory/position/time after reload
+PASS 10-D save: second reload is idempotent (no duplicated rewards/items)
+PASS 10-D integration: no page errors or console errors

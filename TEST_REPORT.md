@@ -1,5 +1,18 @@
 # Test Report
 
+## Phase 10-D — 技术债治理、整合验收与 v1.3.0（2026-12-30）
+
+- 证据来源：本地实际执行（Windows 11，Node 22.23.2；无头 Edge 1280×720；有头 Edge 1920×1080 冷启动/性能；无头 Edge 318.52 s 资源长跑）+ 发布后 GitHub Actions / Pages 线上探针。**非真人试玩**。
+- 本地 CI（`npm run ci`，UI 修复后最终构建）：ESLint 0 错误 0 警告、`tsc --noEmit` 0、Vitest **34 文件 / 329 项全过**、Vite build 成功（v1.3.0；main 447.31 kB / gzip 152.61、three-vendor 632.92 / 156.63、gltf-loader 44.90、CSS 36.68）。证据 `docs/evidence/phase10d-ci-local.log`（gitignored）。
+- Phase 10 专项 E2E（`scripts/phase10-e2e.mjs`，`docs/evidence/phase10-e2e.json`）：**12/12 PASS**（10-B/10-C 11 项 + 新增 10-D 手动存档确认 Toast 在 3 条 good 占满时抢占可见、优先级 3）；console/page errors 0。
+- 三域整合/存档（`scripts/integration-phase10d.mjs`，`docs/evidence/phase10d-integration.json`）：**7/7 PASS**——星岚→湿地→霜垣→星岚连续切换与世界时钟一致；`cold-wind`/`salt-dust` 确定性天气与退出霜垣 `scope liveResources=0`；区域切换清除注入 Toast 且 NPC/keeper 交互与对话正常；`high/standard/low` 湿地活跃芦苇递减而 progress/quests/worldTime.day 完全一致；v6 存档“休息+采集→saveNow→reload→continue”恢复 restCount/gathered/背包总数/日期/位置；二次 reload 幂等；无 console/page error。
+- 历史回归（最终构建）：`browser-phase09-e2e.mjs` **30/30**（calm-vs-salt-dust 雾断言由跨时刻绝对密度改为同帧归一化倍率：盐尘 1.302、风歇 1.050，覆盖保留且消除时间混杂）；`browser-phase08-e2e.mjs` **16/16**；`browser-phase08c-fallback.mjs` **passed=true**；`browser-phase07d-e2e.mjs` **9/9**；`browser-phase06-regression.mjs` **173/173**（发现真实问题：手动存档 Toast 被 3 条 good 挤压不可见 → `ui.ts` 显式存档优先级 3 修复；重生等待前加 2.3 s 避开长跑无头 rAF 轮询竞态，断言不变；含 v1–v6 迁移与损坏存档）。证据 `docs/evidence/phase10d-reg-*.log`；被回归重跑覆盖的 63 个历史证据文件已从 HEAD 还原（证据只增不改）。
+- 资源长跑（`scripts/resources-phase10d.mjs`，`docs/evidence/phase10d-resources.json`，318.52 s / 112 检查点，`passed=true`）：强制 GC 后 Heap 33.458→33.523 MB（+0.065 MB，全程 32.5–35.3 MB）；Renderer g416/t72/p123→g432/t74/p127（+16 geo/+2 tex/+4 programs）约 30 s 达平台期后 90 轮往返不增；场景索引静止差集 0，瞬态仅 1 个在飞敌方投射物；霜垣 scope 固定 77 项、每轮卸载 liveResources=0；GLB 缓存 8 项/2,296,572 B/evictions 0；事件监听器 71→71；DOM 总节点 839→975（UI 懒创建稳定值，非 detached）；console/page errors 0。KI-41 归因为一次性 GPU 预热台阶，未逐一命名 16 几何/2 贴图，保留对象命名观察。
+- 冷启动（`scripts/boot-phase10d.mjs`，有头 1920×1080 DPR1 新 profile 3 次中位，`docs/evidence/phase10d-boot.json` + `phase10d-boot-run1.json`）：最终构建 **titleShown 1749.9 ms / firstFrame 4246.2 ms**（第一组 1717.3 / 3992.2；Phase 09-B 1467.8 / 3379.7；renderer-init 387.8、world-create 583.4、首次渲染段 2378.4 ms）。未做代码级首屏优化（无可靠收益/损质量，保留原方案）；KI-44 观察。
+- 有头 1080p 性能（`scripts/perf-phase10d.mjs`，`docs/evidence/phase10d-perf.json` + 16 张 `phase10d-perf-*.png`，15 阶段 17,599 帧，console/page errors 0）：全部阶段 avg FPS ≥125、p95 全部 <16.67 ms；p99 仅星岚 NPC 活跃 17.7 ms 与湿地首入 19.0 ms 略超，其余 ≤15.2 ms；>16.67 ms 合计 29 帧（0.16%），无 >100 ms 帧，全局 max 50.0 ms（听风脊单帧）；峰值 706 calls / 723,018 tris / Heap 61.98 MB；新增 10-C 场景：湿地夜间生态 high 174.3 fps/p99 12.5/0 帧超，low 172.5/13.6/0，low calls 669→579、tris 714,186→563,855；星岚 NPC 活跃 142.8 fps/677 calls/560,598 tris。画质切换 sync 4.7–6.4 ms、max 8.4–12.5 ms、0 帧 >100 ms。GPU 帧时间/显存 `null`。详见 `PHASE_10_PERFORMANCE_REPORT.md`。
+- 线上探针（部署后实测，`scripts/pages-phase10-live-probe.mjs`，`docs/evidence/phase10-pages-live.json`）：见 `PHASE_10_RELEASE_CHECKLIST.md` 与 `PHASE_10_FINAL_REPORT.md`（发布后回填）。
+- 未验证：真人完整试玩（KI-42，保持开放）；Chrome/Firefox/Safari/移动端/真实低端设备（KI-43，保持开放）；GPU 帧时间/显存 `null`；KI-46 湿地首入间歇停顿根因未定位。
+
 ## Phase 10-C — 世界生命感深化（v1.3.0 开发中，2026-12-30）
 
 - 证据来源：本地实际执行（Windows 11，Node 22.23.2；无头 Edge 1280×720；有头 Edge 1280×720 high / low；非真人）。
