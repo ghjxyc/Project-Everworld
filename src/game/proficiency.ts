@@ -149,6 +149,10 @@ export const PROFICIENCY_ONCE_EVENTS: Record<string, ProficiencyEventRule> = {
   'npc:keeper:ferry-lore': { track: 'exploration', xp: 20, repeatable: false },
   'npc:artisan:sand-lore': { track: 'life', xp: 20, repeatable: false },
   'npc:ranger:captain-lore': { track: 'combat', xp: 20, repeatable: false },
+  // Phase 11-C: cross-region commissions (once each, modest XP matching mid-game events).
+  'cross:twin-winds': { track: 'exploration', xp: 20, repeatable: false },
+  'cross:ferry-salt': { track: 'life', xp: 20, repeatable: false },
+  'cross:north-road-ledger': { track: 'exploration', xp: 20, repeatable: false },
 };
 
 export const PROFICIENCY_REPEAT_EVENTS: Record<string, ProficiencyEventRule> = {

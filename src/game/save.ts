@@ -49,6 +49,24 @@ import {
   sanitizeFrostveil,
   type SaveFrostveil,
 } from './frostveilData';
+import {
+  cloneJournal,
+  createInitialJournal,
+  sanitizeJournal,
+  type SaveJournal,
+} from './journal';
+import {
+  cloneCrossRegion,
+  createInitialCrossRegion,
+  sanitizeCrossRegion,
+  type SaveCrossRegion,
+} from './crossRegion';
+import {
+  cloneTutorial,
+  createInitialTutorial,
+  sanitizeTutorial,
+  type SaveTutorial,
+} from './tutorial';
 
 export interface SaveNpcs {
   talked: Record<string, number>;
@@ -197,6 +215,12 @@ export interface SaveGame {
   artisan: SaveArtisan;
   /** Phase 08-C Frostveil Saltlands exploration state (additive, still save v6). */
   frostveil: SaveFrostveil;
+  /** Phase 11-C Traveller's Journal (additive in save v6; defaults keep old saves valid). */
+  journal: SaveJournal;
+  /** Phase 11-C cross-region commissions (additive in save v6). */
+  crossRegion: SaveCrossRegion;
+  /** Phase 11-C lightweight tutorial hint state (additive in save v6). */
+  tutorial: SaveTutorial;
 }
 
 export function createInitialEquipmentUpgrades(): Record<string, number> {
@@ -342,6 +366,9 @@ export function createSaveGame(input: {
   npcChoices?: NpcChoices;
   artisan?: SaveArtisan;
   frostveil?: SaveFrostveil;
+  journal?: SaveJournal;
+  crossRegion?: SaveCrossRegion;
+  tutorial?: SaveTutorial;
   savedAt?: string;
 }): SaveGame {
   return {
@@ -399,6 +426,11 @@ export function createSaveGame(input: {
       ? sanitizeArtisan(input.artisan, input.worldTime?.day ?? 1)
       : createInitialArtisan(input.worldTime?.day ?? 1),
     frostveil: input.frostveil ? sanitizeFrostveil(input.frostveil) : createInitialFrostveil(),
+    journal: input.journal ? cloneJournal(sanitizeJournal(input.journal)) : createInitialJournal(),
+    crossRegion: input.crossRegion
+      ? cloneCrossRegion(sanitizeCrossRegion(input.crossRegion))
+      : createInitialCrossRegion(),
+    tutorial: input.tutorial ? cloneTutorial(sanitizeTutorial(input.tutorial)) : createInitialTutorial(),
   };
 }
 
@@ -478,6 +510,11 @@ function parseCommon(raw: Record<string, unknown>, now: number): SaveGame | null
     npcChoices: sanitizeNpcChoices(raw.npcChoices),
     artisan: sanitizeArtisan(raw.artisan, worldTime.day),
     frostveil: sanitizeFrostveil(raw.frostveil),
+    journal: sanitizeJournal(raw.journal),
+    crossRegion: sanitizeCrossRegion(raw.crossRegion),
+    // Old v6 saves have no tutorial key at all: mark every hint seen so
+    // returning players are not shown the newcomer notes again.
+    tutorial: sanitizeTutorial(raw.tutorial, raw.tutorial === undefined),
   };
 }
 

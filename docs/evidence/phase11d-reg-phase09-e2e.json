@@ -1,0 +1,159 @@
+{
+  "phase": "09",
+  "kind": "headless-e2e",
+  "ranAt": "2026-12-30T07:04:23.365Z",
+  "passed": 30,
+  "total": 30,
+  "checks": [
+    {
+      "name": "09-A Xinglan: WASD movement changes player position in playing mode",
+      "ok": true,
+      "detail": "{\"from\":[0,35],\"to\":[0,28.97679476232367],\"movedDistance\":6.023205237676329}"
+    },
+    {
+      "name": "09-A Xinglan: inventory opens with KeyB",
+      "ok": true,
+      "detail": "{\"open\":true,\"visible\":true}"
+    },
+    {
+      "name": "09-A wetland: teleport to ferry stone stays playing and renders",
+      "ok": true,
+      "detail": "{\"x\":-22.43,\"y\":1.32,\"z\":86.6,\"yaw\":0,\"speed\":0.1955402928114856,\"stamina\":102,\"exhausted\":false,\"grounded\":true,\"verticalVelocity\":0,\"wading\":false}"
+    },
+    {
+      "name": "09-C weather: cold-wind selected deterministically and drives particle layer + fog multiplier",
+      "ok": true,
+      "detail": "{\"weather\":{\"kind\":\"cold-wind\",\"label\":\"风寒\",\"fogMultiplier\":1.08,\"exposureMultiplier\":0.9,\"bloomMultiplier\":0.82,\"slotId\":\"d1-s1\",\"minutesRemaining\":359},\"system\":{\"status\":\"ready\",\"loaded\":true,\"saltSpireSource\":\"glb\",\"observatorySource\":\"glb\",\"saltSpires\":72,\"windRocks\":46,\"triangles\":14124,\"drawCalls\":43,\"questObjects\":38,\"puzzleMirrors\":[0,0,0],\"puzzleSolved\":false,\"weatherKind\":\"cold-wind\",\"weatherParticlesVisible\":1,\"windAngle\":0.441,\"windGust\":0.907,\"particleScale\":0.85,\"activeDust\":128,\"activeWind\":77,\"scope\":{\"id\":\"frostveil-region\",\"liveResources\":77,\"liveByKind\":{\"geometry\":54,\"material\":19,\"other\":3,\"texture\":1},\"acquired\":77,\"released\":0,\"disposed\":0},\"loadMs\":36.8,\"error\":null},\"fog\":0.004694467142080275}"
+    },
+    {
+      "name": "09-C weather: salt-dust selects stronger fog and dust particles without damaging player",
+      "ok": true,
+      "detail": "{\"weather\":{\"kind\":\"salt-dust\",\"label\":\"盐尘\",\"fogMultiplier\":1.24,\"exposureMultiplier\":0.87,\"bloomMultiplier\":0.74,\"slotId\":\"d3-s1\",\"minutesRemaining\":359},\"fog\":0.005389730080368381,\"hp\":120,\"maxHp\":120}"
+    },
+    {
+      "name": "09-C weather: event ends back to calm, particles hide and fog restores",
+      "ok": true,
+      "detail": "{\"weather\":{\"kind\":\"calm\",\"label\":\"风歇\",\"fogMultiplier\":1,\"exposureMultiplier\":1,\"bloomMultiplier\":1,\"slotId\":\"d3-s2\",\"minutesRemaining\":439},\"system\":{\"status\":\"ready\",\"loaded\":true,\"saltSpireSource\":\"glb\",\"observatorySource\":\"glb\",\"saltSpires\":72,\"windRocks\":46,\"triangles\":14124,\"drawCalls\":43,\"questObjects\":38,\"puzzleMirrors\":[0,0,0],\"puzzleSolved\":false,\"weatherKind\":\"calm\",\"weatherParticlesVisible\":0,\"windAngle\":0.516,\"windGust\":0.618,\"particleScale\":0.85,\"activeDust\":128,\"activeWind\":77,\"scope\":{\"id\":\"frostveil-region\",\"liveResources\":77,\"liveByKind\":{\"geometry\":54,\"material\":19,\"other\":3,\"texture\":1},\"acquired\":77,\"released\":0,\"disposed\":0},\"loadMs\":36.8,\"error\":null},\"fog\":0.0057395229451900785,\"baseFog\":0.005466212328752456,\"dustFogRatio\":1.302,\"calmFogRatio\":1.05}"
+    },
+    {
+      "name": "09-C region GLBs still load and Phase 09 procedural quest props are registered",
+      "ok": true,
+      "detail": "{\"status\":\"ready\",\"loaded\":true,\"saltSpireSource\":\"glb\",\"observatorySource\":\"glb\",\"saltSpires\":72,\"windRocks\":46,\"triangles\":14124,\"drawCalls\":43,\"questObjects\":38,\"puzzleMirrors\":[0,0,0],\"puzzleSolved\":false,\"weatherKind\":\"calm\",\"weatherParticlesVisible\":0,\"windAngle\":0.516,\"windGust\":0.617,\"particleScale\":0.85,\"activeDust\":128,\"activeWind\":77,\"scope\":{\"id\":\"frostveil-region\",\"liveResources\":77,\"liveByKind\":{\"geometry\":54,\"material\":19,\"other\":3,\"texture\":1},\"acquired\":77,\"released\":0,\"disposed\":0},\"loadMs\":36.8,\"error\":null}"
+    },
+    {
+      "name": "09-C side quest A: archive case starts quest (stage 0 → 1)",
+      "ok": true,
+      "detail": "{\"visited\":false,\"gateClue\":false,\"basinClue\":false,\"ridgeClue\":false,\"observatoryLit\":false,\"rewardClaimed\":false,\"saltArchiveStage\":1,\"windVowStage\":0,\"mirrorA\":0,\"mirrorB\":0,\"mirrorC\":0,\"mirrorSolved\":false,\"mirrorRewardClaimed\":false}"
+    },
+    {
+      "name": "09-C side quest A: salt mirror investigation advances (stage 1 → 2)",
+      "ok": true,
+      "detail": "{\"visited\":false,\"gateClue\":false,\"basinClue\":false,\"ridgeClue\":false,\"observatoryLit\":false,\"rewardClaimed\":false,\"saltArchiveStage\":2,\"windVowStage\":0,\"mirrorA\":0,\"mirrorB\":0,\"mirrorC\":0,\"mirrorSolved\":false,\"mirrorRewardClaimed\":false}"
+    },
+    {
+      "name": "09-C side quest A: ridge ledger advances (stage 2 → 3)",
+      "ok": true,
+      "detail": "{\"visited\":false,\"gateClue\":false,\"basinClue\":false,\"ridgeClue\":false,\"observatoryLit\":false,\"rewardClaimed\":false,\"saltArchiveStage\":3,\"windVowStage\":0,\"mirrorA\":0,\"mirrorB\":0,\"mirrorC\":0,\"mirrorSolved\":false,\"mirrorRewardClaimed\":false}"
+    },
+    {
+      "name": "09-C side quest A: hand-in completes (stage 3 → 4) and grants frost-salt×3 + healing-potion×1 once",
+      "ok": true,
+      "detail": "{\"stage\":4,\"saltAfterA\":3,\"potionAfterA\":1}"
+    },
+    {
+      "name": "09-C side quest A: reward idempotent on re-interaction",
+      "ok": true,
+      "detail": "{\"salt\":3,\"potion\":1}"
+    },
+    {
+      "name": "09-C side quest B: wind strip starts quest (0 → 1)",
+      "ok": true,
+      "detail": "{\"visited\":false,\"gateClue\":false,\"basinClue\":false,\"ridgeClue\":false,\"observatoryLit\":false,\"rewardClaimed\":false,\"saltArchiveStage\":4,\"windVowStage\":1,\"mirrorA\":0,\"mirrorB\":0,\"mirrorC\":0,\"mirrorSolved\":false,\"mirrorRewardClaimed\":false}"
+    },
+    {
+      "name": "09-C side quest B: listening at ridge overlook advances (1 → 2)",
+      "ok": true,
+      "detail": "{\"visited\":false,\"gateClue\":false,\"basinClue\":false,\"ridgeClue\":false,\"observatoryLit\":false,\"rewardClaimed\":false,\"saltArchiveStage\":4,\"windVowStage\":2,\"mirrorA\":0,\"mirrorB\":0,\"mirrorC\":0,\"mirrorSolved\":false,\"mirrorRewardClaimed\":false}"
+    },
+    {
+      "name": "09-C side quest B: stele carving completes (2 → 3) and grants lamp-oil×2 + frost-salt×2",
+      "ok": true,
+      "detail": "{\"stage\":3,\"lamp\":2,\"salt\":5}"
+    },
+    {
+      "name": "09-C side quest B: reward idempotent on re-interaction",
+      "ok": true,
+      "detail": "checked"
+    },
+    {
+      "name": "09-C puzzle: claim before solving is rejected and grants nothing",
+      "ok": true,
+      "detail": "{\"claimed\":false,\"tonic\":0}"
+    },
+    {
+      "name": "09-C puzzle: clue stele is readable without altering puzzle state",
+      "ok": true,
+      "detail": "{\"visited\":false,\"gateClue\":false,\"basinClue\":false,\"ridgeClue\":false,\"observatoryLit\":false,\"rewardClaimed\":false,\"saltArchiveStage\":4,\"windVowStage\":3,\"mirrorA\":0,\"mirrorB\":0,\"mirrorC\":0,\"mirrorSolved\":false,\"mirrorRewardClaimed\":false}"
+    },
+    {
+      "name": "09-C puzzle: failed attempts can be retried indefinitely (4 rotations return to start)",
+      "ok": true,
+      "detail": "{\"visited\":false,\"gateClue\":false,\"basinClue\":false,\"ridgeClue\":false,\"observatoryLit\":false,\"rewardClaimed\":false,\"saltArchiveStage\":4,\"windVowStage\":3,\"mirrorA\":0,\"mirrorB\":0,\"mirrorC\":0,\"mirrorSolved\":false,\"mirrorRewardClaimed\":false}"
+    },
+    {
+      "name": "09-C puzzle: aligning mirrors to [north, east, north] solves puzzle and updates region visuals",
+      "ok": true,
+      "detail": "{\"state\":{\"visited\":false,\"gateClue\":false,\"basinClue\":false,\"ridgeClue\":false,\"observatoryLit\":false,\"rewardClaimed\":false,\"saltArchiveStage\":4,\"windVowStage\":3,\"mirrorA\":0,\"mirrorB\":1,\"mirrorC\":0,\"mirrorSolved\":true,\"mirrorRewardClaimed\":false},\"system\":[0,1,0]}"
+    },
+    {
+      "name": "09-C puzzle: claim grants frost-salt×2 + frost-salt-tonic×1 once",
+      "ok": true,
+      "detail": "{\"salt\":7,\"tonic\":1}"
+    },
+    {
+      "name": "09-C puzzle: reward idempotent on re-interaction",
+      "ok": true,
+      "detail": "checked"
+    },
+    {
+      "name": "09-C regression: Phase 08 observatory calibration still completes and grants unique lens once",
+      "ok": true,
+      "detail": "{\"state\":{\"visited\":true,\"gateClue\":true,\"basinClue\":true,\"ridgeClue\":true,\"observatoryLit\":true,\"rewardClaimed\":true,\"saltArchiveStage\":4,\"windVowStage\":3,\"mirrorA\":0,\"mirrorB\":1,\"mirrorC\":0,\"mirrorSolved\":true,\"mirrorRewardClaimed\":true},\"lens\":1}"
+    },
+    {
+      "name": "09-D save/reload restores side quests, puzzle state, rewards and observatory without duplication",
+      "ok": true,
+      "detail": "{\"state\":{\"visited\":true,\"gateClue\":true,\"basinClue\":true,\"ridgeClue\":true,\"observatoryLit\":true,\"rewardClaimed\":true,\"saltArchiveStage\":4,\"windVowStage\":3,\"mirrorA\":0,\"mirrorB\":1,\"mirrorC\":0,\"mirrorSolved\":true,\"mirrorRewardClaimed\":true},\"lens\":1,\"salt\":7,\"tonic\":1}"
+    },
+    {
+      "name": "09-C recipes: workbench UI lists frost-salt-tonic and frost-salt-charm recipes",
+      "ok": true,
+      "detail": "{\"stationOpen\":true,\"stationInteraction\":\"workbench\",\"recipeIds\":[\"recipe-healing-potion\",\"recipe-lamp-oil\",\"recipe-ward-charm\",\"recipe-frost-charm\",\"recipe-ferry-charm\",\"recipe-starlight-blade\",\"recipe-gale-blade\",\"recipe-frost-salt-tonic\",\"recipe-frost-salt-charm\"]}"
+    },
+    {
+      "name": "09-C recipes: crafting via station UI consumes materials and grants both items atomically",
+      "ok": true,
+      "detail": "{\"before\":{\"tonic\":1,\"salt\":10,\"grass\":2,\"lamp\":3},\"afterTonic\":{\"tonic\":2,\"salt\":9,\"grass\":0},\"afterCharm\":{\"charm\":1,\"salt\":7,\"lamp\":2}}"
+    },
+    {
+      "name": "09-C lifecycle: leaving Frostveil releases Phase 09 scope-owned objects (liveResources=0)",
+      "ok": true,
+      "detail": "{\"scope\":{\"id\":\"frostveil-region-inactive\",\"liveResources\":0,\"liveByKind\":{},\"acquired\":0,\"released\":0,\"disposed\":0},\"active\":false}"
+    },
+    {
+      "name": "09-C lifecycle: re-entry rebuilds identical resource count and restores puzzle visuals from saved state",
+      "ok": true,
+      "detail": "{\"first\":77,\"second\":77,\"questObjects\":38,\"mirrors\":[0,1,0],\"solved\":true,\"stateSolved\":true}"
+    },
+    {
+      "name": "no browser console errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "no uncaught page errors",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}

@@ -1,0 +1,256 @@
+{
+  "phase": "08",
+  "ranAt": "2026-12-30T07:04:45.188Z",
+  "mode": "local headless Edge 1280x720 (functional E2E, not human playtest)",
+  "passed": true,
+  "total": 16,
+  "passedCount": 16,
+  "checks": [
+    {
+      "name": "title shows pre-game quality picker with 3 options",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "quality click before start applies and persists separately",
+      "ok": true,
+      "detail": "{\"storedAfterClick\":\"standard\",\"profile\":\"standard\"}"
+    },
+    {
+      "name": "quality preference restores after reload without creating game progress",
+      "ok": true,
+      "detail": "{\"profile\":\"standard\",\"activeButton\":\"standard\",\"saveExists\":false}"
+    },
+    {
+      "name": "vegetationScale changes active instanced vegetation and LOD distance",
+      "ok": true,
+      "detail": "{\"high\":{\"wetlandReedsCastShadow\":false,\"wetlandReedInstances\":680,\"wetlandSedgeInstances\":3600,\"reedSource\":\"glb\",\"reedTrianglesPerClump\":98,\"reedShadowProxy\":true,\"reedShadowTrianglesPerClump\":6,\"vegetationScale\":1,\"lodBias\":1,\"activeWetlandReeds\":680,\"activeWetlandSedge\":3600,\"activeGrass\":14500,\"activeTrees\":76,\"reedShadowShowDistance\":26,\"wetlandEcology\":{\"reedWind\":true,\"sedgeCount\":3600,\"fireflies\":64,\"firefliesVisible\":false,\"ripplesVisible\":0}},\"low\":{\"wetlandReedsCastShadow\":false,\"wetlandReedInstances\":680,\"wetlandSedgeInstances\":3600,\"reedSource\":\"glb\",\"reedTrianglesPerClump\":98,\"reedShadowProxy\":true,\"reedShadowTrianglesPerClump\":6,\"vegetationScale\":0.65,\"lodBias\":1.35,\"activeWetlandReeds\":442,\"activeWetlandSedge\":2340,\"activeGrass\":9425,\"activeTrees\":76,\"reedShadowShowDistance\":19.25925925925926,\"wetlandEcology\":{\"reedWind\":true,\"sedgeCount\":2340,\"fireflies\":64,\"firefliesVisible\":false,\"ripplesVisible\":0}}}"
+    },
+    {
+      "name": "shadow pass really toggles off in low while shader-safe shadowMap stays enabled",
+      "ok": true,
+      "detail": "{\"high\":true,\"low\":false}"
+    },
+    {
+      "name": "Frostveil region streams in and loads both original GLBs",
+      "ok": true,
+      "detail": "{\"status\":\"ready\",\"loaded\":true,\"saltSpireSource\":\"glb\",\"observatorySource\":\"glb\",\"saltSpires\":72,\"windRocks\":46,\"triangles\":14124,\"drawCalls\":43,\"questObjects\":38,\"puzzleMirrors\":[0,0,0],\"puzzleSolved\":false,\"weatherKind\":\"cold-wind\",\"weatherParticlesVisible\":1,\"windAngle\":0.361,\"windGust\":0.967,\"particleScale\":1,\"activeDust\":150,\"activeWind\":90,\"scope\":{\"id\":\"frostveil-region\",\"liveResources\":77,\"liveByKind\":{\"geometry\":54,\"material\":19,\"other\":3,\"texture\":1},\"acquired\":77,\"released\":0,\"disposed\":0},\"loadMs\":42.4,\"error\":null}"
+    },
+    {
+      "name": "three clues unlock observatory objective",
+      "ok": true,
+      "detail": "{\"visited\":true,\"gateClue\":true,\"basinClue\":true,\"ridgeClue\":true,\"observatoryLit\":false,\"rewardClaimed\":false,\"saltArchiveStage\":0,\"windVowStage\":0,\"mirrorA\":0,\"mirrorB\":0,\"mirrorC\":0,\"mirrorSolved\":false,\"mirrorRewardClaimed\":false}"
+    },
+    {
+      "name": "observatory completes loop, lights beacon and grants unique lens once",
+      "ok": true,
+      "detail": "{\"lensCount\":1,\"state\":{\"visited\":true,\"gateClue\":true,\"basinClue\":true,\"ridgeClue\":true,\"observatoryLit\":true,\"rewardClaimed\":true,\"saltArchiveStage\":0,\"windVowStage\":0,\"mirrorA\":0,\"mirrorB\":0,\"mirrorC\":0,\"mirrorSolved\":false,\"mirrorRewardClaimed\":false}}"
+    },
+    {
+      "name": "player can fade camera when occluded and starts clear",
+      "ok": true,
+      "detail": "{\"shoulderOffset\":0.56,\"focusActive\":false,\"occlusionRatio\":1,\"occluded\":false,\"playerFade\":1}"
+    },
+    {
+      "name": "observatory reward is idempotent on re-interaction",
+      "ok": true,
+      "detail": "lens=1"
+    },
+    {
+      "name": "Frostveil salt crystal node is gatherable into inventory",
+      "ok": true,
+      "detail": "{\"saltCount\":1,\"promptKind\":\"resource\",\"prompt\":\"采集 · 盐镜霜盐晶\"}"
+    },
+    {
+      "name": "save/reload restores Frostveil clues, position, beacon and lens",
+      "ok": true,
+      "detail": "{\"state\":{\"visited\":true,\"gateClue\":true,\"basinClue\":true,\"ridgeClue\":true,\"observatoryLit\":true,\"rewardClaimed\":true,\"saltArchiveStage\":0,\"windVowStage\":0,\"mirrorA\":0,\"mirrorB\":0,\"mirrorC\":0,\"mirrorSolved\":false,\"mirrorRewardClaimed\":false},\"player\":{\"x\":14,\"y\":1.3172581609280494,\"z\":-98.2,\"yaw\":0,\"speed\":0,\"stamina\":100,\"exhausted\":false,\"grounded\":true,\"verticalVelocity\":0,\"wading\":false},\"lens\":1}"
+    },
+    {
+      "name": "leaving Frostveil unloads region and releases exclusive resources",
+      "ok": true,
+      "detail": "{\"active\":false,\"system\":{\"status\":\"unloaded\",\"loaded\":false,\"saltSpireSource\":\"none\",\"observatorySource\":\"none\",\"saltSpires\":0,\"windRocks\":0,\"triangles\":0,\"drawCalls\":0,\"questObjects\":0,\"puzzleMirrors\":[0,0,0],\"puzzleSolved\":false,\"weatherKind\":\"calm\",\"weatherParticlesVisible\":0,\"windAngle\":0.331,\"windGust\":0.993,\"particleScale\":1,\"activeDust\":150,\"activeWind\":90,\"scope\":{\"id\":\"frostveil-region-inactive\",\"liveResources\":0,\"liveByKind\":{},\"acquired\":0,\"released\":0,\"disposed\":0},\"loadMs\":305.1,\"error\":null}}"
+    },
+    {
+      "name": "re-entering Frostveil rebuilds same resource count (no growth across cycles)",
+      "ok": true,
+      "detail": "{\"first\":77,\"second\":77}"
+    },
+    {
+      "name": "runtime quality switching executes without long synchronous stall",
+      "ok": true,
+      "detail": "[{\"tier\":\"low\",\"ms\":3.7},{\"tier\":\"high\",\"ms\":2.5},{\"tier\":\"standard\",\"ms\":4.4},{\"tier\":\"high\",\"ms\":4.3}]"
+    },
+    {
+      "name": "no unexpected console or page errors",
+      "ok": true,
+      "detail": "{\"consoleErrors\":[],\"pageErrors\":[]}"
+    }
+  ],
+  "tierData": {
+    "high": {
+      "profile": "high",
+      "pixelRatio": 1,
+      "cameraFar": 460,
+      "shadows": true,
+      "shadowPassActive": true,
+      "bloom": true,
+      "fogDensity": 0.0058,
+      "vegetationScale": 1,
+      "lodBias": 1,
+      "shadowExtent": 44,
+      "vegetation": {
+        "wetlandReedsCastShadow": false,
+        "wetlandReedInstances": 680,
+        "wetlandSedgeInstances": 3600,
+        "reedSource": "glb",
+        "reedTrianglesPerClump": 98,
+        "reedShadowProxy": true,
+        "reedShadowTrianglesPerClump": 6,
+        "vegetationScale": 1,
+        "lodBias": 1,
+        "activeWetlandReeds": 680,
+        "activeWetlandSedge": 3600,
+        "activeGrass": 14500,
+        "activeTrees": 76,
+        "reedShadowShowDistance": 26,
+        "wetlandEcology": {
+          "reedWind": true,
+          "sedgeCount": 3600,
+          "fireflies": 64,
+          "firefliesVisible": false,
+          "ripplesVisible": 0
+        }
+      }
+    },
+    "standard": {
+      "profile": "standard",
+      "pixelRatio": 0.85,
+      "cameraFar": 400,
+      "shadows": true,
+      "shadowPassActive": true,
+      "bloom": true,
+      "fogDensity": 0.00609,
+      "vegetationScale": 0.85,
+      "lodBias": 1.15,
+      "shadowExtent": 38,
+      "vegetation": {
+        "wetlandReedsCastShadow": false,
+        "wetlandReedInstances": 680,
+        "wetlandSedgeInstances": 3600,
+        "reedSource": "glb",
+        "reedTrianglesPerClump": 98,
+        "reedShadowProxy": true,
+        "reedShadowTrianglesPerClump": 6,
+        "vegetationScale": 0.85,
+        "lodBias": 1.15,
+        "activeWetlandReeds": 578,
+        "activeWetlandSedge": 3060,
+        "activeGrass": 12325,
+        "activeTrees": 76,
+        "reedShadowShowDistance": 22.608695652173914,
+        "wetlandEcology": {
+          "reedWind": true,
+          "sedgeCount": 3060,
+          "fireflies": 64,
+          "firefliesVisible": false,
+          "ripplesVisible": 0
+        }
+      }
+    },
+    "low": {
+      "profile": "low",
+      "pixelRatio": 0.7,
+      "cameraFar": 320,
+      "shadows": false,
+      "shadowPassActive": false,
+      "bloom": false,
+      "fogDensity": 0.006496,
+      "vegetationScale": 0.65,
+      "lodBias": 1.35,
+      "shadowExtent": 30,
+      "vegetation": {
+        "wetlandReedsCastShadow": false,
+        "wetlandReedInstances": 680,
+        "wetlandSedgeInstances": 3600,
+        "reedSource": "glb",
+        "reedTrianglesPerClump": 98,
+        "reedShadowProxy": true,
+        "reedShadowTrianglesPerClump": 6,
+        "vegetationScale": 0.65,
+        "lodBias": 1.35,
+        "activeWetlandReeds": 442,
+        "activeWetlandSedge": 2340,
+        "activeGrass": 9425,
+        "activeTrees": 76,
+        "reedShadowShowDistance": 19.25925925925926,
+        "wetlandEcology": {
+          "reedWind": true,
+          "sedgeCount": 2340,
+          "fireflies": 64,
+          "firefliesVisible": false,
+          "ripplesVisible": 0
+        }
+      }
+    }
+  },
+  "frostveilSystem": {
+    "status": "ready",
+    "loaded": true,
+    "saltSpireSource": "glb",
+    "observatorySource": "glb",
+    "saltSpires": 72,
+    "windRocks": 46,
+    "triangles": 14124,
+    "drawCalls": 43,
+    "questObjects": 38,
+    "puzzleMirrors": [
+      0,
+      0,
+      0
+    ],
+    "puzzleSolved": false,
+    "weatherKind": "cold-wind",
+    "weatherParticlesVisible": 1,
+    "windAngle": 0.325,
+    "windGust": 0.984,
+    "particleScale": 1,
+    "activeDust": 150,
+    "activeWind": 90,
+    "scope": {
+      "id": "frostveil-region",
+      "liveResources": 77,
+      "liveByKind": {
+        "geometry": 54,
+        "material": 19,
+        "other": 3,
+        "texture": 1
+      },
+      "acquired": 77,
+      "released": 0,
+      "disposed": 0
+    },
+    "loadMs": 305.1,
+    "error": null
+  },
+  "switchTiming": [
+    {
+      "tier": "low",
+      "ms": 3.7
+    },
+    {
+      "tier": "high",
+      "ms": 2.5
+    },
+    {
+      "tier": "standard",
+      "ms": 4.4
+    },
+    {
+      "tier": "high",
+      "ms": 4.3
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": []
+}

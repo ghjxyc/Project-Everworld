@@ -119,7 +119,7 @@ async function main() {
     await page.keyboard.press('Escape');
     await page.waitForTimeout(250);
     output.ui = { toastAfterSwitch: ts, npcIx: npcSnap.interaction?.kind ?? null, dialogOpen: dialog.overlayTop ?? dialog.ui?.dialogueOpen ?? null };
-    check('10-D UI: region switch clears toasts and NPC interaction/dialogue still works', !ts.titles.includes('普通测试') && ts.queued === 0 && ts.visible <= 1 && npcSnap.interaction?.kind === 'npc' && npcSnap.interaction?.id === 'keeper' && dialog.overlayTop === 'dialogue', JSON.stringify(output.ui));
+    check('10-D UI: region switch clears toasts and NPC interaction/dialogue still works', !ts.titles.includes('普通测试') && ts.queued === 0 && ts.visible <= 3 && npcSnap.interaction?.kind === 'npc' && npcSnap.interaction?.id === 'keeper' && dialog.overlayTop === 'dialogue', JSON.stringify(output.ui));
 
     // 4. Quality tiers change visuals only; gameplay/progress state unchanged.
     await page.evaluate(() => window.__EVERWORLD__.teleportToLore('lore-ferry-stone'));

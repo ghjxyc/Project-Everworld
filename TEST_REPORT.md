@@ -1,5 +1,17 @@
 # Test Report
 
+## Phase 11-D — 体验校准、兼容性扩展与留存闭环 / v1.4.0（2026-12-30）
+
+- 证据来源：本地实际执行（Windows 11 / Node 22.23.2；无头 Edge 1280×720/1440×900；有头 Edge 1920×1080；i9-13900HX + RTX 5060 Laptop 8GB + 16GB RAM）+ 发布后 GitHub Actions / Pages 线上探针。**非真人试玩；非低端硬件；非 Firefox/Safari/移动端。**
+- 本地 CI（`npm run ci`）：ESLint 0 error / 0 warning、`tsc --noEmit` 0、Vitest **35 文件 / 357 项全过**（含 `tests/phase11.test.ts` 28 项）、Vite build 成功（v1.4.0；main 483.73 kB / gzip 167.40；three-vendor 632.93 / 156.63；gltf-loader 44.90 / 13.16；CSS 43.27 / 10.06）。
+- Phase 11 专项 E2E（`scripts/phase11-e2e.mjs`，`docs/evidence/phase11-e2e.json` + 4 张截图）：**28/28 PASS**，console/page errors 0；覆盖设备推荐/手动偏好、教程提示/Enter 收起/暂停关闭、见闻录 24 条 6 类/无剧透/未读、3 委托接取/交付/幂等/满包拒绝/持久化、旧任务保留、刷新恢复。
+- 回归（最终代码）：`phase10-e2e` **12/12**、`integration-phase10d` **7/7**、`browser-phase09-e2e` **30/30**、`browser-phase08-e2e` **16/16**、`browser-phase08c-fallback` PASS、`browser-phase07d-e2e` **9/9**、`browser-phase06-regression` **173/173**；证据 `docs/evidence/phase11d-reg-*.json`。整合测试 Toast 可见上限断言 1→3（保留旧测试 Toast 清零/队列 0 断言，适配 Phase 11 合法新 Toast），重跑 7/7。
+- KI-46（`scripts/ki46-phase11d.mjs`，3 次 fresh context 有头 1080p）：修复前 `phase11d-ki46-before.json` 首入 max 3641.5/158.3/166.6 ms、LongTask 2/1/1、programs +25~30；修复（敌方点光解耦至常驻零强度灯 + 标题空闲预热）后 `phase11d-ki46.json` 首入 max **137.3/20.8/16.8 ms**、LongTask **0/0/0**、programs **53→53**、+1 geo/+1 tex，预热后二次进入 13.7/14.1/17.5 ms。
+- 有头 1080p 性能（`scripts/perf-phase11d.mjs`，`docs/evidence/phase11d-perf.json` + 16 张 `phase11d-perf-*.png`）：16 场景 avg FPS 179.2–239.0、p95 ≤12.5 ms、>50 ms 帧 0、最大单帧 25.1 ms；峰值 706 calls / 723,018 tris；画质切换同步 2.6–5.8 ms / max 7.5–9.4 ms / 0 帧 >100 ms；区域加载 583.5→95.5→67.8 ms；首屏 titleReady 1428 ms / firstFrame 3382.6 ms / wallToPlaying 7375 ms；console/page errors 0；GPU 帧时间/显存 `null`。
+- 300 s 长跑（`scripts/soak-phase11d.mjs`，`docs/evidence/phase11d-soak.json`）：313.8 s / 190 轮 / 60,181 帧 / 191.8 FPS / p50 4.2 / p95 9.8 / p99 15.9 / max 404.2 ms / >16.67 472 / >50 43 / >100 2；Heap 30.37→31.99 MB；Renderer geo 358→416 / tex 70→72 / programs 44→48（前两轮后平台期）；场景 live 差集 0；霜垣 scope 每轮卸载 0；errors []。
+- 线上探针（`scripts/pages-phase11-live-probe.mjs`，`docs/evidence/phase11-pages-live.json`）：发布后回填，见 `PHASE_11D_FINAL_REPORT.md` §6。
+- 未验证：KI-42 真人试玩（`WAITING_FOR_USER_PLAYTEST`）；KI-43 Chrome/Firefox/Safari/移动端/真实低端（`NOT_TESTED`）；触屏 `NOT_VERIFIED`；`north-road-ledger` 成功交付浏览器 E2E 未覆盖（单测覆盖）。
+
 ## Phase 10-D — 技术债治理、整合验收与 v1.3.0（2026-12-30）
 
 - 证据来源：本地实际执行（Windows 11，Node 22.23.2；无头 Edge 1280×720；有头 Edge 1920×1080 冷启动/性能；无头 Edge 318.52 s 资源长跑）+ 发布后 GitHub Actions / Pages 线上探针。**非真人试玩**。
