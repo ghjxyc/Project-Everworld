@@ -1,0 +1,192 @@
+{
+  "phase": "13-special",
+  "kind": "headless-automated-edge",
+  "ranAt": "2026-12-30T10:16:47.068Z",
+  "humanPlaytest": false,
+  "finalMainline": {
+    "started": true,
+    "activeTaskId": "main-15",
+    "completed": [
+      "main-01",
+      "main-02",
+      "main-03",
+      "main-04",
+      "main-05",
+      "main-06",
+      "main-07",
+      "main-08",
+      "main-09",
+      "main-10",
+      "main-11",
+      "main-12",
+      "main-13",
+      "main-14"
+    ],
+    "claimedRewards": [
+      "main-01",
+      "main-02",
+      "main-03",
+      "main-04",
+      "main-05",
+      "main-06",
+      "main-07",
+      "main-08",
+      "main-09",
+      "main-10",
+      "main-11",
+      "main-12",
+      "main-13",
+      "main-14"
+    ],
+    "pendingRewards": [],
+    "defeatedElites": [
+      "elite-grove",
+      "elite-reed",
+      "elite-frost"
+    ],
+    "defeatedBosses": [
+      "boss-mire",
+      "boss-frost",
+      "boss-gate"
+    ],
+    "endingSeen": false,
+    "endingCount": 0,
+    "sideKeeperStage": 0,
+    "sideRangerStage": 0
+  },
+  "checks": [
+    {
+      "name": "13-special compat: legacy save without mainline loads cleanly",
+      "ok": true,
+      "detail": "{\"started\":false,\"activeTaskId\":null,\"completed\":[],\"claimedRewards\":[],\"pendingRewards\":[],\"defeatedElites\":[],\"defeatedBosses\":[],\"endingSeen\":false,\"endingCount\":0,\"sideKeeperStage\":0,\"sideRangerStage\":0}"
+    },
+    {
+      "name": "13-special compat: corrupted mainline slice is repaired, no crash",
+      "ok": true,
+      "detail": "{\"started\":false,\"activeTaskId\":null,\"completed\":[],\"claimedRewards\":[],\"pendingRewards\":[],\"defeatedElites\":[],\"defeatedBosses\":[],\"endingSeen\":false,\"endingCount\":0,\"sideKeeperStage\":0,\"sideRangerStage\":0}"
+    },
+    {
+      "name": "13-special mainline: QA prefix main-04 sets valid completed prefix",
+      "ok": true,
+      "detail": "{\"started\":true,\"activeTaskId\":\"main-04\",\"completed\":[\"main-01\",\"main-02\",\"main-03\"],\"claimedRewards\":[\"main-01\",\"main-02\",\"main-03\"],\"pendingRewards\":[],\"defeatedElites\":[],\"defeatedBosses\":[],\"endingSeen\":false,\"endingCount\":0,\"sideKeeperStage\":0,\"sideRangerStage\":0}"
+    },
+    {
+      "name": "13-special mainline: main-04 dialogue starts mainline and opens main-05",
+      "ok": true,
+      "detail": "{\"ml\":{\"started\":true,\"activeTaskId\":\"main-05\",\"completed\":[\"main-01\",\"main-02\",\"main-03\",\"main-04\"],\"claimedRewards\":[\"main-01\",\"main-02\",\"main-03\",\"main-04\"],\"pendingRewards\":[],\"defeatedElites\":[],\"defeatedBosses\":[],\"endingSeen\":false,\"endingCount\":0,\"sideKeeperStage\":0,\"sideRangerStage\":0},\"active\":[\"elite-grove\"]}"
+    },
+    {
+      "name": "13-special mainline: started task is not offered again at keeper",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "13-special refresh: mid-main-05 reload restores task and full-HP elite",
+      "ok": true,
+      "detail": "{\"ml\":{\"started\":true,\"activeTaskId\":\"main-05\",\"completed\":[\"main-01\",\"main-02\",\"main-03\",\"main-04\"],\"claimedRewards\":[\"main-01\",\"main-02\",\"main-03\",\"main-04\"],\"pendingRewards\":[],\"defeatedElites\":[],\"defeatedBosses\":[],\"endingSeen\":false,\"endingCount\":0,\"sideKeeperStage\":0,\"sideRangerStage\":0},\"grove\":{\"id\":\"elite-grove\",\"kind\":\"elite-grove\",\"name\":\"林径狩影\",\"hp\":120,\"maxHp\":120,\"state\":\"idle\",\"x\":22,\"y\":0.87,\"z\":5,\"yaw\":0,\"aggro\":false,\"alive\":true,\"homeX\":22,\"homeZ\":5,\"group\":\"mainline\",\"respawnRemaining\":0,\"role\":\"elite\",\"phase\":1,\"maxPhase\":1,\"pattern\":\"basic\"}}"
+    },
+    {
+      "name": "13-special side: keeper side quest accepted via dialogue",
+      "ok": true,
+      "detail": "{\"stage\":1}"
+    },
+    {
+      "name": "13-special side: delivery rejected without starlight-grass ×2",
+      "ok": true,
+      "detail": "{\"stage\":1,\"before\":0,\"after\":0,\"toast\":\"旅程已恢复\\n位置、镜头、行囊、装备与采集状态均已载入。\\n支线接取 · 岑岚的旧灯芯\\n在星岚驿采集星辉草 ×2，带回给岑岚\"}"
+    },
+    {
+      "name": "13-special side: keeper delivery consumes 2 grass and grants potion once",
+      "ok": true,
+      "detail": "{\"stage\":2,\"grassBefore\":2,\"grass\":0,\"potionsBefore\":1,\"potions\":2}"
+    },
+    {
+      "name": "13-special side: completed keeper side has new line and no duplicate reward",
+      "ok": true,
+      "detail": "{\"stage\":2,\"text\":\"新灯芯已经编好了。旧灯芯留着，是提醒；新灯芯亮着，是传下去。\",\"choices\":[]}"
+    },
+    {
+      "name": "13-special side: ranger side quest accepted via dialogue",
+      "ok": true,
+      "detail": "{\"stage\":1}"
+    },
+    {
+      "name": "13-special side: ranger delivery consumes sand and grants frost tonic once",
+      "ok": true,
+      "detail": "{\"stage\":2,\"sandBefore\":1,\"sand\":0,\"tonicBefore\":0,\"tonic\":1,\"potions\":2}"
+    },
+    {
+      "name": "13-special side: side stage persists across reload",
+      "ok": true,
+      "detail": "{\"started\":true,\"activeTaskId\":\"main-05\",\"completed\":[\"main-01\",\"main-02\",\"main-03\",\"main-04\"],\"claimedRewards\":[\"main-01\",\"main-02\",\"main-03\",\"main-04\"],\"pendingRewards\":[],\"defeatedElites\":[],\"defeatedBosses\":[],\"endingSeen\":false,\"endingCount\":0,\"sideKeeperStage\":2,\"sideRangerStage\":2}"
+    },
+    {
+      "name": "13-special region: leaving frostveil mid-main-10 keeps task state",
+      "ok": true,
+      "detail": "{\"mainline\":{\"started\":true,\"activeTaskId\":\"main-10\",\"completed\":[\"main-01\",\"main-02\",\"main-03\",\"main-04\",\"main-05\",\"main-06\",\"main-07\",\"main-08\",\"main-09\"],\"claimedRewards\":[\"main-01\",\"main-02\",\"main-03\",\"main-04\",\"main-05\",\"main-06\",\"main-07\",\"main-08\",\"main-09\"],\"pendingRewards\":[],\"defeatedElites\":[\"elite-grove\",\"elite-reed\"],\"defeatedBosses\":[\"boss-mire\"],\"endingSeen\":false,\"endingCount\":0,\"sideKeeperStage\":0,\"sideRangerStage\":0},\"view\":{\"taskId\":\"main-10\",\"name\":\"盐原的镜\",\"chapter\":\"act3\",\"actLabel\":\"第三幕 · 霜垣盐原\",\"objective\":\"进入霜垣盐原并完成三镜谜题\",\"detail\":\"沿星岚北门进入霜垣盐原，在旧观星台将三面观星镜对齐，读取星晷留存的旧图景。\",\"rewardText\":\"霜垣盐晶 ×2\",\"progressText\":\"主线 10 / 15\",\"completedCount\":9,\"totalCount\":15,\"started\":true,\"endingSeen\":false,\"offerLabel\":null},\"activeEnemyIds\":[]}"
+    },
+    {
+      "name": "13-special region: returning to frostveil and solving mirror opens main-11",
+      "ok": true,
+      "detail": "{\"taskId\":\"main-11\",\"name\":\"听风残卫\",\"chapter\":\"act3\",\"actLabel\":\"第三幕 · 霜垣盐原\",\"objective\":\"击败霜垣精英「听风残卫」\",\"detail\":\"听风脊旧路（约 16, -128）有残卫守着风蚀刻度，击败它以校准星晷的回响。\",\"rewardText\":\"听风残甲 ×1\",\"progressText\":\"主线 11 / 15\",\"completedCount\":10,\"totalCount\":15,\"started\":true,\"endingSeen\":false,\"offerLabel\":null}"
+    },
+    {
+      "name": "13-special elite: elite-reed has elite role and distinct HP",
+      "ok": true,
+      "detail": "{\"id\":\"elite-reed\",\"kind\":\"elite-reed\",\"name\":\"芦影哨卫\",\"hp\":140,\"maxHp\":140,\"state\":\"idle\",\"x\":34,\"y\":0.34,\"z\":93,\"yaw\":0,\"aggro\":false,\"alive\":true,\"homeX\":34,\"homeZ\":93,\"group\":\"mainline\",\"respawnRemaining\":0,\"role\":\"elite\",\"phase\":1,\"maxPhase\":1,\"pattern\":\"basic\"}"
+    },
+    {
+      "name": "13-special elite: elite-reed defeated through real attacks with windup",
+      "ok": true,
+      "detail": "{\"role\":\"elite\",\"maxHp\":140,\"startHp\":140,\"sawWindup\":true,\"sawTelegraphPattern\":[\"basic\",\"sweep\"],\"reachedPhase2\":false,\"maxPhase\":1,\"playerHpMin\":120,\"samples\":31,\"elapsedMs\":3245}"
+    },
+    {
+      "name": "13-special death: player dies in boss fight and respawns at camp",
+      "ok": true,
+      "detail": "{\"deadPhase\":\"dead\",\"phase\":\"idle\",\"player\":{\"x\":0,\"y\":2.17,\"z\":35,\"yaw\":0,\"speed\":0,\"stamina\":104,\"exhausted\":false,\"grounded\":true,\"verticalVelocity\":0,\"wading\":false}}"
+    },
+    {
+      "name": "13-special death: boss resets to full HP and task remains main-08",
+      "ok": true,
+      "detail": "{\"hurt\":245,\"after\":{\"id\":\"boss-mire\",\"kind\":\"boss-mire\",\"name\":\"蚀潮沼主\",\"hp\":260,\"maxHp\":260,\"state\":\"idle\",\"x\":18,\"y\":0.5,\"z\":106,\"yaw\":0,\"aggro\":false,\"alive\":true,\"homeX\":18,\"homeZ\":106,\"group\":\"mainline\",\"respawnRemaining\":0,\"role\":\"boss\",\"phase\":1,\"maxPhase\":2,\"pattern\":\"basic\"},\"task\":\"main-08\"}"
+    },
+    {
+      "name": "13-special boss: boss-mire crosses phase 2 with distinct patterns",
+      "ok": true,
+      "detail": "{\"role\":\"boss\",\"maxHp\":260,\"startHp\":260,\"sawWindup\":true,\"sawTelegraphPattern\":[\"basic\",\"combo\",\"slam\"],\"reachedPhase2\":true,\"maxPhase\":2,\"playerHpMin\":73,\"samples\":49,\"elapsedMs\":11801}"
+    },
+    {
+      "name": "13-special boss: boss-mire reward claimed once",
+      "ok": true,
+      "detail": "{\"claimed\":[\"main-08\"],\"charm\":1}"
+    },
+    {
+      "name": "13-special boss: defeated boss does not respawn and cannot be rewarded twice",
+      "ok": true,
+      "detail": "{\"active\":[],\"charm\":1}"
+    },
+    {
+      "name": "13-special boss: boss-frost phase 2, ranged pressure and distinct patterns",
+      "ok": true,
+      "detail": "{\"role\":\"boss\",\"maxHp\":300,\"startHp\":300,\"sawWindup\":true,\"sawTelegraphPattern\":[\"basic\",\"ring\",\"fan\"],\"reachedPhase2\":true,\"maxPhase\":2,\"playerHpMin\":124,\"samples\":59,\"elapsedMs\":12781}"
+    },
+    {
+      "name": "13-special boss: boss-gate phase 2, telegraphed windups and distinct patterns",
+      "ok": true,
+      "detail": "{\"role\":\"boss\",\"maxHp\":360,\"startHp\":360,\"sawWindup\":true,\"sawTelegraphPattern\":[\"basic\",\"bolt\",\"ring\"],\"reachedPhase2\":true,\"maxPhase\":2,\"playerHpMin\":124,\"samples\":54,\"elapsedMs\":12097}"
+    },
+    {
+      "name": "13-special boss: later unique rewards are single-copy and pending drained",
+      "ok": true,
+      "detail": "{\"gear\":[[\"mire-braid-charm\",1],[\"froststeel-blade\",1],[\"dawnbreak-charm\",1]],\"pending\":[]}"
+    },
+    {
+      "name": "13-special console: no page or console errors",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "consoleErrors": [],
+  "passed": true,
+  "summary": "26/26 passed"
+}

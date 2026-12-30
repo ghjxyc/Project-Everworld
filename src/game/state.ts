@@ -48,6 +48,7 @@ import {
 import { cloneJournal, createInitialJournal, type SaveJournal } from './journal';
 import { cloneCrossRegion, createInitialCrossRegion, type SaveCrossRegion } from './crossRegion';
 import { cloneTutorial, createInitialTutorial, type SaveTutorial } from './tutorial';
+import { cloneMainline, createInitialMainline, type SaveMainline } from './mainline';
 
 /**
  * Single source of truth for cross-system game state. Rendering, UI, combat,
@@ -81,6 +82,7 @@ export interface GameState {
   journal: SaveJournal;
   crossRegion: SaveCrossRegion;
   tutorial: SaveTutorial;
+  mainline: SaveMainline;
 }
 
 export function createInitialGameState(): GameState {
@@ -111,6 +113,7 @@ export function createInitialGameState(): GameState {
     journal: createInitialJournal(),
     crossRegion: createInitialCrossRegion(),
     tutorial: createInitialTutorial(),
+    mainline: createInitialMainline(),
   };
 }
 
@@ -156,6 +159,7 @@ export function createGameStateStore(initial?: SaveGame | null): Store<GameState
     journal: cloneJournal(initial.journal),
     crossRegion: cloneCrossRegion(initial.crossRegion),
     tutorial: cloneTutorial(initial.tutorial),
+    mainline: cloneMainline(initial.mainline),
   });
 }
 
@@ -187,6 +191,7 @@ export function saveFromState(state: GameState, input: {
     journal: cloneJournal(state.journal),
     crossRegion: cloneCrossRegion(state.crossRegion),
     tutorial: cloneTutorial(state.tutorial),
+    mainline: cloneMainline(state.mainline),
     savedAt: input.savedAt,
   });
 }

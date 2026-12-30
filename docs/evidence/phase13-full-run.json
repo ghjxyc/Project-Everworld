@@ -1,0 +1,385 @@
+{
+  "phase": "13-f",
+  "kind": "headless-automated-edge",
+  "ranAt": "2026-12-30T10:15:05.184Z",
+  "humanPlaytest": false,
+  "hudBeforeMainline": "主线 · 长夜将至",
+  "gateInteraction": {
+    "kind": "gate",
+    "id": "astral-gate",
+    "x": 0,
+    "z": -34,
+    "radius": 5.4,
+    "distance": 4.5,
+    "text": "触碰 · 星门 · 完成守夜仪式",
+    "priority": 10,
+    "tied": false,
+    "baseText": "触碰 · 星门 · 完成守夜仪式",
+    "allowed": true,
+    "blockReason": null,
+    "inCombatThreat": false
+  },
+  "finalMainline": {
+    "started": true,
+    "activeTaskId": null,
+    "completed": [
+      "main-01",
+      "main-02",
+      "main-03",
+      "main-04",
+      "main-05",
+      "main-06",
+      "main-07",
+      "main-08",
+      "main-09",
+      "main-10",
+      "main-11",
+      "main-12",
+      "main-13",
+      "main-14",
+      "main-15"
+    ],
+    "claimedRewards": [
+      "main-01",
+      "main-02",
+      "main-03",
+      "main-04",
+      "main-05",
+      "main-06",
+      "main-07",
+      "main-08",
+      "main-09",
+      "main-10",
+      "main-11",
+      "main-12",
+      "main-13",
+      "main-14",
+      "main-15"
+    ],
+    "pendingRewards": [],
+    "defeatedElites": [
+      "elite-grove",
+      "elite-reed",
+      "elite-frost"
+    ],
+    "defeatedBosses": [
+      "boss-mire",
+      "boss-frost",
+      "boss-gate"
+    ],
+    "endingSeen": true,
+    "endingCount": 1,
+    "sideKeeperStage": 0,
+    "sideRangerStage": 0
+  },
+  "checks": [
+    {
+      "name": "13-F load: title reachable with clean console",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "13-F opening: intro → play, tutorial hint, movement works",
+      "ok": true,
+      "detail": "1.1907670013809266"
+    },
+    {
+      "name": "13-F ember: accepted via keeper dialogue",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "13-F ember: gather → craft → turn-in completes",
+      "ok": true,
+      "detail": "{\"ember\":{\"status\":\"completed\",\"step\":\"done\"},\"potions\":2}"
+    },
+    {
+      "name": "13-F highland: accepted via keeper dialogue",
+      "ok": true,
+      "detail": "{\"status\":\"active\",\"step\":\"clear\"}"
+    },
+    {
+      "name": "13-F highland: real combat defeats marauder-1",
+      "ok": true,
+      "detail": "{\"role\":null,\"maxHp\":48,\"startHp\":48,\"sawWindup\":false,\"sawTelegraphPattern\":[],\"reachedPhase2\":false,\"maxPhase\":1,\"playerHpMin\":122,\"samples\":9,\"elapsedMs\":675}"
+    },
+    {
+      "name": "13-F highland: real combat defeats marauder-2",
+      "ok": true,
+      "detail": "{\"role\":null,\"maxHp\":48,\"startHp\":48,\"sawWindup\":false,\"sawTelegraphPattern\":[],\"reachedPhase2\":false,\"maxPhase\":1,\"playerHpMin\":122,\"samples\":11,\"elapsedMs\":827}"
+    },
+    {
+      "name": "13-F highland: real combat defeats sentinel-1",
+      "ok": true,
+      "detail": "{\"role\":null,\"maxHp\":40,\"startHp\":40,\"sawWindup\":false,\"sawTelegraphPattern\":[],\"reachedPhase2\":false,\"maxPhase\":1,\"playerHpMin\":124,\"samples\":7,\"elapsedMs\":502}"
+    },
+    {
+      "name": "13-F highland: camp cleared and turned in",
+      "ok": true,
+      "detail": "{\"highland\":{\"status\":\"completed\",\"step\":\"done\"}}"
+    },
+    {
+      "name": "13-F night: accepted via ranger dialogue",
+      "ok": true,
+      "detail": "{\"status\":\"active\",\"step\":\"prepare\"}"
+    },
+    {
+      "name": "13-F night: rest advances world into night",
+      "ok": true,
+      "detail": "{\"rests\":1,\"phaseNow\":\"night\"}"
+    },
+    {
+      "name": "13-F night: lantern, patrol and turn-in complete",
+      "ok": true,
+      "detail": "{\"night\":{\"status\":\"completed\",\"step\":\"done\"}}"
+    },
+    {
+      "name": "13-F bridge: legacy commissions map to main-01..03 and surface main-04 at keeper",
+      "ok": true,
+      "detail": "{\"started\":false,\"activeTaskId\":null,\"completed\":[\"main-01\",\"main-02\",\"main-03\"],\"claimedRewards\":[\"main-01\",\"main-02\",\"main-03\"],\"pendingRewards\":[],\"defeatedElites\":[],\"defeatedBosses\":[],\"endingSeen\":false,\"endingCount\":0,\"sideKeeperStage\":0,\"sideRangerStage\":0}"
+    },
+    {
+      "name": "13-F main-04: real dialogue starts mainline and opens main-05",
+      "ok": true,
+      "detail": "{\"ml\":{\"started\":true,\"activeTaskId\":\"main-05\",\"completed\":[\"main-01\",\"main-02\",\"main-03\",\"main-04\"],\"claimedRewards\":[\"main-01\",\"main-02\",\"main-03\",\"main-04\"],\"pendingRewards\":[],\"defeatedElites\":[],\"defeatedBosses\":[],\"endingSeen\":false,\"endingCount\":0,\"sideKeeperStage\":0,\"sideRangerStage\":0},\"spawned\":[\"elite-grove\"]}"
+    },
+    {
+      "name": "13-F main-05: elite-grove spawned dynamically with elite role",
+      "ok": true,
+      "detail": "{\"id\":\"elite-grove\",\"kind\":\"elite-grove\",\"name\":\"林径狩影\",\"hp\":120,\"maxHp\":120,\"state\":\"idle\",\"x\":22,\"y\":0.87,\"z\":5,\"yaw\":0,\"aggro\":false,\"alive\":true,\"homeX\":22,\"homeZ\":5,\"group\":\"mainline\",\"respawnRemaining\":0,\"role\":\"elite\",\"phase\":1,\"maxPhase\":1,\"pattern\":\"basic\"}"
+    },
+    {
+      "name": "13-F main-05: elite-grove present before fight",
+      "ok": true,
+      "detail": "{\"id\":\"elite-grove\",\"kind\":\"elite-grove\",\"name\":\"林径狩影\",\"hp\":120,\"maxHp\":120,\"state\":\"idle\",\"x\":22,\"y\":0.87,\"z\":5,\"yaw\":0,\"aggro\":false,\"alive\":true,\"homeX\":22,\"homeZ\":5,\"group\":\"mainline\",\"respawnRemaining\":0,\"role\":\"elite\",\"phase\":1,\"maxPhase\":1,\"pattern\":\"basic\"}"
+    },
+    {
+      "name": "13-F main-05: real attacks defeat elite-grove",
+      "ok": true,
+      "detail": "{\"role\":\"elite\",\"maxHp\":120,\"startHp\":120,\"sawWindup\":true,\"sawTelegraphPattern\":[\"basic\"],\"reachedPhase2\":false,\"maxPhase\":1,\"playerHpMin\":128,\"samples\":18,\"elapsedMs\":1954}"
+    },
+    {
+      "name": "13-F main-05: elite-grove telegraphed a windup",
+      "ok": true,
+      "detail": "{\"role\":\"elite\",\"maxHp\":120,\"startHp\":120,\"sawWindup\":true,\"sawTelegraphPattern\":[\"basic\"],\"reachedPhase2\":false,\"maxPhase\":1,\"playerHpMin\":128,\"samples\":18,\"elapsedMs\":1954}"
+    },
+    {
+      "name": "13-F main-05: defeat advances mainline to main-06",
+      "ok": true,
+      "detail": "{\"taskId\":\"main-06\",\"name\":\"渡口低语\",\"chapter\":\"act2\",\"actLabel\":\"第二幕 · 沉星渡湿地\",\"objective\":\"进入沉星渡湿地并阅读一处旧记录\",\"detail\":\"星岚驿火衰弱与南边潮雾有关。前往沉星渡湿地，在古渡口或观测塔一带阅读任意旧记录。\",\"rewardText\":\"灯油 ×1\",\"progressText\":\"主线 6 / 15\",\"completedCount\":5,\"totalCount\":15,\"started\":true,\"endingSeen\":false,\"offerLabel\":null}"
+    },
+    {
+      "name": "13-F main-06: lore panel opens via E at ferry stone",
+      "ok": true,
+      "detail": "{\"overlayTop\":\"lore\",\"lore\":{\"open\":true,\"id\":\"lore-ferry-stone\",\"title\":\"渡口石碑\",\"category\":\"地方志\"},\"interaction\":null,\"promptVisible\":false}"
+    },
+    {
+      "name": "13-F main-06: wetland visit + lore read advances to main-07",
+      "ok": true,
+      "detail": "{\"taskId\":\"main-07\",\"name\":\"芦影哨卫\",\"chapter\":\"act2\",\"actLabel\":\"第二幕 · 沉星渡湿地\",\"objective\":\"击败湿地精英「芦影哨卫」\",\"detail\":\"芦苇栈道东侧浅滩（约 34, 93）有异化的哨卫盘踞，击败它取回被截断的星络。\",\"rewardText\":\"苇影织护 ×1\",\"progressText\":\"主线 7 / 15\",\"completedCount\":6,\"totalCount\":15,\"started\":true,\"endingSeen\":false,\"offerLabel\":null}"
+    },
+    {
+      "name": "13-F main-07: elite-reed present before fight",
+      "ok": true,
+      "detail": "{\"id\":\"elite-reed\",\"kind\":\"elite-reed\",\"name\":\"芦影哨卫\",\"hp\":140,\"maxHp\":140,\"state\":\"idle\",\"x\":34,\"y\":0.34,\"z\":93,\"yaw\":0,\"aggro\":false,\"alive\":true,\"homeX\":34,\"homeZ\":93,\"group\":\"mainline\",\"respawnRemaining\":0,\"role\":\"elite\",\"phase\":1,\"maxPhase\":1,\"pattern\":\"basic\"}"
+    },
+    {
+      "name": "13-F main-07: real attacks defeat elite-reed",
+      "ok": true,
+      "detail": "{\"role\":\"elite\",\"maxHp\":140,\"startHp\":140,\"sawWindup\":true,\"sawTelegraphPattern\":[\"basic\"],\"reachedPhase2\":false,\"maxPhase\":1,\"playerHpMin\":128,\"samples\":24,\"elapsedMs\":2494}"
+    },
+    {
+      "name": "13-F main-07: elite-reed telegraphed a windup",
+      "ok": true,
+      "detail": "{\"role\":\"elite\",\"maxHp\":140,\"startHp\":140,\"sawWindup\":true,\"sawTelegraphPattern\":[\"basic\"],\"reachedPhase2\":false,\"maxPhase\":1,\"playerHpMin\":128,\"samples\":24,\"elapsedMs\":2494}"
+    },
+    {
+      "name": "13-F main-07: defeat advances mainline to main-08",
+      "ok": true,
+      "detail": "{\"taskId\":\"main-08\",\"name\":\"潮下之门\",\"chapter\":\"act2\",\"actLabel\":\"第二幕 · 沉星渡湿地\",\"objective\":\"击败湿地 Boss「蚀潮沼主」\",\"detail\":\"落星台前的潮门正在震荡（约 18, 106），击败盘踞潮下节点的蚀潮沼主。\",\"rewardText\":\"潮纹短刃 ×1\",\"progressText\":\"主线 8 / 15\",\"completedCount\":7,\"totalCount\":15,\"started\":true,\"endingSeen\":false,\"offerLabel\":null}"
+    },
+    {
+      "name": "13-F main-08: boss-mire present before fight",
+      "ok": true,
+      "detail": "{\"id\":\"boss-mire\",\"kind\":\"boss-mire\",\"name\":\"蚀潮沼主\",\"hp\":260,\"maxHp\":260,\"state\":\"idle\",\"x\":18,\"y\":0.5,\"z\":106,\"yaw\":0,\"aggro\":false,\"alive\":true,\"homeX\":18,\"homeZ\":106,\"group\":\"mainline\",\"respawnRemaining\":0,\"role\":\"boss\",\"phase\":1,\"maxPhase\":2,\"pattern\":\"basic\"}"
+    },
+    {
+      "name": "13-F main-08: real attacks defeat boss-mire",
+      "ok": true,
+      "detail": "{\"role\":\"boss\",\"maxHp\":260,\"startHp\":260,\"sawWindup\":true,\"sawTelegraphPattern\":[\"basic\",\"combo\",\"slam\"],\"reachedPhase2\":true,\"maxPhase\":2,\"playerHpMin\":128,\"samples\":39,\"elapsedMs\":10884}"
+    },
+    {
+      "name": "13-F main-08: boss-mire telegraphed a windup",
+      "ok": true,
+      "detail": "{\"role\":\"boss\",\"maxHp\":260,\"startHp\":260,\"sawWindup\":true,\"sawTelegraphPattern\":[\"basic\",\"combo\",\"slam\"],\"reachedPhase2\":true,\"maxPhase\":2,\"playerHpMin\":128,\"samples\":39,\"elapsedMs\":10884}"
+    },
+    {
+      "name": "13-F main-08: boss-mire crossed into phase 2 with a distinct pattern",
+      "ok": true,
+      "detail": "{\"role\":\"boss\",\"maxHp\":260,\"startHp\":260,\"sawWindup\":true,\"sawTelegraphPattern\":[\"basic\",\"combo\",\"slam\"],\"reachedPhase2\":true,\"maxPhase\":2,\"playerHpMin\":128,\"samples\":39,\"elapsedMs\":10884}"
+    },
+    {
+      "name": "13-F main-08: defeat advances mainline to main-09",
+      "ok": true,
+      "detail": "{\"taskId\":\"main-09\",\"name\":\"回望与代价\",\"chapter\":\"act2\",\"actLabel\":\"第二幕 · 沉星渡湿地\",\"objective\":\"与云朔交谈，询问北行旧路\",\"detail\":\"潮雾只是暂退，根源仍在星门。回星岚驿找巡林人云朔，问他旧观测队北去的路。\",\"rewardText\":\"霜盐醒神饮 ×1\",\"progressText\":\"主线 9 / 15\",\"completedCount\":8,\"totalCount\":15,\"started\":true,\"endingSeen\":false,\"offerLabel\":null}"
+    },
+    {
+      "name": "13-F main-09: ranger dialogue completes act 2 and opens main-10",
+      "ok": true,
+      "detail": "{\"ml\":{\"started\":true,\"activeTaskId\":\"main-10\",\"completed\":[\"main-01\",\"main-02\",\"main-03\",\"main-04\",\"main-05\",\"main-06\",\"main-07\",\"main-08\",\"main-09\"],\"claimedRewards\":[\"main-01\",\"main-02\",\"main-03\",\"main-04\",\"main-05\",\"main-06\",\"main-07\",\"main-08\",\"main-09\"],\"pendingRewards\":[],\"defeatedElites\":[\"elite-grove\",\"elite-reed\"],\"defeatedBosses\":[\"boss-mire\"],\"endingSeen\":false,\"endingCount\":0,\"sideKeeperStage\":0,\"sideRangerStage\":0}}"
+    },
+    {
+      "name": "13-F act2: ranger post-act2 dialogue reflects what happened",
+      "ok": true,
+      "detail": "{\"text\":\"三处夜巡都记在星图上了。改日要再走夜路，尽管来寻我。\",\"open\":true}"
+    },
+    {
+      "name": "13-F main-10: frostveil arrival + mirror puzzle advances to main-11",
+      "ok": true,
+      "detail": "{\"taskId\":\"main-11\",\"name\":\"听风残卫\",\"chapter\":\"act3\",\"actLabel\":\"第三幕 · 霜垣盐原\",\"objective\":\"击败霜垣精英「听风残卫」\",\"detail\":\"听风脊旧路（约 16, -128）有残卫守着风蚀刻度，击败它以校准星晷的回响。\",\"rewardText\":\"听风残甲 ×1\",\"progressText\":\"主线 11 / 15\",\"completedCount\":10,\"totalCount\":15,\"started\":true,\"endingSeen\":false,\"offerLabel\":null}"
+    },
+    {
+      "name": "13-F main-11: elite-frost present before fight",
+      "ok": true,
+      "detail": "{\"id\":\"elite-frost\",\"kind\":\"elite-frost\",\"name\":\"听风残卫\",\"hp\":150,\"maxHp\":150,\"state\":\"idle\",\"x\":16,\"y\":3.2,\"z\":-128,\"yaw\":0,\"aggro\":false,\"alive\":true,\"homeX\":16,\"homeZ\":-128,\"group\":\"mainline\",\"respawnRemaining\":0,\"role\":\"elite\",\"phase\":1,\"maxPhase\":1,\"pattern\":\"basic\"}"
+    },
+    {
+      "name": "13-F main-11: real attacks defeat elite-frost",
+      "ok": true,
+      "detail": "{\"role\":\"elite\",\"maxHp\":150,\"startHp\":150,\"sawWindup\":true,\"sawTelegraphPattern\":[\"fan\"],\"reachedPhase2\":false,\"maxPhase\":1,\"playerHpMin\":130,\"samples\":19,\"elapsedMs\":3518}"
+    },
+    {
+      "name": "13-F main-11: elite-frost telegraphed a windup",
+      "ok": true,
+      "detail": "{\"role\":\"elite\",\"maxHp\":150,\"startHp\":150,\"sawWindup\":true,\"sawTelegraphPattern\":[\"fan\"],\"reachedPhase2\":false,\"maxPhase\":1,\"playerHpMin\":130,\"samples\":19,\"elapsedMs\":3518}"
+    },
+    {
+      "name": "13-F main-11: defeat advances mainline to main-12",
+      "ok": true,
+      "detail": "{\"taskId\":\"main-12\",\"name\":\"旧观星台的真相\",\"chapter\":\"act3\",\"actLabel\":\"第三幕 · 霜垣盐原\",\"objective\":\"击败霜垣 Boss「霜镜司辰」\",\"detail\":\"旧观星台前（约 -10, -164）的霜镜司辰以镜面残像封锁星晷，击败它让星晷完成回响。\",\"rewardText\":\"霜镜长剑 ×1\",\"progressText\":\"主线 12 / 15\",\"completedCount\":11,\"totalCount\":15,\"started\":true,\"endingSeen\":false,\"offerLabel\":null}"
+    },
+    {
+      "name": "13-F main-12: boss-frost present before fight",
+      "ok": true,
+      "detail": "{\"id\":\"boss-frost\",\"kind\":\"boss-frost\",\"name\":\"霜镜司辰\",\"hp\":300,\"maxHp\":300,\"state\":\"idle\",\"x\":-10,\"y\":4.42,\"z\":-164,\"yaw\":0,\"aggro\":false,\"alive\":true,\"homeX\":-10,\"homeZ\":-164,\"group\":\"mainline\",\"respawnRemaining\":0,\"role\":\"boss\",\"phase\":1,\"maxPhase\":2,\"pattern\":\"basic\"}"
+    },
+    {
+      "name": "13-F main-12: real attacks defeat boss-frost",
+      "ok": true,
+      "detail": "{\"role\":\"boss\",\"maxHp\":300,\"startHp\":300,\"sawWindup\":true,\"sawTelegraphPattern\":[\"basic\",\"ring\",\"fan\"],\"reachedPhase2\":true,\"maxPhase\":2,\"playerHpMin\":132,\"samples\":52,\"elapsedMs\":11958}"
+    },
+    {
+      "name": "13-F main-12: boss-frost telegraphed a windup",
+      "ok": true,
+      "detail": "{\"role\":\"boss\",\"maxHp\":300,\"startHp\":300,\"sawWindup\":true,\"sawTelegraphPattern\":[\"basic\",\"ring\",\"fan\"],\"reachedPhase2\":true,\"maxPhase\":2,\"playerHpMin\":132,\"samples\":52,\"elapsedMs\":11958}"
+    },
+    {
+      "name": "13-F main-12: boss-frost crossed into phase 2 with a distinct pattern",
+      "ok": true,
+      "detail": "{\"role\":\"boss\",\"maxHp\":300,\"startHp\":300,\"sawWindup\":true,\"sawTelegraphPattern\":[\"basic\",\"ring\",\"fan\"],\"reachedPhase2\":true,\"maxPhase\":2,\"playerHpMin\":132,\"samples\":52,\"elapsedMs\":11958}"
+    },
+    {
+      "name": "13-F main-12: defeat advances mainline to main-13",
+      "ok": true,
+      "detail": "{\"taskId\":\"main-13\",\"name\":\"门前抉择\",\"chapter\":\"act3\",\"actLabel\":\"第三幕 · 霜垣盐原\",\"objective\":\"回到星岚驿，与岑岚商议共燃三域灯火\",\"detail\":\"真相已明，星门需要一次真正的校准。回星岚驿与岑岚对话，选择不再让一个人独守长夜。\",\"rewardText\":\"基础恢复药剂 ×2\",\"progressText\":\"主线 13 / 15\",\"completedCount\":12,\"totalCount\":15,\"started\":true,\"endingSeen\":false,\"offerLabel\":null}"
+    },
+    {
+      "name": "13-F main-13: keeper dialogue opens main-14 and spawns boss-gate",
+      "ok": true,
+      "detail": "{\"ml\":{\"started\":true,\"activeTaskId\":\"main-14\",\"completed\":[\"main-01\",\"main-02\",\"main-03\",\"main-04\",\"main-05\",\"main-06\",\"main-07\",\"main-08\",\"main-09\",\"main-10\",\"main-11\",\"main-12\",\"main-13\"],\"claimedRewards\":[\"main-01\",\"main-02\",\"main-03\",\"main-04\",\"main-05\",\"main-06\",\"main-07\",\"main-08\",\"main-09\",\"main-10\",\"main-11\",\"main-12\",\"main-13\"],\"pendingRewards\":[],\"defeatedElites\":[\"elite-grove\",\"elite-reed\",\"elite-frost\"],\"defeatedBosses\":[\"boss-mire\",\"boss-frost\"],\"endingSeen\":false,\"endingCount\":0,\"sideKeeperStage\":0,\"sideRangerStage\":0},\"spawned\":[\"boss-gate\"]}"
+    },
+    {
+      "name": "13-F main-14: gate interaction before boss death gives a clear guard",
+      "ok": true,
+      "detail": "{\"kind\":\"npc\",\"id\":\"keeper\",\"x\":7.822896906174057,\"z\":31.018461304155508,\"radius\":2.65,\"distance\":1.6000000000000014,\"text\":\"交谈 · 岑岚（星岚守望者）\",\"priority\":20,\"tied\":false,\"baseText\":\"交谈 · 岑岚（星岚守望者）\",\"allowed\":true,\"blockReason\":null,\"inCombatThreat\":false}"
+    },
+    {
+      "name": "13-F main-14: boss-gate present before fight",
+      "ok": true,
+      "detail": "{\"id\":\"boss-gate\",\"kind\":\"boss-gate\",\"name\":\"守夜残影·无相\",\"hp\":360,\"maxHp\":360,\"state\":\"idle\",\"x\":0,\"y\":5.26,\"z\":-25,\"yaw\":0,\"aggro\":false,\"alive\":true,\"homeX\":0,\"homeZ\":-25,\"group\":\"mainline\",\"respawnRemaining\":0,\"role\":\"boss\",\"phase\":1,\"maxPhase\":2,\"pattern\":\"basic\"}"
+    },
+    {
+      "name": "13-F main-14: real attacks defeat boss-gate",
+      "ok": true,
+      "detail": "{\"role\":\"boss\",\"maxHp\":360,\"startHp\":360,\"sawWindup\":true,\"sawTelegraphPattern\":[\"basic\",\"ring\",\"bolt\"],\"reachedPhase2\":true,\"maxPhase\":2,\"playerHpMin\":132,\"samples\":47,\"elapsedMs\":11519}"
+    },
+    {
+      "name": "13-F main-14: boss-gate telegraphed a windup",
+      "ok": true,
+      "detail": "{\"role\":\"boss\",\"maxHp\":360,\"startHp\":360,\"sawWindup\":true,\"sawTelegraphPattern\":[\"basic\",\"ring\",\"bolt\"],\"reachedPhase2\":true,\"maxPhase\":2,\"playerHpMin\":132,\"samples\":47,\"elapsedMs\":11519}"
+    },
+    {
+      "name": "13-F main-14: boss-gate crossed into phase 2 with a distinct pattern",
+      "ok": true,
+      "detail": "{\"role\":\"boss\",\"maxHp\":360,\"startHp\":360,\"sawWindup\":true,\"sawTelegraphPattern\":[\"basic\",\"ring\",\"bolt\"],\"reachedPhase2\":true,\"maxPhase\":2,\"playerHpMin\":132,\"samples\":47,\"elapsedMs\":11519}"
+    },
+    {
+      "name": "13-F main-14: defeat advances mainline to main-15",
+      "ok": true,
+      "detail": "{\"taskId\":\"main-15\",\"name\":\"长夜有灯\",\"chapter\":\"ending\",\"actLabel\":\"终章 · 长夜有灯\",\"objective\":\"回到星门，完成守夜仪式\",\"detail\":\"守夜残影已散去。走近星门按 E，将三域灯火汇入环心，触发正式结局。\",\"rewardText\":\"正式结局 · 通关标记\",\"progressText\":\"主线 15 / 15\",\"completedCount\":14,\"totalCount\":15,\"started\":true,\"endingSeen\":false,\"offerLabel\":null}"
+    },
+    {
+      "name": "13-F main-15: gate triggers formal ending, marks save, stops at 15/15",
+      "ok": true,
+      "detail": "{\"started\":true,\"activeTaskId\":null,\"completed\":[\"main-01\",\"main-02\",\"main-03\",\"main-04\",\"main-05\",\"main-06\",\"main-07\",\"main-08\",\"main-09\",\"main-10\",\"main-11\",\"main-12\",\"main-13\",\"main-14\",\"main-15\"],\"claimedRewards\":[\"main-01\",\"main-02\",\"main-03\",\"main-04\",\"main-05\",\"main-06\",\"main-07\",\"main-08\",\"main-09\",\"main-10\",\"main-11\",\"main-12\",\"main-13\",\"main-14\",\"main-15\"],\"pendingRewards\":[],\"defeatedElites\":[\"elite-grove\",\"elite-reed\",\"elite-frost\"],\"defeatedBosses\":[\"boss-mire\",\"boss-frost\",\"boss-gate\"],\"endingSeen\":true,\"endingCount\":1,\"sideKeeperStage\":0,\"sideRangerStage\":0}"
+    },
+    {
+      "name": "13-F ending: overlay shows story, NPC fates, stats and credits",
+      "ok": true,
+      "detail": "{\"endingTitle\":\"长夜有灯\",\"excerpt\":\"PROJECT EVERWORLD · PHASE 13 正式结局\\n长夜有灯\\n\\n星门不再只是勉强亮着。星岚驿的驿火、沉星渡的潮灯、霜垣盐原的镜光沿环心汇到一处，像三股细流终于找到同一片河床。\\n\\n守夜残影在光里停了一瞬。它没有脸，却像终于确认了什么，缓缓散成无数细小的光点。旧观测队留下的誓言没有消失，只是被重新写下：三域\"}"
+    },
+    {
+      "name": "13-F ending: all three bosses/elites recorded as defeated",
+      "ok": true,
+      "detail": "{\"elites\":[\"elite-grove\",\"elite-reed\",\"elite-frost\"],\"bosses\":[\"boss-mire\",\"boss-frost\",\"boss-gate\"]}"
+    },
+    {
+      "name": "13-F ending: pendingRewards drained and unique gear claimed once",
+      "ok": true,
+      "detail": "{\"pending\":[],\"claimed\":15,\"gear\":[[\"grove-pin\",1],[\"mire-braid-charm\",1],[\"frost-ward-charm\",1],[\"tide-cutlass\",1],[\"froststeel-blade\",1],[\"dawnbreak-charm\",1]]}"
+    },
+    {
+      "name": "13-F ending: Continue returns to free exploration",
+      "ok": true,
+      "detail": "{\"mode\":\"playing\"}"
+    },
+    {
+      "name": "13-F reload: title hydrates completed mainline from save",
+      "ok": true,
+      "detail": "{\"started\":true,\"activeTaskId\":null,\"completed\":[\"main-01\",\"main-02\",\"main-03\",\"main-04\",\"main-05\",\"main-06\",\"main-07\",\"main-08\",\"main-09\",\"main-10\",\"main-11\",\"main-12\",\"main-13\",\"main-14\",\"main-15\"],\"claimedRewards\":[\"main-01\",\"main-02\",\"main-03\",\"main-04\",\"main-05\",\"main-06\",\"main-07\",\"main-08\",\"main-09\",\"main-10\",\"main-11\",\"main-12\",\"main-13\",\"main-14\",\"main-15\"],\"pendingRewards\":[],\"defeatedElites\":[\"elite-grove\",\"elite-reed\",\"elite-frost\"],\"defeatedBosses\":[\"boss-mire\",\"boss-frost\",\"boss-gate\"],\"endingSeen\":true,\"endingCount\":1,\"sideKeeperStage\":0,\"sideRangerStage\":0}"
+    },
+    {
+      "name": "13-F reload: ending state survives continue and stays post-game",
+      "ok": true,
+      "detail": "{\"mainline\":{\"started\":true,\"activeTaskId\":null,\"completed\":[\"main-01\",\"main-02\",\"main-03\",\"main-04\",\"main-05\",\"main-06\",\"main-07\",\"main-08\",\"main-09\",\"main-10\",\"main-11\",\"main-12\",\"main-13\",\"main-14\",\"main-15\"],\"claimedRewards\":[\"main-01\",\"main-02\",\"main-03\",\"main-04\",\"main-05\",\"main-06\",\"main-07\",\"main-08\",\"main-09\",\"main-10\",\"main-11\",\"main-12\",\"main-13\",\"main-14\",\"main-15\"],\"pendingRewards\":[],\"defeatedElites\":[\"elite-grove\",\"elite-reed\",\"elite-frost\"],\"defeatedBosses\":[\"boss-mire\",\"boss-frost\",\"boss-gate\"],\"endingSeen\":true,\"endingCount\":1,\"sideKeeperStage\":0,\"sideRangerStage\":0},\"view\":{\"taskId\":null,\"name\":\"长夜有灯\",\"chapter\":\"ending\",\"actLabel\":\"终章 · 长夜有灯\",\"objective\":\"主线已完成\",\"detail\":\"三域灯火同燃，星门已完成黎明校准。世界仍可自由探索。\",\"rewardText\":\"通关存档已记录\",\"progressText\":\"主线完成 15 / 15\",\"completedCount\":15,\"totalCount\":15,\"started\":true,\"endingSeen\":true,\"offerLabel\":null},\"activeEnemyIds\":[]}"
+    },
+    {
+      "name": "13-F reload: world remains explorable after continue",
+      "ok": true,
+      "detail": "{\"x\":0,\"y\":5.51,\"z\":-29.5,\"yaw\":0,\"speed\":0,\"stamina\":116,\"exhausted\":false,\"grounded\":true,\"verticalVelocity\":0,\"wading\":false}"
+    },
+    {
+      "name": "13-F post-game: keeper has ending-aware dialogue",
+      "ok": true,
+      "detail": "天亮了。驿火这一回不是勉强续着，是暖的。"
+    },
+    {
+      "name": "13-F post-game: gate does not re-trigger ending or duplicate rewards",
+      "ok": true,
+      "detail": "{\"repeatOpen\":false,\"endingCount\":1,\"beforeCounts\":{\"lamp-oil\":2,\"healing-potion\":7,\"tide-cutlass\":1,\"froststeel-blade\":1,\"dawnbreak-charm\":1},\"finalCounts\":{\"lamp-oil\":2,\"healing-potion\":7,\"tide-cutlass\":1,\"froststeel-blade\":1,\"dawnbreak-charm\":1},\"toast\":\"旅程已恢复\\n位置、镜头、行囊、装备与采集状态均已载入。\\n长夜有灯\\n星门已完成黎明校准。通关状态已记录，可继续自由探索。\"}"
+    },
+    {
+      "name": "13-F post-game: free exploration outside Xinglan still works",
+      "ok": true,
+      "detail": "{\"x\":22.3,\"y\":0.2771587068214698,\"z\":95.55,\"yaw\":0,\"speed\":0,\"stamina\":116,\"exhausted\":false,\"grounded\":true,\"verticalVelocity\":0,\"wading\":false}"
+    },
+    {
+      "name": "13-F console: no page or console errors during full run",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "consoleErrors": [],
+  "passed": true,
+  "summary": "61/61 passed"
+}

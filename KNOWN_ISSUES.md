@@ -1,8 +1,19 @@
 # Known Issues
 
 - 更新时间：2026-12-30（Asia/Shanghai）
-- 适用版本：v1.5.0（Phase 12 — 首小时体验定型、兼容性补测与体验优化；存档 v6 未升版、无新增字段；仍为 8 个原创 GLB）
-- 说明：以下 Phase 12-D 复核为当前真实状态；历史 Phase 11 及更早条目保留为历史记录。完整状态表见 `PHASE_12_KI_STATUS.md`，Phase 15 缺口见 `PROJECT_PHASE15_ROADMAP.md`。
+- 适用版本：v1.6.0（Phase 13 — 核心玩法与完整剧情《长夜有灯》；存档 v6 保持增量兼容；仍为 8 个原创 GLB）
+- 说明：以下 Phase 13 复核为当前真实状态；历史 Phase 12 及更早条目保留为历史记录。Phase 15 缺口见 `PROJECT_PHASE15_ROADMAP.md`。
+
+## Phase 13 复核（v1.6.0，2026-12-30）
+
+- **KI-41（观察，仍不宣称零泄漏）**：`phase13-perf.json`（有头 1920×1080 Edge/RTX 5060 Laptop，headless=false）记录：baseline geo 358/tex 70 → 同时生成 3 Boss+3 精英（QA 压力夹具）geo 425/tex 73 → 战斗特效 geo 427/tex 73 → 状态切回无主线敌人 geo 359/tex 73；Boss-frost 击败并离开霜垣后 geo 364/tex 75、mainline 敌人 0。**观察项**：战斗后纹理 +3 未逐张命名，Boss 战斗期间几何体峰值 +69 在卸载后回落；未做 detached DOM 专项与 120s 长跑；GPU 帧时间/显存 `null`（平台未提供）。（本次有头采样 FPS：baseline 174 / 6 敌人压力 157.8 / 战斗 203.5 / 霜垣 164.1；仅本机参考，不宣称低端表现。）
+- **KI-42（真人试玩，仍开放）**：`WAITING_FOR_USER_PLAYTEST`。Phase 13 完成自动化全流程通关（无头 Edge，61/61）与有头性能采样，但**没有真人从开场到正式结局的完整通关**；`PHASE_11A_PLAYTEST_PLAN.md` / `PHASE_11A_FEEDBACK_TEMPLATE.md` 继续有效，Phase 15 前必须安排真人完整通关。
+- **KI-43（浏览器/设备覆盖，仍开放）**：Phase 13 仅在本地 Windows + Edge 无头（自动化 E2E）与 Edge 有头（性能）验证；Chrome/Firefox/Safari、真实移动设备、真实低端设备 `NOT_TESTED`；触屏未实现；移动视口/低画质档不等于真机。
+- **KI-44（首屏/预热，观察）**：Phase 13 未重建无头首屏规范基线；新增主线代码与结局覆盖层已随构建打包，发布前构建成功（体积见最终报告）；未做分包/懒加载，不宣称提速。
+- **KI-46（湿地/霜垣首次进入，观察）**：`phase13-perf.json` 记录 `frostveilActiveMs=29`、`frostveilReadyMs=853`（同会话首次进入霜垣，有头、资源已在内存/磁盘缓存条件）；`combatFx` p95 8.4 ms、霜垣场景 p95 11.6 ms；Phase 12 冷缓存残余单帧 58.3 ms 观察仍保留。主线敌人未新增动态 PointLight，未重新引入 Phase 11 的 shader 批量重编译问题（`programs` 未单独计数，保留观察）。
+- **Phase 13 修复**：结局“继续探索”按钮无效（overlay 栈）；星门提示文案与主线状态不一致；损坏 `mainline` 乱序/结局计数；`main-10` 跳过盐碑卡关；远程精英观察站位脚本问题。
+- **验证**：本地 CI（ESLint 0 / tsc 0 / Vitest 38 文件 380 项 / Vite build v1.6.0）；`phase13-full-run` 61/61；`phase13-special-e2e` 26/26；`phase13-perf` 5/5；历史回归 Phase 11 28/28、Phase 10 12/12、整合 7/7、Phase 09 30/30、Phase 08 16/16、fallback PASS、Phase 07-D 9/9、Phase 06 173/173、Phase 12 首小时 18/18（证据 `docs/evidence/phase13-reg-*.json`）。
+- **已知限制**：真人完整通关与主观 Boss 难度/手感未验证；主线同时 3 Boss 为 QA 压力夹具（正常状态机同时仅一场遭遇）；无触屏；无第四地图/联机/经济/账号/付费/社交扩展。
 
 ## Phase 12-D 复核（v1.5.0，2026-12-30）
 

@@ -562,3 +562,12 @@ Phase 02 是验证未来完整游戏技术与核心体验的**样板**，不是�
 - 兼容性（12-B）：Edge 159 / Chrome for Testing 161 / Playwright Firefox 162 无头自动化 20/20 PASS；移动视口 390×844 模拟推荐 `low` 且页面/GLB/UI/存档可运行，但仅键鼠驱动，触屏控制未实现，真实移动端不可正常游玩；Safari/真实移动/真实低端 `NOT_TESTED`。三档画质（pixelRatioScale/maxPixelRatio/cameraFar/shadows/bloom/vegetationScale/lodBias）实测有效，手动画质不被推荐覆盖，Low 保留可辨识场景内容。
 - 性能与资源（12-D）：KI-44 统一首屏规范 v1（`scripts/first-screen-phase12.mjs`）并记录 3 次冷启动基线（不宣称相对 Phase 11 提速，保留标题空闲预热）；KI-46 冷缓存首入 max 58.3/21.1/20.9 ms（LongTask 0，残余单帧观察）；KI-41 120 s 长跑 82 轮平台期、scene live 差集 0、霜垣 scope 卸载归零（detached DOM 未测）；16 场景有头 1080p avg FPS 77.8–235.5、p95 ≤21.8 ms（`archiveCaseHigh` 单帧 175 ms 未归因）；GPU 帧时间/显存 `null`。
 - 边界与开放项：KI-42 真人试玩 `WAITING_FOR_USER_PLAYTEST`；KI-43 仍开放；KI-44/46/41 观察；未新增地图/敌人/NPC 大类/联机/经济/账号/付费/社交；未改 GLB/贴图/音频。Phase 13 建议见 `PHASE_12D_FINAL_REPORT.md` §9（v1.6.0：主线剧情/结局、Boss/精英、成长装备平衡、NPC 弧线、自动化全流程通关脚本）。
+
+## 26. Phase 13 — 核心玩法与完整剧情《长夜有灯》（v1.6.0，已完成并发布）
+
+- 主线设计：`PHASE_13A_MAIN_STORY_DESIGN.md` 确立三幕（星岚驿启程与异象 → 沉星渡湿地调查与代价 → 霜垣盐原真相与抉择 → 正式结局《长夜有灯》）；世界设定沿用既有“星门=天候校准仪、守夜人=灯芯、旧观测队”线索，最终以三域共燃取代单人守夜；不改既有核心世界观/角色身份/三域地图与旧委托。
+- 主线实现：`src/game/mainline.ts` 统一状态机（15 个唯一任务 `main-01..main-15`，旧委托 `ember/highland/night` 映射 `main-01..03`，`main-04/09/13` 对话、`main-06/10` 区域/三镜自动、`main-05/07/11/12/14` 战斗、`main-15` 星门交互）；奖励唯一结算、防倒退/重复、损坏档单调前缀修复；`mainline` 作为 `SAVE_VERSION=6` 向后兼容增量切片；结局覆盖层包含结局文本、岑岚/闻砚/云朔归宿、统计、制作名单与继续探索按钮；结局后世界可继续探索、刷新保留通关、重复星门不重播/不重发奖励。
+- 战斗：3 精英（林径狩影/芦影哨卫/听风残卫）+ 3 两阶段 Boss（蚀潮沼主 50% 阈值近战 combo/ring；霜镜司辰 55% 阈值远程 fan/ring；守夜残影·无相 50% 阈值混合 bolt/cross/ring）；均有前摇、预警网格、可读反击窗口；动态生成、击败/读档/死亡满血重置与延迟卸载；不新增 PointLight（维护 KI-46 约束）。奖励 6 件唯一装备（林径风针、苇影织护、潮纹短刃、听风残甲、霜镜长剑、破晓星坠）。
+- 成长与 NPC：主线/支线一次性熟练度事件；Boss 数值（boss-frost 300/10、boss-gate 360/11、boss-mire 260/9）；可选支线「岑岚的旧灯芯」「云朔的北行路签」；三位主要 NPC 阶段对白与结局后状态；确定性平衡模拟见 `tests/phase13d.test.ts`。
+- 验证：`tests/phase13.test.ts` + `phase13d.test.ts`（总计 Vitest 38 文件 380 项）；`scripts/phase13-full-run.mjs` 61/61（正式开场→结局真实流程，不写主线状态）；`scripts/phase13-special-e2e.mjs` 26/26；`scripts/phase13-perf.mjs` 5/5（有头 1920×1080 RTX 5060：3 Boss+3 精英压力 geo 358→425/tex 70→73、战后回落 359/73；霜垣 ready 853 ms；GPU/显存 `null`）；历史回归全通过（`phase13-reg-*.json`）；线上探针见 `PHASE_13_FINAL_REPORT.md`。
+- 边界：KI-42 真人完整通关仍未发生（`WAITING_FOR_USER_PLAYTEST`）；KI-43 仍开放；KI-41/44/46 观察；不宣称自动化等于真人体验或低端设备验证；未新增第四地图、联机、复杂经济、账号、付费、社交或大型架构重写。

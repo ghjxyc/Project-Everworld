@@ -51,6 +51,19 @@ export interface DialogueContext {
   /** Phase 07-A 闻砚 side story, gift and daily commission state. */
   artisan?: SaveArtisan;
   artisanItems?: Record<string, number>;
+  /** Phase 13 mainline/decorative offer context; omitted for all legacy tests. */
+  mainline?: {
+    offerTaskId: string | null;
+    offerLabel: string | null;
+    offerLines: string[];
+    ackLines: string[];
+    endingSeen: boolean;
+    endingLine?: string | null;
+    sideOfferLabel?: string | null;
+    sideOfferLines?: string[];
+    sideAckLines?: string[];
+    sideStatusLine?: string | null;
+  };
 }
 
 export type DialogueAction =
@@ -72,7 +85,10 @@ export type DialogueAction =
   | 'accept-artisan-commission'
   | 'turnin-artisan-commission'
   | `gift-artisan:${string}`
-  | `npc-choice:${NpcChoiceKey}:${NpcChoiceValue}`;
+  | `npc-choice:${NpcChoiceKey}:${NpcChoiceValue}`
+  | 'mainline-talk'
+  | 'side-keeper'
+  | 'side-ranger';
 
 export interface DialogueChoice {
   label: string;
@@ -609,7 +625,56 @@ function decorateWithPhase04C(npcId: NpcId, base: DialogueTree, ctx: DialogueCon
 
 export function buildDialogueTree(npcId: NpcId, ctx: DialogueContext): DialogueTree {
   const base = npcId === 'keeper' ? buildKeeperTree(ctx) : npcId === 'artisan' ? buildArtisanTree(ctx) : buildRangerTree(ctx);
-  return decorateWithPhase04C(npcId, base, ctx);
+  return decorateWithMainline(npcId, decorateWithPhase04C(npcId, base, ctx), ctx);
+}
+
+function decorateWithMainline(npcId: NpcId, base: DialogueTree, ctx: DialogueContext): DialogueTree {
+  const info = ctx.mainline;
+  if (!info) return base;
+  const startNode = base.nodes[base.start]!;
+  const startCopy: DialogueNode = {
+    ...startNode,
+    lines: [...startNode.lines],
+    choices: startNode.choices ? [...startNode.choices] : undefined,
+  };
+  const nodes: Record<string, DialogueNode> = { ...base.nodes, [base.start]: startCopy };
+  if (info.endingSeen && info.endingLine && !startCopy.lines.includes(info.endingLine)) {
+    startCopy.lines.unshift(info.endingLine);
+  }
+  if (info.sideStatusLine && !startCopy.lines.includes(info.sideStatusLine)) {
+    const insertAt = info.endingSeen && info.endingLine ? 1 : 0;
+    startCopy.lines.splice(insertAt, 0, info.sideStatusLine);
+  }
+  const extraChoices: DialogueChoice[] = [];
+  if (info.offerTaskId && info.offerLabel && info.offerLines.length > 0) {
+    nodes['p13-mainline-offer'] = {
+      id: 'p13-mainline-offer',
+      lines: [...info.offerLines],
+      choices: [{ label: info.offerLabel, action: 'mainline-talk', next: 'p13-mainline-ack' }],
+    };
+    nodes['p13-mainline-ack'] = {
+      id: 'p13-mainline-ack',
+      lines: info.ackLines.length > 0 ? [...info.ackLines] : ['愿星火照亮你的路。'],
+    };
+    extraChoices.push({ label: info.offerLabel, next: 'p13-mainline-offer' });
+  }
+  if (info.sideOfferLabel && info.sideOfferLines && info.sideOfferLines.length > 0) {
+    const sideAction: DialogueAction = npcId === 'keeper' ? 'side-keeper' : 'side-ranger';
+    nodes['p13-side-offer'] = {
+      id: 'p13-side-offer',
+      lines: [...info.sideOfferLines],
+      choices: [{ label: '接下支线', action: sideAction, next: 'p13-side-ack' }],
+    };
+    nodes['p13-side-ack'] = {
+      id: 'p13-side-ack',
+      lines: info.sideAckLines && info.sideAckLines.length > 0 ? [...info.sideAckLines] : ['路上小心。'],
+    };
+    extraChoices.push({ label: info.sideOfferLabel, next: 'p13-side-offer' });
+  }
+  if (extraChoices.length > 0) {
+    startCopy.choices = [...(startCopy.choices ?? []), ...extraChoices];
+  }
+  return { ...base, nodes };
 }
 // Re-export for artisan dialogue tests without widening the public context shape elsewhere.
 
