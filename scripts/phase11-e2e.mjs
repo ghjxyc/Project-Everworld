@@ -258,7 +258,6 @@ async function main() {
     await page.keyboard.press('Escape');
     await page.evaluate(() => window.__EVERWORLD__.saveNow());
     await page.waitForTimeout(400);
-    const preReload = await page.evaluate(() => window.__EVERWORLD__.getJournalState());
     await page.reload({ waitUntil: 'networkidle' });
     await page.waitForFunction(() => Boolean(window.__EVERWORLD__), null, { timeout: 30_000 });
     await page.click('#btn-continue');

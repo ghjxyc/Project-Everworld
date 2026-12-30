@@ -1,7 +1,7 @@
 {
   "phase": "11-cd",
   "kind": "headless-automated-edge",
-  "ranAt": "2026-12-30T06:02:16.675Z",
+  "ranAt": "2026-12-30T07:00:30.109Z",
   "humanPlaytest": false,
   "device": {
     "tier": "high",
@@ -29,7 +29,7 @@
       "deviceMemory": false
     },
     "recommendationText": "设备建议：高画质（可随时在设置中切换）",
-    "generatedAt": 1798610539446,
+    "generatedAt": 1798614033264,
     "activeProfile": "high",
     "savedPreference": null
   },
@@ -43,7 +43,7 @@
     "activeHint": "move",
     "hintVisible": true,
     "context": {
-      "elapsed": 1.2004,
+      "elapsed": 1.2001000000000002,
       "anyPrompt": false,
       "promptKind": null,
       "hasAttacked": false,
@@ -106,7 +106,7 @@
     {
       "name": "11-C tutorial: player can still move after dismissing hint",
       "ok": true,
-      "detail": "1.2798486184608393"
+      "detail": "1.2443982183120639"
     },
     {
       "name": "11-C tutorial: pause toggle turns hints off and updates button",

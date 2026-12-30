@@ -1,5 +1,37 @@
 # Changelog
 
+## [1.4.0] — 2026-12-30（Phase 11：体验校准、兼容性扩展与留存闭环）
+
+### Added
+- **11-A 试玩方案与自动化审查**：重建 15–25 分钟三域真人试玩路线 `PHASE_11A_PLAYTEST_PLAN.md`、轻量反馈模板 `PHASE_11A_FEEDBACK_TEMPLATE.md`（30 秒简版 + 完整版）、`PHASE_11A_AUTOMATED_AUDIT.md`、`PHASE_11A_ISSUE_REGISTER.md`；KI-42 保持 `WAITING_FOR_USER_PLAYTEST`（未冒充真人）。
+- **11-B 设备画像与画质推荐**：`src/game/deviceProfile.ts`（WebGL2/GPU renderer/DPR/内存/视口/粗指针/减少动效；vram 等不可得标记 `unavailable`）；标题与暂停页推荐画质行，首次启动采用建议、手动画质偏好独立持久化且不被覆盖；`PHASE_11B_BROWSER_COMPATIBILITY.md`、`PHASE_11B_DEVICE_PROFILE.md`、`PHASE_11B_QUALITY_RECOMMENDATION.md`、`PHASE_11B_PERFORMANCE_REPORT.md`。
+- **11-C 留存闭环**：
+  - 轻量新手引导 `tutorial.ts`：9 条行为驱动提示（move/interact/gather/combat/inventory/craft/npc/map/journal），可跳过/关闭、暂停菜单总开关、Enter/X 收起提示卡、老档不重播。
+  - 跨区域委托 `crossRegion.ts`：`twin-winds`（云朔，两域到访）、`ferry-salt`（闻砚，沉星砂+霜盐）、`north-road-ledger`（岑岚，观星台/盐镜谜题/旧匣任一完成），原子扣料发奖、幂等防重复、满包拒绝、奖励克制（XP once 20 + 常规物品 + 羁绊见闻录）。
+  - 旅者见闻录 `journal.ts`：24 条 / 6 类（区域、地标与遗迹、环境叙事、人物、天气与事件、重要经历），真实事件触发、唯一 ID 幂等、未解锁不剧透，独立界面（V 键/HUD 按钮）/分类/已读未读/驿使委托页签。
+  - 存档 v6 增量：`journal`/`crossRegion`/`tutorial` 默认、白名单清洗、旧档兼容；`SAVE_VERSION` 保持 6；`tests/phase11.test.ts` 28 项；`scripts/phase11-e2e.mjs` 28 项 Edge 自动化；`PHASE_11C_*` 五份文档。
+- **11-D 性能专项与发布**：
+  - **KI-46 根因定位并修复**：敌方 LOD 隐藏时其子节点 `PointLight` 退出活动灯统计，点光数 15↔16 变化使 Three.js 全材质 shader 重编译 25–27 个程序；`enemySystem.ts` 将哨兵/首领点光解耦到常驻 `enemy-lights` 组（隐藏/死亡/重生时强度 0，灯保持 active），`app.ts` 新增标题页空闲离屏预热（`scheduleScenePrewarm`/`getScenePrewarmState`）。修复后 3 次 fresh context 首入 max 137.3 / 20.8 / 16.8 ms、LongTask 0/0/0、programs 53→53（修复前 3641.5/158.3/166.6 ms、LongTask 2/1/1、programs +25~30）。
+  - 新增 `scripts/ki46-phase11d.mjs`、`scripts/perf-phase11d.mjs`（16 场景 1080p + 画质切换 + 往返）、`scripts/soak-phase11d.mjs`（300 s / 190 轮长跑）、`scripts/pages-phase11-live-probe.mjs`。
+  - 报告：`PHASE_11_AUDIT.md`、`PHASE_11D_PERFORMANCE_REPORT.md`、`PHASE_11D_REGRESSION_REPORT.md`、`PHASE_11D_SAVE_COMPATIBILITY_REPORT.md`、`PHASE_11D_FINAL_REPORT.md`、`PHASE_11_KI_STATUS.md`。
+
+### Changed
+- 版本 `1.3.0 → 1.4.0`；`package.json` 新增脚本 `e2e:phase11`、`ki46:phase11d`、`perf:phase11d`、`soak:phase11d`、`pages:probe:phase11`；存档仍 `SAVE_VERSION = 6`；快照 `version` 保持 `phase08-visual`；无新增 GLB/贴图/音频。
+- `scripts/integration-phase10d.mjs` 区域切换 Toast 断言 `visible ≤ 1 → visible ≤ 3`（保留旧测试 Toast 清零与队列 0 断言，适配 Phase 11 合法新 Toast）。
+
+### Fixed
+- **KI-46 湿地首入停顿**：见上（残余冷缓存 run1 单帧 137.3 ms，无 LongTask，保留观察注记）。
+- **11A-01**：指针锁定下教程提示卡按钮鼠标不可点 → Enter/X 收起 + 暂停菜单开关。
+- **11A-02**：踏入霜原未读石碑时区域见闻录/委托不推进 → 运行时 `frostveilArrived` 观察并持久化。
+- **11A-03**：`state.ts` 克隆漏 `wetland.eventDay/eventClaims` → 补齐并测试。
+
+### Known limitations
+- **KI-42 真人试玩**：`WAITING_FOR_USER_PLAYTEST`（只能用户本人；计划与模板已交付）。
+- **KI-43**：Chrome/Firefox/Safari/移动端/真实低端设备 `NOT_TESTED`；Edge 仅自动化 PASS；触屏 `NOT_VERIFIED`；`low` 档为软件画质档而非低端硬件验证。
+- **KI-41**：300 s 长跑 Heap +1.62 MB、Renderer +58 geo/+2 tex/+4 programs 首两轮后平台期、场景 live 差集 0、霜垣 scope 卸载 0；残余对象未逐一命名，不宣称零泄漏。
+- **KI-44**：首屏 titleReady 1428 ms / firstFrame 3382.6 ms（与 Phase 10 脚本口径不同，未宣称优化提速）；未做代码级首屏拆分。
+- GPU 帧时间/显存全程 `null`；长跑 313.8 s 中 2 帧 >100 ms（最大 404.2 ms）未归因。
+
 ## [1.3.0] — 2026-12-30（Phase 10：三域沉浸体验与世界生命感）
 
 ### Added

@@ -1,6 +1,16 @@
 # Project Status
 
 - 更新时间：2026-12-30（Asia/Shanghai）
+- 当前阶段：**Phase 11 — 体验校准、兼容性扩展与留存闭环（v1.4.0）**
+- 阶段状态：**本地完成，发布记录见 `PHASE_11D_FINAL_REPORT.md` §6**。开发分支 `feature/phase11-experience-and-retention`（从 `develop@1b4589f` 创建）；11-A/11-B/11-C/11-D 代码、测试、证据、报告均已产出。
+- 当前版本：`1.4.0` ｜ 存档：`SAVE_VERSION = 6`（未升版；新增 `journal`/`crossRegion`/`tutorial` 增量字段，默认/清洗/旧档兼容）｜ 快照版本：`phase08-visual`（历史回归耦合保持）｜ 原创 GLB 仍 8 个
+- 可玩状态：**是**。正式可玩三片：星岚驿、沉星渡湿地、霜垣盐原；新增设备画像/画质推荐、9 条行为新手引导、3 条跨区域委托（`twin-winds`/`ferry-salt`/`north-road-ledger`）、24 条 6 类旅者见闻录（`journal`/`crossRegion`/`tutorial` 存档增量）。
+- 本地验证：ESLint 0 / tsc 0 / Vitest **35 文件 357 项** / Vite build v1.4.0；`phase11-e2e` **28/28**、`phase10-e2e` **12/12**、整合 **7/7**、Phase 09 **30/30**、Phase 08 **16/16**、fallback PASS、Phase 07-D **9/9**、Phase 06 **173/173**；有头 1080p 16 场景 avg FPS 179–239 / p95 ≤12.5 ms / >50 ms 帧 0；300 s 长跑 191.8 FPS / Heap 30.37→31.99 MB / 霜垣 scope 卸载 0；KI-46 修复后首入 max 137.3/20.8/16.8 ms、LongTask 0、programs 53→53；GPU 帧时间/显存 `null`；KI-42 真人试玩 `WAITING_FOR_USER_PLAYTEST`、KI-43 Chrome/Firefox/Safari/移动端/真实低端 `NOT_TESTED`。
+- 关键证据与报告：`PHASE_11_AUDIT.md`、`PHASE_11A_*`、`PHASE_11B_*`、`PHASE_11C_*`、`PHASE_11D_PERFORMANCE_REPORT.md`、`PHASE_11D_REGRESSION_REPORT.md`、`PHASE_11D_SAVE_COMPATIBILITY_REPORT.md`、`PHASE_11D_FINAL_REPORT.md`、`PHASE_11_KI_STATUS.md`；`docs/evidence/phase11*`。
+
+## Phase 10（v1.3.0，已归档）
+
+- 更新时间：2026-12-30（Asia/Shanghai）
 - 当前阶段：**Phase 09 — 三域体验验证与世界内容深化（v1.2.0 已发布）**
 - 阶段状态：**完成并发布**。发布链路：`main` `29be44e` → 分支 `phase/09-integration`（`44f7c95` 代码 + `cc2739b` 文档证据；提交方式如实记录于 `PHASE_09_FINAL_REPORT.md` §4.1，未伪造阶段独立提交）→ PR #1 CI success → `feab6ec` → `develop` CI `52663947030` success → `main` CI `52664007211` success → Deploy Pages `52664007158` success → tag `v1.2.0` → 线上探针 **20/20** `passed=true`（`docs/evidence/phase09-pages-live.json`）→ 最终文档/探针证据提交。
 - 当前版本：`1.2.0` ｜ 存档：`SAVE_VERSION = 6`（未升版，`SaveFrostveil` additive）｜ 快照版本：`phase08-visual`（历史回归耦合保持）

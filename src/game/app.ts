@@ -739,6 +739,7 @@ interface EverworldDebugApi {
   getRenderBreakdown(): RenderBreakdown;
   resetPerf(keepHeap?: boolean): PerfSummary;
   getBootProfile(): BootProfile;
+    getScenePrewarmState(): { state: 'idle' | 'scheduled' | 'done' | 'failed' | 'skipped'; durationMs: number | null };
   debugToast(title: string, message?: string, tone?: 'normal' | 'good' | 'warn'): { visible: number; queued: number; priorities: number[]; titles: string[] };
   getToastState(): { visible: number; queued: number; priorities: number[]; titles: string[] };
   debugClearToasts(): { visible: number; queued: number; priorities: number[]; titles: string[] };
@@ -4358,6 +4359,89 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     hudTimer = 1;
   }
 
+  // Phase 11-D KI-46: wetland-only geometry/texture uploads and shader links
+  // previously ran synchronously on the first wetland frame (160ms–3.6s main-
+  // thread task on RTX 5060). Warm the visible scene and its shadow-pass
+  // variants with one tiny offscreen render while the title screen is idle, so
+  // title/first-frame timing and gameplay are untouched unless the player
+  // starts before the warm-up opportunity.
+  let scenePrewarmState: 'idle' | 'scheduled' | 'done' | 'failed' | 'skipped' = 'idle';
+  let scenePrewarmMs: number | null = null;
+  function scheduleScenePrewarm(): void {
+    if (scenePrewarmState !== 'idle') return;
+    scenePrewarmState = 'scheduled';
+    const scheduledAt = performance.now();
+    const settled = (status: string): boolean => status === 'loaded' || status === 'glb' || status === 'fallback';
+    const warmWhenReady = (): void => {
+      if (mode !== 'title') {
+        scenePrewarmState = 'skipped';
+        return;
+      }
+      const assetsReady =
+        phase05AssetLoadStarted &&
+        settled(characterAssetStatus) &&
+        settled(npcAssetStatus) &&
+        settled(artisanAssetStatus) &&
+        settled(enemyAssetStatus) &&
+        settled(environmentAssetState.status);
+      if (!assetsReady) {
+        if (performance.now() - scheduledAt > 15_000) {
+          scenePrewarmState = 'skipped';
+          return;
+        }
+        window.setTimeout(warmWhenReady, 200);
+        return;
+      }
+      const doWarm = (): void => {
+        if (mode !== 'title') {
+          scenePrewarmState = 'skipped';
+          return;
+        }
+        const target = new THREE.WebGLRenderTarget(64, 36, {
+          type: composer.renderTarget1.texture.type,
+          colorSpace: composer.renderTarget1.texture.colorSpace as THREE.ColorSpace,
+        });
+        const warmCamera = new THREE.PerspectiveCamera(60, 16 / 9, 1, 720);
+        warmCamera.position.set(0, 185, 190);
+        warmCamera.lookAt(0, 0, 96);
+        warmCamera.updateMatrixWorld(true);
+        const warmFocus = new THREE.Vector3(0, 0, 104);
+        const started = performance.now();
+        const hidden: THREE.Object3D[] = [];
+        try {
+          // Point the shadow camera at the wetland while warming all visible
+          // colour-pass materials and shadow depth variants from a top-down view.
+          // Reveal LOD-hidden enemies/props for this tiny warm frame only.
+          // Lights stay untouched: enemy lights now live in a persistent
+          // always-visible pool, so the active point-light count is constant
+          // across title, Xinglan and wetland and this program set is reused.
+          world.scene.traverse((object) => {
+            if (!object.visible && !(object as THREE.Light).isLight) {
+              hidden.push(object);
+              object.visible = true;
+            }
+          });
+          world.update(worldTime, 0, warmCamera, warmFocus, dayNightSample);
+          renderer.setRenderTarget(target);
+          renderer.render(world.scene, warmCamera);
+          renderer.setRenderTarget(null);
+          scenePrewarmState = 'done';
+        } catch {
+          scenePrewarmState = 'failed';
+        } finally {
+          for (const object of hidden) object.visible = false;
+          renderer.setRenderTarget(null);
+          target.dispose();
+          scenePrewarmMs = Math.round((performance.now() - started) * 10) / 10;
+        }
+      };
+      // Let asset-swap effects and the final enemy/NPC attachments settle for
+      // a few frames before running the warm pass.
+      window.setTimeout(doWarm, 700);
+    };
+    window.setTimeout(warmWhenReady, 400);
+  }
+
   function enterPlaying(freshStart: boolean): void {
     ui.clearToasts();
     lastRegionKey = null;
@@ -6278,6 +6362,9 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     getBootProfile() {
       return bootProfiler.getProfile();
     },
+    getScenePrewarmState() {
+      return { state: scenePrewarmState, durationMs: scenePrewarmMs };
+    },
     debugToast(title, message = '', tone = 'normal') {
       ui.toast(title, message, tone);
       return ui.getToastState();
@@ -6802,6 +6889,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     ui.finishLoading();
     bootProfiler.markTitleShown();
     startPhase06AssetPrefetch();
+    scheduleScenePrewarm();
     // Phase 06-A note: renderer.compileAsync was evaluated on this hardware and
     // made time-to-first-frame worse (1.64 s compileAsync + 3.53 s first render
     // vs ~1.5 s single first render), so the synchronous first render is kept.

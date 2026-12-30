@@ -1,0 +1,240 @@
+{
+  "phase": "11-D-KI-46",
+  "ranAt": "2026-12-30T06:17:27.536Z",
+  "kind": "headed-automated-edge-1920x1080-dpr1-fresh-contexts",
+  "humanPlaytest": false,
+  "gpuFrameMs": null,
+  "vramMb": null,
+  "gpuTimerNote": "WebGL EXT_disjoint_timer_query not used / unavailable; GPU frame timing and VRAM remain null.",
+  "runs": [
+    {
+      "run": 1,
+      "before": {
+        "resources": {
+          "geometries": 358,
+          "textures": 70,
+          "programs": 61
+        },
+        "heapMB": 41.99,
+        "wetlandVisited": false
+      },
+      "firstEntry": {
+        "frames": 87,
+        "p50": 4.2,
+        "p95": 12.5,
+        "maxMs": 3641.5,
+        "over16_67": 3,
+        "over50": 2,
+        "over100": 2,
+        "over200": 2,
+        "topGaps": [
+          {
+            "t": 4180,
+            "d": 3641.5
+          },
+          {
+            "t": 400.9,
+            "d": 404.3
+          },
+          {
+            "t": 4200.9,
+            "d": 20.9
+          }
+        ],
+        "longtasks": [
+          {
+            "startRelMs": 0.9,
+            "durationMs": 400
+          },
+          {
+            "startRelMs": 541.3,
+            "durationMs": 3642
+          }
+        ],
+        "after": {
+          "geometries": 427,
+          "textures": 72,
+          "programs": 94
+        },
+        "scopeLive": 0,
+        "wetland": {
+          "visited": true,
+          "ecology": null
+        }
+      },
+      "warmReentry": {
+        "frames": 765,
+        "p50": 4.2,
+        "p95": 8.3,
+        "maxMs": 29.2,
+        "over16_67": 1,
+        "over50": 0,
+        "over100": 0,
+        "longtasks": []
+      },
+      "errors": []
+    },
+    {
+      "run": 2,
+      "before": {
+        "resources": {
+          "geometries": 358,
+          "textures": 70,
+          "programs": 64
+        },
+        "heapMB": 32.4,
+        "wetlandVisited": false
+      },
+      "firstEntry": {
+        "frames": 814,
+        "p50": 4.2,
+        "p95": 11,
+        "maxMs": 158.3,
+        "over16_67": 7,
+        "over50": 1,
+        "over100": 1,
+        "over200": 0,
+        "topGaps": [
+          {
+            "t": 355.5,
+            "d": 158.3
+          },
+          {
+            "t": 30.6,
+            "d": 29.2
+          },
+          {
+            "t": 376.4,
+            "d": 20.9
+          },
+          {
+            "t": 3347.2,
+            "d": 18.1
+          },
+          {
+            "t": 1622.3,
+            "d": 16.7
+          },
+          {
+            "t": 3393.1,
+            "d": 16.7
+          },
+          {
+            "t": 4022.2,
+            "d": 16.7
+          }
+        ],
+        "longtasks": [
+          {
+            "startRelMs": 197.3,
+            "durationMs": 160
+          }
+        ],
+        "after": {
+          "geometries": 412,
+          "textures": 73,
+          "programs": 94
+        },
+        "scopeLive": 0,
+        "wetland": {
+          "visited": true,
+          "ecology": null
+        }
+      },
+      "warmReentry": {
+        "frames": 804,
+        "p50": 4.2,
+        "p95": 6.1,
+        "maxMs": 45.8,
+        "over16_67": 1,
+        "over50": 0,
+        "over100": 0,
+        "longtasks": []
+      },
+      "errors": []
+    },
+    {
+      "run": 3,
+      "before": {
+        "resources": {
+          "geometries": 358,
+          "textures": 70,
+          "programs": 64
+        },
+        "heapMB": 45.57,
+        "wetlandVisited": false
+      },
+      "firstEntry": {
+        "frames": 836,
+        "p50": 4.2,
+        "p95": 12.4,
+        "maxMs": 166.6,
+        "over16_67": 11,
+        "over50": 1,
+        "over100": 1,
+        "over200": 0,
+        "topGaps": [
+          {
+            "t": 362.5,
+            "d": 166.6
+          },
+          {
+            "t": 33.4,
+            "d": 33.3
+          },
+          {
+            "t": 3346,
+            "d": 25
+          },
+          {
+            "t": 3366.7,
+            "d": 20.7
+          },
+          {
+            "t": 3596,
+            "d": 16.8
+          },
+          {
+            "t": 379.2,
+            "d": 16.7
+          },
+          {
+            "t": 441.8,
+            "d": 16.7
+          },
+          {
+            "t": 3483.4,
+            "d": 16.7
+          }
+        ],
+        "longtasks": [
+          {
+            "startRelMs": 199.1,
+            "durationMs": 163
+          }
+        ],
+        "after": {
+          "geometries": 412,
+          "textures": 73,
+          "programs": 94
+        },
+        "scopeLive": 0,
+        "wetland": {
+          "visited": true,
+          "ecology": null
+        }
+      },
+      "warmReentry": {
+        "frames": 777,
+        "p50": 4.2,
+        "p95": 8.3,
+        "maxMs": 14.4,
+        "over16_67": 0,
+        "over50": 0,
+        "over100": 0,
+        "longtasks": []
+      },
+      "errors": []
+    }
+  ]
+}
