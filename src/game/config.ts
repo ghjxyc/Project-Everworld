@@ -62,6 +62,48 @@ export const WETLAND_SPOTS = {
   westPool: { x: -38, z: 98 },
 } as const;
 
+/**
+ * Phase 08-C: Frostveil Saltlands — approved vertical slice north of Xinglan.
+ * Region IDs and bounds are shared by terrain, collision, minimap and save.
+ */
+export const FROSTVEIL_BOUNDS = {
+  minX: -56,
+  maxX: 56,
+  minZ: -192,
+  maxZ: -64,
+  corridorMinX: -10,
+  corridorMaxX: 10,
+  corridorMinZ: -86,
+  corridorMaxZ: -56,
+} as const;
+
+export const FROSTVEIL_SPOTS = {
+  northGate: { x: 0, z: -60 },
+  trailMarker: { x: 0, z: -82 },
+  basin: { x: 0, z: -108 },
+  basinShrine: { x: 11, z: -112 },
+  windRidge: { x: 26, z: -144 },
+  ridgeOverlook: { x: 22, z: -139 },
+  observatory: { x: -10, z: -174 },
+  observatoryDial: { x: -10, z: -168.6 },
+  saltNode: { x: 14, z: -100 },
+  crystalNode: { x: 32, z: -137 },
+} as const;
+
+export const FROSTVEIL_PATH: readonly Point2[] = [
+  { x: 0, z: -60 },
+  { x: 0, z: -82 },
+  { x: 0, z: -98 },
+  { x: 0, z: -108 },
+  { x: 8, z: -118 },
+  { x: 16, z: -128 },
+  { x: 23, z: -139 },
+  { x: 26, z: -144 },
+  { x: 16, z: -154 },
+  { x: 2, z: -164 },
+  { x: -10, z: -172 },
+];
+
 export interface DeckDefinition {
   id: string;
   ax: number;

@@ -216,3 +216,15 @@ public/assets/models/
 - **灰盒资产（07-C，非正式发布）**：`src/graybox/` 基础几何体/低成本材质，180×150 m 地形 13,500 tris、260 盐苇 + 120 岩石（InstancedMesh）+ 27 拱构件（Box InstancedMesh）、1 Sprite + 1 Octahedron 风门；默认生产构建排除 `graybox.html`，不进入正式资产清单/存档。
 - **完整原创资产登记（6 个正式 GLB）**：旅者 `traveler-rigged.glb` 2,960 tris / 23 骨骼 / 14 clip；湿地芦苇 `wetland-reed-cluster.glb` 98 tris；湿地石灯 `wetland-stone-lantern.glb` 456 tris；岑岚 `npc-keeper.glb` 2,788 tris / 23 骨骼 / 5 clip；闻砚 `npc-artisan.glb` 3,044 tris / 23 骨骼 / 6 clip；湿地游荡者 `mire-marauder.glb` 2,320 tris / 23 骨骼 / 8 clip。路径、面数、骨骼、动画、字节数、sha256、许可、fallback 以 `public/assets/models/ASSET_SOURCES.md` 与 `asset-manifest.generated.json` 为准。
 - **画质档位（07-D，运行时）**：high 默认（dpr scale 1.0× / max 1.75，far 460，shadows+bloom，fog×1.0）；standard（0.85× / max 1.5，far 400，shadows+bloom，fog×1.05）；low（0.70× / max 1.0，far 320，shadows/bloom 关，fog×1.12）。`vegetationScale/lodBias` 字段已在 `qualityProfiles.ts` 定义但尚未接入植被实例/LOD 渲染管线，不是已完成视觉降级。
+
+---
+
+## 15. Phase 08 霜垣盐原资产与画质接入（v1.1.0 候选）
+
+- **新增原创 GLB（08-C，共 8 个正式 GLB）**：
+  - `public/assets/models/frostveil-salt-spire.glb`：128 tris / 1 材质（vertexColors PBR，roughness 0.34 / metallic 0.05）/ 16,576 B / sha256 `ac3e286ab81603fdf8d3ba9107bb13358015704c6c8d56429e61df3ab93e9193`；`InstancedMesh` 72 实例；生成器 `tools/assetgen/build-frostveil.mjs`；fallback 程序化六棱晶柱。
+  - `public/assets/models/frostveil-observatory-arch.glb`：1,148 tris / 2 材质（FrostWeatheredStone、FrostStarBronze）/ 133,904 B / sha256 `9d2bfebf95a432173da17242ffb40b4f4470e90c6466b7455bf434803c6f0b7b`；旧观星台单实例；fallback 程序化石台/双柱/横梁/星环。
+  - 两者均无贴图（仅 POSITION/NORMAL/COLOR_0），author-owned；`npm run assets:build` 先跑 `build-assets.mjs` 再跑 `build-frostveil.mjs` 合并 manifest（8 项）；也可 `npm run assets:frostveil` 单独重建。
+- **程序化场景资产**：盐镜反光面（CircleGeometry 80 tris，opacity 0.3 / roughness 0.2 / metalness 0.35）、46 实例风蚀岩、北门门柱/盐碑、盐镜石环、听风石与星环 Sprite；全部登记在 `ResourceScope('frostveil-region')`，退出区域释放。详见 `FROSTVEIL_ASSET_REPORT.md`。
+- **画质档位真实接入（08-B）**：high/standard/low 的 `vegetationScale` 1/0.85/0.65 实际缩减湿地芦苇（680/578/442）、莎草（3600/3060/2340）、草地（14500/12325/9425）实例数；`lodBias` 1/1.15/1.35 缩放芦苇阴影 LOD 显示距离（26/22.61/19.26 m）；`shadowExtent` 44/38/30、low 档 `shadowMap.autoUpdate=false` + `sun.shadow.intensity=0`（不切换 `shadowMap.enabled`，避免运行时 shader 重编译）；pixelRatio 1/0.85/0.7、far 460/400/320、bloom high/standard 开/low 关、fogDensity 0.0058/0.00609/0.006496。设置独立持久化于 `everworld.settings.quality.v1`。
+- **相机**：swept-sphere 26 步探测（半径 0.28 m、0.2 m 边距）、快速收缩 24/s、缓慢恢复 4.5/s、玩家材质初始化时设 transparent、遮挡时 opacity 平滑到 0.62–0.38；不切 shader。

@@ -249,8 +249,9 @@ describe('unified water depth (movement, wading, decks and minimap)', () => {
     expect(isMinimapRevealed(0, 110)).toBe(true);
     expect(isMinimapRevealed(47, 110)).toBe(true);
     expect(isMinimapRevealed(100, 100)).toBe(false);
-    expect(isMinimapRevealed(0, -90)).toBe(false);
-    expect(sampleMinimapColor(0, -200)).toBeNull();
+    expect(isMinimapRevealed(0, -90)).toBe(true); // Phase 08-C: Frostveil region is revealed
+    expect(isMinimapRevealed(0, -220)).toBe(false);
+    expect(sampleMinimapColor(0, -230)).toBeNull();
 
     let shallowPoint: { x: number; z: number } | null = null;
     let deepPoint: { x: number; z: number } | null = null;
@@ -304,7 +305,9 @@ describe('unified playable region and wetland structure offsets', () => {
     const northEast = clampToPlayableRegion(60, -60, 0.42);
     expect(northEast.clamped).toBe(true);
     expect(isInPlayableRegion(northEast.x, northEast.z, 0.42)).toBe(true);
-    expect(Math.hypot(northEast.x, northEast.z)).toBeLessThanOrEqual(64 - 0.42 + 1e-6);
+    // Closest legal point is the north-east corner of the Frostveil rectangle.
+    expect(northEast.x).toBeCloseTo(56 - 0.42, 4);
+    expect(northEast.z).toBeCloseTo(-64 - 0.42, 4);
 
     // A point just south of the wetland rectangle (outside both legacy circle and corridor)
     // projects onto the wetland's southern edge.

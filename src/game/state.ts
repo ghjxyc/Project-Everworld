@@ -40,6 +40,11 @@ import {
   normalizeArtisan,
   type SaveArtisan,
 } from './artisanStory';
+import {
+  cloneFrostveil,
+  createInitialFrostveil,
+  type SaveFrostveil,
+} from './frostveilData';
 
 /**
  * Single source of truth for cross-system game state. Rendering, UI, combat,
@@ -69,6 +74,7 @@ export interface GameState {
   daily: SaveDaily;
   npcChoices: NpcChoices;
   artisan: SaveArtisan;
+  frostveil: SaveFrostveil;
 }
 
 export function createInitialGameState(): GameState {
@@ -95,6 +101,7 @@ export function createInitialGameState(): GameState {
     daily: createInitialDaily(),
     npcChoices: {},
     artisan: createInitialArtisan(),
+    frostveil: createInitialFrostveil(),
   };
 }
 
@@ -134,6 +141,7 @@ export function createGameStateStore(initial?: SaveGame | null): Store<GameState
     daily: sanitizeDaily(initial.daily, initial.worldTime.day),
     npcChoices: sanitizeNpcChoices(initial.npcChoices),
     artisan: normalizeArtisan(initial.artisan, initial.worldTime.day),
+    frostveil: cloneFrostveil(initial.frostveil),
   });
 }
 
@@ -161,6 +169,7 @@ export function saveFromState(state: GameState, input: {
     daily: state.daily,
     npcChoices: state.npcChoices,
     artisan: cloneArtisan(state.artisan),
+    frostveil: cloneFrostveil(state.frostveil),
     savedAt: input.savedAt,
   });
 }

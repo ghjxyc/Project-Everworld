@@ -204,6 +204,8 @@ export interface NatureSystem {
    * if the geometry is unusable.
    */
   applyReedAsset(geometry: THREE.BufferGeometry, material: THREE.Material): boolean;
+  /** Phase 08-B: real tier application — instanced vegetation counts + reed LOD shadow distance. */
+  applyQualitySettings(settings: { vegetationScale: number; lodBias: number }): void;
   getDebugState(): {
     wetlandReedsCastShadow: boolean;
     wetlandReedInstances: number;
@@ -212,6 +214,13 @@ export interface NatureSystem {
     reedTrianglesPerClump: number;
     reedShadowProxy: boolean;
     reedShadowTrianglesPerClump: number;
+    vegetationScale: number;
+    lodBias: number;
+    activeWetlandReeds: number;
+    activeWetlandSedge: number;
+    activeGrass: number;
+    activeTrees: number;
+    reedShadowShowDistance: number;
   };
 }
 
@@ -648,7 +657,19 @@ export function createNature(scene: THREE.Scene, colliders: Collider[]): NatureS
   // boundary (same idea as enemy/NPC show/hide gates).
   const REED_SHADOW_SHOW_DISTANCE = 26;
   const REED_SHADOW_HIDE_DISTANCE = 34;
+  let reedShadowShowDistance = REED_SHADOW_SHOW_DISTANCE;
+  let reedShadowHideDistance = REED_SHADOW_HIDE_DISTANCE;
+  let currentVegetationScale = 1;
+  let currentLodBias = 1;
   let reedsShadowWanted = false;
+  const baseInstanceCounts = {
+    trees: Object.values(treePositions).reduce((sum, list) => sum + list.length, 0),
+    grass: grassMesh.count,
+    rocks: rockEntries.length,
+    reeds: reeds.count,
+    wetlandReeds: wetlandReeds.count,
+    wetlandGrass: wetlandGrass.count,
+  };
   const reedBedCenters: ReadonlyArray<{ x: number; z: number }> = [
     { x: WETLAND_SPOTS.reeds.x, z: WETLAND_SPOTS.reeds.z },
     { x: WETLAND_SPOTS.westPool.x, z: WETLAND_SPOTS.westPool.z },
@@ -690,6 +711,22 @@ export function createNature(scene: THREE.Scene, colliders: Collider[]): NatureS
       reedTrianglesPerClump = reedTriangleCount(geometry);
       return true;
     },
+    applyQualitySettings(settings) {
+      const veg = Math.max(0.2, Math.min(1, Number.isFinite(settings.vegetationScale) ? settings.vegetationScale : 1));
+      const lod = Math.max(0.5, Math.min(2.5, Number.isFinite(settings.lodBias) ? settings.lodBias : 1));
+      currentVegetationScale = veg;
+      currentLodBias = lod;
+      const scaled = (base: number, share = 1): number => Math.max(0, Math.min(base, Math.round(base * share * veg)));
+      // Trees and landmark rocks keep their silhouettes; dense grass/reeds/sedge
+      // are thinned. Tree meshes stay full count to preserve navigation cues.
+      grassMesh.count = scaled(baseInstanceCounts.grass);
+      reeds.count = scaled(baseInstanceCounts.reeds);
+      wetlandReeds.count = scaled(baseInstanceCounts.wetlandReeds);
+      wetlandGrass.count = scaled(baseInstanceCounts.wetlandGrass);
+      wetlandReedShadow.count = wetlandReeds.count;
+      reedShadowShowDistance = REED_SHADOW_SHOW_DISTANCE / lod;
+      reedShadowHideDistance = REED_SHADOW_HIDE_DISTANCE / lod;
+    },
     update(time, focusX, focusZ) {
       windUniform.value = time;
       if (focusX !== undefined && focusZ !== undefined) {
@@ -697,8 +734,8 @@ export function createNature(scene: THREE.Scene, colliders: Collider[]): NatureS
         const previous = reedsShadowWanted;
         reedsShadowWanted =
           previous
-            ? bedDistance <= REED_SHADOW_HIDE_DISTANCE
-            : bedDistance <= REED_SHADOW_SHOW_DISTANCE;
+            ? bedDistance <= reedShadowHideDistance
+            : bedDistance <= reedShadowShowDistance;
         if (reedsShadowWanted !== previous) {
           wetlandReedShadow.visible = reedsShadowWanted;
         }
@@ -715,6 +752,13 @@ export function createNature(scene: THREE.Scene, colliders: Collider[]): NatureS
         reedTrianglesPerClump,
         reedShadowProxy: true,
         reedShadowTrianglesPerClump: reedTriangleCount(wetlandReedShadow.geometry),
+        vegetationScale: currentVegetationScale,
+        lodBias: currentLodBias,
+        activeWetlandReeds: wetlandReeds.count,
+        activeWetlandSedge: wetlandGrass.count,
+        activeGrass: grassMesh.count,
+        activeTrees: baseInstanceCounts.trees,
+        reedShadowShowDistance,
       };
     },
   };

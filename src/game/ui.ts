@@ -1,3 +1,4 @@
+import { isQualityProfileName, type QualityProfileName } from './qualityProfiles';
 import type { EquipmentSlot, ItemIconId } from './items';
 
 export interface ProficiencyHudView {
@@ -12,6 +13,8 @@ export interface ProficiencyHudView {
 export type AppMode = 'loading' | 'title' | 'intro' | 'playing' | 'paused' | 'complete';
 
 export interface HudData {
+  regionName: string;
+  regionSub: string;
   objectiveTitle: string;
   objectiveDetail: string;
   activatedBeacons: Set<string>;
@@ -228,6 +231,7 @@ export interface UIHooks {
   onDialogueAdvance(): void;
   onDialogueChoice(index: number): void;
   onDialogueClose(): void;
+  onQualityChange?(name: QualityProfileName): void;
 }
 
 export interface UISystem {
@@ -254,6 +258,7 @@ export interface UISystem {
   showPause(data: PauseData): void;
   hidePause(): void;
   updateSound(enabled: boolean): void;
+  setQualitySelection(name: QualityProfileName): void;
   setSaveStatus(text: string, flash?: boolean): void;
   showComplete(distance: number, playTime: number): void;
   hideComplete(): void;
@@ -284,6 +289,7 @@ const ICON_SVGS: Record<ItemIconId, string> = {
   oil: `<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="oilFlame" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#ff8b3a"/><stop offset="65%" stop-color="#ffd06b"/><stop offset="100%" stop-color="#fff7d6"/></linearGradient></defs><rect x="17" y="6" width="14" height="5" rx="2" fill="#b69358"/><path d="M19 11h10v6l5 7v11c0 4-4 6-10 6s-10-2-10-6V24l5-7Z" fill="rgba(190,225,220,.14)" stroke="#c9a86c" stroke-width="1.7"/><path d="M18 28c0-2 2-4 6-4s6 2 6 4v6c0 3-2 5-6 5s-6-2-6-5Z" fill="#e6b95d" opacity=".72"/><path d="M24 16c3 4 5 6 5 9a5 5 0 0 1-10 0c0-3 2-5 5-9Z" fill="url(#oilFlame)"/><circle cx="24" cy="26" r="1.6" fill="#fff8de"/><circle cx="35" cy="15" r="1.3" fill="#ffd796"/><circle cx="12" cy="30" r="1" fill="#ffd796" opacity=".7"/></svg>`,
   charm: `<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="charmGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fbe6b4"/><stop offset="50%" stop-color="#d0ad64"/><stop offset="100%" stop-color="#7c5a2a"/></linearGradient><linearGradient id="charmGem" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#d9fff7"/><stop offset="55%" stop-color="#67d9c6"/><stop offset="100%" stop-color="#1e6e6a"/></linearGradient></defs><path d="M24 4 34 17 24 44 14 17Z" fill="url(#charmGold)" stroke="#6e4e24" stroke-width="1.4"/><path d="M14 17h20" stroke="#7f5c2a" stroke-width="1.4"/><path d="M19 17 24 44 29 17" fill="none" stroke="#8d6a35" stroke-width="1.1" opacity=".8"/><path d="M24 12 29 20 24 28 19 20Z" fill="url(#charmGem)" stroke="#e7fffa" stroke-width="1"/><circle cx="24" cy="20" r="2.1" fill="#fff3c4"/><circle cx="24" cy="7.5" r="1.6" fill="none" stroke="#d0ad64" stroke-width="1.4"/><path d="M38 9l1 2.4L41.4 12.5 39 13.6 38 16l-1-2.4L34.6 12.5 37 11.4Z" fill="#f8e2b2" opacity=".8"/></svg>`,
   blade: `<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="bladeSteel" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#7f9aa3"/><stop offset="50%" stop-color="#e4f6f7"/><stop offset="100%" stop-color="#b6e9ee"/></linearGradient></defs><path d="M39 7 41 11 19 34 14 29Z" fill="url(#bladeSteel)" stroke="#38515b" stroke-width="1.3"/><path d="M37 11 16 31" stroke="#fff" stroke-width="1" opacity=".7"/><path d="M11 27 20 36 17 39 8 30Z" fill="#d0ad64" stroke="#6e4e24" stroke-width="1.2"/><path d="M9 33 5 43 15 39Z" fill="#6b4a2f" stroke="#3a2718" stroke-width="1.2"/><circle cx="24" cy="24" r="1.7" fill="#b9fff0"/><path d="M35 14l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1Z" fill="#f8e2b2" opacity=".85"/></svg>`,
+  crystal: `<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="crystalIce" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="45%" stop-color="#bce9ff"/><stop offset="100%" stop-color="#4f8fb5"/></linearGradient></defs><path d="M24 4 34 16 31 39 24 44 17 39 14 16Z" fill="url(#crystalIce)" stroke="#315d78" stroke-width="1.4"/><path d="M24 4 24 44" stroke="#f2fdff" stroke-width="1.2" opacity=".75"/><path d="M14 16 24 21 34 16" fill="none" stroke="#f2fdff" stroke-width="1.2" opacity=".85"/><path d="M17 39 24 21 31 39" fill="none" stroke="#7bb9da" stroke-width="1" opacity=".8"/><circle cx="39" cy="10" r="1.4" fill="#d7f6ff"/><circle cx="9" cy="27" r="1.1" fill="#d7f6ff" opacity=".7"/></svg>`,
 };
 
 
@@ -333,6 +339,8 @@ export function createUI(): UISystem {
   const introDots = requireElement<HTMLDivElement>('intro-dots');
 
   const objectiveTitle = requireElement<HTMLDivElement>('objective-title');
+  const hudLocaleName = requireElement<HTMLElement>('hud-locale-name');
+  const hudLocaleSub = requireElement<HTMLElement>('hud-locale-sub');
   const worldClockLabel = requireElement<HTMLSpanElement>('world-clock-label');
   const worldClock = requireElement<HTMLDivElement>('world-clock');
   const objectiveDetail = requireElement<HTMLDivElement>('objective-detail');
@@ -358,6 +366,10 @@ export function createUI(): UISystem {
   const btnHudSound = requireElement<HTMLButtonElement>('btn-hud-sound');
   const btnResume = requireElement<HTMLButtonElement>('btn-resume');
   const btnPauseSound = requireElement<HTMLButtonElement>('btn-pause-sound');
+  const qualityPickers = [
+    requireElement<HTMLElement>('title-quality-picker'),
+    requireElement<HTMLElement>('pause-quality-picker'),
+  ];
   const btnSave = requireElement<HTMLButtonElement>('btn-save');
   const btnReturnTitle = requireElement<HTMLButtonElement>('btn-return-title');
   const pauseObjective = requireElement<HTMLElement>('pause-objective');
@@ -916,6 +928,17 @@ export function createUI(): UISystem {
         system.updateSound(enabled);
       };
       btnPauseSound.addEventListener('click', toggleSound);
+      for (const picker of qualityPickers) {
+        picker.addEventListener('click', (event) => {
+          const target = event.target instanceof Element
+            ? event.target.closest<HTMLButtonElement>('.quality-option')
+            : null;
+          const quality = target?.dataset.quality;
+          if (!quality || !isQualityProfileName(quality)) return;
+          hooks?.onQualityChange?.(quality);
+          system.setQualitySelection(quality);
+        });
+      }
       btnHudSound.addEventListener('click', toggleSound);
       btnHudInventory.addEventListener('click', () => hooks?.onToggleInventory());
       btnInventoryClose.addEventListener('click', () => hooks?.onInventoryClose());
@@ -1050,6 +1073,8 @@ export function createUI(): UISystem {
       objectiveDetail.textContent = data.objectiveDetail;
       worldClockLabel.textContent = data.worldClockLabel;
       worldClock.dataset.phase = data.worldPhase;
+      hudLocaleName.textContent = data.regionName;
+      hudLocaleSub.textContent = data.regionSub;
       for (const pip of objectivePips) {
         const beaconId = pip.dataset.beacon;
         if (beaconId === 'gate') {
@@ -1190,6 +1215,15 @@ export function createUI(): UISystem {
       pauseScreen.classList.add('hidden');
     },
 
+    setQualitySelection(name) {
+      for (const picker of qualityPickers) {
+        for (const button of picker.querySelectorAll<HTMLButtonElement>('.quality-option')) {
+          const active = button.dataset.quality === name;
+          button.classList.toggle('active', active);
+          button.setAttribute('aria-pressed', active ? 'true' : 'false');
+        }
+      }
+    },
     updateSound(enabled) {
       btnHudSound.textContent = enabled ? '♪ 声音开' : '♪ 声音关';
       btnPauseSound.textContent = `声音：${enabled ? '开启' : '关闭'}`;

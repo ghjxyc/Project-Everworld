@@ -1,6 +1,6 @@
 {
   "name": "project-everworld",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Project Everworld - browser-first 3D open-world game.",
   "type": "module",
@@ -12,7 +12,7 @@
     "test": "vitest run",
     "build": "vite build",
     "ci": "npm run lint && npm run typecheck && npm run test && npm run build",
-    "assets:build": "node tools/assetgen/build-assets.mjs",
+    "assets:build": "node tools/assetgen/build-assets.mjs && node tools/assetgen/build-frostveil.mjs",
     "smoke": "node scripts/browser-phase05a-e2e.mjs",
     "smoke:phase05a": "node scripts/browser-phase05a-e2e.mjs",
     "visual:phase05b": "node scripts/browser-phase05b-visual-e2e.mjs",
@@ -56,7 +56,13 @@
     "graybox:phase07c": "node scripts/graybox-phase07c.mjs",
     "perf:phase07": "node scripts/perf-phase07d.mjs",
     "memory:phase07": "node scripts/memory-phase07d.mjs",
-    "pages:probe:phase07": "node scripts/pages-phase07-live-probe.mjs"
+    "pages:probe:phase07": "node scripts/pages-phase07-live-probe.mjs",
+    "assets:frostveil": "node tools/assetgen/build-frostveil.mjs",
+    "e2e:phase08": "node scripts/browser-phase08-e2e.mjs",
+    "e2e:phase08:fallback": "node scripts/browser-phase08c-fallback.mjs",
+    "memory:phase08": "node scripts/memory-phase08a.mjs",
+    "perf:phase08": "node scripts/perf-phase08d.mjs",
+    "pages:probe:phase08": "node scripts/pages-phase08-live-probe.mjs"
   },
   "dependencies": {
     "three": "^0.188.0"

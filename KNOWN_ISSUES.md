@@ -47,7 +47,38 @@
 
 ## 当前已知问题与限制
 
-### KI-27 — Heap 长跑锯齿与对象级归因（05-A/05-C 已补 300 s + Heap Snapshot；仍不宣称零泄漏）
+### KI-27 — 资源与内存增长（Phase 08-A 大幅收敛；残余 KI-41 未关闭）
+
+- 严重度：低（已确认来源已修复；不宣称零泄漏）
+- Phase 07：300.99 s 长跑 Heap +1.427 MB、节点 +17,542、Renderer geometries 435→539（+104）、textures 73→194（+121）、Detached 16→16、监听 69→69。
+- Phase 08（`docs/evidence/phase08a-longrun.json`，301.99 s，3 个区域往返周期）：Heap 32.524→35.068 MB（三轮 +2.544 MB；第 2 轮 +0.227、第 3 轮 −0.116）；Renderer geometries 429→446（+17：+9/+0/+8）、textures 72→74（+2：+1/0/+1）、programs 98→128（+30 首次 shader 上载后 127→128）；Detached 16 稳定、监听 71 稳定；霜垣区域作用域每轮卸载后 `liveResources=0`；`consoleErrors/pageErrors=[]`。
+- 已确认并修复：区域独占资源无所有权/无释放入口、异步加载竞态、GLB LRU 无 pin 保护。仍存在第 3 轮 +8 geometries/+1 texture 未完全对象级归因（见 KI-41）。
+
+### KI-41 — 300 s 长跑末轮残余 Renderer 资源 +8 geometries / +1 texture（Phase 08-A 遗留，未关闭）
+
+- 严重度：低
+- 现象：`phase08a-longrun.json` 第 2 轮卸载态与基线持平，第 3 轮卸载态 geometries 438→446、textures 73→74，而 `frostveil-region` 作用域 `liveResources=0`、JS Heap 第 3 轮为 −0.116 MB。未定位到具体对象。
+- 可能来源（假设，未证实）：战斗/掉落/粒子等临时网格或纹理在第三周期恰好未释放；Three.js 内部按需缓存。影响：3 个往返周期净增 17 geometries / 2 textures，远小于 Phase 07 的 +104/+121。
+- 后续：用场景遍历 UUID 差集 + `dispose` 埋点做对象级归因；当前不宣称已解决。
+
+### KI-42 — 真人视觉/操作验收未完成（Phase 08-D，未关闭）
+
+- 严重度：中（自动化证据充分，但观感/可操作性仍需真人确认）
+- 未完成：真人步行从星岚北门→盐镜盆地→听风脊→旧观星台；真实键盘移动/鼠标转向/相机观察/战斗/交互全流程；相机穿墙与遮挡淡出观感（KI-40 的观感部分）；盐晶是否过曝、盐镜反光是否影响观察、LOD 是否跳变；新 HUD 标题后的 4 张霜垣截图与 7 张 perf 截图逐张人工检查（仅人工查看了旧版 `phase08c-frostveil-basin.png`）。
+- 已完成：无头 E2E 16/16、fallback E2E、Phase 07-D E2E 9/9、Phase 06 回归 173/173、有头 1080p 自动性能采样。人工检查步骤见 `PHASE_08_D_REPORT.md` §5。
+
+### KI-43 — 多浏览器/真实低端硬件未验证（Phase 08-D）
+
+- 严重度：低–中
+- 本机未安装 Chrome（标准路径/App Paths/Playwright 缓存均未找到）与 Firefox，仅 Edge（Chromium 内核，159+）完成自动化验证；Safari、移动端未测。
+- low 档为软件限制模拟档（pixelRatio 0.7、far 320、无阴影 pass、无 Bloom、植被 0.65），有头 1080p 自动采样不代表真实低端硬件；GPU 帧时间/显存 `null`。
+
+### KI-44 — 首帧较 Phase 07 基线慢约 10.5%（观察项）
+
+- 严重度：低
+- 有头 1080p：`firstFrame 3186.4 ms`（Phase 07 `2867.7 ms`），`titleReady 1263 ms`（Phase 07 `1220.7 ms`）。可能与地形网格扩大（180×256 段）及新增内容有关，未做分段归因；不影响标题/可操作，列为后续优化观察项。
+
+### KI-27-old — Heap 长跑锯齿与对象级归因（05-A/05-C 已补 300 s + Heap Snapshot；仍不宣称零泄漏）
 
 - 严重度：低（观察项，非已确认泄漏；**不宣称无内存泄漏**）
 - 04-C 记录：185 s 前后半均值 +0.57 MB，范围 26.74–53.04 MB，末 36.02 MB。

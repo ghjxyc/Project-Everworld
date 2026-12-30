@@ -80,13 +80,18 @@ describe('save data codec', () => {
     });
 
     expect(parsed).not.toBeNull();
-    // x/z are first clamped to the new world box then projected onto the
-    // unified walkable region (legacy circle ∪ corridor ∪ wetland).
-    const projectedRadius = 64 - 0.42;
-    const rawDistance = Math.hypot(74, -70);
-    expect(parsed!.player.x).toBeCloseTo((74 * projectedRadius) / rawDistance, 4);
-    expect(parsed!.player.z).toBeCloseTo((-70 * projectedRadius) / rawDistance, 4);
-    expect(Math.hypot(parsed!.player.x, parsed!.player.z)).toBeCloseTo(projectedRadius, 4);
+    // Phase 08-C adds the northern Frostveil rectangle; after box clamping
+    // (74, −192) is projected onto the north-west? eastern edge: x=56−0.42, z=−192+0.42.
+    expect(parsed!.player.x).toBeCloseTo(56 - 0.42, 4);
+    expect(parsed!.player.z).toBeCloseTo(-192 + 0.42, 4);
+    expect(parsed!.frostveil).toEqual({
+      visited: false,
+      gateClue: false,
+      basinClue: false,
+      ridgeClue: false,
+      observatoryLit: false,
+      rewardClaimed: false,
+    });
     expect(parsed!.camera.pitch).toBe(0.92);
     expect(parsed!.progress.activatedBeacons).toEqual(['grove']);
     expect(parsed!.progress.gateCompleted).toBe(false);

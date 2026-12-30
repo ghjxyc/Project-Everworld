@@ -20,8 +20,8 @@
           <div class="locale-card">
             <div class="locale-sigil">✦</div>
             <div>
-              <div class="locale-name">星岚驿</div>
-              <div class="locale-sub">XINGLAN CROSSING · 暮色时分</div>
+              <div class="locale-name" id="hud-locale-name">星岚驿</div>
+              <div class="locale-sub" id="hud-locale-sub">XINGLAN CROSSING</div>
             </div>
           </div>
 
@@ -152,6 +152,14 @@
             <span class="btn-sub">第三视角越肩 · 实时探索 · 自动存档</span>
           </button>
         </div>
+        <div class="quality-picker" id="title-quality-picker" role="group" aria-label="开局前画质选择">
+          <div class="quality-picker-label">画面档位 <span>开局前选择，可随时在暂停菜单修改</span></div>
+          <div class="quality-options">
+            <button class="quality-option" type="button" data-quality="high" aria-pressed="true">高画质<small>完整阴影 / 100% 植被 / 远景 460</small></button>
+            <button class="quality-option" type="button" data-quality="standard" aria-pressed="false">标准画质<small>阴影保留 / 85% 植被 / 远景 400</small></button>
+            <button class="quality-option" type="button" data-quality="low" aria-pressed="false">低画质<small>跳过阴影更新 / 65% 植被 / 远景 320</small></button>
+          </div>
+        </div>
         <div class="title-footer">
           <span>Phase 03-C · 世界时间、昼夜、NPC 与任务</span>
           <span>键鼠操作 · PC 浏览器 · 单人</span>
@@ -187,6 +195,14 @@
             <button id="btn-pause-sound" class="btn btn-secondary" type="button">声音：开启</button>
             <button id="btn-save" class="btn btn-secondary" type="button">立即存档</button>
             <button id="btn-return-title" class="btn btn-ghost" type="button">返回标题</button>
+          </div>
+          <div class="quality-picker pause-quality-picker" id="pause-quality-picker" role="group" aria-label="暂停菜单画质切换">
+            <div class="quality-picker-label">画面档位 <span>运行时切换不触碰游戏存档</span></div>
+            <div class="quality-options">
+              <button class="quality-option" type="button" data-quality="high" aria-pressed="true">高画质</button>
+              <button class="quality-option" type="button" data-quality="standard" aria-pressed="false">标准画质</button>
+              <button class="quality-option" type="button" data-quality="low" aria-pressed="false">低画质</button>
+            </div>
           </div>
           <div id="pause-save-status" class="modal-note">上次存档：—</div>
         </div>

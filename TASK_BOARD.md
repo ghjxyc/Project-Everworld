@@ -1,7 +1,17 @@
 # Task Board
 
 - 更新时间：2026-12-30（Asia/Shanghai）
-- 当前阶段：**Phase 07 — 星岚生活圈扩展与第三片探索区预研（v1.0.0）**（`VERIFIED / RELEASED`；CI #58/#59 success、Deploy Pages #15 success、线上探针 20/20；详见 `PHASE_07_FINAL_REPORT.md` §6；下一阶段建议见最终报告 §7，待用户确认后才启动）
+- 当前阶段：**Phase 08 — 霜垣盐原垂直切片与体验稳定化（v1.1.0 候选）**
+
+## Phase 08（v1.1.0 候选）
+
+| ID | 任务 | 状态 | 证据 / 备注 |
+| --- | --- | --- | --- |
+| 08-A | 资源生命周期与内存治理 | 已完成（残余 KI-41） | `resourceLifecycle.ts`、`memory-phase08a.mjs`、`phase08a-longrun.json`、`PHASE_08_A_REPORT.md` |
+| 08-B | 三档画质真实接入与相机避障/淡出 | 已完成（真人观感 KI-42） | `qualityProfiles.ts`、`nature.ts`、`camera.ts`、`phase08d-perf.json`、`PHASE_08_B_REPORT.md` |
+| 08-C | 霜垣盐原垂直切片 | 已完成 | `frostveil.ts`、`frostveilData.ts`、2 GLB、`phase08-e2e.json` 16/16、`phase08c-fallback.json`、`PHASE_08_C_REPORT.md` |
+| 08-D | 回归、性能、多浏览器、存档、发布 | 本地完成；线上结果见 FINAL | `PHASE_08_D_REPORT.md`、`PHASE_08_FINAL_REPORT.md` |
+| 09 | Phase 09 方向 | 待用户批准 | 见 `PHASE_08_FINAL_REPORT.md` 建议 |
 
 ## Phase 07（v1.0.0）
 

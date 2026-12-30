@@ -1,5 +1,16 @@
 # Test Report
 
+## Phase 08 — 霜垣盐原垂直切片与体验稳定化（v1.1.0 候选，2026-12-30）
+
+- 证据来源：**本地实际执行**（Windows 11，Node 22.23.2；无头 Edge 1280×720 功能 E2E；有头 Edge 1920×1080 自动性能采样）。GitHub Actions 与线上 Pages 结果见 `PHASE_08_FINAL_REPORT.md`。真人视觉试玩未完成。
+- `npm run lint`：通过（0 error）；`npm run typecheck`：通过；`npm test`（Vitest）：**31 个文件 / 307 项全部通过**（新增 `tests/phase08.test.ts`；`tests/inventory.test.ts`、`tests/save.test.ts`、`tests/wetland.test.ts` 按 Phase 08 合法变更更新期望）；`npm run build`：成功（v1.1.0）。
+- Phase 08 E2E（`node scripts/browser-phase08-e2e.mjs`，`docs/evidence/phase08-e2e.json`）：**16/16 PASS**，`consoleErrors=[]`、`pageErrors=[]`。覆盖：开局前画质选择与持久化、刷新不创建进度、三档植被实例递减、low 阴影 pass 关闭、霜垣 GLB 流式加载、三线索→观星台闭环、奖励幂等、相机淡出状态、霜盐晶采集、保存/刷新恢复线索/位置/星环/镜片、离开区域 `liveResources=0`、再次进入计数一致、运行时切换无长同步卡顿。
+- GLB fallback E2E（`node scripts/browser-phase08c-fallback.mjs`，`docs/evidence/phase08c-fallback.json`）：阻断两个 `frostveil-*.glb` 后 `saltSpireSource='procedural'`、`observatorySource='procedural'`、72 盐晶/46 风蚀岩、`pageErrors=[]`。
+- 回归：Phase 07-D E2E **9/9**（副本 `docs/evidence/phase08d-legacy-phase07d-e2e.json`）；Phase 06 基线回归 **173/173**（副本 `docs/evidence/phase08d-legacy-phase06-regression.json`，已更新版本号 `phase08-visual` 与资源节点 10→12 两个合法期望）。
+- 300 s 长跑（`node scripts/memory-phase08a.mjs`，`docs/evidence/phase08a-longrun.json`）：301.99 s；Heap 32.524→35.068 MB（三轮 +2.544 MB；第 2/3 轮 +0.227/−0.116）；Renderer geometries 429→446（+17，Phase 07 +104）、textures 72→74（+2，Phase 07 +121）、programs 98→128；Detached 16→16、监听 71→71；霜垣 `cycleScopeLive=[0,0,0]`；残余 +8 geometries/+1 texture 未完全归因（KI-41）。
+- 有头 1080p 性能（`node scripts/perf-phase08d.mjs`，`docs/evidence/phase08d-perf.json`）：霜垣盆地 high 237.2 fps / p50 4.2 / p95 6.2 / p99 7.1 / 0 帧超 16.67 ms / 87 calls / 230,094 tris；standard 239.2 fps / 4.2 / 4.3 / 4.8 / 0 / 87 / 221,949；low 239.3 fps / 4.2 / 4.3 / 4.7 / 0 / 44 / 153,456；旧观星台 high 68 calls / 226,450；听风脊 high 76 calls / 228,842；原湿地战斗 high 75.4 fps / p50 4.2 / p95 12.5 / p99 20.7 / 8 帧超 16.67 ms / 594 calls / 704,686 tris（预算 933 / 878,000 内）。画质切换 sync 5.7/4.0/6.9/3.9 ms，切换后 1.1 s 最大帧间隔 16.7/16.8/12.4/16.7 ms，0 帧 >100 ms；首屏 apiReady 1252 ms / titleReady 1263 ms / firstFrame 3186.4 ms。GPU 帧时间/显存 `null`。
+- 未验证：真人视觉/操作全流程；Chrome/Firefox（本机未安装）；Safari/移动端；真实低端硬件；线上部署（见 FINAL 报告）。
+
 ## Phase 07-D — 技术债清理、完整回归与 v1.0.0 候选（2026-12-30）
 
 - 分支 `phase/07-d-quality-release`（基于 develop `79dfffa`）。本机实际执行：

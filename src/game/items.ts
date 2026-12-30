@@ -1,7 +1,7 @@
 import type { AttributeKey, AttributeModifier } from '../core/combat';
 
 export type ItemCategory = 'material' | 'consumable' | 'equipment';
-export type ItemIconId = 'herb' | 'wood' | 'ore' | 'potion' | 'oil' | 'charm' | 'blade';
+export type ItemIconId = 'herb' | 'wood' | 'ore' | 'potion' | 'oil' | 'charm' | 'blade' | 'crystal';
 export type EquipmentSlot = 'weapon' | 'charm';
 
 export const EQUIPMENT_SLOTS: readonly EquipmentSlot[] = ['weapon', 'charm'];
@@ -389,6 +389,38 @@ export const ITEM_DEFINITIONS: readonly ItemDefinition[] = [
     baseModifiers: [{ id: 'gale-blade-attack', stat: 'attack', mode: 'flat', value: 5 }],
     affixIds: ['keen', 'swift'],
     statsLabel: '装备：攻击 +7 · 移动速度 +0.08',
+  },
+  {
+    id: 'frost-salt',
+    name: '霜垣盐晶',
+    description: '霜垣盐原盐镜盆地与听风脊下析出的晶盐，棱面带着冷白微光。可用于工坊强化与后续配方。',
+    icon: 'crystal',
+    category: 'material',
+    stackLimit: 20,
+    usable: false,
+    equippable: false,
+    craftable: false,
+    baseQuantity: 1,
+  },
+  {
+    id: 'stargazer-lens',
+    name: '观星残镜',
+    description: '旧观星台星晷校准后落下的星纹镜片，边缘刻着未竟的观测刻度。佩戴后防御 +3，体力上限 +14。',
+    icon: 'crystal',
+    category: 'equipment',
+    stackLimit: 1,
+    usable: false,
+    equippable: true,
+    craftable: false,
+    baseQuantity: 1,
+    equipSlot: 'charm',
+    unique: true,
+    baseModifiers: [
+      { id: 'stargazer-lens-defense', stat: 'defense', mode: 'flat', value: 2 },
+      { id: 'stargazer-lens-stamina', stat: 'maxStamina', mode: 'flat', value: 8 },
+    ],
+    affixIds: ['warding', 'steadfast'],
+    statsLabel: '装备：防御 +3 · 体力上限 +14',
   },
 ] as const;
 

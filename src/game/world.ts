@@ -23,12 +23,12 @@ export interface WorldSystem {
 }
 
 function createTerrainMesh(): THREE.Mesh {
-  // Cover both the legacy radius-72 valley and the southern wetland (z up to 120).
+  // Phase 08-C: cover the legacy valley, southern wetland (z→132) and northern Frostveil (−196).
   const width = 176;
-  const depth = 216;
-  const centerZ = 24;
-  const segmentsX = 184;
-  const segmentsZ = 226;
+  const depth = 356;
+  const centerZ = -28;
+  const segmentsX = 180;
+  const segmentsZ = 256;
   const geometry = new THREE.PlaneGeometry(width, depth, segmentsX, segmentsZ);
   geometry.rotateX(-Math.PI / 2);
   geometry.translate(0, 0, centerZ);
@@ -80,6 +80,7 @@ interface MountainRingOptions {
   highColor: string;
   columns: number;
   southStretch?: number;
+  northStretch?: number;
 }
 
 function createMountainRing(scene: THREE.Scene, options: MountainRingOptions): void {
@@ -94,6 +95,7 @@ function createMountainRing(scene: THREE.Scene, options: MountainRingOptions): v
     highColor,
     columns,
     southStretch = 0,
+    northStretch = 0,
   } = options;
   const rowHeights = [-5, 0.3, 1, 0.68, -6];
   const rows = rowHeights.length;
@@ -109,6 +111,9 @@ function createMountainRing(scene: THREE.Scene, options: MountainRingOptions): v
     const angle = (col / columns) * Math.PI * 2;
     // Push the southern arc of each ring outward so the wetland never clips a mountain.
     const southFactor = 1 + southStretch * Math.max(0, Math.sin(angle)) ** 1.25;
+    // Phase 08-C: push the northern arc outward so Frostveil's observatory stays clear.
+    const northFactor = 1 + northStretch * Math.max(0, -Math.sin(angle)) ** 1.25;
+    const arcFactor = southFactor * northFactor;
     const ridgeWave =
       0.56 +
       0.24 * Math.sin(angle * 3.1 + seed) +
@@ -125,7 +130,7 @@ function createMountainRing(scene: THREE.Scene, options: MountainRingOptions): v
       else if (row === 2) radius = ridgeRadius + backShift * 10;
       else if (row === 3) radius = ridgeRadius + (outerRadius - ridgeRadius) * 0.52 + backShift * 8;
       else radius = outerRadius;
-      radius *= southFactor;
+      radius *= arcFactor;
       const index = col * rows + row;
       positions[index * 3] = Math.cos(angle) * radius;
       positions[index * 3 + 1] = ridgeHeight * rowHeights[row]!;
@@ -182,6 +187,7 @@ function createDistantPeaks(scene: THREE.Scene): void {
     highColor: '#74837f',
     columns: 176,
     southStretch: 0.62,
+    northStretch: 0.62,
   });
   createMountainRing(scene, {
     innerRadius: 138,
@@ -194,6 +200,7 @@ function createDistantPeaks(scene: THREE.Scene): void {
     highColor: '#9a9287',
     columns: 176,
     southStretch: 0.55,
+    northStretch: 0.5,
   });
   createMountainRing(scene, {
     innerRadius: 224,
@@ -206,6 +213,7 @@ function createDistantPeaks(scene: THREE.Scene): void {
     highColor: '#b7a696',
     columns: 144,
     southStretch: 0.6,
+    northStretch: 0.42,
   });
 }
 

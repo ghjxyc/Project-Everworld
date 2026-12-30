@@ -6,6 +6,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import {
   ASTRAL_GATE,
   BEACONS,
+  FROSTVEIL_SPOTS,
   GATE_BEACON_COUNT,
   PLAYABLE_RADIUS,
   START_POSITION,
@@ -164,7 +165,23 @@ import {
 } from './enemyAsset';
 import { createWetlandChests } from './wetlandChests';
 import { createWetlandLampGlow } from './wetlandLamp';
-import { getQualityProfile, type QualityProfileName } from './qualityProfiles';
+import {
+  getQualityProfile,
+  loadQualityPreference,
+  saveQualityPreference,
+  type QualityProfileName,
+} from './qualityProfiles';
+import { ResourceScope } from './resourceLifecycle';
+import { createFrostveilSystem, isInsideFrostveil, type FrostveilSystem } from './frostveil';
+import {
+  completeObservatory,
+  frostveilClueCount,
+  frostveilInteractions,
+  observatoryReady,
+  readFrostveilClue,
+  type FrostveilClueId,
+  type SaveFrostveil,
+} from './frostveilData';
 import {
   claimWetlandEvent,
   isWetlandEventClaimed,
@@ -335,16 +352,33 @@ interface DebugSnapshot {
     fov: number;
   };
   /** Phase 07-D (KI-40): over-shoulder occlusion adaptation diagnostics. */
-  cameraOcclusion: { shoulderOffset: number; focusActive: boolean };
+  cameraOcclusion: {
+    shoulderOffset: number;
+    focusActive: boolean;
+    occlusionRatio: number;
+    occluded: boolean;
+    playerFade: number;
+  };
   quality: {
     profile: QualityProfileName;
     pixelRatio: number;
     cameraFar: number;
     shadows: boolean;
+    shadowPassActive: boolean;
     bloom: boolean;
     fogDensity: number;
     vegetationScale: number;
     lodBias: number;
+    shadowExtent: number;
+    vegetation: ReturnType<ReturnType<typeof createWorld>['nature']['getDebugState']>;
+  };
+  frostveil: {
+    active: boolean;
+    playerInside: boolean;
+    state: SaveFrostveil;
+    clues: number;
+    observatoryReady: boolean;
+    system: ReturnType<FrostveilSystem['getDebugState']>;
   };
   progress: GameProgress;
   stats: {
@@ -628,6 +662,7 @@ interface EverworldDebugApi {
   teleportToChest(id: string): DebugSnapshot;
   teleportToLore(id: string): DebugSnapshot;
   teleportToFerryLamp(): DebugSnapshot;
+  teleportToFrostveil(spot: 'gate' | 'basin' | 'ridge' | 'observatory' | 'salt-node' | 'crystal-node' | 'gate-return'): DebugSnapshot;
   setProficiencyLevel(track: ProficiencyTrack, level: number): DebugSnapshot;
   setCaptainRespawnRemaining(seconds: number): DebugSnapshot;
   resetResources(): DebugSnapshot;
@@ -737,6 +772,14 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
 
   const world = createWorld((stage) => bootProfiler.mark(`world:${stage}`));
   bootProfiler.mark('world-create');
+  // Phase 08-A: long-lived root scope; streamed Frostveil region leases through it.
+  const rootResourceScope = new ResourceScope('everworld-root');
+  const frostveilSystem = createFrostveilSystem({
+    scene: world.scene,
+    colliders: world.colliders,
+    rootScope: rootResourceScope,
+    baseUrl: import.meta.env.BASE_URL,
+  });
   const environmentTexture = createDuskEnvironment(renderer);
   if (environmentTexture) {
     world.scene.environment = environmentTexture;
@@ -745,6 +788,39 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
   bootProfiler.mark('environment-pmrem');
   const cameraController = createThirdPersonCamera();
   const character = createCharacter();
+  /** Phase 08-B: materials are prepared once so camera-proximity fading never recompiles at runtime. */
+  const fadeMaterials = new Set<THREE.MeshStandardMaterial | THREE.MeshPhysicalMaterial>();
+  function preparePlayerFadeMaterials(): void {
+    character.group.traverse((node) => {
+      const mesh = node as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      const list = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      for (const raw of list) {
+        const mat = raw as THREE.MeshStandardMaterial;
+        if (!mat || !('opacity' in mat) || fadeMaterials.has(mat)) continue;
+        mat.transparent = true;
+        mat.depthWrite = true;
+        mat.opacity = 1;
+        fadeMaterials.add(mat);
+      }
+    });
+  }
+  let playerCameraFade = 1;
+  function applyPlayerCameraFade(dt: number, immediate = false): void {
+    const target = cameraController.occlusionRatio < 0.72 ? 0.42 : 1;
+    playerCameraFade = immediate
+      ? target
+      : target < playerCameraFade
+        ? Math.min(target, playerCameraFade + (target - playerCameraFade) * (1 - Math.exp(-18 * dt)))
+        : playerCameraFade + (target - playerCameraFade) * (1 - Math.exp(-6 * dt));
+    if (Math.abs(playerCameraFade - 1) < 0.004 && target === 1) {
+      playerCameraFade = 1;
+      for (const mat of fadeMaterials) if (mat.opacity !== 1) mat.opacity = 1;
+      return;
+    }
+    for (const mat of fadeMaterials) mat.opacity = 0.38 + 0.62 * playerCameraFade;
+  }
+  preparePlayerFadeMaterials();
   bootProfiler.mark('character-create');
   world.scene.add(character.group);
   const player = createPlayer(START_POSITION.x, START_POSITION.z, START_POSITION.yaw);
@@ -816,7 +892,10 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       characterAssetLoadMs = Math.round((performance.now() - startedAt) * 10) / 10;
       characterAssetStatus = 'loaded';
       characterAssetError = null;
-      if (characterAssetMode === 'auto') character.attachSkin(handle);
+      if (characterAssetMode === 'auto') {
+    character.attachSkin(handle);
+    preparePlayerFadeMaterials();
+  }
     } catch (error) {
       characterAssetStatus = 'fallback';
       characterAssetError = error instanceof Error ? error.message : String(error);
@@ -1017,7 +1096,10 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
   composer.addPass(bloomPass);
   composer.addPass(outputPass);
 
-  // Phase 07-D: selectable quality tier (applied at runtime; default high).
+  // Phase 08-B: selectable quality tier; preference loads before the first frame
+// and is stored separately from game saves. Runtime switching avoids shader
+// recompilation: renderer.shadowMap stays enabled and only skips shadow-map
+// updates (plus shadow intensity/extent, bloom pass, fog, vegetation counts).
   let qualityProfileName: QualityProfileName = 'high';
   const baseFogDensity = (() => {
     const fog = world.scene.fog;
@@ -1027,18 +1109,38 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     qualityProfileName = name;
     const profile = getQualityProfile(name);
     const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
-    const nextRatio = Math.min(profile.maxPixelRatio, dpr * profile.pixelRatioScale);
-    renderer.setPixelRatio(nextRatio);
-    composer.setPixelRatio(nextRatio);
+    pixelRatio = Math.min(profile.maxPixelRatio, dpr * profile.pixelRatioScale);
+    renderer.setPixelRatio(pixelRatio);
+    composer.setPixelRatio(pixelRatio);
     composer.setSize(window.innerWidth, window.innerHeight);
     cameraController.camera.far = profile.cameraFar;
     cameraController.camera.updateProjectionMatrix();
-    renderer.shadowMap.enabled = profile.shadows;
+    // Keep shadowMap.enabled true to avoid rebuilding every material program;
+    // low skips the shadow pass and zeroes shadow intensity instead.
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.autoUpdate = profile.shadows;
+    if (profile.shadows) renderer.shadowMap.needsUpdate = true;
+    const sun = world.sky.sun;
+    sun.shadow.intensity = profile.shadows ? 1 : 0;
+    sun.shadow.autoUpdate = profile.shadows;
+    if (profile.shadows) sun.shadow.needsUpdate = true;
+    const extent = profile.shadowExtent;
+    sun.shadow.camera.left = -extent;
+    sun.shadow.camera.right = extent;
+    sun.shadow.camera.top = extent;
+    sun.shadow.camera.bottom = -extent;
+    sun.shadow.camera.updateProjectionMatrix();
     bloomPass.enabled = profile.bloom;
     if (baseFogDensity > 0 && world.scene.fog && 'density' in world.scene.fog) {
       (world.scene.fog as THREE.FogExp2).density = baseFogDensity * profile.fogScale;
     }
+    world.nature.applyQualitySettings({
+      vegetationScale: profile.vegetationScale,
+      lodBias: profile.lodBias,
+    });
+    ui.setQualitySelection(name);
   }
+  applyQualityProfile(loadQualityPreference());
 
   // Unified state store. `mode`, `progress` and `stats` below are synchronized
   // mirrors for legacy call-sites; every write funnels through the helpers
@@ -1251,14 +1353,35 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
   }
 
   function getHudData(): HudData {
-    const objective = getObjective(progress);
+    let objective = getObjective(progress);
     const state = gameStore.getState();
+    const inFrostveil = isInsideFrostveil(player.position.x, player.position.z, 2) || player.position.z < -64;
+    let regionName = '星岚驿';
+    let regionSub = 'XINGLAN CROSSING';
+    if (inFrostveil) {
+      regionName = '霜垣盐原';
+      regionSub = 'FROSTVEIL SALTLANDS';
+      const fv = state.frostveil;
+      if (fv.rewardClaimed) {
+        objective = { title: '霜垣盐原 · 星晷已校准', detail: '盐镜与听风脊的刻度已齐，旧观星台的星环亮起冷光。', progressText: '探索完成', complete: true };
+      } else if (!fv.gateClue) {
+        objective = { title: '霜垣盐原 · 北门盐碑', detail: '察看星岚北门外的盐蚀路碑，辨明北行路线。', progressText: '线索 0 / 3', complete: false };
+      } else if (!fv.basinClue) {
+        objective = { title: '盐镜盆地 · 辨认刻痕', detail: '沿盐镜边缘寻找旧观测刻度，留意可采集的霜盐晶。', progressText: '线索 1 / 3', complete: false };
+      } else if (!fv.ridgeClue) {
+        objective = { title: '听风脊 · 聆听风石', detail: '登上东侧山脊，找到风蚀测风石与远眺点。', progressText: '线索 2 / 3', complete: false };
+      } else {
+        objective = { title: '旧观星台 · 校准星晷', detail: '三处线索已齐，前往西北高台校准旧观星台星晷。', progressText: '线索 3 / 3', complete: false };
+      }
+    }
     const usedSlots = countUsedSlots(state.inventory);
     const lanternRemainingMs = Math.max(0, state.life.lanternOilUntil - Date.now());
     const clock = formatWorldClock(state.worldTime);
     const tracker = getQuestTracker(state.quests, state.inventory);
     const logEntries = getQuestLogEntries(state.quests, state.inventory);
     return {
+      regionName,
+      regionSub,
       objectiveTitle: objective.title,
       objectiveDetail: objective.detail,
       activatedBeacons: new Set(progress.activatedBeacons),
@@ -3425,6 +3548,18 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       );
     }
 
+    for (const interaction of frostveilInteractions(state.frostveil)) {
+      push(
+        'frostveil',
+        `frostveil-${interaction.key}`,
+        interaction.x,
+        interaction.z,
+        interaction.radius,
+        interaction.text,
+        interaction.enabled,
+      );
+    }
+
     const resolved = resolveInteractionTarget(candidates);
     if (!resolved) return null;
     // Phase 05-A (KI-33): combat rules are evaluated on the resolved target so
@@ -3645,7 +3780,10 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       daily: sanitizeDaily(save.daily, save.worldTime.day),
       npcChoices: { ...save.npcChoices },
       artisan: normalizeArtisan(save.artisan, save.worldTime.day),
+      frostveil: { ...save.frostveil },
     }));
+    frostveilSystem.setActive(false);
+    frostveilSystem.setObservatoryLit(save.frostveil.observatoryLit);
     wetlandChests.update(0, save.wetland.openedChests);
     wetlandLamp.setLit(isDailyLampLit(gameStore.getState().daily));
     lastWorldPhase = getTimePhase(save.worldTime.minuteOfDay);
@@ -3724,8 +3862,11 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         daily: fresh.daily,
         npcChoices: {},
         artisan: fresh.artisan,
+        frostveil: fresh.frostveil,
       };
     });
+    frostveilSystem.setActive(false);
+    frostveilSystem.setObservatoryLit(false);
     wetlandChests.update(0, []);
     wetlandLamp.setLit(false);
     questSyncAccumulator = 0;
@@ -3930,6 +4071,86 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       case 'tide':
         handleWetlandTide();
         break;
+      case 'frostveil':
+        handleFrostveilInteract(target.id);
+        break;
+    }
+  }
+
+  function handleFrostveilInteract(targetId: string): void {
+    const state = gameStore.getState();
+    const key = targetId.replace(/^frostveil-/, '');
+    if (key === 'gate' || key === 'basin-clue' || key === 'ridge-clue') {
+      const clueId: FrostveilClueId = key === 'gate' ? 'gate' : key === 'basin-clue' ? 'basin' : 'ridge';
+      const before = state.frostveil;
+      const alreadyHad = clueId === 'gate'
+        ? before.gateClue && before.visited
+        : clueId === 'basin'
+          ? before.basinClue
+          : before.ridgeClue;
+      const next = readFrostveilClue(before, clueId);
+      if (alreadyHad) {
+        const titles: Record<FrostveilClueId, string> = {
+          gate: '星岚北门 · 盐碑',
+          basin: '盐镜刻痕',
+          ridge: '听风石',
+        };
+        ui.toast(titles[clueId], clueId === 'gate'
+          ? '碑上的北行刻度已记下：穿过盐镜盆地，沿听风脊去旧观星台。'
+          : clueId === 'basin'
+            ? '刻度已经摹下：「风脊之后，星晷自鸣。」'
+            : '石环余响已辨明方向：旧观星台在西北高台。', 'normal');
+        updateInteractionPrompt();
+        return;
+      }
+      commitState(`frostveil-clue-${clueId}`, (current) => ({
+        ...current,
+        frostveil: next,
+      }));
+      audio.playEquip();
+      if (clueId === 'gate') {
+        ui.toast('星岚北门 · 盐碑', '盐蚀碑面露出旧观测队的北行刻度：盐镜盆地在前，听风脊居东，旧观星台在北。', 'good');
+      } else if (clueId === 'basin') {
+        ui.toast('盐镜刻痕', '盐纹间嵌着一圈观测刻度：「风脊之后，星晷自鸣。」（线索 2/3）', 'good');
+      } else {
+        ui.toast('听风石', '风穿过石环，余响指向西北的旧观星台。（线索 3/3）', 'good');
+      }
+      hudTimer = 1;
+      updateHUDNow();
+      updateInteractionPrompt();
+      void persistGame('霜垣盐原线索', true);
+      return;
+    }
+    if (key === 'observatory') {
+      const result = completeObservatory(state.inventory, state.frostveil);
+      if (!result.ok) {
+        audio.playDenied();
+        if (result.reason === 'already-claimed') {
+          ui.toast('旧观星台 · 星晷', '星晷已校准，星纹镜片已经取下。残存的刻度仍指向更远的北方。', 'normal');
+        } else if (result.reason === 'inventory-full') {
+          ui.toast('行囊已满', '星晷底座松开了镜片，但行囊没有空位；腾出空间后可再次校准。', 'warn');
+        } else {
+          ui.toast(
+            '旧观星台 · 星晷',
+            `星晷的刻度尚未对齐：先确认星岚北门盐碑、盐镜刻痕与听风石（当前 ${frostveilClueCount(state.frostveil)} / 3）。`,
+            'warn',
+          );
+        }
+        updateInteractionPrompt();
+        return;
+      }
+      commitState('frostveil-observatory', (current) => ({
+        ...current,
+        inventory: result.inventory,
+        frostveil: result.state,
+      }));
+      frostveilSystem.setObservatoryLit(true);
+      audio.playEquip();
+      ui.toast('旧观星台 · 星晷校准', '星纹镜片落入掌中：获得「观星残镜」。旧观星台的星环亮起冷白微光。（探索完成）', 'good');
+      hudTimer = 1;
+      updateHUDNow();
+      updateInteractionPrompt();
+      void persistGame('旧观星台校准', true);
     }
   }
 
@@ -4263,6 +4484,12 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     });
     updateCameraOcclusionFocus();
     cameraController.update(dt, player.position, world.colliders);
+    applyPlayerCameraFade(dt);
+    // Phase 08-A/08-C: stream the Frostveil region scope in/out with the player.
+    const inFrostveil = isInsideFrostveil(player.position.x, player.position.z, 2) || player.position.z < -64;
+    frostveilSystem.setActive(inFrostveil);
+    frostveilSystem.setObservatoryLit(gameStore.getState().frostveil.observatoryLit);
+    frostveilSystem.update(worldTime);
     audio.update(worldTime, dt, {
       speed: player.speed,
       grounded: player.grounded,
@@ -4303,7 +4530,10 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
   function onResize(): void {
     const width = window.innerWidth;
     const height = window.innerHeight;
-    pixelRatio = Math.min(window.devicePixelRatio || 1, maxPixelRatio);
+    pixelRatio = Math.min(
+      getQualityProfile(qualityProfileName).maxPixelRatio,
+      (window.devicePixelRatio || 1) * getQualityProfile(qualityProfileName).pixelRatioScale,
+    );
     renderer.setPixelRatio(pixelRatio);
     renderer.setSize(width, height, false);
     composer.setPixelRatio(pixelRatio);
@@ -4414,6 +4644,10 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     onDialogueClose() {
       if (overlays.top()?.kind === 'lore') closeLore();
       else closeDialogue();
+    },
+    onQualityChange(name) {
+      applyQualityProfile(name);
+      saveQualityPreference(name);
     },
   });
 
@@ -4589,7 +4823,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     const lanternRemainingMs = Math.max(0, state.life.lanternOilUntil - now);
     const inventory = state.inventory;
     return {
-      version: 'phase07-visual',
+      version: 'phase08-visual',
       mode: state.mode,
       player: {
         x: player.position.x,
@@ -4615,6 +4849,9 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       cameraOcclusion: {
         shoulderOffset: cameraController.shoulderOffset,
         focusActive: cameraFocusActive,
+        occlusionRatio: cameraController.occlusionRatio,
+        occluded: cameraController.occluded,
+        playerFade: playerCameraFade,
       },
       quality: (() => {
         const profile = getQualityProfile(qualityProfileName);
@@ -4623,13 +4860,24 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
           profile: qualityProfileName,
           pixelRatio: renderer.getPixelRatio(),
           cameraFar: cameraController.camera.far,
-          shadows: renderer.shadowMap.enabled,
+          shadows: profile.shadows,
+          shadowPassActive: renderer.shadowMap.autoUpdate,
           bloom: bloomPass.enabled,
           fogDensity: fog && 'density' in fog ? (fog as THREE.FogExp2).density : 0,
           vegetationScale: profile.vegetationScale,
           lodBias: profile.lodBias,
+          shadowExtent: profile.shadowExtent,
+          vegetation: world.nature.getDebugState(),
         };
       })(),
+      frostveil: {
+        active: frostveilSystem.active,
+        playerInside: isInsideFrostveil(player.position.x, player.position.z, 2),
+        state: { ...state.frostveil },
+        clues: frostveilClueCount(state.frostveil),
+        observatoryReady: observatoryReady(state.frostveil),
+        system: frostveilSystem.getDebugState(),
+      },
       progress: {
         activatedBeacons: [...progress.activatedBeacons],
         gateCompleted: progress.gateCompleted,
@@ -5009,6 +5257,25 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       }
       return getSnapshot();
     },
+    teleportToFrostveil(spot) {
+      if (mode === 'playing') {
+        const anchors: Record<typeof spot, { x: number; z: number; yaw: number }> = {
+          gate: { x: FROSTVEIL_SPOTS.northGate.x, z: FROSTVEIL_SPOTS.northGate.z + 2.2, yaw: 0 },
+          basin: { x: FROSTVEIL_SPOTS.basinShrine.x, z: FROSTVEIL_SPOTS.basinShrine.z + 1.8, yaw: 0 },
+          ridge: { x: FROSTVEIL_SPOTS.windRidge.x, z: FROSTVEIL_SPOTS.windRidge.z + 1.8, yaw: 0 },
+          observatory: { x: FROSTVEIL_SPOTS.observatoryDial.x, z: FROSTVEIL_SPOTS.observatoryDial.z + 2.0, yaw: 0 },
+          'salt-node': { x: FROSTVEIL_SPOTS.saltNode.x, z: FROSTVEIL_SPOTS.saltNode.z + 1.8, yaw: 0 },
+          'crystal-node': { x: FROSTVEIL_SPOTS.crystalNode.x, z: FROSTVEIL_SPOTS.crystalNode.z + 1.8, yaw: 0 },
+          'gate-return': { x: 0, z: -53.5, yaw: Math.PI },
+        };
+        const anchor = anchors[spot];
+        if (anchor) {
+          resetQaView(anchor.x, anchor.z, anchor.yaw);
+          cameraController.update(0, player.position, world.colliders, true);
+        }
+      }
+      return getSnapshot();
+    },
     setProficiencyLevel(track: ProficiencyTrack, level: number) {
       const safeLevel = Math.max(1, Math.min(10, Math.floor(level)));
       const targetXp = PROFICIENCY_LEVEL_THRESHOLDS[safeLevel - 1] ?? 0;
@@ -5313,6 +5580,8 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       world.update(worldTime, 0, cameraController.camera, player.position, dayNightSample);
     }
 
+    if (mode === 'title' || mode === 'intro' || mode === 'complete') frostveilSystem.setActive(false);
+    frostveilSystem.update(worldTime);
     // Life-simulation world visuals: resource nodes show depleted/regrowth
     // state from the persisted epoch timestamps, stations keep their ember lit.
     resourceSystem.update(worldTime, visualDt, gameStore.getState().life.depletedNodes, Date.now());
