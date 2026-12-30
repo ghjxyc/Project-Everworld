@@ -1,8 +1,20 @@
 # Known Issues
 
 - 更新时间：2026-12-30（Asia/Shanghai）
-- 适用版本：v1.4.0（Phase 11 — 体验校准、兼容性扩展与留存闭环；存档 v6 未升版，新增 journal/crossRegion/tutorial 增量字段；仍为 8 个原创 GLB）
-- 说明：以下 Phase 11-D 复核为当前真实状态；历史 Phase 10 及更早条目保留为历史记录。完整状态表见 `PHASE_11_KI_STATUS.md`。
+- 适用版本：v1.5.0（Phase 12 — 首小时体验定型、兼容性补测与体验优化；存档 v6 未升版、无新增字段；仍为 8 个原创 GLB）
+- 说明：以下 Phase 12-D 复核为当前真实状态；历史 Phase 11 及更早条目保留为历史记录。完整状态表见 `PHASE_12_KI_STATUS.md`，Phase 15 缺口见 `PROJECT_PHASE15_ROADMAP.md`。
+
+## Phase 12-D 复核（v1.5.0，2026-12-30）
+
+- **KI-41（观察，不宣称零泄漏）**：120 s 长跑（`phase12d-soak.json`）82 轮 / 19,353 帧 / avg 160.3 FPS / max 529.1 ms；Heap 29.86→31.52 MB（range 30.27–32.49，无单调增长）；Renderer geo 383→432（首次湿地后平台期）tex 70→72 programs 46→48；scene live 前后差集 0；Frostveil scope 每轮卸载 live=0；**detached DOM 未直接测量**；3 帧 >100 ms 未归因。
+- **KI-42（真人试玩，仍开放）**：`WAITING_FOR_USER_PLAYTEST`。用户尚未提供试玩反馈/截图；12-A 只做自动化审查（18/18）与文档；复用 `PHASE_11A_PLAYTEST_PLAN.md` / `PHASE_11A_FEEDBACK_TEMPLATE.md`。自动化不等同真人。
+- **KI-43（浏览器/设备覆盖，仍开放）**：Edge 159 / Chrome for Testing 161 / Playwright Firefox 162 无头自动化各 20/20 PASS（不是用户日常安装稳定版 Chrome/Firefox，且 Firefox 无头 fps 8.8 仅软件渲染参考）；移动视口 390×844 模拟 20/20（键鼠驱动，推荐 `low`）；**`input.ts` 无触屏控制，真实手机不可正常游玩**；Safari、真实移动设备、真实低端设备 `NOT_TESTED`；GPU 帧时间/显存 `null`。见 `PHASE_12B_BROWSER_TEST_REPORT.md`。
+- **KI-44（口径已统一并建基线，观察）**：`scripts/first-screen-phase12.mjs` 规范 v1，无头 Edge 1280×720 本地 preview 3 次冷启动中位概算：HTML 11.8 / JS load 109.1 / uiInit 1.0 / Three 836.4 / scene 1164.6 / firstRender 4896.9 / titleInteractive 2092.2 / prewarm 4431.6 / GLB settled 11178.9 / playingFirstRaf 12134.2 ms；**与 Phase 11 脚本口径不同不可直接比较**；保留标题空闲预热，未做分包/懒加载，不宣称提速。见 `PHASE_12D_PERFORMANCE_REPORT.md` §1。
+- **KI-46（趋势改善，保持观察）**：冷缓存 3 次首入 max **58.3 / 21.1 / 20.9 ms**（>50 ms 帧 1/0/0、>100 ms 0/0/0、LongTask 0/0/0；预热后 53.9/18.6/16.3 ms）；较 Phase 11 的 137.3 ms 下降，但冷缓存单帧 >50 ms 仍可复现，未彻底关闭。见 `phase12d-ki46.json`。
+- **本阶段修复**：12-A-01 序章 Space/Enter 键盘推进；12-A-02 主线追踪目标（世界目标解析 + HUD 距离行 + 小地图 `main-quest`，不覆盖湿地每日）；12-A-03 接取/交付 Toast 当前目标/下一步。
+- **未归因异常**：`archiveCaseHigh` 单帧 175 ms（其余 p95 7.4 ms）；soak 3 帧 >100 ms（max 529.1 ms）。
+- **验证**：本地 CI（ESLint 0 / tsc 0 / Vitest 36 文件 366 项 / build v1.5.0）；首小时 18/18；兼容 20/20×4；全量回归 Phase 11 28/28、Phase 10 12/12、整合 7/7、Phase 09 30/30、Phase 08 16/16、fallback PASS、Phase 07-D 9/9、Phase 06 173/173；发布记录见 `PHASE_12D_FINAL_REPORT.md` §6。
+- **已知限制**：触屏/移动端可玩未实现；Safari/真实低端未验证；真人试玩与完整通关未发生；Phase 15 主线/结局/Boss/成长平衡仍缺（见 `PROJECT_PHASE15_ROADMAP.md`）。
 
 ## Phase 11-D 复核（v1.4.0，2026-12-30）
 

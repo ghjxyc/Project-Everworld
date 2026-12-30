@@ -1,0 +1,238 @@
+{
+  "phase": "12-b",
+  "browser": "chrome",
+  "kind": "headless-automated",
+  "ranAt": "2026-12-30T08:04:51.328Z",
+  "humanPlaytest": false,
+  "realLowEndHardware": false,
+  "browserVersion": "161.0.8219.4",
+  "loadToTitleMs": 1407,
+  "title": {
+    "mode": "title",
+    "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "calls": 58,
+    "triangles": 7640,
+    "geometries": 0,
+    "textures": 1,
+    "titleVisible": true
+  },
+  "device": {
+    "tier": "high",
+    "recommended": "high",
+    "activeProfile": "high",
+    "webgl2": true,
+    "unavailable": {
+      "gpuModel": false,
+      "vram": true,
+      "deviceMemory": false
+    }
+  },
+  "assets": {
+    "character": {
+      "status": "loaded",
+      "mode": "external",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Jump",
+        "Dodge",
+        "Attack1",
+        "Attack2",
+        "Attack3",
+        "Heavy",
+        "Hurt",
+        "Dead",
+        "Gather",
+        "Craft",
+        "Rest"
+      ],
+      "activeClip": "idle",
+      "triangles": 2960,
+      "error": null
+    },
+    "keeper": {
+      "status": "loaded",
+      "mode": "glb",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Talk",
+        "Turn",
+        "Rest"
+      ],
+      "activeClip": "rest",
+      "error": null
+    },
+    "artisan": {
+      "status": "loaded",
+      "mode": "glb",
+      "error": null
+    },
+    "environment": {
+      "status": "glb",
+      "reedStatus": "glb",
+      "lanternStatus": "glb",
+      "lanternCount": 5,
+      "lanternInstancedMeshes": 3,
+      "reedSource": "glb",
+      "reedTrianglesPerClump": 98,
+      "loadMs": 332.9,
+      "error": null
+    },
+    "mireMarauder": {
+      "status": "loaded",
+      "mode": "glb",
+      "error": null
+    }
+  },
+  "movement": {
+    "moveDist": 0.9276340867571164,
+    "activeClip": "idle"
+  },
+  "audio": {
+    "enabled": true,
+    "contextState": "running"
+  },
+  "mouseLook": {
+    "yawDelta": -0.86245,
+    "pitchDelta": -0.1517,
+    "pointerLocked": true
+  },
+  "regions": {
+    "wetland": {
+      "z": 86.6,
+      "region": null
+    },
+    "frost": {
+      "z": -57.8
+    },
+    "back": {
+      "z": 6.95
+    }
+  },
+  "save": {
+    "backend": "indexeddb",
+    "schemaVersion": 6
+  },
+  "reload": {
+    "hasContinue": true,
+    "schemaVersion": 6,
+    "restoredGrass": 1,
+    "restoredZ": 6.95
+  },
+  "perfSanity": {
+    "fps": 57.5,
+    "frameMsAvg": 17.4,
+    "frameMsP95": 45.7,
+    "gpuFrameMs": null,
+    "drawCalls": 203,
+    "triangles": 294100
+  },
+  "errors": [],
+  "checks": [
+    {
+      "name": "page loads and reaches title",
+      "ok": true,
+      "detail": "{\"mode\":\"title\",\"webglVersion\":\"WebGL 2.0 (OpenGL ES 3.0 Chromium)\",\"gpu\":\"ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)\",\"calls\":58,\"triangles\":7640,\"geometries\":0,\"textures\":1,\"titleVisible\":true}"
+    },
+    {
+      "name": "WebGL2 context is active",
+      "ok": true,
+      "detail": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+    },
+    {
+      "name": "Three.js renders the title scene",
+      "ok": true,
+      "detail": "{\"calls\":58,\"tris\":7640,\"geo\":0,\"tex\":1}"
+    },
+    {
+      "name": "device profile detects WebGL2 and selects a quality profile",
+      "ok": true,
+      "detail": "{\"tier\":\"high\",\"recommended\":\"high\",\"activeProfile\":\"high\",\"webgl2\":true,\"unavailable\":{\"gpuModel\":false,\"vram\":true,\"deviceMemory\":false}}"
+    },
+    {
+      "name": "start + skip intro enters playing with HUD",
+      "ok": true,
+      "detail": "playing"
+    },
+    {
+      "name": "GLB character loads with animation clips",
+      "ok": true,
+      "detail": "{\"status\":\"loaded\",\"mode\":\"external\",\"clips\":[\"Idle\",\"Walk\",\"Run\",\"Jump\",\"Dodge\",\"Attack1\",\"Attack2\",\"Attack3\",\"Heavy\",\"Hurt\",\"Dead\",\"Gather\",\"Craft\",\"Rest\"],\"activeClip\":\"idle\",\"triangles\":2960,\"error\":null}"
+    },
+    {
+      "name": "environment / NPC GLB assets load without error",
+      "ok": true,
+      "detail": "{\"keeper\":\"loaded\",\"env\":\"glb\",\"charError\":null}"
+    },
+    {
+      "name": "keyboard movement moves the player",
+      "ok": true,
+      "detail": "0.9276340867571164"
+    },
+    {
+      "name": "character animation switches while active",
+      "ok": true,
+      "detail": "{\"moveDist\":0.9276340867571164,\"activeClip\":\"idle\"}"
+    },
+    {
+      "name": "inventory overlay opens and closes from keyboard",
+      "ok": true,
+      "detail": "{\"invOpen\":true,\"invClosed\":true}"
+    },
+    {
+      "name": "quest log overlay opens and closes",
+      "ok": true,
+      "detail": "{\"questLogOpen\":true,\"questLogClosed\":true}"
+    },
+    {
+      "name": "journal overlay opens with 24 entries and closes",
+      "ok": true,
+      "detail": "{\"journalOpen\":true,\"journalCards\":24,\"journalClosed\":true}"
+    },
+    {
+      "name": "pause opens and audio state is queryable",
+      "ok": true,
+      "detail": "{\"paused\":true,\"audio\":{\"enabled\":true,\"contextState\":\"running\"}}"
+    },
+    {
+      "name": "Escape resumes from pause",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mouse rotates the third-person camera",
+      "ok": true,
+      "detail": "{\"yawDelta\":-0.86245,\"pitchDelta\":-0.1517,\"pointerLocked\":true}"
+    },
+    {
+      "name": "wetland and Frostveil remain traversable",
+      "ok": true,
+      "detail": "{\"wetland\":{\"z\":86.6,\"region\":null},\"frost\":{\"z\":-57.8},\"back\":{\"z\":6.95}}"
+    },
+    {
+      "name": "save writes schema v6 to IndexedDB",
+      "ok": true,
+      "detail": "{\"backend\":\"indexeddb\",\"schemaVersion\":6}"
+    },
+    {
+      "name": "reload + continue restores schema v6 save and progress",
+      "ok": true,
+      "detail": "{\"hasContinue\":true,\"schemaVersion\":6,\"restoredGrass\":1,\"restoredZ\":6.95}"
+    },
+    {
+      "name": "frame loop keeps running (headless sanity only)",
+      "ok": true,
+      "detail": "{\"fps\":57.5,\"frameMsAvg\":17.4,\"frameMsP95\":45.7,\"gpuFrameMs\":null,\"drawCalls\":203,\"triangles\":294100}"
+    },
+    {
+      "name": "no console errors, page errors or failed requests",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "passed": true,
+  "summary": "20/20 passed"
+}

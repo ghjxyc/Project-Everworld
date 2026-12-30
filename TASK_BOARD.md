@@ -1,7 +1,20 @@
 # Task Board
 
 - 更新时间：2026-12-30（Asia/Shanghai）
-- 当前阶段：**Phase 11 — 体验校准、兼容性扩展与留存闭环（v1.4.0）**
+- 当前阶段：**Phase 12 — 首小时体验定型、兼容性补测与体验优化（v1.5.0）**
+
+## Phase 12（v1.5.0）
+
+| ID | 任务 | 状态 | 证据 / 备注 |
+| --- | --- | --- | --- |
+| P12-00 | 仓库审计、基线核对与启动审计 | 已完成 | `PHASE_12_AUDIT.md` |
+| P12-A | 真人试玩与反馈分析 | 自动化审查完成（18/18）；**KI-42 待用户本人试玩** | `PHASE_12A_*` 三份；复用 `PHASE_11A_PLAYTEST_PLAN.md` / 模板；`phase12-first-hour-audit.json` + 3 PNG |
+| P12-B | 浏览器兼容补测与设备适配 | 已完成补测（Edge/Chrome for Testing/Firefox 无头 20/20；移动模拟 20/20 仅键鼠；Safari/真实移动/真实低端 `NOT_TESTED`；触屏未实现） | `PHASE_12B_*` 三份；`phase12-compat-*.json` ×4 |
+| P12-C | 首小时体验优化 | 已完成 | `firstHour.ts`、`tests/phase12.test.ts` 9 项、首小时 E2E 18/18；`PHASE_12C_*` 三份 |
+| P12-D-1 | KI-44 统一首屏、KI-46 复测、KI-41 长跑、16 场景性能 | 已完成（观察项保留） | `phase12d-first-screen.json`、`phase12d-ki46.json`、`phase12d-soak.json`、`phase12d-perf.json`；`PHASE_12D_PERFORMANCE_REPORT.md` |
+| P12-D-2 | 全量回归与本地 CI | 已完成 | `phase12d-reg-*.json` ×8；Vitest 36 文件 366 项；`PHASE_12D_REGRESSION_REPORT.md` |
+| P12-D-3 | 版本/文档/CI/合并 develop→main/Pages/线上探针/tag v1.5.0 | 待发布（发布后回填真实结果） | `PHASE_12D_FINAL_REPORT.md` §6 |
+| P12-D-4 | Phase 15 倒推路线台账 | 已完成 | `PROJECT_PHASE15_ROADMAP.md` |
 
 ## Phase 11（v1.4.0）
 
