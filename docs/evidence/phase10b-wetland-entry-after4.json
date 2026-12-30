@@ -1,0 +1,484 @@
+{
+  "phase": "10-B",
+  "label": "after4",
+  "kind": "headed-edge-1920x1080-dpr1-high",
+  "ranAt": "2026-12-30T03:25:48.708Z",
+  "note": "Scripted teleport into wetland after GLB assets settle; measures rAF frame deltas. Not a human playtest.",
+  "runs": [
+    {
+      "index": 1,
+      "errors": [],
+      "frames": 99,
+      "avgFps": 238.04,
+      "p50": 4.199999999998909,
+      "p95": 6.599999999998545,
+      "p99": 8.399999999999636,
+      "max": 8.399999999999636,
+      "firstFrameAfterTeleport": 3.5,
+      "framesOver16_67": 0,
+      "framesOver50": 0,
+      "framesOver75": 0,
+      "topFrames": [
+        8.4,
+        7.2,
+        6.6,
+        6.6,
+        6.6,
+        6.2,
+        5.9,
+        5.7
+      ],
+      "warmup": {
+        "status": "done",
+        "ms": 1898.2
+      },
+      "quality": {
+        "profile": "high",
+        "pixelRatio": 1.0000000298023224,
+        "cameraFar": 460,
+        "shadows": true,
+        "shadowPassActive": true,
+        "bloom": true,
+        "fogDensity": 0.005801039418714145,
+        "vegetationScale": 1,
+        "lodBias": 1,
+        "shadowExtent": 44,
+        "vegetation": {
+          "wetlandReedsCastShadow": true,
+          "wetlandReedInstances": 680,
+          "wetlandSedgeInstances": 3600,
+          "reedSource": "glb",
+          "reedTrianglesPerClump": 98,
+          "reedShadowProxy": true,
+          "reedShadowTrianglesPerClump": 6,
+          "vegetationScale": 1,
+          "lodBias": 1,
+          "activeWetlandReeds": 680,
+          "activeWetlandSedge": 3600,
+          "activeGrass": 14500,
+          "activeTrees": 76,
+          "reedShadowShowDistance": 26
+        }
+      },
+      "wetlandVisited": true,
+      "env": {
+        "status": "glb",
+        "reedStatus": "glb",
+        "lanternStatus": "glb",
+        "lanternCount": 5,
+        "lanternInstancedMeshes": 3,
+        "reedSource": "glb",
+        "reedTrianglesPerClump": 98,
+        "loadMs": 293.2,
+        "error": null
+      },
+      "slowFrames": [
+        {
+          "at": 1852,
+          "raw": 107.70000000596042,
+          "step": 0.699999988079071,
+          "world": 0.9000000059604645,
+          "render": 2323.5999999940395,
+          "after": 0.800000011920929
+        },
+        {
+          "at": 4177,
+          "raw": 2325.0999999999995,
+          "step": 0.20000001788139343,
+          "world": 0.09999999403953552,
+          "render": 278.30000001192093,
+          "after": 0
+        },
+        {
+          "at": 4540,
+          "raw": 362.60000000000036,
+          "step": 1.800000011920929,
+          "world": 0.09999999403953552,
+          "render": 995.9000000059605,
+          "after": 0.09999999403953552
+        },
+        {
+          "at": 5535,
+          "raw": 995.6999999999998,
+          "step": 0.30000001192092896,
+          "world": 0.09999999403953552,
+          "render": 7.4000000059604645,
+          "after": 0
+        },
+        {
+          "at": 6373,
+          "raw": 829.0999999999995,
+          "step": 0.09999999403953552,
+          "world": 0,
+          "render": 2.0999999940395355,
+          "after": 0.10000002384185791
+        },
+        {
+          "at": 6573,
+          "raw": 187.39999999999964,
+          "step": 0.20000001788139343,
+          "world": 0.09999999403953552,
+          "render": 2.2999999821186066,
+          "after": 0
+        },
+        {
+          "at": 6662,
+          "raw": 60.30000000000018,
+          "step": 0.19999998807907104,
+          "world": 0.10000002384185791,
+          "render": 3.199999988079071,
+          "after": 0
+        },
+        {
+          "at": 8144,
+          "raw": 1466.6000000000004,
+          "step": 1.199999988079071,
+          "world": 0.10000002384185791,
+          "render": 3.899999976158142,
+          "after": 0
+        },
+        {
+          "at": 8252,
+          "raw": 91.59999999999945,
+          "step": 1.5,
+          "world": 0.10000002384185791,
+          "render": 5.0999999940395355,
+          "after": 0
+        },
+        {
+          "at": 8348,
+          "raw": 87.39999999999964,
+          "step": 1.7000000178813934,
+          "world": 0,
+          "render": 9.599999994039536,
+          "after": 0.09999999403953552
+        },
+        {
+          "at": 11944,
+          "raw": 3566.7000000000007,
+          "step": 0.699999988079071,
+          "world": 0.09999999403953552,
+          "render": 13.400000005960464,
+          "after": 0
+        },
+        {
+          "at": 12431,
+          "raw": 162.60000000000036,
+          "step": 0.9000000059604645,
+          "world": 0,
+          "render": 1.4000000059604645,
+          "after": 0
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "errors": [],
+      "frames": 527,
+      "avgFps": 145.54,
+      "p50": 4.200000000000728,
+      "p95": 9.299999999999272,
+      "p99": 16.69999999999891,
+      "max": 429,
+      "firstFrameAfterTeleport": 4.200000000000728,
+      "framesOver16_67": 6,
+      "framesOver50": 3,
+      "framesOver75": 2,
+      "topFrames": [
+        429,
+        199.3,
+        54.1,
+        25,
+        16.7,
+        16.7,
+        16.6,
+        13.6
+      ],
+      "warmup": {
+        "status": "done",
+        "ms": 820.2
+      },
+      "quality": {
+        "profile": "high",
+        "pixelRatio": 1.0000000298023224,
+        "cameraFar": 460,
+        "shadows": true,
+        "shadowPassActive": true,
+        "bloom": true,
+        "fogDensity": 0.005814261491736753,
+        "vegetationScale": 1,
+        "lodBias": 1,
+        "shadowExtent": 44,
+        "vegetation": {
+          "wetlandReedsCastShadow": true,
+          "wetlandReedInstances": 680,
+          "wetlandSedgeInstances": 3600,
+          "reedSource": "glb",
+          "reedTrianglesPerClump": 98,
+          "reedShadowProxy": true,
+          "reedShadowTrianglesPerClump": 6,
+          "vegetationScale": 1,
+          "lodBias": 1,
+          "activeWetlandReeds": 680,
+          "activeWetlandSedge": 3600,
+          "activeGrass": 14500,
+          "activeTrees": 76,
+          "reedShadowShowDistance": 26
+        }
+      },
+      "wetlandVisited": true,
+      "env": {
+        "status": "glb",
+        "reedStatus": "glb",
+        "lanternStatus": "glb",
+        "lanternCount": 5,
+        "lanternInstancedMeshes": 3,
+        "reedSource": "glb",
+        "reedTrianglesPerClump": 98,
+        "loadMs": 52.5,
+        "error": null
+      },
+      "slowFrames": [
+        {
+          "at": 1065,
+          "raw": 229.29999999999995,
+          "step": 0.20000001788139343,
+          "world": 0.19999998807907104,
+          "render": 14.5,
+          "after": 0.20000001788139343
+        },
+        {
+          "at": 1106,
+          "raw": 41.600000000000136,
+          "step": 0.20000001788139343,
+          "world": 0,
+          "render": 2.0999999940395355,
+          "after": 0.09999999403953552
+        },
+        {
+          "at": 1165,
+          "raw": 45.799999999999955,
+          "step": 0.09999999403953552,
+          "world": 0.10000002384185791,
+          "render": 5.299999982118607,
+          "after": 0
+        },
+        {
+          "at": 1215,
+          "raw": 41.69999999999982,
+          "step": 0.7000000178813934,
+          "world": 0.09999999403953552,
+          "render": 7.699999988079071,
+          "after": 0
+        },
+        {
+          "at": 1919,
+          "raw": 229.29999999999995,
+          "step": 0.09999999403953552,
+          "world": 0,
+          "render": 1.5,
+          "after": 0
+        },
+        {
+          "at": 1956,
+          "raw": 37.5,
+          "step": 0.19999998807907104,
+          "world": 0.09999999403953552,
+          "render": 7.5,
+          "after": 0.09999999403953552
+        },
+        {
+          "at": 2152,
+          "raw": 133.20000000000005,
+          "step": 2,
+          "world": 0.09999999403953552,
+          "render": 7.4000000059604645,
+          "after": 0
+        },
+        {
+          "at": 2490,
+          "raw": 191.69999999999982,
+          "step": 0.9000000059604645,
+          "world": 0,
+          "render": 12.599999994039536,
+          "after": 0
+        },
+        {
+          "at": 6544,
+          "raw": 199.30000000000018,
+          "step": 0.7999999821186066,
+          "world": 0.10000002384185791,
+          "render": 16.5,
+          "after": 0
+        },
+        {
+          "at": 7123,
+          "raw": 429,
+          "step": 0.7000000178813934,
+          "world": 0,
+          "render": 4.4000000059604645,
+          "after": 0.09999999403953552
+        },
+        {
+          "at": 7290,
+          "raw": 54.100000000000364,
+          "step": 0.800000011920929,
+          "world": 0.09999999403953552,
+          "render": 3.199999988079071,
+          "after": 0
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "errors": [],
+      "frames": 550,
+      "avgFps": 152.13,
+      "p50": 4.800000000000182,
+      "p95": 12.399999999999636,
+      "p99": 16.5,
+      "max": 202.89999999999964,
+      "firstFrameAfterTeleport": 2.9000000000005457,
+      "framesOver16_67": 4,
+      "framesOver50": 2,
+      "framesOver75": 1,
+      "topFrames": [
+        202.9,
+        54.2,
+        50,
+        25,
+        16.6,
+        16.5,
+        16.4,
+        16.2
+      ],
+      "warmup": {
+        "status": "done",
+        "ms": 905.2
+      },
+      "quality": {
+        "profile": "high",
+        "pixelRatio": 1.0000000298023224,
+        "cameraFar": 460,
+        "shadows": true,
+        "shadowPassActive": true,
+        "bloom": true,
+        "fogDensity": 0.005816530976984787,
+        "vegetationScale": 1,
+        "lodBias": 1,
+        "shadowExtent": 44,
+        "vegetation": {
+          "wetlandReedsCastShadow": true,
+          "wetlandReedInstances": 680,
+          "wetlandSedgeInstances": 3600,
+          "reedSource": "glb",
+          "reedTrianglesPerClump": 98,
+          "reedShadowProxy": true,
+          "reedShadowTrianglesPerClump": 6,
+          "vegetationScale": 1,
+          "lodBias": 1,
+          "activeWetlandReeds": 680,
+          "activeWetlandSedge": 3600,
+          "activeGrass": 14500,
+          "activeTrees": 76,
+          "reedShadowShowDistance": 26
+        }
+      },
+      "wetlandVisited": true,
+      "env": {
+        "status": "glb",
+        "reedStatus": "glb",
+        "lanternStatus": "glb",
+        "lanternCount": 5,
+        "lanternInstancedMeshes": 3,
+        "reedSource": "glb",
+        "reedTrianglesPerClump": 98,
+        "loadMs": 59.3,
+        "error": null
+      },
+      "slowFrames": [
+        {
+          "at": 1028,
+          "raw": 231.5999999999999,
+          "step": 0.09999999403953552,
+          "world": 0.10000002384185791,
+          "render": 17.799999982118607,
+          "after": 0.19999998807907104
+        },
+        {
+          "at": 1149,
+          "raw": 58.30000000000018,
+          "step": 0.10000002384185791,
+          "world": 0,
+          "render": 4.4000000059604645,
+          "after": 0.09999999403953552
+        },
+        {
+          "at": 1670,
+          "raw": 41.80000000000018,
+          "step": 0.10000002384185791,
+          "world": 0.19999998807907104,
+          "render": 3.300000011920929,
+          "after": 0
+        },
+        {
+          "at": 1945,
+          "raw": 162.20000000000005,
+          "step": 1.5,
+          "world": 0,
+          "render": 6.4000000059604645,
+          "after": 0.09999999403953552
+        },
+        {
+          "at": 2020,
+          "raw": 62.59999999999991,
+          "step": 1.5,
+          "world": 0,
+          "render": 7.299999982118607,
+          "after": 0
+        },
+        {
+          "at": 2299,
+          "raw": 196,
+          "step": 1.4000000059604645,
+          "world": 0,
+          "render": 13.900000005960464,
+          "after": 0
+        },
+        {
+          "at": 6420,
+          "raw": 202.89999999999964,
+          "step": 0.7999999821186066,
+          "world": 0,
+          "render": 19.5,
+          "after": 0
+        },
+        {
+          "at": 6628,
+          "raw": 54.20000000000073,
+          "step": 1.0999999940395355,
+          "world": 0,
+          "render": 11.099999994039536,
+          "after": 0
+        },
+        {
+          "at": 7257,
+          "raw": 50,
+          "step": 1,
+          "world": 0.09999999403953552,
+          "render": 3.9000000059604645,
+          "after": 0
+        }
+      ]
+    }
+  ],
+  "median": {
+    "firstFrameAfterTeleport": 3.5,
+    "max": 202.89999999999964,
+    "p95": 9.299999999999272,
+    "p99": 16.5,
+    "avgFps": 152.13,
+    "framesOver50": 2,
+    "framesOver75": 1
+  }
+}

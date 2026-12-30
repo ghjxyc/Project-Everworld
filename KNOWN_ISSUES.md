@@ -4,6 +4,12 @@
 - 适用版本：v1.2.0 候选（Phase 09 — 三域体验验证与世界内容深化；存档 v6 未变；8 个原创 GLB + 程序化霜垣内容）
 - 说明：以下 Phase 09 复核为当前真实状态；Phase 08 及更早条目保留为历史记录。
 
+## Phase 10-B 复核（v1.3.0 开发中，2026-12-30）
+
+- **KI-45（已修复）**：`findInteractionTarget()` 对休息点候选距离加 0.68 权重、工作台 0.9；无头 E2E 在第 1 日 01:08 得到 `interaction.kind='rest'`，按 E 后 `restCount` 0→1，无残留 overlay。见 `PHASE_10_B_REPORT.md`、`docs/evidence/phase10-e2e.json`。
+- **KI-46（新增，观察项，未关闭）**：湿地首次进入间歇性停顿。有头 Edge 1920×1080 high 3 次脚本传送：2/3 次首帧 216.8–424.6ms（中位最大帧 216.8ms），1/3 次无停顿；慢帧中 JS 逻辑 ≤20ms，停顿在 rAF 之外（GPU/呈现侧疑似）。离屏预热试验无可靠收益且自身阻塞 0.8–1.9s，已回退。历史 75ms 未稳定复现；需 GPU trace/真人步行复核。证据 `docs/evidence/phase10b-wetland-entry-before2.json`、`after4.json`。
+- **Toast / 天气**：调度器上限 3 可见/12 队列、去重与关键抢占经 `phase10-e2e` 验证；cold-wind 曝光 .90/雾 1.08、salt-dust 曝光 .87/雾 1.24，材质高光下调，AI 目检仅确认无明显泛白，真人观感仍开放（KI-42）。
+- **KI-42/KI-43/KI-44**：保持开放/观察。
 ## Phase 10-A 复核（v1.3.0 开发中，2026-12-30）
 
 - **KI-42（真人体验，仍开放）**：10-A 已建立并自动执行三域脚本走查（有头 Edge，18/19，唯一失败见 KI-45），交付 `PHASE_10A_PLAYTEST_CHECKLIST.md`（约 15–25 分钟）。真人完整体验仍未发生，保留开放。

@@ -521,3 +521,9 @@
 - 兼容性：本机仅 Edge 可实测；Chrome/Firefox/Safari/移动端/真实低端设备均未安装/无设备，记为未验证（`PHASE_10A_COMPATIBILITY_REPORT.md`）。
 - 存档：刷新继续恢复 `schemaVersion=6`；GLB 加载状态：environment `glb`（reeds `glb`, lantern `glb`）、traveler/keeper/artisan `loaded`；无 console error/pageerror/失败请求。
 - 证据等级：有头自动化，不是真人试玩；KI-42/KI-43 保持开放。
+## Phase 10-B（v1.3.0 开发中，2026-12-30）
+
+- `tsc` 0、ESLint 改动文件 0、Vitest **33 文件 / 326 项**（新增 `tests/phase10.test.ts` 3 项）、Vite build 成功。
+- `scripts/phase10-e2e.mjs`（无头 Edge）：**7/7**（Toast 队列/去重/抢占/区域清理、KI-45 夜间休息竞争、天气曝光/雾乘数、无错误）。证据：`docs/evidence/phase10-e2e.json`。
+- 湿地首入：`scripts/perf-phase10b.mjs` 3 次有头 Edge 1920×1080：基线中位最大帧 216.8ms（8.3/424.6/216.8），离屏预热试验无可靠收益已回退（KI-46）。证据：`docs/evidence/phase10b-wetland-entry-before2.json`、`after4.json`。
+- 视觉：`scripts/visual-phase10.mjs` 生成 `phase10b-*.png`；AI 目检不等同真人验收。

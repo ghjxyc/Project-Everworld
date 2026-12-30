@@ -1,0 +1,106 @@
+{
+  "phase": "10-bc",
+  "kind": "headless-automated-edge",
+  "ranAt": "2026-12-30T03:30:11.046Z",
+  "humanPlaytest": false,
+  "toastAfter4Normal": {
+    "visible": 3,
+    "queued": 1,
+    "priorities": [
+      1,
+      1,
+      1
+    ],
+    "titles": [
+      "普通提示1",
+      "普通提示2",
+      "普通提示3"
+    ]
+  },
+  "toastAfterWarn": {
+    "visible": 3,
+    "queued": 1,
+    "priorities": [
+      1,
+      1,
+      3
+    ],
+    "titles": [
+      "普通提示2",
+      "普通提示3",
+      "重要警报"
+    ]
+  },
+  "toastAfterRegionSwitch": {
+    "visible": 0,
+    "queued": 0,
+    "priorities": [],
+    "titles": []
+  },
+  "rest": {
+    "beforeIx": "rest",
+    "restCountBefore": 0,
+    "restCountAfter": 1,
+    "overlayTop": null
+  },
+  "weather": {
+    "cold": {
+      "kind": "cold-wind",
+      "label": "风寒",
+      "fogMultiplier": 1.08,
+      "exposureMultiplier": 0.9,
+      "bloomMultiplier": 0.82,
+      "slotId": "d1-s1",
+      "minutesRemaining": 360
+    },
+    "dust": {
+      "kind": "salt-dust",
+      "label": "盐尘",
+      "fogMultiplier": 1.24,
+      "exposureMultiplier": 0.87,
+      "bloomMultiplier": 0.74,
+      "slotId": "d3-s1",
+      "minutesRemaining": 359
+    }
+  },
+  "errors": [],
+  "checks": [
+    {
+      "name": "10-B toast: at most 3 normal toasts visible, 4th queued",
+      "ok": true,
+      "detail": "{\"visible\":3,\"queued\":1,\"priorities\":[1,1,1],\"titles\":[\"普通提示1\",\"普通提示2\",\"普通提示3\"]}"
+    },
+    {
+      "name": "10-B toast: identical rapid toast is de-duplicated",
+      "ok": true,
+      "detail": "{\"visible\":3,\"queued\":1,\"priorities\":[1,1,1],\"titles\":[\"普通提示1\",\"普通提示2\",\"普通提示3\"]}"
+    },
+    {
+      "name": "10-B toast: warn/critical preempts normal toast and is visible",
+      "ok": true,
+      "detail": "{\"visible\":3,\"queued\":1,\"priorities\":[1,1,3],\"titles\":[\"普通提示2\",\"普通提示3\",\"重要警报\"]}"
+    },
+    {
+      "name": "10-B toast: region switch clears visible and queued toasts",
+      "ok": true,
+      "detail": "{\"visible\":0,\"queued\":0,\"priorities\":[],\"titles\":[]}"
+    },
+    {
+      "name": "10-B KI-45: 01:08 at the ember resolves rest prompt and completes rest",
+      "ok": true,
+      "detail": "{\"beforeIx\":\"rest\",\"restCountBefore\":0,\"restCountAfter\":1,\"overlayTop\":null}"
+    },
+    {
+      "name": "10-B weather: cold-wind/salt-dust carry exposure<1, bloom<1 and bounded fog",
+      "ok": true,
+      "detail": "{\"coldName\":\"cold-wind\",\"coldFog\":1.08,\"dustName\":\"salt-dust\",\"dustFog\":1.24}"
+    },
+    {
+      "name": "10-B/C: no page errors or console errors",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "passed": 7,
+  "total": 7
+}

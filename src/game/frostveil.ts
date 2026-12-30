@@ -274,7 +274,7 @@ export function createFrostveilSystem(options: FrostveilOptions): FrostveilSyste
       group.rotation.y = -(puzzleOrientations[index] ?? 0) * Math.PI / 2;
     });
     for (const material of mirrorMaterials) {
-      material.emissiveIntensity = puzzleSolved ? 0.95 : 0.3;
+      material.emissiveIntensity = puzzleSolved ? 0.85 : 0.24;
       material.color.set(puzzleSolved ? '#e8fbff' : '#cfe9ff');
     }
     if (claimGlowMaterial) {
@@ -309,7 +309,7 @@ export function createFrostveilSystem(options: FrostveilOptions): FrostveilSyste
       roughness: 0.35,
       metalness: 0.2,
       emissive: '#3b93b0',
-      emissiveIntensity: 0.45,
+      emissiveIntensity: 0.34,
     });
     currentScope.own(glint, 'material');
 
@@ -402,7 +402,7 @@ export function createFrostveilSystem(options: FrostveilOptions): FrostveilSyste
         metalness: 0.72,
         roughness: 0.12,
         emissive: '#3a6a80',
-        emissiveIntensity: 0.3,
+        emissiveIntensity: 0.24,
         side: THREE.DoubleSide,
       });
       currentScope.own(mirrorMaterial, 'material');
@@ -427,7 +427,7 @@ export function createFrostveilSystem(options: FrostveilOptions): FrostveilSyste
       roughness: 0.25,
       metalness: 0.35,
       emissive: '#7fd4f4',
-      emissiveIntensity: 0.18,
+      emissiveIntensity: 0.14,
     });
     currentScope.own(claimGlowMaterial, 'material');
     addMesh(claimPedestal, new THREE.OctahedronGeometry(0.19, 0), claimGlowMaterial, 0, 0.9, 0, 0, false);
@@ -602,10 +602,10 @@ export function createFrostveilSystem(options: FrostveilOptions): FrostveilSyste
     const material = new THREE.MeshStandardMaterial({
       name: 'FrostveilSaltMirror',
       color: '#c6e8f2',
-      roughness: 0.2,
-      metalness: 0.35,
+      roughness: 0.28,
+      metalness: 0.3,
       transparent: true,
-      opacity: 0.3,
+      opacity: 0.24,
       depthWrite: false,
       polygonOffset: true,
       polygonOffsetFactor: -1,
@@ -653,9 +653,9 @@ export function createFrostveilSystem(options: FrostveilOptions): FrostveilSyste
       const material = currentScope.own(new THREE.MeshStandardMaterial({
         name: 'FrostveilSaltSpireGLB',
         vertexColors: Boolean(geometry.getAttribute('color')),
-        roughness: 0.36,
-        metalness: 0.06,
-        color: 0xffffff,
+        roughness: 0.46,
+        metalness: 0.05,
+        color: 0xf2f6f7,
       }), 'material');
       saltAsset.dispose();
       buildSaltSpires(currentScope, geometry, material, 'glb');
@@ -667,9 +667,9 @@ export function createFrostveilSystem(options: FrostveilOptions): FrostveilSyste
       const material = currentScope.own(new THREE.MeshStandardMaterial({
         name: 'FrostveilSaltSpireFallback',
         vertexColors: true,
-        roughness: 0.42,
+        roughness: 0.52,
         metalness: 0.04,
-        color: 0xffffff,
+        color: 0xf2f6f7,
       }), 'material');
       buildSaltSpires(currentScope, geometry, material, 'procedural');
     }
