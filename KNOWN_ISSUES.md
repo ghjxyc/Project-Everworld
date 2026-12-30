@@ -14,7 +14,7 @@
 - **Phase 14 修复/改进**：主线中后期 HUD 无最近目标与距离、小地图未跟随主线 → `getMainlineGuidance` + HUD/小地图接入 + `main-06`/`main-10` 两段式；幕切换 toast 被压后 → 优先级 3；Boss 二阶段反馈弱 → intro/phase2/defeat 横幅与机制关键词 + 阶段音效；结局硬编码旧版本/无章节/无入场/结局后世界不变 → 章节、v1.7.0、分段动画、晨曦、黎明音效、结局后持久化清晨与 HUD“天明 · 长夜有灯”、通关保存提示。
 - **验证**：本地 CI（ESLint 0 / tsc 0 / Vitest **39 文件 389 项** / Vite build v1.7.0）；`phase14-e2e` **26/26**；`phase14-perf` **10/10**；Phase 13 全流程 61/61、special 26/26；Phase 12 首小时 18/18、兼容 20/20、首屏 3 次 errors=0；Phase 11 28/28、Phase 10 12/12、整合 7/7、Phase 09 30/30、Phase 08 16/16、fallback PASS、Phase 07-A 21/21、07-B 14/14、07-D 9/9、Phase 06 173/173。
 - **已知限制**：真人完整通关与主观 Boss 难度/手感/结局演出感受未验证；无触屏；无第四地图/联机/经济/账号/付费/社交扩展；数值未改（本轮仅强化反馈与真实流程验证）；结局后原始存档 `worldTime` 不改写（由 `endingSeen` 驱动晨曦显示，属有意设计）。
-- **发布验证（v1.7.0）**：发布回填见 `PHASE_14_FINAL_REPORT.md` §A（待发布后填写实际提交、CI/Deploy 编号与线上探针）。KI-42 仍为 `WAITING_FOR_USER_PLAYTEST`，不因发布关闭。
+- **发布验证（v1.7.0）**：feature `af66aa9` → develop 合并 `7f95e33`（CI `52742440897` success）→ main 合并 `397bc19`（CI `52742756559` success、Deploy Pages `52742756579` success）→ 线上探针 **15/15** `passed=true`（HTTP 200、schema v6、新档空主线、`main-06` guidance/小地图/HUD 距离、真实点击岑岚“星岚的异象”进入 `main-05`、`elite-grove` 生成、刷新恢复、boss banner 与结局 v1.7.0 标记存在、8 GLB 全 200、`graybox.html` 404、无错误）；annotated tag `v1.7.0` 未覆盖历史 Tag；证据 `docs/evidence/phase14-pages-live.json` 与 2 张截图。详见 `PHASE_14_FINAL_REPORT.md` §A。**KI-42 仍为 `WAITING_FOR_USER_PLAYTEST`，不因发布关闭。**
 
 ## Phase 13 复核（v1.6.0，2026-12-30）
 
