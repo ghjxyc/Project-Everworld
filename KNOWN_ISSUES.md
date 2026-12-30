@@ -1,8 +1,20 @@
 # Known Issues
 
 - 更新时间：2026-12-30（Asia/Shanghai）
-- 适用版本：v1.6.0（Phase 13 — 核心玩法与完整剧情《长夜有灯》；存档 v6 保持增量兼容；仍为 8 个原创 GLB）
-- 说明：以下 Phase 13 复核为当前真实状态；历史 Phase 12 及更早条目保留为历史记录。Phase 15 缺口见 `PROJECT_PHASE15_ROADMAP.md`。
+- 适用版本：v1.7.0（Phase 14 — 三域体验深化与终局打磨；存档 v6 保持增量兼容；仍为 8 个原创 GLB）
+- 说明：以下 Phase 14 复核为当前真实状态；历史 Phase 13 及更早条目保留为历史记录。Phase 15 缺口见 `PROJECT_PHASE15_ROADMAP.md`。
+
+## Phase 14 复核（v1.7.0，2026-12-30）
+
+- **KI-41（观察，仍不宣称零泄漏）**：`phase14-perf.json`（有头 1920×1080 Edge / RTX 5060 Laptop）记录：baseline geo 596 / tex 76 → 7 场景（含 `boss-mire`、`boss-frost` 二阶段战斗与结局）后最高 geo 666 / tex 79 → `ending` 结束时 geo 597 / tex 78；资源差分仍在 Phase 13 同量级小幅残留（`baseGeo=596→597`、`baseTex=76→78`），**无无界增长证据**；本轮新增 Boss banner 为 DOM/CSS、结局动效为 CSS、`playBossPhase`/`playEndingDawn` 为 WebAudio 合成，不新增 WebGL 几何/贴图；未做 detached DOM 专项与 120s 长跑；GPU 帧时间/显存 `null`。
+- **KI-42（真人试玩，仍开放）**：**`WAITING_FOR_USER_PLAYTEST`**。已交付 `PHASE_14_PLAYTEST_GUIDE.md`（17 步）与 `PHASE_14_FEEDBACK_LOG.md`（A/B/C/D/E 分类，D 类待补）；截至本版本**未收到任何真人试玩记录/截图，真实反馈 0 条**。自动化和性能脚本（含 `boss-gate` 真实闪避/攻击到二阶段/击杀/致死重生）只是脚本驱动证据，不是真人通关；Phase 15 第一门禁仍为真人完整通关。
+- **KI-43（浏览器/设备覆盖，仍开放）**：本轮验证仅在本地 Windows + Edge（无头 E2E、有头性能）；Phase 12 的 Chrome for Testing / Playwright Firefox 无头 / 移动视口模拟结果不代表 Safari、真实移动设备、真实低端设备；触屏仍未实现；`NOT_TESTED` 状态未变。
+- **KI-44（首屏/预热，观察）**：`phase14-perf.json` 记录 `titleReadyMs=1650`、`firstEnterMs=1899`（有头开发机）；`firstScreen:phase12` 3 次冷启 errors=0、titleInteractive ~1.50–1.53s、prewarm done ~2.7–3.0s。未做分包/懒加载，不宣称提速。
+- **KI-46（区域首次进入/点光约束，观察）**：`phase14-perf.json` 记录 `frostveilActiveMs=52`、`frostveilReadyMs=392`（同会话、资源已在缓存条件）；`wetlandEnterMs=926`。主线精英/Boss 仍未新增动态 PointLight；本轮未重新引入 shader 批量重编译问题（programs 未单独计数，保留观察）。
+- **Phase 14 修复/改进**：主线中后期 HUD 无最近目标与距离、小地图未跟随主线 → `getMainlineGuidance` + HUD/小地图接入 + `main-06`/`main-10` 两段式；幕切换 toast 被压后 → 优先级 3；Boss 二阶段反馈弱 → intro/phase2/defeat 横幅与机制关键词 + 阶段音效；结局硬编码旧版本/无章节/无入场/结局后世界不变 → 章节、v1.7.0、分段动画、晨曦、黎明音效、结局后持久化清晨与 HUD“天明 · 长夜有灯”、通关保存提示。
+- **验证**：本地 CI（ESLint 0 / tsc 0 / Vitest **39 文件 389 项** / Vite build v1.7.0）；`phase14-e2e` **26/26**；`phase14-perf` **10/10**；Phase 13 全流程 61/61、special 26/26；Phase 12 首小时 18/18、兼容 20/20、首屏 3 次 errors=0；Phase 11 28/28、Phase 10 12/12、整合 7/7、Phase 09 30/30、Phase 08 16/16、fallback PASS、Phase 07-A 21/21、07-B 14/14、07-D 9/9、Phase 06 173/173。
+- **已知限制**：真人完整通关与主观 Boss 难度/手感/结局演出感受未验证；无触屏；无第四地图/联机/经济/账号/付费/社交扩展；数值未改（本轮仅强化反馈与真实流程验证）；结局后原始存档 `worldTime` 不改写（由 `endingSeen` 驱动晨曦显示，属有意设计）。
+- **发布验证（v1.7.0）**：发布回填见 `PHASE_14_FINAL_REPORT.md` §A（待发布后填写实际提交、CI/Deploy 编号与线上探针）。KI-42 仍为 `WAITING_FOR_USER_PLAYTEST`，不因发布关闭。
 
 ## Phase 13 复核（v1.6.0，2026-12-30）
 

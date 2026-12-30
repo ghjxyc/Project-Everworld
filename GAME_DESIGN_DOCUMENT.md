@@ -2,8 +2,8 @@
 
 - 文档状态：**正式基线（用户已确认，后续开发的约束文档）**
 - 更新时间：2026-12-30
-- 适用版本：Phase 09 — 三域体验验证与世界内容深化（v1.2.0 候选，存档 v6；§22）
-- 说明：本文记录用户已确认的设计决策、长期开发规范，以及截至 Phase 09 已经实际实现并验证的内容；当前代码基线为 **v1.2.0** / `SAVE_VERSION = 6`（存档 schema 未变）。Phase 04 的已确认设计以 `PHASE_04_OUTLINE.md`（v0.7.0-r1）、`PHASE_04B_PLAN.md` 与 `PHASE_04C_PLAN.md` 为准；04-A/04-B/04-C 实现与验证详见 §13/§14 与 `PHASE_04_REPORT.md`。Phase 05 不扩大地图、不改世界观与核心玩法，重点为 05-A 质量打磨（战斗交互规则 KI-33、LOD 滞回与阴影分级 KI-32、首屏分段 KI-30、内存长跑与快照 KI-27）与 05-B 原创 3D 美术资产试点（旅者骨骼蒙皮 GLB、湿地芦苇 GLB、湿地石灯 GLB + `ART_PIPELINE.md` + 程序化回退），05-C 完成整合/性能/存档兼容验收，05-D 发布 v0.8.0（详见 §15）。Phase 06 在 v0.8.0 基础上完成 06-A 性能余量与加载优化（减面、芦苇阴影代理、GLB 预取缓存）、06-B 岑岚 NPC 真实 GLB 资产、06-C 湿地游荡者敌人真实 GLB 资产与战斗 AI/动画同步、06-D 整合/173 项回归/1080p 性能验收与 v0.9.0 发布（详见 §16 与 `PHASE_06_FINAL_REPORT.md`）。
+- 适用版本：Phase 14 — 三域体验深化与终局打磨（v1.7.0，存档 v6；§27 为最新实现记录；§26 及之前为历史阶段）
+- 说明：本文记录用户已确认的设计决策、长期开发规范，以及截至 Phase 14 已经实际实现并验证的内容；当前代码基线为 **v1.7.0** / `SAVE_VERSION = 6`（存档 schema 未变）。§26 记录 Phase 13 主线/结局/精英 Boss/成长弧线，§27 记录 Phase 14 的引导、战斗反馈、结局演出与验证边界（真人试玩 KI-42 仍 `WAITING_FOR_USER_PLAYTEST`）。
 
 ## 1. 项目定位
 
@@ -571,3 +571,13 @@ Phase 02 是验证未来完整游戏技术与核心体验的**样板**，不是�
 - 成长与 NPC：主线/支线一次性熟练度事件；Boss 数值（boss-frost 300/10、boss-gate 360/11、boss-mire 260/9）；可选支线「岑岚的旧灯芯」「云朔的北行路签」；三位主要 NPC 阶段对白与结局后状态；确定性平衡模拟见 `tests/phase13d.test.ts`。
 - 验证：`tests/phase13.test.ts` + `phase13d.test.ts`（总计 Vitest 38 文件 380 项）；`scripts/phase13-full-run.mjs` 61/61（正式开场→结局真实流程，不写主线状态）；`scripts/phase13-special-e2e.mjs` 26/26；`scripts/phase13-perf.mjs` 5/5（有头 1920×1080 RTX 5060：3 Boss+3 精英压力 geo 358→425/tex 70→73、战后回落 359/73；霜垣 ready 853 ms；GPU/显存 `null`）；历史回归全通过（`phase13-reg-*.json`）；线上探针见 `PHASE_13_FINAL_REPORT.md`。
 - 边界：KI-42 真人完整通关仍未发生（`WAITING_FOR_USER_PLAYTEST`）；KI-43 仍开放；KI-41/44/46 观察；不宣称自动化等于真人体验或低端设备验证；未新增第四地图、联机、复杂经济、账号、付费、社交或大型架构重写。
+
+## 27. Phase 14 — 三域体验深化与终局打磨（v1.7.0，已完成并发布）
+
+- 设计边界：不改主线任务数量/顺序/奖励、不改核心结局文本与含义、不增地图/敌人/NPC 大类、不增加联机/经济/账号/付费/社交；目标是把已有三域主线做得更可读、更有阶段反馈、结局演出更完整，并为真人试玩建立闭环。
+- 14-B 引导：`getMainlineGuidance` 为 15 个主线任务提供目标名/坐标/距离/文案，`main-06` 分“湿地入口→渡口旧记录”、`main-10` 分“北门盐碑→旧观星台”；HUD 追加“最近目标：… · 约 N m”；小地图在主线期间优先主线目标；岑岚/云朔/闻砚在非 offer 对话追加当前任务进度提示；`main-06/10/15` 进入时弹幕/终章切换 toast（优先级 3）。
+- 14-C 战斗反馈：六场主线遭遇新增进场/二阶段/击败横幅（`combatFeedback.ts`），Boss 二阶段标题为“蚀潮沼主·潮怒”“霜镜司辰·镜裂”“守夜残影·无相·无相”，提示对应真实机制（震地、三连击、霜环、扇形、十字星爆、星陨环）；`playBossPhase()` 音效；数值/阈值/确定性平衡模型未改动（`tests/phase13d.test.ts` 保持），以真实 F 闪避/攻击/死亡重生流程验证。
+- 14-D 结局演出：章节“终章 · 长夜有灯”、副标题与 credits `v1.7.0`、段落/命运/统计分段入场与 `ending-enter` 动效、金色晨曦 wash、`playEndingDawn()` 黎明声层、`continueHint` 通关保存提示；`endingSeen` 后世界按 `ENDING_DAWN_MINUTE=05:40` 采样黎明并持久化，HUD 显示“天明 · 长夜有灯”；不改原始存档 `worldTime`、不重开结局、不重复发奖；Continue 后可自由探索。
+- 14-A 真人闭环：`PHASE_14_PLAYTEST_GUIDE.md`（17 步试玩指南）与 `PHASE_14_FEEDBACK_LOG.md`（A/B/C/D/E 分类，D 类 `WAITING_FOR_USER_PLAYTEST`，0 条真实反馈）。
+- 验证：Vitest 39 文件 389 项（含 `tests/phase14.test.ts` 9 项）；`phase14-e2e` 26/26；`phase14-perf` 10/10（7 场景有头 1920×1080，title 80.5 / xinglan 222 / wetlandExplore 198.5 / wetlandCombat 170 / frostveilExplore 237 / frostveilCombat 234.5 / ending 223.1 FPS；titleReady 1650ms、firstEnter 1899ms；GPU 帧时间/显存 null）；全量回归 Phase 13 61/61、special 26/26、Phase 12 首小时 18/18/兼容 20/20/首屏 errors=0、Phase 11 28/28、Phase 10 12/12/整合 7/7、Phase 09 30/30、Phase 08 16/16 + fallback PASS、Phase 07-A 21/21/07-B 14/14/07-D 9/9、Phase 06 173/173；线上探针见 `PHASE_14_FINAL_REPORT.md` §A。
+- 边界：KI-42 真人完整通关仍未发生（`WAITING_FOR_USER_PLAYTEST`）；KI-43 仍开放；KI-41/44/46 观察；自动化测试不等同真人体验或低端设备验证。

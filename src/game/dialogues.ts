@@ -63,6 +63,8 @@ export interface DialogueContext {
     sideOfferLines?: string[];
     sideAckLines?: string[];
     sideStatusLine?: string | null;
+    /** Phase 14-B progress hint for the currently active mainline task. */
+    progressHint?: string | null;
   };
 }
 
@@ -644,6 +646,9 @@ function decorateWithMainline(npcId: NpcId, base: DialogueTree, ctx: DialogueCon
   if (info.sideStatusLine && !startCopy.lines.includes(info.sideStatusLine)) {
     const insertAt = info.endingSeen && info.endingLine ? 1 : 0;
     startCopy.lines.splice(insertAt, 0, info.sideStatusLine);
+  }
+  if (!info.offerTaskId && info.progressHint && !startCopy.lines.includes(info.progressHint)) {
+    startCopy.lines.push(info.progressHint);
   }
   const extraChoices: DialogueChoice[] = [];
   if (info.offerTaskId && info.offerLabel && info.offerLines.length > 0) {

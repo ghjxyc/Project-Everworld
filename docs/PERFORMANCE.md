@@ -1,11 +1,27 @@
-# 性能基准与优化记录（Performance）— Phase 10（v1.3.0）最新基准
+# 性能基准与优化记录（Performance）— Phase 14（v1.7.0）最新基准
 
-> 最新基准见 §0-H（Phase 10-D，2026-12-30，v1.3.0）。以下 §0-G 及更早为历史基准，保留不改。
-
+> 最新基准见 §0-I（Phase 14-D，2026-12-30，v1.7.0）。以下 §0-H 及更早为历史基准，保留不改。
+>
 > 本文记录 **真实有头浏览器采样** 的基准、逐项优化、优化前后对比、未优化原因与后续建议。
-> **当前最新证据（Phase 06-D 终测，5 GLB 全资产）**：`docs/evidence/phase06-perf-after.json`、`docs/evidence/phase06-perf-final-run.log` 与 13 张 `phase06-perf-after-*.png`（2026-12-30，`npm run perf` → `scripts/perf-phase06.mjs after`，13 阶段 + 185 s 湿地战斗长跑；覆盖 06-A 同名证据的旧版本，以下 §0 为终测；06-A/B/C 中间数值见 `PHASE_06_A_REPORT.md` / `PHASE_06_B_REPORT.md` / `PHASE_06_C_REPORT.md`）。
-> 历史证据：`phase05-perf-after.json`、`phase04c-perf-after.json`、`phase04b-perf-after.json`、`phase03d-perf-*.json`、`phase04a-perf-after.json` 及对应截图。
-> 结论适用边界：单台开发机（Windows 11，NVIDIA GeForce RTX 5060 Laptop GPU，ANGLE/D3D11，Edge 159.0.4402.78，1920×1080，dpr 1，非 headless 有头窗口，Playwright 驱动）。**不外推到低端 GPU、核显、Firefox/Safari 或移动端。** GPU 帧时间与显存为 `null`（无 `EXT_disjoint_timer_query_webgl2` / 无可靠显存查询），表中帧时间为 rAF 间隔与 CPU/渲染提交耗时。
+> **当前最新证据（Phase 14-D，v1.7.0）**：`docs/evidence/phase14-perf.json` + 4 张 `phase14-perf-*.png`（有头 Edge 1920×1080 DPR1，RTX 5060 Laptop，7 场景，10/10 checks PASS，console/page errors 0）；`phase14-e2e.json`（无头 26/26）。**不是真人体验、不是低端硬件**；GPU 帧时间/显存 `null`。完整分析见 `PHASE_14_D_REPORT.md`。
+
+## 0-I. 最新基准：Phase 14-D（v1.7.0 / 存档 v6 / 三域体验深化与终局打磨）
+
+> 证据：`docs/evidence/phase14-perf.json`，运行时间 2026-12-30T11:21:42Z，GPU：NVIDIA GeForce RTX 5060 Laptop GPU（ANGLE/D3D11，开发机），Edge 159.0.4402.78。`humanPlaytest=false`。本轮新增 Boss banner（DOM/CSS）、结局分段动画（CSS）与 WebAudio 合成音（`playBossPhase`/`playEndingDawn`），不新增 WebGL 资源。
+
+| 场景 | FPS | p50 | p95 | p99 | max | >16.67ms | Calls | Tris | Geo/Tex | Heap MB | 备注 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | --- |
+| title | 80.5 | 4.2 | 4.4 | 929.2 | 1000 | 4 | 357 | 325,198 | 596/75 | 33.54 | 首载抖动计入 p99 |
+| 星岚驿 xinglan | 222.0 | 4.2 | 8.3 | 12.1 | 12.6 | 0 | 718 | 568,960 | 596/76 | 38.75 | — |
+| 湿地探索 wetlandExplore | 198.5 | 4.2 | 8.4 | 13.4 | 50.0 | 1 | 766 | 734,886 | 596/76 | 51.02 | `wetlandEnterMs=926` |
+| 湿地战斗 wetlandCombat | 170.0 | 4.2 | 12.5 | 16.7 | 29.1 | 7 | 759 | 730,882 | 617/76 | 54.25 | 实打 `boss-mire` 到 phase2 |
+| 霜垣探索 frostveilExplore | 237.0 | 4.2 | 6.1 | 7.7 | 9.8 | 0 | 228 | 307,988 | 664/78 | 59.98 | `frostveilActiveMs=52`、`frostveilReadyMs=392` |
+| 霜垣战斗 frostveilCombat | 234.5 | 4.2 | 4.5 | 7.4 | 8.5 | 0 | 143 | 235,176 | 666/79 | 46.04 | 实打 `boss-frost` 到 phase2 |
+| 结局 ending | 223.1 | 4.2 | 4.4 | 8.5 | 79.2 | 2 | 149 | 276,326 | 597/78 | 44.20 | dawn、credits 含 v1.7.0 |
+
+- 关键耗时：`titleReadyMs=1650`、`firstEnterMs=1899`；`wetlandEnterMs=926`；`frostveilActiveMs=52`、`frostveilReadyMs=392`。
+- 资源差分：baseline geo 596/tex 76 → 峰值 666/79（霜垣战斗）→ ending 597/78；落入 KI-41 观察的小幅残留范围，无无界增长证据。
+- 限制：`gpuFrameMs=null`（无 `EXT_disjoint_timer_query_webgl2`）、`vramMb=null`（WebGL 不提供可靠显存查询）；仅适用本开发机/本浏览器/1920×1080，不外推到低端 GPU、核显、Firefox/Safari、移动端或真实玩家设备。有头采样由脚本驱动，不等同真人体验。
 
 ---
 

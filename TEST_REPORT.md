@@ -1,5 +1,17 @@
 # Test Report
 
+## Phase 14 — 三域体验深化与终局打磨 / v1.7.0（2026-12-30）
+
+- 证据来源：本地真实执行（Windows 11 / PowerShell；Node 实测；无头 Edge 自动化 E2E；有头 Edge 1920×1080 性能；Playwright + `vite preview` 4173）+ GitHub Actions / Pages 线上探针（发布后）。**非真人试玩；非 Safari；非真实移动设备；非低端硬件。**
+- 本地最终 CI（`npm run ci`，bump 1.7.0 后）：ESLint 0、`tsc --noEmit` 0、Vitest **39 文件 / 389 项**（含 `tests/phase14.test.ts` 9 项）、Vite build 成功（仅 chunk 体积告警）。
+- Phase 14 专项 E2E（`node scripts/phase14-e2e.mjs`，证据 `docs/evidence/phase14-e2e.json` + 3 张截图）：**26/26 PASS**，全程 console/page error 0；覆盖 `main-06` 起点 guidance/小地图/HUD“最近目标”距离、进湿地后目标切换渡口旧记录、岑岚 main-05 对话进度提示、真实击杀 `elite-grove` 进 main-06 并弹“第二幕 · 沉星渡湿地”toast、真实 F 闪避 `dodgeCount` 增加、`boss-gate` 首次警觉 intro banner、真实攻击至二阶段捕获“无相/十字”phase banner、击杀 defeat banner 并进 main-15、真实致死进 dead 与 1.9s 后重生且保留 main-15、结局 overlay 的 chapter“终章 · 长夜有灯”/v1.7.0/continueHint/ending-enter/dawn/15-15/endingCount=1、Continue 关闭后仍 dawn/HUD 天明/不重复发奖、再次触门不重开、保存刷新后 post-game dawn 恢复。
+- Phase 14 性能（`node scripts/phase14-perf.mjs`，`docs/evidence/phase14-perf.json` + 4 张截图）：**10/10 PASS**；有头 Edge 1920×1080 DPR1、RTX 5060 Laptop、ANGLE/D3D11；7 场景 FPS：title 80.5（p99 929.2ms 含首载抖动、max 1000ms、4 帧 >16.67ms）、xinglan 222、wetlandExplore 198.5、wetlandCombat 170（7 帧 >16.67ms、p99 16.7ms）、frostveilExplore 237、frostveilCombat 234.5、ending 223.1；`titleReadyMs=1650`、`firstEnterMs=1899`、`wetlandEnterMs=926`、`frostveilActiveMs=52`、`frostveilReadyMs=392`；geo 596→峰值 666→ending 597、tex 76→峰值 79→78；`gpuFrameMs=null`、`vramMb=null`（平台不可得，不估算）；errors 0；`wetlandCombat` 实打 `boss-mire` 到 phase2、`frostveilCombat` 实打 `boss-frost` 到 phase2、ending credits 含 v1.7.0。
+- 全量回归（当前代码）：Phase 13 全流程 **61/61**、special **26/26**；Phase 12 首小时 **18/18**、兼容 **20/20**（Edge 159.0.4402.78）、首屏 3 次冷启 errors=0（titleInteractive ~1.50–1.53s，prewarm done ~2.7–3.0s）；Phase 11 **28/28**、Phase 10 **12/12**、整合 **7/7**、Phase 09 **30/30**、Phase 08 **16/16** + fallback PASS（blockedRequests=2，程序化 fallback）、Phase 07-A **21/21**、07-B **14/14**、07-D **9/9**、Phase 06 **173/173**。
+- 线上探针（`scripts/pages-phase14-live-probe.mjs`，`docs/evidence/phase14-pages-live.json` + 2 张截图）：发布后回填至 `PHASE_14_FINAL_REPORT.md` §A。
+- 未验证：KI-42 真人完整通关（`WAITING_FOR_USER_PLAYTEST`，0 条反馈）；各 Boss 真人难度评分；Safari/真实移动/真实低端；触屏未实现；GPU 帧时间/显存不可得。
+
+---
+
 ## Phase 12-D — 首小时体验定型、兼容性补测与体验优化 / v1.5.0（2026-12-30）
 
 - 证据来源：本地真实执行（Windows 11 / Node 22.23.2；无头 Edge 1280×720；Playwright Firefox 162.0.1、Chrome for Testing 161.0.8219.4；有头 Edge 1920×1080）+ 发布后 GitHub Actions / Pages 线上探针。**非真人试玩；非 Safari；非真实移动设备；非低端硬件。**
