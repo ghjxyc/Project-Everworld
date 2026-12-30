@@ -515,3 +515,9 @@
   - PR：未创建远程 PR 记录（GitHub 表单需人工提交；沿用 Phase 03-C 的本地 `--no-ff` 合并 + 推送流程），CI 与远程 SHA 均已核验。
   - 收尾：本文件、`PROJECT_STATUS.md`、`PHASE_03D_REPORT.md` §8、`CHANGELOG.md` 的纯文档远程记录提交推送 `main` 后触发新的 CI run，并将 `develop` 快进同步到 `main`；最终 run 结果以 GitHub Actions 页面与最终阶段回复为准（不改变代码/证据/脚本）。
 - 敏感信息：提交前执行 `git diff --cached --check`（修正回归脚本末尾多余空行）与密钥模式扫描（`ghp_*`、`github_pat_*`、`sk-*`、`AKIA*`、`PRIVATE KEY`）；文档说明行外的代码/脚本/JSON 无匹配；未提交 `.env`、令牌、密码或本机凭证。
+## Phase 10-A（v1.3.0 开发中，2026-12-30）
+
+- `scripts/experience-phase10a.mjs`（有头 Edge 159，1600×900，high）：三域脚本走查 **18/19**；唯一失败为 KI-45（夜间余烬休息点被岑岚交互占用）。证据：`docs/evidence/phase10a-experience.json` / `.log`、24 张 `phase10a-*.png`。
+- 兼容性：本机仅 Edge 可实测；Chrome/Firefox/Safari/移动端/真实低端设备均未安装/无设备，记为未验证（`PHASE_10A_COMPATIBILITY_REPORT.md`）。
+- 存档：刷新继续恢复 `schemaVersion=6`；GLB 加载状态：environment `glb`（reeds `glb`, lantern `glb`）、traveler/keeper/artisan `loaded`；无 console error/pageerror/失败请求。
+- 证据等级：有头自动化，不是真人试玩；KI-42/KI-43 保持开放。

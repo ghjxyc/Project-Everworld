@@ -1,0 +1,453 @@
+{
+  "phase": "10-A",
+  "kind": "headed-automated-edge-scripted-route",
+  "humanPlaytest": false,
+  "realLowEndHardware": false,
+  "ranAt": "2026-12-30T03:12:00.296Z",
+  "os": {
+    "platform": "win32",
+    "release": "10.0.26200",
+    "arch": "x64",
+    "cpus": "13th Gen Intel(R) Core(TM) i9-13900HX",
+    "cpuCount": 32,
+    "totalMemGB": 16
+  },
+  "browserAvailability": {
+    "edge": {
+      "installed": true,
+      "path": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"
+    },
+    "chrome": {
+      "installed": false,
+      "path": null
+    },
+    "firefox": {
+      "installed": false,
+      "path": null
+    },
+    "safari": {
+      "installed": false,
+      "path": null
+    }
+  },
+  "staticCompatibility": {
+    "note": "Static source scan only; not a substitute for real cross-browser execution.",
+    "files": {
+      "webgl2Context": [
+        "src\\core\\environment.ts"
+      ],
+      "webgl2FallbackMessage": [
+        "src\\core\\environment.ts",
+        "src\\core\\perf.ts",
+        "src\\game\\app.ts"
+      ],
+      "pointerLock": [
+        "src\\game\\app.ts",
+        "src\\game\\input.ts"
+      ],
+      "localStorageOrIndexedDb": [
+        "src\\game\\qualityProfiles.ts",
+        "src\\game\\storage.ts"
+      ],
+      "audioContext": [
+        "src\\game\\audio.ts"
+      ],
+      "visibilityAndResize": [
+        "src\\game\\app.ts",
+        "src\\graybox\\main.ts"
+      ],
+      "touchOrPointer": [
+        "src\\game\\input.ts",
+        "src\\graybox\\main.ts"
+      ],
+      "cssBackdropOrModern": [
+        "src\\style.css"
+      ]
+    }
+  },
+  "route": [
+    {
+      "realm": "wetland",
+      "at": "ferry",
+      "mode": "playing",
+      "overlayTop": null,
+      "ui": {
+        "inventoryOpen": false,
+        "stationOpen": false,
+        "stationId": null,
+        "dialogueOpen": false,
+        "questLogOpen": false,
+        "gathering": null,
+        "gatherProgress": 0,
+        "resting": false,
+        "restProgress": 0,
+        "craftingRecipeId": null,
+        "craftingProgress": 0,
+        "stationTab": "craft",
+        "enhancingItemId": null,
+        "enhancingProgress": 0,
+        "feedback": null
+      },
+      "wetlandVisited": true,
+      "hud": "✦\n沉星渡湿地\nSINKFALL WETLAND\n◈\n第 2 日 · 10:00 · 白昼\n当前指引\n唤醒星辉信标（1 / 3）\n经西侧石桥进入镜池中央的小岛。\n星岚札记\n可接取\n待接取 · 驿火重燃\n与岑岚交谈接取委托\n按 L 查看札记\n"
+    }
+  ],
+  "screenshots": [
+    "phase10a-00-title.png",
+    "phase10a-01-xinglan.png",
+    "phase10a-02-npc-dialogue.png",
+    "phase10a-03-quest-log.png",
+    "phase10a-04-inventory.png",
+    "phase10a-05-gather.png",
+    "phase10a-06-workbench.png",
+    "phase10a-07-rest.png",
+    "phase10a-08-combat.png",
+    "phase10a-09-beacon.png",
+    "phase10a-10-gate.png",
+    "phase10a-11-wetland-arrival.png",
+    "phase10a-12-wetland-node.png",
+    "phase10a-13-wetland-combat.png",
+    "phase10a-14-wetland-landmark.png",
+    "phase10a-15-frostveil-gate.png",
+    "phase10a-16-frostveil-basin.png",
+    "phase10a-16-frostveil-ridge.png",
+    "phase10a-16-frostveil-observatory.png",
+    "phase10a-16-frostveil-puzzle-clue.png",
+    "phase10a-16-frostveil-archive-case.png",
+    "phase10a-17-frostveil-salt-dust.png",
+    "phase10a-18-frostveil-low.png",
+    "phase10a-19-title-continue.png"
+  ],
+  "env": {
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+    "platform": "Win32",
+    "language": "zh-CN",
+    "hardwareConcurrency": 32,
+    "deviceMemoryGB": 16,
+    "dpr": 1.0000000298023224,
+    "viewport": {
+      "w": 1600,
+      "h": 900
+    },
+    "webgl2": true,
+    "webglRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "webglVendor": "Google Inc. (NVIDIA)",
+    "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "maxTextureSize": 16384,
+    "hasPointerLock": true,
+    "hasLocalStorage": true,
+    "hasIndexedDB": true,
+    "hasAudioContext": true,
+    "titleQualityOptions": 3
+  },
+  "assetState": {
+    "character": {
+      "status": "loaded",
+      "mode": "external",
+      "preference": "auto",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Jump",
+        "Dodge",
+        "Attack1",
+        "Attack2",
+        "Attack3",
+        "Heavy",
+        "Hurt",
+        "Dead",
+        "Gather",
+        "Craft",
+        "Rest"
+      ],
+      "missingClips": [],
+      "triangles": 2960,
+      "meshes": 11,
+      "loadMs": 305.1,
+      "activeClip": "idle",
+      "error": null
+    },
+    "environment": {
+      "status": "glb",
+      "reedStatus": "glb",
+      "lanternStatus": "glb",
+      "lanternCount": 5,
+      "lanternInstancedMeshes": 3,
+      "reedSource": "glb",
+      "reedTrianglesPerClump": 98,
+      "loadMs": 306.7,
+      "error": null
+    },
+    "npcs": {
+      "keeper": {
+        "status": "loaded",
+        "mode": "glb",
+        "preference": "auto",
+        "clips": [
+          "Idle",
+          "Walk",
+          "Talk",
+          "Turn",
+          "Rest"
+        ],
+        "missingClips": [],
+        "triangles": 2788,
+        "meshes": 10,
+        "loadMs": 5,
+        "activeClip": "rest",
+        "error": null
+      },
+      "artisan": {
+        "status": "loaded",
+        "mode": "glb",
+        "preference": "auto",
+        "clips": [
+          "Idle",
+          "Walk",
+          "Talk",
+          "Turn",
+          "Rest",
+          "Work"
+        ],
+        "missingClips": [],
+        "triangles": 3044,
+        "meshes": 10,
+        "loadMs": 2.9,
+        "activeClip": "rest",
+        "error": null
+      }
+    },
+    "enemies": {
+      "mireMarauder": {
+        "status": "loaded",
+        "mode": "glb",
+        "preference": "auto",
+        "clips": [
+          "Idle",
+          "Walk",
+          "Chase",
+          "Alert",
+          "Attack",
+          "Hit",
+          "Stagger",
+          "Death"
+        ],
+        "missingClips": [],
+        "triangles": 2320,
+        "meshes": 10,
+        "loadMs": 3.3,
+        "activeClips": {
+          "mire-1": "idle",
+          "mire-2": "idle",
+          "mire-3": "idle",
+          "mire-4": "idle"
+        },
+        "variants": {
+          "mire-1": "default",
+          "mire-2": "elite",
+          "mire-3": "elite",
+          "mire-4": "alpha"
+        },
+        "error": null
+      }
+    }
+  },
+  "fps": {
+    "xinglan": {
+      "frames": 261,
+      "avgFps": 185.88,
+      "p50": 4.200000000000728,
+      "p95": 8.400000000001455,
+      "p99": 8.5,
+      "max": 12.5,
+      "over1667": 0,
+      "durationMs": 1404
+    },
+    "wetland": {
+      "frames": 203,
+      "avgFps": 134.96,
+      "p50": 8.299999999995634,
+      "p95": 12.5,
+      "p99": 16.69999999999709,
+      "max": 16.80000000000291,
+      "over1667": 4,
+      "durationMs": 1501
+    },
+    "frostveil": {
+      "frames": 295,
+      "avgFps": 210.08,
+      "p50": 4.19999999999709,
+      "p95": 8.400000000001455,
+      "p99": 12.5,
+      "max": 12.599999999998545,
+      "over1667": 0,
+      "durationMs": 1402
+    }
+  },
+  "restTarget": {
+    "kind": "npc",
+    "id": "keeper",
+    "tries": 4
+  },
+  "restDebug": {
+    "restTarget": {
+      "kind": "npc",
+      "id": "keeper",
+      "tries": 4
+    },
+    "before": {
+      "depletedNodes": {
+        "herb-1": 1798600360155,
+        "wood-1": 1798600367148
+      },
+      "lanternOilUntil": 0,
+      "lanternActive": false,
+      "lanternRemainingMs": 0,
+      "restCount": 0,
+      "crafts": 1,
+      "totalGathered": 4
+    },
+    "after": {
+      "depletedNodes": {
+        "herb-1": 1798600360155,
+        "wood-1": 1798600367148
+      },
+      "lanternOilUntil": 0,
+      "lanternActive": false,
+      "lanternRemainingMs": 0,
+      "restCount": 0,
+      "crafts": 1,
+      "totalGathered": 4
+    },
+    "overlayTopBefore": null,
+    "overlayTopAfter": null,
+    "mode": "paused",
+    "ui": {
+      "inventoryOpen": false,
+      "stationOpen": false,
+      "stationId": null,
+      "dialogueOpen": false,
+      "questLogOpen": false,
+      "gathering": null,
+      "gatherProgress": 0,
+      "resting": false,
+      "restProgress": 0,
+      "craftingRecipeId": null,
+      "craftingProgress": 0,
+      "stationTab": "craft",
+      "enhancingItemId": null,
+      "enhancingProgress": 0,
+      "feedback": null
+    }
+  },
+  "beaconGate": {
+    "beaconIx": "beacon",
+    "activated": [
+      "grove"
+    ],
+    "gateIx": "gate"
+  },
+  "consoleMessages": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "checks": [
+    {
+      "name": "10-A env: headed Edge exposes WebGL2 and all three title quality options",
+      "ok": true,
+      "detail": "{\"webgl2\":true,\"quality\":3,\"renderer\":\"ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)\"}"
+    },
+    {
+      "name": "10-A assets: environment reeds and characters report GLB or explicit fallback",
+      "ok": true,
+      "detail": "{\"envStatus\":\"glb\",\"reedSource\":\"glb\",\"traveler\":\"loaded\",\"keeper\":\"loaded\",\"artisan\":\"loaded\"}"
+    },
+    {
+      "name": "10-A Xinglan: walk, strafe, jump, sprint and dodge respond",
+      "ok": true,
+      "detail": "{\"moveDist\":10.619,\"pos\":{\"x\":-1.9432000419857334,\"z\":24.560718238569628}}"
+    },
+    {
+      "name": "10-A Xinglan: camera drag changes yaw or pitch",
+      "ok": true,
+      "detail": "{\"yawDelta\":-0.5593,\"pitchDelta\":-0.3067}"
+    },
+    {
+      "name": "10-A Xinglan: keeper interaction prompt opens dialogue overlay",
+      "ok": true,
+      "detail": "{\"kind\":\"npc\",\"dialogueOpen\":true}"
+    },
+    {
+      "name": "10-A Xinglan: quest log (KeyL) and inventory (KeyB) overlays open",
+      "ok": true,
+      "detail": "{\"questOpen\":true,\"invOpen\":true}"
+    },
+    {
+      "name": "10-A Xinglan: gather herb/wood and craft lamp oil through workbench UI",
+      "ok": true,
+      "detail": "{\"gathered\":4,\"crafts\":1,\"oil\":1}"
+    },
+    {
+      "name": "10-A Xinglan: rest advances time at the ember station",
+      "ok": false,
+      "detail": "{\"before\":{\"day\":1,\"minuteOfDay\":68.70992000000211,\"timeScale\":0.8,\"phase\":\"night\",\"phaseLabel\":\"夜晚\",\"clockLabel\":\"第 1 日 · 01:08 · 夜晚\"},\"after\":{\"day\":1,\"minuteOfDay\":73.39328000000386,\"timeScale\":0.8,\"phase\":\"night\",\"phaseLabel\":\"夜晚\",\"clockLabel\":\"第 1 日 · 01:13 · 夜晚\"},\"restCount\":0,\"target\":{\"kind\":\"npc\",\"id\":\"keeper\",\"tries\":4}}"
+    },
+    {
+      "name": "10-A Xinglan: light/heavy attack and dodge enter combat state without page errors",
+      "ok": true,
+      "detail": "{\"hp\":120,\"attackCount\":3}"
+    },
+    {
+      "name": "10-A Xinglan: beacon can be reached/activated and astral gate anchor is reachable",
+      "ok": true,
+      "detail": "{\"beaconIx\":\"beacon\",\"activated\":[\"grove\"],\"gateIx\":\"gate\"}"
+    },
+    {
+      "name": "10-A Wetland: arriving via ferry lore anchor sets wetland visited",
+      "ok": true,
+      "detail": "{\"visited\":true}"
+    },
+    {
+      "name": "10-A Wetland: player can walk and dodge in water/boardwalk terrain",
+      "ok": true,
+      "detail": "{\"from\":{\"x\":-22.43,\"z\":86.6},\"to\":{\"x\":-22.43,\"z\":79.19001958094745}}"
+    },
+    {
+      "name": "10-A Wetland: resource anchor and combat encounter can be engaged",
+      "ok": true,
+      "detail": "{\"nodeIx\":\"resource\",\"enemyCount\":9}"
+    },
+    {
+      "name": "10-A Wetland: leaving to Xinglan and re-entering restores wetland state without errors",
+      "ok": true,
+      "detail": "{\"leftGame\":null,\"reVisited\":true}"
+    },
+    {
+      "name": "10-A Frostveil: north gate loads Frostveil system with GLB or fallback assets",
+      "ok": true,
+      "detail": "{\"status\":\"ready\",\"loaded\":true,\"saltSpireSource\":\"glb\",\"observatorySource\":\"glb\",\"saltSpires\":72,\"windRocks\":46,\"triangles\":14124,\"drawCalls\":43,\"questObjects\":38,\"puzzleMirrors\":[0,0,0],\"puzzleSolved\":false,\"weatherKind\":\"cold-wind\",\"weatherParticlesVisible\":1,\"scope\":{\"id\":\"frostveil-region\",\"liv"
+    },
+    {
+      "name": "10-A Frostveil: landmarks render and an environmental object responds to interaction",
+      "ok": true,
+      "detail": "{\"interaction\":\"frostveil\",\"stageBefore\":0,\"stageAfter\":1}"
+    },
+    {
+      "name": "10-A Frostveil: deterministic weather slot changes and low quality profile applies",
+      "ok": true,
+      "detail": "{\"weather\":\"salt-dust\",\"lowProfile\":\"low\"}"
+    },
+    {
+      "name": "10-A persistence: returning from Frostveil, saving and reloading restores v6 save and world state",
+      "ok": true,
+      "detail": "{\"saveSchema\":6,\"mode\":\"playing\",\"backFrost\":\"unloaded\",\"frostAfterReload\":\"unloaded\"}"
+    },
+    {
+      "name": "10-A stability: no console error, page error or failed request during the scripted route",
+      "ok": true,
+      "detail": "{\"consoleErrors\":[],\"pageErrors\":[],\"failedRequests\":[]}"
+    }
+  ],
+  "passed": 18,
+  "total": 19
+}

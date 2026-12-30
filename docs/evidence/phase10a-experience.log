@@ -1,0 +1,20 @@
+PHASE10A HEADED: 18/19 passed
+PASS 10-A env: headed Edge exposes WebGL2 and all three title quality options
+PASS 10-A assets: environment reeds and characters report GLB or explicit fallback
+PASS 10-A Xinglan: walk, strafe, jump, sprint and dodge respond
+PASS 10-A Xinglan: camera drag changes yaw or pitch
+PASS 10-A Xinglan: keeper interaction prompt opens dialogue overlay
+PASS 10-A Xinglan: quest log (KeyL) and inventory (KeyB) overlays open
+PASS 10-A Xinglan: gather herb/wood and craft lamp oil through workbench UI
+FAIL 10-A Xinglan: rest advances time at the ember station :: {"before":{"day":1,"minuteOfDay":68.70992000000211,"timeScale":0.8,"phase":"night","phaseLabel":"夜晚","clockLabel":"第 1 日 · 01:08 · 夜晚"},"after":{"day":1,"minuteOfDay":73.39328000000386,"timeScale":0.8,"phase":"night","phaseLabel":"夜晚","clockLabel":"第 1 日 · 01:13 · 夜晚"},"restCount":0,"target":{"kind":"npc","id":"keeper","tries":4}}
+PASS 10-A Xinglan: light/heavy attack and dodge enter combat state without page errors
+PASS 10-A Xinglan: beacon can be reached/activated and astral gate anchor is reachable
+PASS 10-A Wetland: arriving via ferry lore anchor sets wetland visited
+PASS 10-A Wetland: player can walk and dodge in water/boardwalk terrain
+PASS 10-A Wetland: resource anchor and combat encounter can be engaged
+PASS 10-A Wetland: leaving to Xinglan and re-entering restores wetland state without errors
+PASS 10-A Frostveil: north gate loads Frostveil system with GLB or fallback assets
+PASS 10-A Frostveil: landmarks render and an environmental object responds to interaction
+PASS 10-A Frostveil: deterministic weather slot changes and low quality profile applies
+PASS 10-A persistence: returning from Frostveil, saving and reloading restores v6 save and world state
+PASS 10-A stability: no console error, page error or failed request during the scripted route
