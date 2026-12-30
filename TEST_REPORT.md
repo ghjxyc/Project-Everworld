@@ -1,5 +1,12 @@
 # Test Report
 
+## Phase 10-C — 世界生命感深化（v1.3.0 开发中，2026-12-30）
+
+- 证据来源：本地实际执行（Windows 11，Node 22.23.2；无头 Edge 1280×720；有头 Edge 1280×720 high / low；非真人）。
+- 静态与单元：改动文件 ESLint 0；`npx tsc --noEmit` 0 error；`npx vitest run` **34 文件 / 329 项全过**（新增 `tests/phase10c.test.ts` 3 项）；`npm run build` 成功。
+- 无头 E2E（`scripts/phase10-e2e.mjs`，`docs/evidence/phase10-e2e.json` / `.log`）：**11/11 PASS**，console/page errors 0；10-B 6 项回归 + 10-C 4 项（NPC 离开重置/接近招呼、湿地夜间萤火/涟漪、霜垣盐尘风向/阵风/粒子、low 档粒子缩减）+ 无错误。
+- 有头自动观察（`scripts/liveliness-phase10c.mjs`，`docs/evidence/phase10c-liveliness.json` / `.log`）：**10/10 PASS**，9 张 `phase10c-*.png`；rAF 快照（非标准性能）：星岚 190.15 fps/p95 8.4 ms、湿地夜间 199.64/p95 8.4、听风脊 cold-wind 237.24/p95 5.8（1280×720 high，高刷开发机，GPU 指标 null）。
+- 未验证：真人试玩（KI-42）、Chrome/Firefox/Safari/移动端/真实低端（KI-43）；KI-46、KI-41、KI-44 在 10-D 继续处理/复核。
 ## Phase 09 — 三域体验验证与世界内容深化（v1.2.0 候选，2026-12-30）
 
 - 证据来源：**本地实际执行**（Windows 11，Node 22.23.2；无头 Edge 1280×720 功能 E2E；有头 Edge 1600×900 自动体验与 1920×1080 性能采样）。GitHub Actions 与线上 Pages 结果见 `PHASE_09_FINAL_REPORT.md`。**真人试玩与真实低端设备未完成**。

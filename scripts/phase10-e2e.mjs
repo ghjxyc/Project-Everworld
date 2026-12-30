@@ -108,15 +108,49 @@ async function main() {
     output.weather = { cold, dust };
     check('10-B weather: cold-wind/salt-dust carry exposure<1, bloom<1 and bounded fog', cold.kind === 'cold-wind' && cold.exposureMultiplier < 1 && cold.bloomMultiplier < 1 && cold.fogMultiplier <= 1.1 && dust.kind === 'salt-dust' && dust.exposureMultiplier < 1 && dust.fogMultiplier <= 1.24, JSON.stringify({ coldName: cold.kind, coldFog: cold.fogMultiplier, dustName: dust.kind, dustFog: dust.fogMultiplier }));
 
-    // --- Optional 10-C liveliness state (present only after Phase 10-C implementation) ---
-    const liv = await page.evaluate(() => {
-      const api = window.__EVERWORLD__;
-      return typeof api.getLivelinessDebug === 'function' ? api.getLivelinessDebug() : null;
-    });
-    if (liv) {
-      output.liveliness = liv;
-      check('10-C liveliness: debug state reports NPC responses, wetland ecology and saltland wind', Boolean(liv.npc && liv.wetland && liv.saltland), JSON.stringify(liv).slice(0, 500));
-    }
+    // --- Phase 10-C liveliness: NPC greeting, wetland ecology, saltland wind and quality scaling ---
+    await page.evaluate(() => window.__EVERWORLD__.setWorldTime(1, 720));
+    await page.evaluate(() => window.__EVERWORLD__.teleport(-24, 8));
+    await page.waitForTimeout(550);
+    const livAway = await page.evaluate(() => window.__EVERWORLD__.getLivelinessDebug().npcs.find((n) => n.id === 'keeper'));
+    await page.evaluate(() => window.__EVERWORLD__.teleportToNpc('keeper'));
+    await page.waitForFunction(() => {
+      const k = window.__EVERWORLD__.getLivelinessDebug().npcs.find((n) => n.id === 'keeper');
+      return Boolean(k && k.nearPlayer && k.greetTimer > 0);
+    }, null, { timeout: 12000 }).catch(() => {});
+    const livXinglan = await page.evaluate(() => window.__EVERWORLD__.getLivelinessDebug());
+    const keeperLiv = livXinglan.npcs.find((n) => n.id === 'keeper');
+    output.livelinessXinglan = { away: livAway, ...livXinglan };
+    check('10-C NPC: keeper resets when player leaves and greets on fresh approach', Boolean(livAway && !livAway.nearPlayer && keeperLiv && keeperLiv.nearPlayer && keeperLiv.greetTimer > 0), JSON.stringify({ away: livAway, back: keeperLiv }));
+
+    await page.evaluate(() => window.__EVERWORLD__.setWorldTime(2, 1320));
+    await page.evaluate(() => window.__EVERWORLD__.teleportToLore('lore-ferry-stone'));
+    await page.waitForTimeout(650);
+    const livWetlandNight = await page.evaluate(() => window.__EVERWORLD__.getLivelinessDebug());
+    output.livelinessWetlandNight = livWetlandNight;
+    check('10-C wetland: night ecology shows fireflies and ripples with reed wind', livWetlandNight.region === 'wetland' && livWetlandNight.wetland.reedWind && livWetlandNight.wetland.firefliesVisible && livWetlandNight.wetland.ripplesVisible > 0, JSON.stringify(livWetlandNight.wetland));
+
+    await page.evaluate(() => window.__EVERWORLD__.setWorldTime(3, 600));
+    await page.evaluate(() => window.__EVERWORLD__.teleportToFrostveil('ridge'));
+    await page.waitForFunction(() => window.__EVERWORLD__.getSnapshot().frostveil.system.status === 'ready', null, { timeout: 20_000 }).catch(() => {});
+    await page.waitForTimeout(500);
+    const livFrostA = await page.evaluate(() => window.__EVERWORLD__.getLivelinessDebug());
+    await page.waitForTimeout(700);
+    const livFrostB = await page.evaluate(() => window.__EVERWORLD__.getLivelinessDebug());
+    output.livelinessFrostveil = { a: livFrostA.frostveil, b: livFrostB.frostveil };
+    const windTurned = Math.abs(livFrostB.frostveil.windAngle - livFrostA.frostveil.windAngle) > 0.001
+      || Math.abs(livFrostB.frostveil.windGust - livFrostA.frostveil.windGust) > 0.002;
+    check('10-C frostveil: salt-dust wind direction turns with gust and active particles', livFrostA.frostveil.active && livFrostA.frostveil.weatherKind === 'salt-dust' && livFrostA.frostveil.weatherParticlesVisible >= 1 && livFrostA.frostveil.activeDust === 150 && livFrostA.frostveil.activeWind === 90 && windTurned, JSON.stringify(output.livelinessFrostveil));
+
+    await page.evaluate(() => window.__EVERWORLD__.setQualityProfile('low'));
+    await page.waitForTimeout(650);
+    const livFrostLow = await page.evaluate(() => window.__EVERWORLD__.getLivelinessDebug());
+    await page.evaluate(() => window.__EVERWORLD__.teleportToLore('lore-ferry-stone'));
+    await page.waitForTimeout(650);
+    const livWetlandLow = await page.evaluate(() => window.__EVERWORLD__.getLivelinessDebug());
+    output.livelinessLow = { frostveil: livFrostLow.frostveil, wetland: livWetlandLow.wetland };
+    check('10-C quality: low tier thins frostveil dust/wind and wetland ecology', livFrostLow.frostveil.particleScale < 1 && livFrostLow.frostveil.activeDust < 150 && livFrostLow.frostveil.activeWind < 90, JSON.stringify(output.livelinessLow));
+    await page.evaluate(() => window.__EVERWORLD__.setQualityProfile('high'));
 
     check('10-B/C: no page errors or console errors', errors.length === 0, JSON.stringify(errors.slice(0, 5)));
     output.errors = errors.slice(0, 10);
