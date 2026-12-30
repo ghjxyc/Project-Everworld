@@ -1,5 +1,36 @@
 # Changelog
 
+## [1.2.0] — 2026-12-30（Phase 09：三域体验验证与世界内容深化）
+
+### Added
+- **09-A 体验与兼容验证**：`scripts/experience-phase09a.mjs`（有头 Edge 1600×900 6/6：WASD 移动、鼠标/pointerLock 转向、NPC 对话、三域与画质档截图）、`scripts/browser-phase09-e2e.mjs`（无头 30/30 覆盖三域、天气、支线、谜题、配方、存档刷新、资源释放）；`PHASE_09_AUDIT.md`、`PHASE_09_A_REPORT.md`（严格证据等级表 + 人工检查清单）。
+- **09-B 归因与首屏分段**：`scripts/memory-phase09b.mjs`（4 轮 182.83 s、强制 GC + CDP Heap Snapshot + 场景索引差集）、`scripts/boot-phase09b.mjs`（3 次独立冷启动分段）；`PHASE_09_B_REPORT.md`。KI-41 差集归因为敌人在飞投射物共享几何/贴图 + 每次新建且命中即 dispose 的 SpriteMaterial；KI-44 归因为冷启动 renderer-init + 首次渲染 ~1.95 s。
+- **09-C 霜垣盐原内容深化**：
+  - 支线 A「盐镜中的旧影」：盐封旧匣 → 盐镜 → 手记台 → 旧匣回交；奖励 `frost-salt×3 + healing-potion×1`。
+  - 支线 B「听风者的遗愿」：风幡 → 听风脊远眺 → 听风石；奖励 `lamp-oil×2 + frost-salt×2`。
+  - 三镜遗迹谜题：星图刻石（可读线索）→ 三面观星镜循环旋转（可无限重试）→ 对齐 `[北, 东, 北]` → 星环点亮 → 领奖座；奖励 `frost-salt×2 + frost-salt-tonic×1`；不改变原星晷闭环与唯一 `stargazer-lens`。
+  - 霜盐晶配方：`recipe-frost-salt-tonic`（frost-salt×1 + starlight-grass×2 → `frost-salt-tonic`：使用恢复 HP+14 / 体力+32），`recipe-frost-salt-charm`（frost-salt×2 + star-ore×1 + lamp-oil×1 → `frost-salt-charm`：防御+3 / 体力上限+12）；沿用工作台 UI 与原子制作/满包拒绝。
+  - 确定性轻量环境事件：`src/game/frostveilWeather.ts` 每 480 游戏分钟按 `(day+slot)%4` 轮换 `salt-dust`（雾×1.42、盐尘粒子）/ `cold-wind`（雾×1.18、冰晶微粒、风声增强）/ `calm`（风歇）；不扣血、随昼夜时钟自动恢复、存档无需持久化。
+  - 纯程序化新交互构件（盐封旧匣、盐镜台、手记台、风幡、崖口眺台、听风石碑、三面观星镜、星图刻石、领奖座、两套 Points 粒子）纳入 `ResourceScope('frostveil-region')`；霜垣 `questObjects=38`、交互点 4→15。
+  - 设计/验收文档：`FROSTVEIL_QUESTS.md`、`FROSTVEIL_PUZZLE_DESIGN.md`、`FROSTVEIL_ENVIRONMENT_EVENTS.md`、`PHASE_09_C_REPORT.md`。
+- **09-D 整合/性能/发布**：`scripts/perf-phase09d.mjs`（有头 1080p 12 阶段：三域、天气、画质档、切换、两轮多区域往返、区域加载与缓存命中）、`scripts/pages-phase09-live-probe.mjs`；`tests/phase09.test.ts`；`PHASE_09_D_REPORT.md`、`PHASE_09_FINAL_REPORT.md`。
+
+### Changed
+- 版本 `1.1.0 → 1.2.0`；`package.json` 新增 `e2e:phase09`、`experience:phase09a`、`memory:phase09b`、`boot:phase09b`、`perf:phase09`、`pages:probe:phase09`；存档仍 `SAVE_VERSION = 6`（`SaveFrostveil` additive 字段）；快照版本保持 `phase08-visual`（历史回归断言不破坏）。
+- `scripts/browser-phase06-regression.mjs` 工作台配方数期望 7→9（纳入 2 个 Phase 09 霜盐晶配方，属合法内容增长）。
+- `src/game/world.ts` 第一层山体 `northStretch 0.62 → 1.35`，为旧观星台让出南向视野。
+
+### Fixed
+- 09-A 发现：旧观星台画面被山体内壁填满（空白）→ 调整山体北伸并重建后观星台石拱/三镜/刻石/领奖座完整可见。
+- 09-A 发现：`puzzle-clue` 锚点越肩肩位落入刻石碰撞圆导致石碑遮挡半屏 → 锚点 `(-14.4,-172.0)` 移至 `(-15.4,-172.4)`。
+- 09-A 发现：湿地 HUD 区域名误显示“星岚驿” → 正确显示「沉星渡湿地 / SINKFALL WETLAND」。
+- 防止相机钻入实例化物件：盐晶柱/风蚀岩在路径与观星台附近排除半径加大（计数仍 72 盐晶柱 / 46 风蚀岩）。
+
+### Known limitations
+- KI-41：Renderer 一次 +14 geometry / +1 texture 台阶未能逐一命名，保留观察；不宣称彻底关闭。
+- KI-44：首次渲染约 1.95 s 的 shader 编译/上传成本未降；相对 Phase 08 的 +193 ms 已归因于冷启动 WebGL 初始化（renderer-init）。
+- KI-42 真人试玩未完成；KI-43 Chrome/Firefox/Safari/移动端/真实低端设备未验证；湿地首次进入存在 75 ms 单帧上传/编译卡顿；GPU 帧时间/显存 `null`。
+
 ## [1.1.0] — 2026-12-30（Phase 08：霜垣盐原垂直切片与体验稳定化）
 
 ### Added

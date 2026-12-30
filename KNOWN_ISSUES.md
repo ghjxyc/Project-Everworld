@@ -1,8 +1,21 @@
 # Known Issues
 
 - 更新时间：2026-12-30（Asia/Shanghai）
-- 适用版本：v0.9.0（Phase 06 — 资产管线扩展与性能稳定化；存档 v6 未变；5 个原创 GLB：旅者/芦苇/石灯/岑岚/湿地游荡者）
-- 说明：Phase 06 在 Phase 05 基础上完成 06-A（减面、芦苇阴影代理、GLB 预取缓存、帧时间分布）、06-B（岑岚 NPC 真实 GLB + 回退）、06-C（湿地游荡者敌人真实 GLB + 战斗 AI/动画同步 + 回退）、06-D（173 项回归、有头 1080p 终测、视觉补拍、文档与 v0.9.0 发布）。以下为当前真实状态；Phase 05 及更早条目保留为历史记录。
+- 适用版本：v1.2.0 候选（Phase 09 — 三域体验验证与世界内容深化；存档 v6 未变；8 个原创 GLB + 程序化霜垣内容）
+- 说明：以下 Phase 09 复核为当前真实状态；Phase 08 及更早条目保留为历史记录。
+
+## Phase 09 复核（v1.2.0 候选，2026-12-30）
+
+- **KI-41（残余资源增长，部分归因 / 观察项，未关闭）**：`scripts/memory-phase09b.mjs` 无头 4 轮 182.83 s + CDP 强制 GC：Heap 20.672→19.390 MB（无增长）、Detached DOM 16→16、霜垣 `liveResources=0`；相对 baseline 场景差集仅为敌人在飞投射物：共享 `SphereGeometry(0.14,12,10)` v143（uuid `ae444d13…`）+ 共享 128×128 发光贴图（`49be6d03…`）+ 每次发射新建、命中/落地/超时即 `dispose()` 的 `SpriteMaterial`（`enemySystem.ts:841-856/1360-1420`），cycle-1/3 出现、cycle-2/4 归零，不是霜垣泄漏。GLB 缓存 6→8 项 / 2,296,572 B（上限 16 项 / 24 MiB，有界保留）。未能复现 Phase 08 的特定 +8 geometry/+1 texture 集合；Renderer 在 tick 189 出现一次 +14 geometry / +1 texture 台阶后持平（场景计数不变，仍为 655/16；未逐一命名这 14 个对象，不认定为“正常”，保留观察）。证据：`docs/evidence/phase09b-resources.json`、`PHASE_09_B_REPORT.md`。
+- **KI-44（首屏时间回退，已归因 / 观察项）**：3 次独立冷启动中位 titleShown 1467.8 ms、firstFrame 3379.7 ms（Phase 08 3186.4 ms，+193.3 ms / +6.1%）。分段定位：增量在 title 之前，冷启动 `renderer-init` 402.7 ms（Phase 08 热会话 15.9 ms）；title→first-frame 首次渲染段 1951.3 ms 与 Phase 08 1974.6 ms 基本持平；JS 主包 +8.2 KB（下载 37.4 ms）。未做牺牲画面/资源治理的降法；保留基线观察。证据：`docs/evidence/phase09b-boot.json`、`PHASE_09_B_REPORT.md`。
+- **KI-42（真人体验未完成，仍开放）**：09-A 有头 Edge 自动体验 6/6 + AI 看图仅覆盖移动/鼠标/对话/截图/画质档；**无真人完整步行穿越三域**，相机避障/遮挡淡出/盐晶过曝/盐镜反光/LOD 跳变/新 HUD/真实探索体验仍需人工。截图审阅发现并已修复：旧观星台被山体内壁遮挡空白（`world.ts` `northStretch 0.62→1.35`）、刻石锚点遮挡（移至 `(-15.4,-172.4)`）、湿地 HUD 区域名错误。保留观察项：cold-wind 局部偏亮/雾较浓、toast 叠放、渡口锚点贴近立柱。人工检查清单见 `PHASE_09_A_REPORT.md` §6。
+- **KI-43（浏览器/设备覆盖不足，仍开放）**：仅本机 Edge（以及有头 Edge）验证；本机 Chrome/Firefox 未安装、Safari/移动端不支持、无真实低端设备；Low 档是 RTX 5060 Laptop 软件限制档，不是低端硬件测试。证据：`PHASE_09_A_REPORT.md` §4–5。
+- **新增体验观察（低优先级）**：湿地首次进入 `wetlandExploreHigh` 出现一次 75 ms 单帧（首次上传/编译；预热后 max 20.9 ms、p50 8.2 / p95 12.6 / p99 16.7 ms）；湿地高画质 660–715 calls / 71–73 万 tris 为三域最重；星岚驿 1 帧 58.5 ms、听风脊 1 帧 45.8 ms（自动采样单帧抖动）。不构成当前阻断。
+- **边界/限制**：快照版本保持 `phase08-visual`（历史回归脚本耦合，不视为缺陷）；`scripts/browser-phase06-regression.mjs` 工作台配方数 7→9 已按 Phase 09 合法内容更新；GPU 帧时间/显存 `null`。
+
+## 历史：Phase 08 复核（v1.1.0，2026-12-30）
+
+- 已关闭/已处理：KI-27（区域资源生命周期治理）、KI-40（相机 swept-sphere 避障与遮挡淡出，自动化通过、真人观感待补）、KI-38 低档切换停顿（Phase 08 自动采样 0 帧 >100 ms）。
 
 ## 已关闭
 

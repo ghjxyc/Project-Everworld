@@ -1,6 +1,6 @@
 {
   "phase": "07-D",
-  "ranAt": "2026-12-29T18:27:17.919Z",
+  "ranAt": "2026-12-30T02:26:53.833Z",
   "mode": "local headless Edge 1280x720 (functional E2E, not human playtest)",
   "passed": true,
   "total": 9,
@@ -9,37 +9,37 @@
     {
       "name": "KI-40: nearby NPC ahead activates camera occlusion focus",
       "ok": true,
-      "detail": "{\"shoulderOffset\":0.7262451117937688,\"focusActive\":true}"
+      "detail": "{\"shoulderOffset\":0.7581676654159142,\"focusActive\":true,\"occlusionRatio\":1,\"occluded\":false,\"playerFade\":1}"
     },
     {
       "name": "KI-40: shoulder offset widens smoothly within 0.56..0.90",
       "ok": true,
-      "detail": "{\"shoulderOffset\":0.7262451117937688,\"focusActive\":true}"
+      "detail": "{\"shoulderOffset\":0.7581676654159142,\"focusActive\":true,\"occlusionRatio\":1,\"occluded\":false,\"playerFade\":1}"
     },
     {
       "name": "KI-40: facing clear direction relaxes focus / shoulder back toward base",
       "ok": true,
-      "detail": "{\"shoulderOffset\":0.5871962297291063,\"focusActive\":true}"
+      "detail": "{\"shoulderOffset\":0.5872175663989521,\"focusActive\":true,\"occlusionRatio\":1,\"occluded\":false,\"playerFade\":1}"
     },
     {
       "name": "quality high: far 460, shadows+bloom on, pixelRatio >= 1",
       "ok": true,
-      "detail": "{\"profile\":\"high\",\"pixelRatio\":1,\"cameraFar\":460,\"shadows\":true,\"bloom\":true,\"fogDensity\":0.0058,\"vegetationScale\":1,\"lodBias\":1}"
+      "detail": "{\"profile\":\"high\",\"pixelRatio\":1,\"cameraFar\":460,\"shadows\":true,\"shadowPassActive\":true,\"bloom\":true,\"fogDensity\":0.0058,\"vegetationScale\":1,\"lodBias\":1,\"shadowExtent\":44,\"vegetation\":{\"wetlandReedsCastShadow\":false,\"wetlandReedInstances\":680,\"wetlandSedgeInstances\":3600,\"reedSource\":\"glb\",\"reedTrianglesPerClump\":98,\"reedShadowProxy\":true,\"reedShadowTrianglesPerClump\":6,\"vegetationScale\":1,\"lodBias\":1,\"activeWetlandReeds\":680,\"activeWetlandSedge\":3600,\"activeGrass\":14500,\"activeTrees\":76,\"reedShadowShowDistance\":26}}"
     },
     {
       "name": "quality standard: far 400, shadows+bloom on, reduced pixel ratio",
       "ok": true,
-      "detail": "{\"profile\":\"standard\",\"pixelRatio\":0.85,\"cameraFar\":400,\"shadows\":true,\"bloom\":true,\"fogDensity\":0.00609,\"vegetationScale\":0.85,\"lodBias\":1.15}"
+      "detail": "{\"profile\":\"standard\",\"pixelRatio\":0.85,\"cameraFar\":400,\"shadows\":true,\"shadowPassActive\":true,\"bloom\":true,\"fogDensity\":0.00609,\"vegetationScale\":0.85,\"lodBias\":1.15,\"shadowExtent\":38,\"vegetation\":{\"wetlandReedsCastShadow\":false,\"wetlandReedInstances\":680,\"wetlandSedgeInstances\":3600,\"reedSource\":\"glb\",\"reedTrianglesPerClump\":98,\"reedShadowProxy\":true,\"reedShadowTrianglesPerClump\":6,\"vegetationScale\":0.85,\"lodBias\":1.15,\"activeWetlandReeds\":578,\"activeWetlandSedge\":3060,\"activeGrass\":12325,\"activeTrees\":76,\"reedShadowShowDistance\":22.608695652173914}}"
     },
     {
       "name": "quality low: far 320, shadows/bloom off, reduced pixel ratio, stronger fog",
       "ok": true,
-      "detail": "{\"profile\":\"low\",\"pixelRatio\":0.7,\"cameraFar\":320,\"shadows\":false,\"bloom\":false,\"fogDensity\":0.006496,\"vegetationScale\":0.65,\"lodBias\":1.35}"
+      "detail": "{\"profile\":\"low\",\"pixelRatio\":0.7,\"cameraFar\":320,\"shadows\":false,\"shadowPassActive\":false,\"bloom\":false,\"fogDensity\":0.006496,\"vegetationScale\":0.65,\"lodBias\":1.35,\"shadowExtent\":30,\"vegetation\":{\"wetlandReedsCastShadow\":false,\"wetlandReedInstances\":680,\"wetlandSedgeInstances\":3600,\"reedSource\":\"glb\",\"reedTrianglesPerClump\":98,\"reedShadowProxy\":true,\"reedShadowTrianglesPerClump\":6,\"vegetationScale\":0.65,\"lodBias\":1.35,\"activeWetlandReeds\":442,\"activeWetlandSedge\":2340,\"activeGrass\":9425,\"activeTrees\":76,\"reedShadowShowDistance\":19.25925925925926}}"
     },
     {
       "name": "KI-38: QA asset toggle executes synchronously (measured, QA-only path)",
       "ok": true,
-      "detail": "{\"switchTiming\":[{\"detachMs\":0.10000002384185791,\"attachMs\":0.09999999403953552},{\"detachMs\":0,\"attachMs\":0},{\"detachMs\":0.09999999403953552,\"attachMs\":0.10000002384185791}],\"worstToggle\":0.10000002384185791}"
+      "detail": "{\"switchTiming\":[{\"detachMs\":0.19999998807907104,\"attachMs\":0.09999999403953552},{\"detachMs\":0.09999999403953552,\"attachMs\":0},{\"detachMs\":0.10000002384185791,\"attachMs\":0}],\"worstToggle\":0.19999998807907104}"
     },
     {
       "name": "game remains playable with Keeper/Artisan GLBs re-attached",
@@ -58,44 +58,98 @@
       "pixelRatio": 1,
       "cameraFar": 460,
       "shadows": true,
+      "shadowPassActive": true,
       "bloom": true,
       "fogDensity": 0.0058,
       "vegetationScale": 1,
-      "lodBias": 1
+      "lodBias": 1,
+      "shadowExtent": 44,
+      "vegetation": {
+        "wetlandReedsCastShadow": false,
+        "wetlandReedInstances": 680,
+        "wetlandSedgeInstances": 3600,
+        "reedSource": "glb",
+        "reedTrianglesPerClump": 98,
+        "reedShadowProxy": true,
+        "reedShadowTrianglesPerClump": 6,
+        "vegetationScale": 1,
+        "lodBias": 1,
+        "activeWetlandReeds": 680,
+        "activeWetlandSedge": 3600,
+        "activeGrass": 14500,
+        "activeTrees": 76,
+        "reedShadowShowDistance": 26
+      }
     },
     "standard": {
       "profile": "standard",
       "pixelRatio": 0.85,
       "cameraFar": 400,
       "shadows": true,
+      "shadowPassActive": true,
       "bloom": true,
       "fogDensity": 0.00609,
       "vegetationScale": 0.85,
-      "lodBias": 1.15
+      "lodBias": 1.15,
+      "shadowExtent": 38,
+      "vegetation": {
+        "wetlandReedsCastShadow": false,
+        "wetlandReedInstances": 680,
+        "wetlandSedgeInstances": 3600,
+        "reedSource": "glb",
+        "reedTrianglesPerClump": 98,
+        "reedShadowProxy": true,
+        "reedShadowTrianglesPerClump": 6,
+        "vegetationScale": 0.85,
+        "lodBias": 1.15,
+        "activeWetlandReeds": 578,
+        "activeWetlandSedge": 3060,
+        "activeGrass": 12325,
+        "activeTrees": 76,
+        "reedShadowShowDistance": 22.608695652173914
+      }
     },
     "low": {
       "profile": "low",
       "pixelRatio": 0.7,
       "cameraFar": 320,
       "shadows": false,
+      "shadowPassActive": false,
       "bloom": false,
       "fogDensity": 0.006496,
       "vegetationScale": 0.65,
-      "lodBias": 1.35
+      "lodBias": 1.35,
+      "shadowExtent": 30,
+      "vegetation": {
+        "wetlandReedsCastShadow": false,
+        "wetlandReedInstances": 680,
+        "wetlandSedgeInstances": 3600,
+        "reedSource": "glb",
+        "reedTrianglesPerClump": 98,
+        "reedShadowProxy": true,
+        "reedShadowTrianglesPerClump": 6,
+        "vegetationScale": 0.65,
+        "lodBias": 1.35,
+        "activeWetlandReeds": 442,
+        "activeWetlandSedge": 2340,
+        "activeGrass": 9425,
+        "activeTrees": 76,
+        "reedShadowShowDistance": 19.25925925925926
+      }
     }
   },
   "switchTiming": [
     {
-      "detachMs": 0.10000002384185791,
+      "detachMs": 0.19999998807907104,
       "attachMs": 0.09999999403953552
     },
     {
-      "detachMs": 0,
+      "detachMs": 0.09999999403953552,
       "attachMs": 0
     },
     {
-      "detachMs": 0.09999999403953552,
-      "attachMs": 0.10000002384185791
+      "detachMs": 0.10000002384185791,
+      "attachMs": 0
     }
   ],
   "consoleErrors": [],

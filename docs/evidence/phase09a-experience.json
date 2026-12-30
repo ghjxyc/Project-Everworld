@@ -1,0 +1,531 @@
+{
+  "phase": "09-A",
+  "kind": "headed-automated-edge",
+  "humanPlaytest": false,
+  "realLowEndHardware": false,
+  "ranAt": "2026-12-30T01:58:57.755Z",
+  "os": {
+    "platform": "win32",
+    "release": "10.0.26200",
+    "arch": "x64",
+    "cpus": "13th Gen Intel(R) Core(TM) i9-13900HX",
+    "cpuCount": 32,
+    "totalMemGB": 16
+  },
+  "browserAvailability": {
+    "edge": {
+      "installed": true,
+      "path": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"
+    },
+    "chrome": {
+      "installed": false,
+      "path": null
+    },
+    "firefox": {
+      "installed": false,
+      "path": null
+    },
+    "safari": {
+      "installed": false,
+      "path": null
+    }
+  },
+  "wallToApiMs": 1601,
+  "env": {
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+    "platform": "Win32",
+    "language": "zh-CN",
+    "hardwareConcurrency": 32,
+    "deviceMemoryGB": 16,
+    "dpr": 1.0000000298023224,
+    "viewport": {
+      "w": 1600,
+      "h": 900
+    },
+    "webgl2": true,
+    "webglRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "webglVendor": "Google Inc. (NVIDIA)",
+    "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "maxTextureSize": 16384,
+    "bootProfileAtTitle": {
+      "stages": [
+        {
+          "name": "entry",
+          "atMs": 290.1,
+          "deltaMs": 290.1
+        },
+        {
+          "name": "ui-init",
+          "atMs": 290.9,
+          "deltaMs": 0.8
+        },
+        {
+          "name": "renderer-init",
+          "atMs": 392.2,
+          "deltaMs": 101.3
+        },
+        {
+          "name": "world:terrain",
+          "atMs": 841.6,
+          "deltaMs": 449.4
+        },
+        {
+          "name": "world:peaks",
+          "atMs": 846.6,
+          "deltaMs": 5
+        },
+        {
+          "name": "world:sky",
+          "atMs": 849.4,
+          "deltaMs": 2.8
+        },
+        {
+          "name": "world:nature",
+          "atMs": 1058.6,
+          "deltaMs": 209.2
+        },
+        {
+          "name": "world:structures",
+          "atMs": 1107.6,
+          "deltaMs": 49
+        },
+        {
+          "name": "world-create",
+          "atMs": 1107.6,
+          "deltaMs": 0
+        },
+        {
+          "name": "environment-pmrem",
+          "atMs": 1344.8,
+          "deltaMs": 237.2
+        },
+        {
+          "name": "character-create",
+          "atMs": 1360,
+          "deltaMs": 15.2
+        },
+        {
+          "name": "enemies-create",
+          "atMs": 1517.7,
+          "deltaMs": 157.7
+        },
+        {
+          "name": "npcs-create",
+          "atMs": 1541.4,
+          "deltaMs": 23.7
+        },
+        {
+          "name": "systems-init",
+          "atMs": 1541.4,
+          "deltaMs": 0
+        },
+        {
+          "name": "save-load",
+          "atMs": 1578,
+          "deltaMs": 36.6
+        },
+        {
+          "name": "title-shown",
+          "atMs": 1578.4,
+          "deltaMs": 0.4
+        },
+        {
+          "name": "asset-prefetch-start",
+          "atMs": 1578.4,
+          "deltaMs": 0
+        },
+        {
+          "name": "shader-compile-start",
+          "atMs": 1581.1,
+          "deltaMs": 2.7
+        },
+        {
+          "name": "shader-compile-ready",
+          "atMs": 1581.1,
+          "deltaMs": 0
+        }
+      ],
+      "navigation": {
+        "domInteractiveMs": 23.7,
+        "domContentLoadedMs": 1542.5,
+        "loadEventEndMs": 1544.9,
+        "responseEndMs": 11.8
+      },
+      "resources": [
+        {
+          "name": "main-Cz569Q9L.js",
+          "initiatorType": "script",
+          "durationMs": 44.8,
+          "transferSize": 147980,
+          "encodedBodySize": 147680
+        },
+        {
+          "name": "three-vendor-8R4d_FIc.js",
+          "initiatorType": "other",
+          "durationMs": 48,
+          "transferSize": 155771,
+          "encodedBodySize": 155471
+        },
+        {
+          "name": "main-VJ9wo2n2.css",
+          "initiatorType": "link",
+          "durationMs": 28.1,
+          "transferSize": 9077,
+          "encodedBodySize": 8777
+        }
+      ],
+      "firstFrameMs": null,
+      "titleShownMs": 1578.4,
+      "sceneLoadMs": null,
+      "uiInitMs": 0.8,
+      "rendererInitMs": 101.3,
+      "worldCreateMs": 715.4,
+      "environmentMs": 237.2,
+      "systemsInitMs": 196.6,
+      "saveLoadMs": 36.6,
+      "firstRenderMs": null
+    },
+    "snapshotMode": "title"
+  },
+  "startMode": "playing",
+  "assetState": {
+    "character": {
+      "status": "loaded",
+      "mode": "external",
+      "preference": "auto",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Jump",
+        "Dodge",
+        "Attack1",
+        "Attack2",
+        "Attack3",
+        "Heavy",
+        "Hurt",
+        "Dead",
+        "Gather",
+        "Craft",
+        "Rest"
+      ],
+      "missingClips": [],
+      "triangles": 2960,
+      "meshes": 11,
+      "loadMs": 328.7,
+      "activeClip": "attack1",
+      "error": null
+    },
+    "environment": {
+      "status": "glb",
+      "reedStatus": "glb",
+      "lanternStatus": "glb",
+      "lanternCount": 5,
+      "lanternInstancedMeshes": 3,
+      "reedSource": "glb",
+      "reedTrianglesPerClump": 98,
+      "loadMs": 331.6,
+      "error": null
+    },
+    "npcs": {
+      "keeper": {
+        "status": "loaded",
+        "mode": "glb",
+        "preference": "auto",
+        "clips": [
+          "Idle",
+          "Walk",
+          "Talk",
+          "Turn",
+          "Rest"
+        ],
+        "missingClips": [],
+        "triangles": 2788,
+        "meshes": 10,
+        "loadMs": 6.7,
+        "activeClip": "rest",
+        "error": null
+      },
+      "artisan": {
+        "status": "loaded",
+        "mode": "glb",
+        "preference": "auto",
+        "clips": [
+          "Idle",
+          "Walk",
+          "Talk",
+          "Turn",
+          "Rest",
+          "Work"
+        ],
+        "missingClips": [],
+        "triangles": 3044,
+        "meshes": 10,
+        "loadMs": 3.2,
+        "activeClip": "rest",
+        "error": null
+      }
+    },
+    "enemies": {
+      "mireMarauder": {
+        "status": "loaded",
+        "mode": "glb",
+        "preference": "auto",
+        "clips": [
+          "Idle",
+          "Walk",
+          "Chase",
+          "Alert",
+          "Attack",
+          "Hit",
+          "Stagger",
+          "Death"
+        ],
+        "missingClips": [],
+        "triangles": 2320,
+        "meshes": 10,
+        "loadMs": 5.1,
+        "activeClips": {
+          "mire-1": "idle",
+          "mire-2": "idle",
+          "mire-3": "idle",
+          "mire-4": "idle"
+        },
+        "variants": {
+          "mire-1": "default",
+          "mire-2": "elite",
+          "mire-3": "elite",
+          "mire-4": "alpha"
+        },
+        "error": null
+      }
+    }
+  },
+  "movement": {
+    "before": {
+      "x": 0,
+      "z": 34.74080253353139
+    },
+    "after": {
+      "x": 1.1570326003521951,
+      "z": 37.16145052556264
+    },
+    "moveDist": 2.683,
+    "cameraOcclusion": {
+      "shoulderOffset": 0.56,
+      "focusActive": false,
+      "occlusionRatio": 1,
+      "occluded": false,
+      "playerFade": 1
+    }
+  },
+  "mouseLook": {
+    "yawDelta": -1.0880499999999993,
+    "pitchDelta": -0.17835000000000012,
+    "pointerLocked": true,
+    "occlusion": {
+      "shoulderOffset": 0.56,
+      "focusActive": false,
+      "occlusionRatio": 1,
+      "occluded": false,
+      "playerFade": 1
+    }
+  },
+  "npc": {
+    "interaction": {
+      "kind": "npc",
+      "id": "keeper",
+      "x": 7.9,
+      "z": 31,
+      "radius": 2.65,
+      "distance": 1.6000000000000014,
+      "text": "交谈 · 岑岚（星岚守望者）",
+      "priority": 20,
+      "tied": false,
+      "baseText": "交谈 · 岑岚（星岚守望者）",
+      "allowed": true,
+      "blockReason": null,
+      "inCombatThreat": false
+    },
+    "dialogueOpen": true
+  },
+  "fpsWetlandExplore": {
+    "frames": 391,
+    "avgFps": 216.72856271825304,
+    "p50": 4.200000000000728,
+    "p95": 7.799999999999272,
+    "p99": 14.69999999999709,
+    "max": 29.099999999998545,
+    "over1667": 3,
+    "durationMs": 1801
+  },
+  "combat": {
+    "beforeHp": 120,
+    "afterHp": 120,
+    "attackCount": 4,
+    "enemies": 9
+  },
+  "fpsWetlandCombat": {
+    "frames": 358,
+    "avgFps": 238.66666666666669,
+    "p50": 4.19999999999709,
+    "p95": 4.900000000001455,
+    "p99": 7.200000000000728,
+    "max": 8.700000000000728,
+    "over1667": 0,
+    "durationMs": 1501
+  },
+  "fpsFrostBasinHigh": {
+    "frames": 431,
+    "avgFps": 239.43114271429386,
+    "p50": 4.19999999999709,
+    "p95": 4.30000000000291,
+    "p99": 5.399999999997817,
+    "max": 7.100000000002183,
+    "over1667": 0,
+    "durationMs": 1801
+  },
+  "fpsFrostBasinLow": {
+    "frames": 432,
+    "avgFps": 240.05334518781873,
+    "p50": 4.19999999999709,
+    "p95": 4.30000000000291,
+    "p99": 5,
+    "max": 6.200000000004366,
+    "over1667": 0,
+    "durationMs": 1802
+  },
+  "lowProfile": {
+    "profile": "low",
+    "pixelRatio": 0.7000000208616256,
+    "cameraFar": 320,
+    "shadows": false,
+    "shadowPassActive": false,
+    "bloom": false,
+    "fogDensity": 0.006577945524186807,
+    "vegetationScale": 0.65,
+    "lodBias": 1.35,
+    "shadowExtent": 30,
+    "vegetation": {
+      "wetlandReedsCastShadow": false,
+      "wetlandReedInstances": 680,
+      "wetlandSedgeInstances": 3600,
+      "reedSource": "glb",
+      "reedTrianglesPerClump": 98,
+      "reedShadowProxy": true,
+      "reedShadowTrianglesPerClump": 6,
+      "vegetationScale": 0.65,
+      "lodBias": 1.35,
+      "activeWetlandReeds": 442,
+      "activeWetlandSedge": 2340,
+      "activeGrass": 9425,
+      "activeTrees": 76,
+      "reedShadowShowDistance": 19.25925925925926
+    }
+  },
+  "final": {
+    "frostveil": {
+      "status": "ready",
+      "loaded": true,
+      "saltSpireSource": "glb",
+      "observatorySource": "glb",
+      "saltSpires": 72,
+      "windRocks": 46,
+      "triangles": 14124,
+      "drawCalls": 43,
+      "questObjects": 38,
+      "puzzleMirrors": [
+        0,
+        0,
+        0
+      ],
+      "puzzleSolved": false,
+      "weatherKind": "salt-dust",
+      "weatherParticlesVisible": 1,
+      "scope": {
+        "id": "frostveil-region",
+        "liveResources": 77,
+        "liveByKind": {
+          "geometry": 54,
+          "material": 19,
+          "other": 3,
+          "texture": 1
+        },
+        "acquired": 77,
+        "released": 0,
+        "disposed": 0
+      },
+      "loadMs": 29,
+      "error": null
+    },
+    "quality": {
+      "profile": "high",
+      "pixelRatio": 1.0000000298023224,
+      "cameraFar": 460,
+      "shadows": true,
+      "shadowPassActive": true,
+      "bloom": true,
+      "fogDensity": 0.005873165646595362,
+      "vegetationScale": 1,
+      "lodBias": 1,
+      "shadowExtent": 44,
+      "vegetation": {
+        "wetlandReedsCastShadow": false,
+        "wetlandReedInstances": 680,
+        "wetlandSedgeInstances": 3600,
+        "reedSource": "glb",
+        "reedTrianglesPerClump": 98,
+        "reedShadowProxy": true,
+        "reedShadowTrianglesPerClump": 6,
+        "vegetationScale": 1,
+        "lodBias": 1,
+        "activeWetlandReeds": 680,
+        "activeWetlandSedge": 3600,
+        "activeGrass": 14500,
+        "activeTrees": 76,
+        "reedShadowShowDistance": 26
+      }
+    },
+    "renderer": {
+      "geometries": 479,
+      "textures": 73,
+      "programs": 126
+    }
+  },
+  "consoleMessages": [],
+  "pageErrors": [],
+  "checks": [
+    {
+      "name": "headed Edge: WebGL2 context available on this machine",
+      "ok": true,
+      "detail": "{\"renderer\":\"ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)\",\"version\":\"WebGL 2.0 (OpenGL ES 3.0 Chromium)\"}"
+    },
+    {
+      "name": "headed Edge: mouse drag/lock rotates third-person camera and keeps camera usable",
+      "ok": true,
+      "detail": "{\"yawDelta\":-1.0880499999999993,\"pitchDelta\":-0.17835000000000012,\"pointerLocked\":true,\"occlusion\":{\"shoulderOffset\":0.56,\"focusActive\":false,\"occlusionRatio\":1,\"occluded\":false,\"playerFade\":1}}"
+    },
+    {
+      "name": "headed Edge: Xinglan movement and NPC dialogue open",
+      "ok": true,
+      "detail": "{\"interaction\":{\"kind\":\"npc\",\"id\":\"keeper\",\"x\":7.9,\"z\":31,\"radius\":2.65,\"distance\":1.6000000000000014,\"text\":\"交谈 · 岑岚（星岚守望者）\",\"priority\":20,\"tied\":false,\"baseText\":\"交谈 · 岑岚（星岚守望者）\",\"allowed\":true,\"blockReason\":null,\"inCombatThreat\":false},\"dialogueOpen\":true}"
+    },
+    {
+      "name": "headed Edge: quest log overlay opens with KeyL",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "headed Edge: Frostveil streams in with both GLBs and Phase 09 props",
+      "ok": true,
+      "detail": "{\"salt\":\"glb\",\"obs\":\"glb\",\"quest\":38,\"scope\":{\"id\":\"frostveil-region\",\"liveResources\":77,\"liveByKind\":{\"geometry\":54,\"material\":19,\"other\":3,\"texture\":1},\"acquired\":77,\"released\":0,\"disposed\":0}}"
+    },
+    {
+      "name": "headed Edge: no console errors or uncaught page errors",
+      "ok": true,
+      "detail": "{\"console\":[],\"pageErrors\":[]}"
+    }
+  ],
+  "passed": 6,
+  "total": 6
+}

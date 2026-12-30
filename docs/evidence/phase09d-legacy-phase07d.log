@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "total": 9,
+  "passedCount": 9,
+  "failed": [],
+  "switchTiming": [
+    {
+      "detachMs": 0.19999998807907104,
+      "attachMs": 0.09999999403953552
+    },
+    {
+      "detachMs": 0.09999999403953552,
+      "attachMs": 0
+    },
+    {
+      "detachMs": 0.10000002384185791,
+      "attachMs": 0
+    }
+  ]
+}

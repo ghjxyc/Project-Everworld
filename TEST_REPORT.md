@@ -1,5 +1,18 @@
 # Test Report
 
+## Phase 09 — 三域体验验证与世界内容深化（v1.2.0 候选，2026-12-30）
+
+- 证据来源：**本地实际执行**（Windows 11，Node 22.23.2；无头 Edge 1280×720 功能 E2E；有头 Edge 1600×900 自动体验与 1920×1080 性能采样）。GitHub Actions 与线上 Pages 结果见 `PHASE_09_FINAL_REPORT.md`。**真人试玩与真实低端设备未完成**。
+- 静态与单元：`npm run lint` 0 error；`npx tsc --noEmit` 0 error；`npx vitest run` **32 文件 / 323 项全过**；`npm run build` 成功（v1.2.0；main 438.26 kB / gzip 149.06，three-vendor 632.92 kB / gzip 156.63，gltf-loader 44.90 kB，CSS 36.68 kB / gzip 8.87）。
+- Phase 09 专项 E2E（`scripts/browser-phase09-e2e.mjs`，`docs/evidence/phase09-e2e.json`）：**30/30 PASS**，console/page errors 0；覆盖星岚 WASD/背包、湿地区域/HUD、风寒/盐尘/风歇、霜垣 GLB+38 交互对象、支线 A 四步+幂等、支线 B 三步+幂等、三镜拒绝提前领奖/重试循环/对齐/领奖/幂等、Phase 08 星晷回归、保存刷新恢复、工作台两个霜盐晶配方（UI 与扣料/产出入包）、霜垣卸载 `liveResources=0` 与重入计数一致、无 console/page error。
+- 09-A 有头体验（`scripts/experience-phase09a.mjs`，`docs/evidence/phase09a-experience.json`）：**6/6 PASS**；`moveDist=2.683`、`yawDelta=-1.088`、`pitchDelta=-0.178`、pointerLocked true、NPC dialogueOpen true；14 张 `phase09a-headed-*.png` 由 AI 审阅定位并修复旧观星台山体遮挡/刻石遮挡/湿地 HUD 区域名（修复后重建复跑）；有头自动采样：湿地探索 391 帧 avg216.7/p50 4.2/p95 7.8/p99 14.7/over16.67=3，湿地战斗 358 帧 238.7/4.2/4.9/7.2/8.7/0，霜垣盆地 High 431 帧 239.4/4.2/4.3/5.4/7.1/0、Low 432 帧 240.1/4.2/4.3/5.0/6.2/0（**高刷开发机自动采样，非真人、非低端机**）。
+- Phase 09-D 有头 1080p 最终性能（`scripts/perf-phase09d.mjs`，`docs/evidence/phase09d-perf.json`，12 阶段）：星岚 high 232.0 fps / 1 帧超 16.67 / 183 calls / 283,638 tris；湿地探索首次 129.7 fps / p50 8.3 / p95 12.6 / p99 16.7 / max 75.0 / 715 calls / 725,208 tris；湿地战斗 137.8 / 8.2 / 12.5 / 12.6 / 2 帧超 / 579 / 704,626；湿地探索预热后 142.3 / 8.2 / 12.6 / 16.7 / 9 帧超 / 660 / 713,090；霜垣盆地 high 237.3 / 4.2 / 4.4 / 5.7 / 0 / 128 / 231,776，standard 233.8 / 4.2 / 6.5 / 8.2 / 1 / 94 / 220,979，low 238.9 / 4.2 / 4.3 / 6.0 / 0 / 43 / 152,334；听风脊 cold-wind 235.8 / 4.2 / 4.3 / 5.7 / 1 / 103 / 231,492；盆地 salt-dust 234.2 / 4.2 / 4.6 / 8.3 / 0 / 155 / 240,256；盆地 calm 231.2 / 4.2 / 5.0 / 8.4 / 0 / 138 / 237,352；旧观星台 238.0 / 4.2 / 6.4 / 7.8 / 0 / 110 / 228,902；盐封旧匣 238.2 / 4.2 / 5.1 / 6.9 / 0 / 140 / 232,856；预算 933 calls / 878,000 tris 全部通过；画质切换 sync 3.5/3.2/7.0/3.1 ms、0 帧 >100 ms；区域加载首入 428.7 ms、重入 70.7/62.1 ms；GLB 缓存 8 项 / 2,296,572 B、hits 10 / misses 8 / evictions 0；GPU 帧时间/显存 `null`。
+- KI-41（`scripts/memory-phase09b.mjs`，`docs/evidence/phase09b-resources.json`，无头 4 轮 182.83 s）：Heap 20.672→19.390 MB、Detached DOM 16→16、霜垣 scope live=0；Renderer 429/72→432/73→446/74→446/74（场记 601/15↔602/16 波动源自在飞敌弹）；轮次差集对象为敌人投射物共享几何 `SphereGeometry` v143 + 共享 128×128 贴图 + 每次新建且移除时 dispose 的 `SpriteMaterial`；一次 +14 geometry/+1 texture 台阶未逐一命名，KI-41 保留观察（不宣称关闭）。
+- KI-44（`scripts/boot-phase09b.mjs`，`docs/evidence/phase09b-boot.json`，有头 3 次独立冷启动）：titleShown 中位 1467.8 ms、firstFrame 中位 3379.7 ms（Phase 08 3186.4，+6.1%）；增量位于 title 前 renderer-init 402.7 ms（Phase 08 热会话 15.9 ms）；首次渲染段 1951.3 ms 与 Phase 08 1974.6 ms 持平；JS 主包 148,156 B（+8.2 KB）。KI-44 明确归因、保留基线观察。
+- 历史回归：`browser-phase06-regression.mjs` **173/173 PASS**（`docs/evidence/phase09d-regression.log`，工作台配方数 7→9 合法更新）；`browser-phase07d-e2e.mjs` **9/9 PASS**；`browser-phase08-e2e.mjs` **16/16 PASS**；`browser-phase08c-fallback.mjs` `passed=true`（`docs/evidence/phase08c-fallback.json`、`phase09d-legacy-*.log`）。
+- 线上部署探针：见 `PHASE_09_FINAL_REPORT.md` §4（部署后实际执行；此前不宣称线上通过）。
+- 未验证：真人完整步行穿越三域（KI-42）；Chrome、Firefox、Safari、移动端（KI-43）；真实低端设备（Low 档仅软件模拟）；GPU 帧时间/显存不可得。
+
 ## Phase 08 — 霜垣盐原垂直切片与体验稳定化（v1.1.0 候选，2026-12-30）
 
 - 证据来源：**本地实际执行**（Windows 11，Node 22.23.2；无头 Edge 1280×720 功能 E2E；有头 Edge 1920×1080 自动性能采样）。GitHub Actions 与线上 Pages 结果见 `PHASE_08_FINAL_REPORT.md`。真人视觉试玩未完成。
