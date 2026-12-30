@@ -10,7 +10,7 @@
 - 测试（本地）：ESLint 0 error、`tsc --noEmit` 0 error、Vitest **38 文件 / 380 项**、Vite build 成功；`scripts/phase13-full-run.mjs` **61/61**（真实开场→旧委托→主线 15 任务→3 精英+3 Boss 真实攻击→结局→继续探索→刷新恢复→结局后对话/重复星门/自由探索；不直接写主线状态）；`scripts/phase13-special-e2e.mjs` **26/26**（旧 v6 无 mainline 档、损坏 mainline 修复、任务中刷新、支线接取/无材料拒绝/唯一奖励/持久化、区域往返、玩家 Boss 战死亡→复活 Boss 满血重置、Boss 不再生成/不重复领奖）；`scripts/phase13-perf.mjs` **5/5**（有头 1920×1080 Edge/RTX 5060：3 Boss+3 精英同时存在 QA 压力、战斗特效采样、战后卸载、Boss 击败卸载、霜垣首次进入时间；GPU 帧时间/显存 `null`）
 - 历史回归（`docs/evidence/phase13-reg-*.json`）：Phase 11 **28/28**、Phase 10 **12/12**、整合 **7/7**、Phase 09 **30/30**、Phase 08 **16/16** + fallback PASS、Phase 07-D **9/9**、Phase 06 **173/173**、Phase 12 首小时审查 **18/18**
 - 重要边界：自动化/无头 Edge 不等于真人试玩（KI-42 `WAITING_FOR_USER_PLAYTEST`）；KI-43 仍开放（Safari/真实移动/真实低端 `NOT_TESTED`，触屏未实现）；KI-44/46 观察；KI-41 观察（战斗后纹理 +3 未逐张命名，不宣称零泄漏）
-- 发布信息与线上探针结果见 `PHASE_13_FINAL_REPORT.md`（以实际部署回填为准）
+- 线上发布：**v1.6.0 已发布** — annotated tag `v1.6.0`（tag 对象 `5594252` → `main` 合并提交 `2f57982`；develop 合并 `cdfc8aa`；feature 功能提交 `337805c`）；develop CI `52729500441` success；main CI `52729764249` success、Deploy Pages `52729764127` success；线上探针 **13/13** `passed=true`（2026-12-30T10:22:41Z，HTTP 200、无错误、schema v6、新档空主线/真实点击“星岚的异象”进入 `main-05`/`elite-grove` 生成/刷新恢复/结局屏《长夜有灯》/8 GLB 全 200；`graybox.html` 经 curl 复核 404）；证据 `docs/evidence/phase13-pages-live*.{json,png}`，详见 `PHASE_13_FINAL_REPORT.md` §A
 
 ### 文档入口（Phase 13）
 - `PHASE_13_AUDIT.md`、`PHASE_13A_MAIN_STORY_DESIGN.md`、`PHASE_13A_REPORT.md`、`PHASE_13B_REPORT.md`、`PHASE_13C_REPORT.md`、`PHASE_13D_REPORT.md`、`PHASE_13E_REPORT.md`、`PHASE_13_FINAL_REPORT.md`、`PROJECT_PHASE15_ROADMAP.md`

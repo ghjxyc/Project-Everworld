@@ -14,6 +14,7 @@
 - **Phase 13 修复**：结局“继续探索”按钮无效（overlay 栈）；星门提示文案与主线状态不一致；损坏 `mainline` 乱序/结局计数；`main-10` 跳过盐碑卡关；远程精英观察站位脚本问题。
 - **验证**：本地 CI（ESLint 0 / tsc 0 / Vitest 38 文件 380 项 / Vite build v1.6.0）；`phase13-full-run` 61/61；`phase13-special-e2e` 26/26；`phase13-perf` 5/5；历史回归 Phase 11 28/28、Phase 10 12/12、整合 7/7、Phase 09 30/30、Phase 08 16/16、fallback PASS、Phase 07-D 9/9、Phase 06 173/173、Phase 12 首小时 18/18（证据 `docs/evidence/phase13-reg-*.json`）。
 - **已知限制**：真人完整通关与主观 Boss 难度/手感未验证；主线同时 3 Boss 为 QA 压力夹具（正常状态机同时仅一场遭遇）；无触屏；无第四地图/联机/经济/账号/付费/社交扩展。
+- **发布验证（v1.6.0）**：main 合并 `2f57982` 的 main CI `52729764249` 与 Deploy Pages `52729764127` 均 success；线上探针 13/13 PASS（2026-12-30T10:22:41Z，Pages URL、schema v6、新档空主线、真实点击岑岚“星岚的异象”进入 `main-05`、`elite-grove` 生成、刷新恢复、结局屏《长夜有灯》、8 GLB 全 200；curl 复核 `graybox.html` 404）；annotated tag `v1.6.0` 未覆盖历史 Tag。详见 `PHASE_13_FINAL_REPORT.md` §A。KI-42 仍为 `WAITING_FOR_USER_PLAYTEST`，不因发布关闭。
 
 ## Phase 12-D 复核（v1.5.0，2026-12-30）
 

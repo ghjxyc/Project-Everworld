@@ -1,10 +1,10 @@
 {
   "phase": "13",
-  "url": "http://127.0.0.1:4173/",
-  "startedAt": "2026-12-30T10:14:37.914Z",
+  "url": "https://ghjxyc.github.io/Project-Everworld/",
+  "startedAt": "2026-12-30T10:22:41.138Z",
   "httpStatus": 200,
   "title": "Project Everworld · 星岚驿",
-  "grayboxStatus": 200,
+  "grayboxStatus": 0,
   "titleInfo": {
     "title": "Project Everworld · 星岚驿",
     "mode": "title",
@@ -150,83 +150,83 @@
   },
   "glbResponses": [
     {
-      "url": "http://127.0.0.1:4173/assets/models/traveler-rigged.glb",
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/wetland-reed-cluster.glb",
       "status": 200,
       "contentType": "model/gltf-binary"
     },
     {
-      "url": "http://127.0.0.1:4173/assets/models/npc-keeper.glb",
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/wetland-stone-lantern.glb",
       "status": 200,
       "contentType": "model/gltf-binary"
     },
     {
-      "url": "http://127.0.0.1:4173/assets/models/npc-artisan.glb",
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/npc-keeper.glb",
       "status": 200,
       "contentType": "model/gltf-binary"
     },
     {
-      "url": "http://127.0.0.1:4173/assets/models/mire-marauder.glb",
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/mire-marauder.glb",
       "status": 200,
       "contentType": "model/gltf-binary"
     },
     {
-      "url": "http://127.0.0.1:4173/assets/models/wetland-stone-lantern.glb",
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/npc-artisan.glb",
       "status": 200,
       "contentType": "model/gltf-binary"
     },
     {
-      "url": "http://127.0.0.1:4173/assets/models/wetland-reed-cluster.glb",
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/traveler-rigged.glb",
       "status": 200,
       "contentType": "model/gltf-binary"
     },
     {
-      "url": "http://127.0.0.1:4173/assets/models/traveler-rigged.glb",
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/traveler-rigged.glb",
       "status": 200,
       "contentType": "model/gltf-binary"
     },
     {
-      "url": "http://127.0.0.1:4173/assets/models/npc-keeper.glb",
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/npc-keeper.glb",
       "status": 200,
       "contentType": "model/gltf-binary"
     },
     {
-      "url": "http://127.0.0.1:4173/assets/models/npc-artisan.glb",
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/npc-artisan.glb",
       "status": 200,
       "contentType": "model/gltf-binary"
     },
     {
-      "url": "http://127.0.0.1:4173/assets/models/mire-marauder.glb",
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/mire-marauder.glb",
       "status": 200,
       "contentType": "model/gltf-binary"
     },
     {
-      "url": "http://127.0.0.1:4173/assets/models/wetland-stone-lantern.glb",
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/wetland-stone-lantern.glb",
       "status": 200,
       "contentType": "model/gltf-binary"
     },
     {
-      "url": "http://127.0.0.1:4173/assets/models/wetland-reed-cluster.glb",
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/wetland-reed-cluster.glb",
       "status": 200,
       "contentType": "model/gltf-binary"
     },
     {
-      "url": "http://127.0.0.1:4173/assets/models/frostveil-observatory-arch.glb",
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/frostveil-observatory-arch.glb",
       "status": 200,
       "contentType": "model/gltf-binary"
     },
     {
-      "url": "http://127.0.0.1:4173/assets/models/frostveil-salt-spire.glb",
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/frostveil-salt-spire.glb",
       "status": 200,
       "contentType": "model/gltf-binary"
     },
     {
-      "url": "http://127.0.0.1:4173/assets/models/frostveil-observatory-arch.glb",
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/frostveil-observatory-arch.glb",
       "status": 200,
       "contentType": "model/gltf-binary",
       "fetchedByProbe": true
     },
     {
-      "url": "http://127.0.0.1:4173/assets/models/frostveil-salt-spire.glb",
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/frostveil-salt-spire.glb",
       "status": 200,
       "contentType": "model/gltf-binary",
       "fetchedByProbe": true
