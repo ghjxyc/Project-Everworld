@@ -255,6 +255,10 @@ export interface UISystem {
   showPrompt(text: string): void;
   hidePrompt(): void;
   toast(title: string, message?: string, tone?: 'normal' | 'good' | 'warn'): void;
+  /** Phase 10-B: clears queued/visible toasts (region switch, reset, title). */
+  clearToasts(): void;
+  /** Phase 10-B: observability for automated QA. */
+  getToastState(): { visible: number; queued: number; priorities: number[]; titles: string[] };
   showPause(data: PauseData): void;
   hidePause(): void;
   updateSound(enabled: boolean): void;
@@ -361,6 +365,109 @@ export function createUI(): UISystem {
   const interactionPrompt = requireElement<HTMLDivElement>('interaction-prompt');
   const interactionText = requireElement<HTMLSpanElement>('interaction-text');
   const toastLayer = requireElement<HTMLDivElement>('toast-layer');
+
+  // Phase 10-B unified toast scheduler: bounded queue, priority, de-dup,
+  // staggered visibility and lifecycle cleanup. Important messages are never
+  // displaced by low-priority spam; repeated spam is coalesced.
+  type ToastTone = 'normal' | 'good' | 'warn';
+  type ToastPriority = 0 | 1 | 2 | 3;
+  interface ToastEntry {
+    id: number;
+    key: string;
+    priority: ToastPriority;
+    tone: ToastTone;
+    title: string;
+    message: string;
+    element?: HTMLDivElement;
+    timer?: number;
+    leaveTimer?: number;
+  }
+  const TOAST_MAX_VISIBLE = 3;
+  const TOAST_QUEUE_CAPACITY = 12;
+  const TOAST_DURATION_MS: Record<ToastPriority, number> = { 0: 2300, 1: 3200, 2: 3900, 3: 4700 };
+  const TOAST_DEDUPE_MS = 1600;
+  const toastQueue: ToastEntry[] = [];
+  const activeToasts: ToastEntry[] = [];
+  const toastRecent = new Map<string, number>();
+  let toastSequence = 0;
+
+  function toastPriority(title: string, message: string, tone: ToastTone): ToastPriority {
+    if (tone === 'warn') return 3;
+    const text = `${title} ${message}`;
+    if (tone === 'good' || /任务|委托|完成|奖励|护符|谜题/.test(text)) return 2;
+    if (/已保存|自动存档|存档完成/.test(text)) return 0;
+    return 1;
+  }
+
+  function removeToastEntry(entry: ToastEntry): void {
+    if (entry.timer !== undefined) window.clearTimeout(entry.timer);
+    if (entry.leaveTimer !== undefined) window.clearTimeout(entry.leaveTimer);
+    entry.timer = undefined;
+    entry.leaveTimer = undefined;
+    const activeIndex = activeToasts.indexOf(entry);
+    if (activeIndex >= 0) activeToasts.splice(activeIndex, 1);
+    entry.element?.remove();
+    entry.element = undefined;
+  }
+
+  function dismissToast(entry: ToastEntry): void {
+    if (!entry.element || entry.leaveTimer !== undefined) return;
+    entry.element.classList.add('leaving');
+    entry.leaveTimer = window.setTimeout(() => removeToastEntry(entry), 340);
+  }
+
+  function showToastEntry(entry: ToastEntry): void {
+    const element = document.createElement('div');
+    element.className = `toast ${entry.tone === 'normal' ? '' : entry.tone}`.trim();
+    element.dataset.priority = String(entry.priority);
+    const titleElement = document.createElement('div');
+    titleElement.className = 'toast-title';
+    titleElement.textContent = entry.title;
+    element.appendChild(titleElement);
+    if (entry.message) {
+      const messageElement = document.createElement('div');
+      messageElement.className = 'toast-message';
+      messageElement.textContent = entry.message;
+      element.appendChild(messageElement);
+    }
+    toastLayer.appendChild(element);
+    entry.element = element;
+    activeToasts.push(entry);
+    entry.timer = window.setTimeout(() => dismissToast(entry), TOAST_DURATION_MS[entry.priority]);
+  }
+
+  function pumpToasts(): void {
+    // Drop any unrelated DOM leftovers (e.g. hot reload) without touching tracked entries.
+    for (const child of Array.from(toastLayer.children)) {
+      if (!activeToasts.some((entry) => entry.element === child)) child.remove();
+    }
+    while (activeToasts.length > TOAST_MAX_VISIBLE) {
+      const victim = activeToasts.reduce((a, b) => (a.priority <= b.priority && a.id < b.id ? a : b));
+      removeToastEntry(victim);
+    }
+    while (activeToasts.length < TOAST_MAX_VISIBLE && toastQueue.length > 0) {
+      showToastEntry(toastQueue.shift()!);
+    }
+    if (activeToasts.length >= TOAST_MAX_VISIBLE && toastQueue.length > 0) {
+      // Higher-priority queued message preempts the lowest-priority visible one.
+      const next = toastQueue.reduce((a, b) => (a.priority > b.priority || (a.priority === b.priority && a.id < b.id) ? a : b));
+      const victim = activeToasts.reduce((a, b) => (a.priority <= b.priority && a.id < b.id ? a : b));
+      if (next.priority > victim.priority) {
+        toastQueue.splice(toastQueue.indexOf(next), 1);
+        removeToastEntry(victim);
+        showToastEntry(next);
+      }
+    }
+  }
+
+  function clearToasts(): void {
+    for (const entry of [...activeToasts]) removeToastEntry(entry);
+    for (const entry of toastQueue) removeToastEntry(entry);
+    activeToasts.length = 0;
+    toastQueue.length = 0;
+    toastRecent.clear();
+    toastLayer.replaceChildren();
+  }
   const saveIndicator = requireElement<HTMLDivElement>('save-indicator');
 
   const btnHudSound = requireElement<HTMLButtonElement>('btn-hud-sound');
@@ -1178,27 +1285,42 @@ export function createUI(): UISystem {
       interactionPrompt.classList.add('hidden');
     },
 
-    toast(title, message, tone = 'normal') {
-      const element = document.createElement('div');
-      element.className = `toast ${tone === 'normal' ? '' : tone}`.trim();
-      const titleElement = document.createElement('div');
-      titleElement.className = 'toast-title';
-      titleElement.textContent = title;
-      element.appendChild(titleElement);
-      if (message) {
-        const messageElement = document.createElement('div');
-        messageElement.className = 'toast-message';
-        messageElement.textContent = message;
-        element.appendChild(messageElement);
+    toast(title, message = '', tone = 'normal') {
+      const now = Date.now();
+      const key = `${tone}|${title}|${message}`;
+      const lastShown = toastRecent.get(key) ?? -Infinity;
+      if (now - lastShown < TOAST_DEDUPE_MS) return;
+      if (activeToasts.some((entry) => entry.key === key) || toastQueue.some((entry) => entry.key === key)) return;
+      toastRecent.set(key, now);
+      // Opportunistic prune keeps the recent map bounded on long sessions.
+      if (toastRecent.size > 96) {
+        for (const [k, t] of toastRecent) if (now - t > TOAST_DEDUPE_MS * 4) toastRecent.delete(k);
       }
-      toastLayer.appendChild(element);
-      while (toastLayer.children.length > 4) {
-        toastLayer.firstElementChild?.remove();
+      const priority = toastPriority(title, message, tone);
+      const entry: ToastEntry = { id: ++toastSequence, key, priority, tone, title, message };
+      if (toastQueue.length >= TOAST_QUEUE_CAPACITY) {
+        // Bounded queue: drop the oldest lowest-priority item; discard the new
+        // item entirely if it is lower priority than everything queued.
+        let dropIndex = 0;
+        for (let i = 1; i < toastQueue.length; i += 1) {
+          if (toastQueue[i]!.priority < toastQueue[dropIndex]!.priority) dropIndex = i;
+        }
+        if (toastQueue[dropIndex]!.priority < priority) toastQueue.splice(dropIndex, 1);
+        else return;
       }
-      window.setTimeout(() => {
-        element.classList.add('leaving');
-        window.setTimeout(() => element.remove(), 340);
-      }, 3500);
+      toastQueue.push(entry);
+      pumpToasts();
+    },
+
+    clearToasts,
+
+    getToastState() {
+      return {
+        visible: activeToasts.length,
+        queued: toastQueue.length,
+        priorities: activeToasts.map((entry) => entry.priority),
+        titles: activeToasts.map((entry) => entry.title),
+      };
     },
 
     showPause(data) {

@@ -14,6 +14,10 @@ export interface FrostveilWeatherState {
   detail: string;
   /** Multiplier applied to scene.fog.density while the Saltlands are active. */
   fogMultiplier: number;
+  /** Phase 10-B: multiplier on tone-mapping exposure during this weather. */
+  exposureMultiplier: number;
+  /** Phase 10-B: multiplier on bloom strength during this weather. */
+  bloomMultiplier: number;
   /** 0..1 audio wind/ambience intensity. */
   windStrength: number;
   /** 0..1 visual salt-dust particle intensity. */
@@ -38,7 +42,9 @@ export function frostveilWeatherAt(day: number, minuteOfDay: number): FrostveilW
       kind: 'salt-dust',
       label: '盐尘',
       detail: '细盐随风掠过盐镜，远景能见度下降；盐晶表面浮起一层微光。',
-      fogMultiplier: 1.42,
+      fogMultiplier: 1.24,
+      exposureMultiplier: 0.87,
+      bloomMultiplier: 0.74,
       windStrength: 0.55,
       dustStrength: 1,
       slotId,
@@ -50,7 +56,9 @@ export function frostveilWeatherAt(day: number, minuteOfDay: number): FrostveilW
       kind: 'cold-wind',
       label: '风寒',
       detail: '听风脊上的冷风变紧，远景雾气轻微加浓，风声压过纸页。',
-      fogMultiplier: 1.18,
+      fogMultiplier: 1.08,
+      exposureMultiplier: 0.9,
+      bloomMultiplier: 0.82,
       windStrength: 1,
       dustStrength: 0,
       slotId,
@@ -62,6 +70,8 @@ export function frostveilWeatherAt(day: number, minuteOfDay: number): FrostveilW
     label: '风歇',
     detail: '盐原短暂平静，盐镜映着天光。',
     fogMultiplier: 1,
+    exposureMultiplier: 1,
+    bloomMultiplier: 1,
     windStrength: 0,
     dustStrength: 0,
     slotId,

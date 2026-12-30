@@ -1,0 +1,4 @@
+PHASE10B WETLAND before2: runs=3 median= {"firstFrameAfterTeleport":4.199999999999818,"max":216.80000000000018,"p95":11.100000000000364,"p99":15.300000000000182,"avgFps":147.13,"framesOver50":1,"framesOver75":1}
+ run1: first=8.10 max=8.30 p95=6.60 over50=0 over75=0 top=[8.3,8.1,6.9,6.6,6.6,6.3,5.9,5.6] warmup={"status":"failed","ms":0}
+ run2: first=4.20 max=424.60 p95=11.10 over50=2 over75=2 top=[424.6,223.2,26.9,17.1,16.9,15.7,14.9,14.5] warmup={"status":"failed","ms":0}
+ run3: first=4.20 max=216.80 p95=11.60 over50=1 over75=1 top=[216.8,44.4,29.1,17.2,16.2,15.3,15,14] warmup={"status":"failed","ms":0}
