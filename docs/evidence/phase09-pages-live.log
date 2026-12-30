@@ -1,0 +1,52 @@
+{
+  "passed": true,
+  "failed": [],
+  "counts": {
+    "questObjects": 38,
+    "saltSpires": 72,
+    "windRocks": 46,
+    "lens": 1,
+    "tonic": 2,
+    "frostSalt": 9,
+    "renderer": {
+      "calls": 111,
+      "triangles": 228914,
+      "points": 350,
+      "geometries": 411,
+      "textures": 71,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+    },
+    "afterUnloadScope": {
+      "id": "frostveil-region-inactive",
+      "liveResources": 0,
+      "liveByKind": {},
+      "acquired": 0,
+      "released": 0,
+      "disposed": 0
+    }
+  },
+  "titleInfo": {
+    "mode": "title",
+    "version": "phase08-visual",
+    "schemaVersion": null,
+    "pickerButtons": 3
+  },
+  "httpStatus": 200,
+  "grayboxStatus": 404,
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "glbCount": 14,
+  "recipeIds": [
+    "recipe-healing-potion",
+    "recipe-lamp-oil",
+    "recipe-ward-charm",
+    "recipe-frost-charm",
+    "recipe-ferry-charm",
+    "recipe-starlight-blade",
+    "recipe-gale-blade",
+    "recipe-frost-salt-tonic",
+    "recipe-frost-salt-charm"
+  ]
+}

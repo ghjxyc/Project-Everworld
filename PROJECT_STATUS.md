@@ -1,8 +1,8 @@
 # Project Status
 
 - 更新时间：2026-12-30（Asia/Shanghai）
-- 当前阶段：**Phase 09 — 三域体验验证与世界内容深化（v1.2.0 候选）**
-- 阶段状态：**本地开发、验证、文档与三域整合完成；发布状态以 `PHASE_09_FINAL_REPORT.md` 为准**。
+- 当前阶段：**Phase 09 — 三域体验验证与世界内容深化（v1.2.0 已发布）**
+- 阶段状态：**完成并发布**。发布链路：`main` `29be44e` → 分支 `phase/09-integration`（`44f7c95` 代码 + `cc2739b` 文档证据；提交方式如实记录于 `PHASE_09_FINAL_REPORT.md` §4.1，未伪造阶段独立提交）→ PR #1 CI success → `feab6ec` → `develop` CI `52663947030` success → `main` CI `52664007211` success → Deploy Pages `52664007158` success → tag `v1.2.0` → 线上探针 **20/20** `passed=true`（`docs/evidence/phase09-pages-live.json`）→ 最终文档/探针证据提交。
 - 当前版本：`1.2.0` ｜ 存档：`SAVE_VERSION = 6`（未升版，`SaveFrostveil` additive）｜ 快照版本：`phase08-visual`（历史回归耦合保持）
 - 可玩状态：**是**。正式可玩区域 **三片**：星岚驿、沉星渡湿地、霜垣盐原（星岚北门→盐镜盆地→听风脊→旧观星台）；霜垣新增支线 A/B、三镜谜题、2 个霜盐晶配方、风寒/盐尘/风歇事件；`questObjects=38`、交互点 15。
 - 本地验证：ESLint 0 / tsc 0 / Vitest **32 文件 323 项** / Vite build v1.2.0；Phase 09 E2E **30/30**、09-A 有头体验 **6/6**、Phase 06 回归 **173/173**（配方数 7→9）、Phase 07-D E2E **9/9**、Phase 08 E2E **16/16**、GLB fallback 通过；有头 1080p 12 阶段：湿地探索首次 129.7 fps / p50 8.3 / p95 12.6 / p99 16.7 / max 75.0 ms / 715 calls / 725,208 tris，预热后 142.3 fps / max 20.9 ms / 660 calls / 713,090 tris；霜垣各视角 231–238 fps、0–1 帧超 16.67 ms、43–155 calls、15.2–24.0 万 tris；画质切换 sync 3.1–7.0 ms、0 帧 >100 ms；首屏 3 次冷启动中位 title 1467.8 ms / firstFrame 3379.7 ms；KI-41 四轮无单调增长、残余一次性台阶未逐一命名；KI-44 归因为冷启动 renderer-init；GPU 帧时间/显存 `null`；真人体验（KI-42）、Chrome/Firefox/Safari/移动端/真实低端设备（KI-43）未完成。

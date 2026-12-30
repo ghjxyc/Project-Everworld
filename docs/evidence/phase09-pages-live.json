@@ -1,0 +1,178 @@
+{
+  "phase": "09",
+  "url": "https://ghjxyc.github.io/Project-Everworld/",
+  "startedAt": "2026-12-30T02:38:23.263Z",
+  "httpStatus": 200,
+  "title": "Project Everworld · 星岚驿",
+  "grayboxStatus": 404,
+  "titleInfo": {
+    "mode": "title",
+    "version": "phase08-visual",
+    "schemaVersion": null,
+    "pickerButtons": 3
+  },
+  "beforeWalk": {
+    "x": 0,
+    "y": 2.17,
+    "z": 35,
+    "yaw": 0,
+    "speed": 0,
+    "stamina": 100,
+    "exhausted": false,
+    "grounded": true,
+    "verticalVelocity": 0,
+    "wading": false
+  },
+  "afterWalk": {
+    "x": 0,
+    "y": 2.17,
+    "z": 31.002125126024154,
+    "yaw": 0,
+    "speed": 0.2822537203317936,
+    "stamina": 100,
+    "exhausted": false,
+    "grounded": true,
+    "verticalVelocity": 0,
+    "wading": false
+  },
+  "checks": {
+    "httpOk": true,
+    "noConsoleErrors": true,
+    "noPageErrors": true,
+    "noFailedRequests": true,
+    "titleMode": true,
+    "schemaV6": true,
+    "pregameQualityPicker": true,
+    "movedWithKeyboard": true,
+    "glbHttp200AllEight": true,
+    "frostveilGlbAndPhase09Content": true,
+    "weatherDeterministic": true,
+    "sideQuestAComplete": true,
+    "sideQuestBComplete": true,
+    "mirrorPuzzleSolvedAndClaimed": true,
+    "observatoryCompleteLensOnce": true,
+    "recipesListed": true,
+    "recipeCrafted": true,
+    "saveReloadRestored": true,
+    "scopeReleasedAfterUnload": true,
+    "grayboxNotPublished": true
+  },
+  "counts": {
+    "questObjects": 38,
+    "saltSpires": 72,
+    "windRocks": 46,
+    "lens": 1,
+    "tonic": 2,
+    "frostSalt": 9,
+    "renderer": {
+      "calls": 111,
+      "triangles": 228914,
+      "points": 350,
+      "geometries": 411,
+      "textures": 71,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+    },
+    "afterUnloadScope": {
+      "id": "frostveil-region-inactive",
+      "liveResources": 0,
+      "liveByKind": {},
+      "acquired": 0,
+      "released": 0,
+      "disposed": 0
+    }
+  },
+  "glbResponses": [
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/wetland-reed-cluster.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/traveler-rigged.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/mire-marauder.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/npc-artisan.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/wetland-stone-lantern.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/npc-keeper.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/frostveil-salt-spire.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/frostveil-observatory-arch.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/traveler-rigged.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/npc-keeper.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/npc-artisan.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/mire-marauder.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/wetland-stone-lantern.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/wetland-reed-cluster.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    }
+  ],
+  "recipeIds": [
+    "recipe-healing-potion",
+    "recipe-lamp-oil",
+    "recipe-ward-charm",
+    "recipe-frost-charm",
+    "recipe-ferry-charm",
+    "recipe-starlight-blade",
+    "recipe-gale-blade",
+    "recipe-frost-salt-tonic",
+    "recipe-frost-salt-charm"
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "screenshots": [
+    "phase09-pages-live-title.png",
+    "phase09-pages-live-gate.png",
+    "phase09-pages-live-salt-dust.png",
+    "phase09-pages-live-observatory.png"
+  ],
+  "passed": true
+}
