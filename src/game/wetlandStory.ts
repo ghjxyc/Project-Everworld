@@ -704,7 +704,7 @@ export function turnInShallowSample(
 // ---------------------------------------------------------------------------
 
 export interface MinimapObjective {
-  source: 'daily' | 'gate-beacon' | 'gate' | 'none';
+  source: 'daily' | 'main-quest' | 'gate-beacon' | 'gate' | 'none';
   dailyId?: DailyQuestId;
   targetId?: string;
   x: number | null;

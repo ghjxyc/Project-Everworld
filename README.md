@@ -2,16 +2,16 @@
 
 浏览器首发的原创 3D 开放世界游戏：**3D 开放世界动作 RPG + 生活模拟 + 沙盒冒险**。原创东西方融合幻想世界，第三人称越肩视角，TypeScript + Three.js + WebGL。
 
-> **当前状态：Phase 11 — 体验校准、兼容性扩展与留存闭环（v1.4.0，存档 v6）。** 在不新增地图、不破坏现有系统的前提下：新增设备画像与画质推荐（Edge 实测，不覆盖手动偏好）、9 条行为驱动轻量新手引导、3 条跨区域委托（幂等/原子/克制奖励）、24 条 6 类旅者见闻录；存档保持 v6 安全增量扩展。11-D 定位并修复 **KI-46 湿地首入停顿** 根因（敌方 LOD 隐藏导致活动 PointLight 数量变化触发 Three.js 全材质 shader 重编译；点光解耦为常驻零强度灯 + 标题空闲离屏预热，修复后 3 次首入 max 137.3/20.8/16.8 ms、LongTask 0/0/0、programs 53→53）；完成 16 场景 1080p 性能、300 s/190 轮长跑与全量回归。
+> **当前状态：Phase 12 — 首小时体验定型、兼容性补测与体验优化（v1.5.0，存档 v6）。** 围绕 Phase 15“真人可从开场到结局完整通关”的硬目标，本阶段不新增地图/系统：修复序章 Space/Enter 键盘推进；主线委托新增世界目标解析、HUD 距离行与小地图主委托目标（不覆盖湿地日常）；接取/交付 Toast 补充当前目标与下一步。浏览器补测 Edge / Chrome for Testing / Playwright Firefox 无头自动化各 20/20；移动视口模拟 20/20 但**无触屏控制，真机不可正常游玩**；Safari/真实移动/真实低端 `NOT_TESTED`。首屏建立统一规范 v1 冷启动基线（不宣称提速，保留标题空闲预热）；KI-46 残余冷帧 58.3 ms 观察；120 s 长跑平台期；全量回归通过。**用户尚未真人试玩，KI-42 保持 `WAITING_FOR_USER_PLAYTEST`。** 新建 `PROJECT_PHASE15_ROADMAP.md`。
 
-### 版本与验证摘要（v1.4.0 / Phase 11）
+### 版本与验证摘要（v1.5.0 / Phase 12）
 
-- 版本：`1.4.0` ｜ 存档：`SAVE_VERSION = 6`（**未升版**；新增 `journal`/`crossRegion`/`tutorial` 增量字段，含默认值/清洗/旧档兼容）｜ 原创资产：GLB 仍为 **8 个**（无新 GLB/贴图/音频）｜ 快照 `version` 保持 `phase08-visual`
-- 地图与内容：正式可玩仍为 **三片**（星岚驿、沉星渡湿地、霜垣盐原）；新增 24 条见闻录（`region-*`、`landmark-*`、`frostveil-*`、`npc-*`、`lore-*`、`weather-*`、`bond-*`）、3 条跨区委托（`twin-winds`/`ferry-salt`/`north-road-ledger`）、9 条行为引导；未新增第四地图、敌人/NPC 种类、经济/建造/联机
-- 本地验证（2026-12-30，最终构建）：`npm run ci` PASS（ESLint 0、tsc 0、Vitest **35 文件 / 357 项**、Vite build；main 483.73 kB / gzip 167.40）；`e2e:phase11` **28/28**；`e2e:phase10` **12/12**；`integration:phase10d` **7/7**；历史回归 Phase 09 **30/30**、Phase 08 **16/16**、fallback PASS、Phase 07-D **9/9**、Phase 06 **173/173**
-- 性能与资源（本机 RTX 5060 Laptop + 有头 Edge 1080p DPR1；非真人、非低端）：16 场景 avg FPS 179–239、p95 ≤12.5 ms、>50 ms 帧 0、最大单帧 25.1 ms；画质切换同步 2.6–5.8 ms、0 帧 >100 ms；首屏 titleReady 1428 ms / firstFrame 3382.6 ms / wallToPlaying 7375 ms（口径与 Phase 10 不同，未宣称提速）；300 s 长跑 191.8 FPS、Heap 30.37→31.99 MB、Renderer geo 358→416 / tex 70→72 / programs 44→48（首两轮后平台期）、霜垣 scope 卸载 0；KI-46 修复后首入 max 137.3/20.8/16.8 ms、LongTask 0；GPU 帧时间/显存 `null`
-- 重要边界：**自动化与 AI 看图不等于真人试玩**（KI-42 `WAITING_FOR_USER_PLAYTEST`，见 `PHASE_11A_PLAYTEST_PLAN.md`、`PHASE_11_KI_STATUS.md`）；**Chrome/Firefox/Safari/移动端/真实低端设备未验证**（`NOT_TESTED`，见 `PHASE_11B_BROWSER_COMPATIBILITY.md`）；触屏 `NOT_VERIFIED`；KI-46 残余冷缓存单帧 137.3 ms（无 LongTask）；KI-41 残余对象未逐一命名；低画质为软件档不是低端硬件验证
-- 线上发布：**v1.4.0 已发布** — tag `v1.4.0`（annotated，tag 对象 `4b8f502` → `main` 合并提交 `7c506f4`，`develop` `3803ee5`）；CI run `52701462855` success、Deploy Pages run `52701462860` success；线上探针 `passed=true` **18/18**（2026-12-30T07:17:14Z，HTTP 200、无错误、8 GLB 全 200、教程/见闻录 24×6/委托接取/刷新恢复/标题预热在线验证）；证据 `docs/evidence/phase11-pages-live.json` 与 3 张 `phase11-pages-live-*.png`，详见 `PHASE_11D_FINAL_REPORT.md` §6
+- 版本：`1.5.0` ｜ 存档：`SAVE_VERSION = 6`（**未升版**，无新增字段；guidance 运行时派生）｜ 原创资产：GLB 仍为 **8 个** ｜ 快照 `version` 保持 `phase08-visual` ｜ 地图仍三片（无第四地图）
+- 本地最终 CI（2026-12-30，bump 1.5.0 后）：`npm run ci` PASS（ESLint 0、tsc 0、Vitest **36 文件 / 366 项**、Vite build；main 487.41 kB / gzip 168.60）
+- Phase 12 专项：首小时自动化审查 **18/18**；兼容 `phase12-compat-{edge,chrome,firefox,mobile}.json` 各 **20/20**；全量回归 Phase 11 **28/28**、Phase 10 **12/12**、整合 **7/7**、Phase 09 **30/30**、Phase 08 **16/16**、fallback PASS、Phase 07-D **9/9**、Phase 06 **173/173**（证据 `docs/evidence/phase12d-reg-*.json`）
+- 性能：统一首屏规范 v1（无头 Edge 1280×720 本地 preview，3 次冷启动中位概算）：HTML 11.8 / JS load 109.1 / Three 初始化 836.4 / scene 1164.6 / firstRender 4896.9 / titleInteractive 2092.2 / GLB settled 11178.9 / playingFirstRaf 12134.2 ms（**与 Phase 11 口径不同，禁止直接比较**）；KI-46 复测首入 max 58.3/21.1/20.9 ms（LongTask 0，残余观察）；120 s 长跑 82 轮 / avg 160.3 FPS / Heap 29.86→31.52 MB 无单调增长 / scene live 差集 0 / 霜垣 scope 卸载 0；16 场景有头 1080p avg FPS 77.8–235.5、p95 ≤21.8 ms（`archiveCaseHigh` 单帧 175 ms 未归因）；GPU 帧时间/显存 `null`
+- 重要边界：自动化≠真人（KI-42 `WAITING_FOR_USER_PLAYTEST`）；KI-43 仍开放（Chrome for Testing/Firefox 无头 PASS、Safari/真实移动/真实低端 `NOT_TESTED`、触屏未实现）；KI-44 口径统一但不宣称提速；KI-46/KI-41 观察
+- 线上发布：**v1.5.0 发布记录待合并 main 后回填**（见 `PHASE_12D_FINAL_REPORT.md` §6）
 
 - 公开仓库：<https://github.com/ghjxyc/Project-Everworld>
 - 远程 CI：<https://github.com/ghjxyc/Project-Everworld/actions>
@@ -19,6 +19,7 @@
 
 ### 文档入口
 
+- Phase 12：`PHASE_12_AUDIT.md`、`PHASE_12A_PLAYTEST_ANALYSIS.md`、`PHASE_12A_FEEDBACK_REGISTER.md`、`PHASE_12A_EXPERIENCE_PRIORITIES.md`、`PHASE_12B_BROWSER_TEST_REPORT.md`、`PHASE_12B_DEVICE_COMPATIBILITY.md`、`PHASE_12B_QUALITY_PROFILE_REVIEW.md`、`PHASE_12C_FIRST_HOUR_FLOW.md`、`PHASE_12C_EXPERIENCE_CHANGES.md`、`PHASE_12C_IMPLEMENTATION_REPORT.md`、`PHASE_12D_PERFORMANCE_REPORT.md`、`PHASE_12D_REGRESSION_REPORT.md`、`PHASE_12D_FINAL_REPORT.md`、`PHASE_12_KI_STATUS.md`、`PROJECT_PHASE15_ROADMAP.md`
 - Phase 11：`PHASE_11_AUDIT.md`、`PHASE_11A_PLAYTEST_PLAN.md`、`PHASE_11A_FEEDBACK_TEMPLATE.md`、`PHASE_11A_AUTOMATED_AUDIT.md`、`PHASE_11A_ISSUE_REGISTER.md`、`PHASE_11B_BROWSER_COMPATIBILITY.md`、`PHASE_11B_DEVICE_PROFILE.md`、`PHASE_11B_QUALITY_RECOMMENDATION.md`、`PHASE_11B_PERFORMANCE_REPORT.md`、`PHASE_11C_TUTORIAL_DESIGN.md`、`PHASE_11C_CROSS_REGION_QUESTS.md`、`PHASE_11C_TRAVELERS_JOURNAL.md`、`PHASE_11C_SAVE_MIGRATION.md`、`PHASE_11C_IMPLEMENTATION_REPORT.md`、`PHASE_11D_PERFORMANCE_REPORT.md`、`PHASE_11D_REGRESSION_REPORT.md`、`PHASE_11D_SAVE_COMPATIBILITY_REPORT.md`、`PHASE_11D_FINAL_REPORT.md`、`PHASE_11_KI_STATUS.md`
 - Phase 10：`PHASE_10_FINAL_REPORT.md`、`PHASE_10_D_REPORT.md`、`PHASE_10_PERFORMANCE_REPORT.md`、`PHASE_10_PLAYTEST_STATUS.md`、`PHASE_10_COMPATIBILITY_REPORT.md`、`PHASE_10_RELEASE_CHECKLIST.md`、`PHASE_10A_REPORT.md`、`PHASE_10A_PLAYTEST_CHECKLIST.md`、`PHASE_10A_SCREENSHOT_INDEX.md`、`PHASE_10A_COMPATIBILITY_REPORT.md`、`PHASE_10B_REPORT.md`、`PHASE_10B_PERFORMANCE_COMPARISON.md`、`PHASE_10B_VISUAL_REVIEW.md`、`PHASE_10C_REPORT.md`、`PHASE_10C_WORLD_LIVELINESS.md`、`PHASE_10C_ASSET_AND_PERFORMANCE.md`
 - 历史阶段报告：`PHASE_09_AUDIT.md`、`PHASE_09_A_REPORT.md`、`PHASE_09_B_REPORT.md`、`PHASE_09_C_REPORT.md`、`PHASE_09_D_REPORT.md`、`PHASE_09_FINAL_REPORT.md`、`FROSTVEIL_QUESTS.md`、`FROSTVEIL_PUZZLE_DESIGN.md`、`FROSTVEIL_ENVIRONMENT_EVENTS.md`、`PHASE_08_*`、`PHASE_07_*` 等保留
@@ -42,6 +43,10 @@ npm run perf:phase08   # 有头 1080p 三档画质/新区域/湿地战斗/切换
 npm run memory:phase08 # 300 s 无头 + 3 个区域往返周期 + CDP Heap Snapshot
 npm run graybox:phase07c # 隔离灰盒 12 s 采样（dev server，有头）
 npm run pages:probe:phase08 # GitHub Pages 线上探针（Phase 08：版本/schema/8 GLB/霜垣资产/画质/灰盒未发布）
+npm run firstHour:phase12   # 首小时自动化审查（18 项，需先 npm run build）
+npm run compat:phase12 -- edge # 浏览器兼容补测（edge|chrome|firefox|mobile，需先 npm run build）
+npm run firstScreen:phase12 # KI-44 首屏统一规范 v1（3 次冷启动，需先 npm run build）
+npm run pages:probe:phase12 # GitHub Pages 线上探针（Phase 12 / v1.5.0）
 npm run e2e:phase10          # Phase 10 专项 E2E（12 项：Toast 调度/手动存档抢占、KI-45、天气、10-C 生命感）
 npm run experience:phase10a  # 三域有头自动走查（非真人）
 npm run visual:phase10       # 天气/生态/主视觉截图（有头）

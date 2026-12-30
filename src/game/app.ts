@@ -81,6 +81,7 @@ import {
   type QuestWorldContext,
   type SaveQuests,
 } from './quests';
+import { describeNextStep, resolveQuestGuidance } from './firstHour';
 import { createDuskEnvironment } from './environment';
 import {
   PerformanceMonitor,
@@ -613,6 +614,7 @@ interface DebugSnapshot {
   quests: SaveQuests & {
     patrolVisited: number;
     tracker: QuestTrackerData | null;
+    guidance: string | null;
   };
   perf: PerfSummary;
   audio: {
@@ -1546,6 +1548,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     const lanternRemainingMs = Math.max(0, state.life.lanternOilUntil - Date.now());
     const clock = formatWorldClock(state.worldTime);
     const tracker = getQuestTracker(state.quests, state.inventory);
+    const guidance = tracker ? getFirstHourGuidance(state) : null;
     const logEntries = getQuestLogEntries(state.quests, state.inventory);
     return {
       regionName,
@@ -1573,6 +1576,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
             statusLabel:
               tracker.status === 'active' ? '进行中' : tracker.status === 'available' ? '可接取' : '已完成',
             progressText: tracker.progress ?? '',
+            guidanceText: guidance?.text ?? '',
           }
         : null,
       questLogCount: logEntries.filter((entry) => entry.status === 'active' || entry.statusLabel === '可接取').length,
@@ -2786,7 +2790,9 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     }
     commitState('quest-accept', (current) => ({ ...current, quests: result.quests }));
     audio.playInteract();
-    ui.toast('接受委托', `已接取「${QUEST_TITLE[id]}」。按 L 可翻阅任务札记。`, 'good');
+    const nextTracker = getQuestTracker(result.quests, state.inventory);
+    const objectiveLine = nextTracker ? `当前目标：${nextTracker.step}。` : '';
+    ui.toast('接受委托', `已接取「${QUEST_TITLE[id]}」。${objectiveLine}按 L 可翻阅任务札记。`, 'good');
     hudTimer = 1;
     refreshQuestLogUI();
     updateHUDNow();
@@ -2809,7 +2815,9 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     }));
     awardProficiencyEvent(`quest:${id}`);
     audio.playEquip();
-    ui.toast('委托完成', `「${QUEST_TITLE[id]}」已完成。奖励：${QUEST_REWARD_TEXT[id]}。`, 'good');
+    const nextTracker = getQuestTracker(result.quests, result.inventory);
+    const nextStep = describeNextStep(result.quests, nextTracker);
+    ui.toast('委托完成', `「${QUEST_TITLE[id]}」已完成。奖励：${QUEST_REWARD_TEXT[id]}。${nextStep}`, 'good');
     hudTimer = 1;
     refreshQuestLogUI();
     updateHUDNow();
@@ -3913,13 +3921,47 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     ui.updatePerf(formatPerfText());
   }
 
+  function getFirstHourGuidance(state: ReturnType<typeof gameStore.getState>) {
+    const px = player.position.x;
+    const pz = player.position.z;
+    if (isInsideFrostveil(px, pz, 2) || pz < -64) return null;
+    const inWetlandRect =
+      px >= WETLAND_BOUNDS.minX && px <= WETLAND_BOUNDS.maxX &&
+      pz >= WETLAND_BOUNDS.minZ && pz <= WETLAND_BOUNDS.maxZ;
+    const inWetlandCorridor =
+      px >= WETLAND_BOUNDS.corridorMinX && px <= WETLAND_BOUNDS.corridorMaxX &&
+      pz >= WETLAND_BOUNDS.corridorMinZ && pz <= WETLAND_BOUNDS.corridorMaxZ;
+    if (inWetlandRect || inWetlandCorridor) return null;
+    const npcPositions: Partial<Record<NpcId, { x: number; z: number }>> = {};
+    for (const npc of npcSystem.getNpcs()) {
+      npcPositions[npc.id as NpcId] = { x: npc.x, z: npc.z };
+    }
+    const now = Date.now();
+    const nodes = resourceSystem.getNodes().map((node) => ({
+      id: node.id,
+      itemId: node.itemId,
+      x: node.x,
+      z: node.z,
+      ready: isResourceNodeReady(state.life.depletedNodes, node.id, now),
+    }));
+    return resolveQuestGuidance({
+      playerX: px,
+      playerZ: pz,
+      inXinglan: true,
+      quests: state.quests,
+      inventory: state.inventory,
+      nodes,
+      npcPositions,
+    });
+  }
+
   function computeMinimapObjective(): MinimapObjective {
     const state = gameStore.getState();
     const npcPositions: Partial<Record<NpcId, { x: number; z: number }>> = {};
     for (const npc of npcSystem.getNpcs()) {
       npcPositions[npc.id as NpcId] = { x: npc.x, z: npc.z };
     }
-    return resolveMinimapObjective({
+    const base = resolveMinimapObjective({
       playerX: player.position.x,
       playerZ: player.position.z,
       activatedBeacons: progress.activatedBeacons,
@@ -3929,6 +3971,12 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       wetlandVisited: state.wetland.visited,
       npcPositions,
     });
+    if (base.source === 'daily') return base;
+    const guidance = getFirstHourGuidance(state);
+    if (guidance) {
+      return { source: 'main-quest', targetId: guidance.targetId, x: guidance.x, z: guidance.z };
+    }
+    return base;
   }
 
   function drawMinimap(time: number): void {
@@ -5593,6 +5641,13 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
 
   window.addEventListener('resize', onResize);
   window.addEventListener('keydown', (event) => {
+    if (mode === 'intro') {
+      if (event.code === 'Space' || event.code === 'Enter') {
+        event.preventDefault();
+        ui.advanceIntro();
+        return;
+      }
+    }
     if (mode === 'paused' && event.code === 'Escape' && performance.now() - pausedAt > 220) {
       event.preventDefault();
       resumeGame();
@@ -5957,6 +6012,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         patrolSites: { ...state.quests.patrolSites },
         patrolVisited: countPatrolVisited(state.quests),
         tracker: getQuestTracker(state.quests, state.inventory),
+        guidance: getFirstHourGuidance(state)?.text ?? null,
       },
       ui: {
         inventoryOpen,

@@ -1,0 +1,332 @@
+{
+  "phase": "11-D-soak",
+  "ranAt": "2026-12-30T08:17:36.755Z",
+  "requestedDurationMs": 120000,
+  "kind": "headed-automated-edge-1920x1080-dpr1",
+  "humanPlaytest": false,
+  "gpuFrameMs": null,
+  "vramMb": null,
+  "completedRounds": 82,
+  "elapsedMs": 120733,
+  "baseline": {
+    "heapMB": 29.86,
+    "heapTotalMB": 33.53,
+    "renderer": {
+      "geometries": 383,
+      "textures": 70,
+      "programs": 46
+    },
+    "frostveilScopeLive": 0,
+    "scene": {
+      "geometries": 603,
+      "materials": 299,
+      "textures": 15,
+      "meshes": 661,
+      "instancedMeshes": 17,
+      "points": 2,
+      "sprites": 25,
+      "objects": 1061
+    },
+    "nodes": 343
+  },
+  "final": {
+    "heapMB": 31.52,
+    "heapTotalMB": 35.1,
+    "renderer": {
+      "geometries": 432,
+      "textures": 72,
+      "programs": 48
+    },
+    "frostveilScopeLive": 0,
+    "scene": {
+      "geometries": 603,
+      "materials": 299,
+      "textures": 15,
+      "meshes": 661,
+      "instancedMeshes": 17,
+      "points": 2,
+      "sprites": 25,
+      "objects": 1061
+    },
+    "nodes": 337
+  },
+  "frameSummary": {
+    "frames": 19353,
+    "avgFps": 160.3,
+    "p50Ms": 4.2,
+    "p95Ms": 12.5,
+    "p99Ms": 20.9,
+    "maxMs": 529.1,
+    "over16_67": 406,
+    "over50": 47,
+    "over100": 3
+  },
+  "resourceRange": {
+    "geometries": {
+      "min": 432,
+      "max": 432,
+      "baseline": 383,
+      "final": 432
+    },
+    "textures": {
+      "min": 72,
+      "max": 72,
+      "baseline": 70,
+      "final": 72
+    },
+    "heapMB": {
+      "min": 30.27,
+      "max": 32.49,
+      "baseline": 29.86,
+      "final": 31.52
+    },
+    "frostveilScopeLiveAfterUnload": {
+      "min": 0,
+      "max": 0
+    },
+    "frostveilScopeLiveMidVisitMax": 77
+  },
+  "samples": [
+    {
+      "round": 1,
+      "atMs": 1998,
+      "heapMB": 30.27,
+      "renderer": {
+        "geometries": 432,
+        "textures": 72,
+        "programs": 48
+      },
+      "scopeLive": 0,
+      "nodes": 337
+    },
+    {
+      "round": 2,
+      "atMs": 3501,
+      "heapMB": 30.93,
+      "renderer": {
+        "geometries": 432,
+        "textures": 72,
+        "programs": 48
+      },
+      "scopeLive": 0,
+      "nodes": 337
+    },
+    {
+      "round": 3,
+      "atMs": 5016,
+      "heapMB": 30.59,
+      "renderer": {
+        "geometries": 432,
+        "textures": 72,
+        "programs": 48
+      },
+      "scopeLive": 0,
+      "nodes": 337
+    },
+    {
+      "round": 5,
+      "atMs": 8070,
+      "heapMB": 30.4,
+      "renderer": {
+        "geometries": 432,
+        "textures": 72,
+        "programs": 48
+      },
+      "scopeLive": 0,
+      "nodes": 337
+    },
+    {
+      "round": 10,
+      "atMs": 15617,
+      "heapMB": 31.09,
+      "renderer": {
+        "geometries": 432,
+        "textures": 72,
+        "programs": 48
+      },
+      "scopeLive": 0,
+      "nodes": 337
+    },
+    {
+      "round": 15,
+      "atMs": 23302,
+      "heapMB": 30.92,
+      "renderer": {
+        "geometries": 432,
+        "textures": 72,
+        "programs": 48
+      },
+      "scopeLive": 0,
+      "nodes": 337
+    },
+    {
+      "round": 20,
+      "atMs": 30741,
+      "heapMB": 31.21,
+      "renderer": {
+        "geometries": 432,
+        "textures": 72,
+        "programs": 48
+      },
+      "scopeLive": 0,
+      "nodes": 337
+    },
+    {
+      "round": 25,
+      "atMs": 38004,
+      "heapMB": 31.15,
+      "renderer": {
+        "geometries": 432,
+        "textures": 72,
+        "programs": 48
+      },
+      "scopeLive": 0,
+      "nodes": 337
+    },
+    {
+      "round": 30,
+      "atMs": 45754,
+      "heapMB": 31.02,
+      "renderer": {
+        "geometries": 432,
+        "textures": 72,
+        "programs": 48
+      },
+      "scopeLive": 0,
+      "nodes": 337
+    },
+    {
+      "round": 35,
+      "atMs": 53106,
+      "heapMB": 31.19,
+      "renderer": {
+        "geometries": 432,
+        "textures": 72,
+        "programs": 48
+      },
+      "scopeLive": 0,
+      "nodes": 337
+    },
+    {
+      "round": 40,
+      "atMs": 60342,
+      "heapMB": 31.16,
+      "renderer": {
+        "geometries": 432,
+        "textures": 72,
+        "programs": 48
+      },
+      "scopeLive": 0,
+      "nodes": 337
+    },
+    {
+      "round": 45,
+      "atMs": 67486,
+      "heapMB": 31.39,
+      "renderer": {
+        "geometries": 432,
+        "textures": 72,
+        "programs": 48
+      },
+      "scopeLive": 0,
+      "nodes": 337
+    },
+    {
+      "round": 50,
+      "atMs": 74751,
+      "heapMB": 31.6,
+      "renderer": {
+        "geometries": 432,
+        "textures": 72,
+        "programs": 48
+      },
+      "scopeLive": 0,
+      "nodes": 337
+    },
+    {
+      "round": 55,
+      "atMs": 81953,
+      "heapMB": 31.43,
+      "renderer": {
+        "geometries": 432,
+        "textures": 72,
+        "programs": 48
+      },
+      "scopeLive": 0,
+      "nodes": 337
+    },
+    {
+      "round": 60,
+      "atMs": 89135,
+      "heapMB": 31.53,
+      "renderer": {
+        "geometries": 432,
+        "textures": 72,
+        "programs": 48
+      },
+      "scopeLive": 0,
+      "nodes": 337
+    },
+    {
+      "round": 65,
+      "atMs": 96263,
+      "heapMB": 31.74,
+      "renderer": {
+        "geometries": 432,
+        "textures": 72,
+        "programs": 48
+      },
+      "scopeLive": 0,
+      "nodes": 337
+    },
+    {
+      "round": 70,
+      "atMs": 103490,
+      "heapMB": 31.29,
+      "renderer": {
+        "geometries": 432,
+        "textures": 72,
+        "programs": 48
+      },
+      "scopeLive": 0,
+      "nodes": 337
+    },
+    {
+      "round": 75,
+      "atMs": 110634,
+      "heapMB": 31.52,
+      "renderer": {
+        "geometries": 432,
+        "textures": 72,
+        "programs": 48
+      },
+      "scopeLive": 0,
+      "nodes": 337
+    },
+    {
+      "round": 80,
+      "atMs": 117769,
+      "heapMB": 31.93,
+      "renderer": {
+        "geometries": 432,
+        "textures": 72,
+        "programs": 48
+      },
+      "scopeLive": 0,
+      "nodes": 337
+    },
+    {
+      "round": 82,
+      "atMs": 120733,
+      "heapMB": 31.55,
+      "renderer": {
+        "geometries": 432,
+        "textures": 72,
+        "programs": 48
+      },
+      "scopeLive": 0,
+      "nodes": 337
+    }
+  ],
+  "errors": []
+}

@@ -1,5 +1,21 @@
 # Test Report
 
+## Phase 12-D — 首小时体验定型、兼容性补测与体验优化 / v1.5.0（2026-12-30）
+
+- 证据来源：本地真实执行（Windows 11 / Node 22.23.2；无头 Edge 1280×720；Playwright Firefox 162.0.1、Chrome for Testing 161.0.8219.4；有头 Edge 1920×1080）+ 发布后 GitHub Actions / Pages 线上探针。**非真人试玩；非 Safari；非真实移动设备；非低端硬件。**
+- 本地最终 CI（`npm run ci`，bump 1.5.0 后）：ESLint 0、tsc 0、Vitest **36 文件 / 366 项**（含新增 `tests/phase12.test.ts` 9 项）、Vite build 成功（main 487.41 kB / gzip 168.60；three-vendor 632.93 / 156.63；gltf-loader 44.90 / 13.16；CSS 43.44 / 10.09）。
+- 首小时自动化审查（`scripts/first-hour-audit-phase12.mjs`，`docs/evidence/phase12-first-hour-audit.json` + 3 张截图）：**18/18 PASS**；序章 Space/Enter 推进与跳过、新档 guidance/小地图 keeper、真实 E 接取 ember Toast、采集 herb→wood→工坊制作→交付→下一步高地、接取 highland 后星风营地、湿地回退非 main-quest 且 guidance 隐藏、0 console/page error。
+- 兼容性补测（`scripts/browser-compat-phase12.mjs`，各 20 项）：Edge / Chrome for Testing / Playwright Firefox 无头均 **20/20 PASS**；移动视口模拟（390×844、DPR2、isMobile+hasTouch，键鼠驱动）**20/20**，推荐并采用 `low`；Firefox 无头 8.8 fps 仅软件渲染 sanity，不作性能结论；**无触屏控制，真实移动端不可正常游玩**；Safari/真实移动/真实低端 `NOT_TESTED`。
+- KI-44 首屏统一规范 v1（`scripts/first-screen-phase12.mjs`，`phase12d-first-screen.json`，3 次冷启动中位概算）：HTML 11.8 / JS load 109.1 / boot→uiInit 1.0 / Three 836.4 / scene 1164.6 / firstRender 4896.9 / titleInteractive 2092.2 / prewarm 4431.6 / GLB settled 11178.9 / playingFirstRaf 12134.2 ms；与 Phase 11 口径不同不直接比较。
+- KI-46 复测（`phase12d-ki46.json`）：3 次冷缓存首入 max **58.3 / 21.1 / 20.9 ms**、>50 ms 1/0/0、>100 ms 0/0/0、LongTask 0、预热后 53.9/18.6/16.3 ms；较 Phase 11 137.3 ms 改善，残余观察。
+- KI-41 长跑（`EVERWORLD_SOAK_MS=120000 node scripts/soak-phase11d.mjs`，`phase12d-soak.json`）：120.7 s / 82 轮 / 19,353 帧 / avg 160.3 FPS / p95 12.5 / max 529.1 ms / >100 ms 3 帧；Heap 29.86→31.52 MB；Renderer geo 383→432（平台期）tex 70→72 programs 46→48；scene live 差集 0；Frostveil scope 每轮卸载 0；errors []；detached DOM 未测。
+- 全量性能（`scripts/perf-phase11d.mjs`，`phase12d-perf.json`）：16 场景有头 1080p avg FPS **77.8–235.5**、p95 ≤21.8 ms；`archiveCaseHigh` 单帧 175 ms 未归因；画质切换同步 7.2–9.9 ms、切换后最大帧 ≤12.7 ms、>100 ms 帧 0；console/page errors 0；GPU 帧时间/显存 `null`。
+- 全量回归（全部重跑，`docs/evidence/phase12d-reg-*.json`）：Phase 11 **28/28**、Phase 10 **12/12**、整合 **7/7**、Phase 09 **30/30**、Phase 08 **16/16**、Phase 08-C fallback PASS、Phase 07-D **9/9**、Phase 06 **173/173**。
+- 线上探针（`scripts/pages-phase12-live-probe.mjs`）：见 `PHASE_12D_FINAL_REPORT.md` §6（发布后回填）。
+- 未验证：KI-42 真人试玩（`WAITING_FOR_USER_PLAYTEST`）；Safari/真实移动/真实低端；触屏操作未实现；GPU 指标不可得。
+
+---
+
 ## Phase 11-D — 体验校准、兼容性扩展与留存闭环 / v1.4.0（2026-12-30）
 
 - 证据来源：本地实际执行（Windows 11 / Node 22.23.2；无头 Edge 1280×720/1440×900；有头 Edge 1920×1080；i9-13900HX + RTX 5060 Laptop 8GB + 16GB RAM）+ 发布后 GitHub Actions / Pages 线上探针。**非真人试玩；非低端硬件；非 Firefox/Safari/移动端。**

@@ -554,3 +554,11 @@ Phase 02 是验证未来完整游戏技术与核心体验的**样板**，不是�
 - 旅者见闻录：24 条 / 6 类（区域、地标与遗迹、环境叙事、人物、天气与事件、重要经历），以旅者观察视角写作；只陈述已有世界观事实与本阶段新增的可观察内容，不擅自改写设定；记录由真实游戏事件触发、唯一 id 幂等、刷新/重读/区域卸载可恢复；未解锁条目不泄露标题正文；独立界面 V 键/HUD 按钮，分类 + 已读未读 + 驿使委托页签（`PHASE_11C_TRAVELERS_JOURNAL.md`）。
 - 11-D 性能与 KI-46：定位湿地首次进入停顿根因——敌方 LOD 隐藏导致子节点 `PointLight` 退出活动灯计数，Three.js 材质 shader 缓存键随点光数量变化而重编译全部已渲染材质；修复为把哨兵/首领点光解耦到常驻 `enemy-lights` 组并在隐藏/死亡时强度归零，同时标题页空闲离屏预热湿地程序；修复后 3 次 fresh context 首入最大帧 137.3/20.8/16.8 ms、LongTask 0、programs 无增长。其余：16 场景 1080p 采样、300 s 长跑、KI-44/41 复核与全量回归见 `PHASE_11D_*` 报告。
 - 最终开放项：KI-42 真人试玩（用户本人）；KI-43 Chrome/Firefox/Safari/移动端/真实低端设备 `NOT_TESTED`（Edge 仅自动化 PASS）；KI-46 残余冷缓存单帧 137.3 ms（无 LongTask）；KI-41 残余 +58 geo/+2 tex/+4 programs 平台期且未逐一命名；KI-44 首屏未做代码级拆分；GPU 帧时间/显存 `null`。后续方向见 `PHASE_11D_FINAL_REPORT.md` §9 Phase 12 建议（待用户批准后另起大阶段）。
+
+## 25. Phase 12 — 首小时体验定型、兼容性补测与体验优化（v1.5.0，已完成开发并发布）
+
+- 最高优先级转向：Phase 15 必须交付“从开场到结局、真人可完整通关”的完整可玩版本；新增 `PROJECT_PHASE15_ROADMAP.md` 作为长期台账（15 项验收标准、阻塞项、非必要工作、新功能准入规则、第四地图控制规则）。
+- 首小时体验（12-C，核心开发）：`firstHour.ts` 解析星岚驿主委托世界目标（岑岚/云朔实时位置、最近可用星辉草/沉霜木、星岚工坊、星风营地、驿火/未巡查点位）并输出 `最近目标：X · 约 N m`；HUD 追踪新增 11px 距离行；小地图在星岚驿且非每日目标时指向主委托（`main-quest`），离开星岚或有每日时回退；接取/交付 Toast 加入当前目标与下一步；序章支持点击/Space/Enter/跳过，保留自动播放节奏。存档 schema v6 未变，guidance 运行时派生不持久化。
+- 兼容性（12-B）：Edge 159 / Chrome for Testing 161 / Playwright Firefox 162 无头自动化 20/20 PASS；移动视口 390×844 模拟推荐 `low` 且页面/GLB/UI/存档可运行，但仅键鼠驱动，触屏控制未实现，真实移动端不可正常游玩；Safari/真实移动/真实低端 `NOT_TESTED`。三档画质（pixelRatioScale/maxPixelRatio/cameraFar/shadows/bloom/vegetationScale/lodBias）实测有效，手动画质不被推荐覆盖，Low 保留可辨识场景内容。
+- 性能与资源（12-D）：KI-44 统一首屏规范 v1（`scripts/first-screen-phase12.mjs`）并记录 3 次冷启动基线（不宣称相对 Phase 11 提速，保留标题空闲预热）；KI-46 冷缓存首入 max 58.3/21.1/20.9 ms（LongTask 0，残余单帧观察）；KI-41 120 s 长跑 82 轮平台期、scene live 差集 0、霜垣 scope 卸载归零（detached DOM 未测）；16 场景有头 1080p avg FPS 77.8–235.5、p95 ≤21.8 ms（`archiveCaseHigh` 单帧 175 ms 未归因）；GPU 帧时间/显存 `null`。
+- 边界与开放项：KI-42 真人试玩 `WAITING_FOR_USER_PLAYTEST`；KI-43 仍开放；KI-44/46/41 观察；未新增地图/敌人/NPC 大类/联机/经济/账号/付费/社交；未改 GLB/贴图/音频。Phase 13 建议见 `PHASE_12D_FINAL_REPORT.md` §9（v1.6.0：主线剧情/结局、Boss/精英、成长装备平衡、NPC 弧线、自动化全流程通关脚本）。

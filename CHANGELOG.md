@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.5.0] — 2026-12-30（Phase 12：首小时体验定型、兼容性补测与体验优化）
+
+### Added
+- **12-A 真人试玩与反馈分析**：复用 `PHASE_11A_PLAYTEST_PLAN.md` / `PHASE_11A_FEEDBACK_TEMPLATE.md`；新增 `scripts/first-hour-audit-phase12.mjs`（无头 Edge 1280×720，18/18 通过，含 `phase12-first-hour-*.png` 3 张截图）；报告 `PHASE_12_AUDIT.md`、`PHASE_12A_PLAYTEST_ANALYSIS.md`、`PHASE_12A_FEEDBACK_REGISTER.md`（12-A-01~06）、`PHASE_12A_EXPERIENCE_PRIORITIES.md`。**用户尚未真人试玩，KI-42 保持 `WAITING_FOR_USER_PLAYTEST`**。
+- **12-B 兼容性补测**：新增 `scripts/browser-compat-phase12.mjs`（edge|chrome|firefox|mobile）；Edge 159.0.4402.78、Chrome for Testing 161.0.8219.4、Playwright Firefox 162.0.1 无头自动化各 **20/20 PASS**（加载/WebGL2/Three/设备画像/序章/角色 GLB+14 动画/环境 GLB/移动/面板/暂停/鼠标镜头/三域传送/IndexedDB v6 存档刷新恢复/帧循环/0 错误）；移动视口模拟 20/20（键鼠驱动，推荐 low）；**触屏控制未实现，Safari/真实移动端/真实低端 `NOT_TESTED`**。报告 `PHASE_12B_BROWSER_TEST_REPORT.md`、`PHASE_12B_DEVICE_COMPATIBILITY.md`、`PHASE_12B_QUALITY_PROFILE_REVIEW.md`。
+- **12-C 首小时体验优化**：新增 `src/game/firstHour.ts`（`resolveQuestGuidance` / `describeNextStep`）；`app.ts` 接入 `getFirstHourGuidance`、HUD `questTracker.guidanceText`、`computeMinimapObjective` 主委托目标（不覆盖湿地日常）、接取/交付 Toast 当前目标/下一步、序章 Space/Enter 推进；`ui.ts`、`wetlandStory.ts`、`index.html`、`style.css` 配套；新增 `tests/phase12.test.ts`（9 项）；报告 `PHASE_12C_FIRST_HOUR_FLOW.md`、`PHASE_12C_EXPERIENCE_CHANGES.md`、`PHASE_12C_IMPLEMENTATION_REPORT.md`。
+- **12-D 首屏/资源/回归/发布**：新增 `scripts/first-screen-phase12.mjs`（KI-44 统一测量规范 v1，3 次冷启动：HTML 11.8 / JS load 109.1 / uiInit 1.0 / Three 836.4 / scene 1164.6 / firstRender 4896.9 / titleInteractive 2092.2 / GLB settled 11178.9 / playingFirstRaf 12134.2 ms 中位概算，无头 1280×720 本地 preview）；KI-46 复测 3 次冷缓存首入 max 58.3/21.1/20.9 ms（LongTask 0，残余单帧观察）；KI-41 120 s 长跑 82 轮 Heap 29.86→31.52 MB、scene live 差集 0、霜垣 scope 每轮卸载 0；16 场景有头 1080p avg FPS 77.8–235.5、p95 ≤21.8 ms；全量回归重跑全通过并留档 `phase12d-reg-*.json` ×8；新增 `scripts/pages-phase12-live-probe.mjs`；报告 `PHASE_12D_PERFORMANCE_REPORT.md`、`PHASE_12D_REGRESSION_REPORT.md`、`PHASE_12D_FINAL_REPORT.md`、`PHASE_12_KI_STATUS.md`、`PROJECT_PHASE15_ROADMAP.md`。
+
+### Changed
+- 版本 `1.4.0 → 1.5.0`；`package.json` 新增 `firstHour:phase12`、`compat:phase12`、`firstScreen:phase12`、`pages:probe:phase12`。
+- 存档保持 `SAVE_VERSION = 6`（无新增字段；guidance 运行时派生不持久化）；快照 `phase08-visual`；GLB 仍 8 个；三域地图/任务结构/敌人种类/经济/联机/账号/付费/社交未变。
+- 标题空闲预热保留（未为追求首屏数字取消）。
+
+### Fixed
+- **12-A-01**：序章提示 Space 但键盘无法推进 → `Space`/`Enter` 推进（`ui.advanceIntro()`），跳过按钮保留。
+- **12-A-02**：主线追踪缺少“去哪里” → 星岚驿主委托世界目标解析 + HUD 距离行 + 小地图 `main-quest` 目标（湿地每日优先不被覆盖）。
+- **12-A-03**：接取/交付 Toast 无当前目标/下一步 → 接入 `getQuestTracker`/`describeNextStep`。
+
+### Known limitations
+- KI-42 真人试玩 `WAITING_FOR_USER_PLAYTEST`；KI-43 仍开放（Safari/真实移动/真实低端 `NOT_TESTED`，触屏未实现）；KI-44 规范已统一但不宣称提速；KI-46 残余 58.3 ms 冷帧观察；KI-41 观察（detached DOM 未测、3 帧 >100 ms 未归因）；`archiveCaseHigh` 单帧 175 ms 未归因；GPU 帧时间/显存 `null`。
+
 ## [1.4.0] — 2026-12-30（Phase 11：体验校准、兼容性扩展与留存闭环）
 
 ### Added
