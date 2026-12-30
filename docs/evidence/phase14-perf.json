@@ -1,0 +1,413 @@
+{
+  "phase": "14-perf",
+  "kind": "headed-automated-edge",
+  "humanPlaytest": false,
+  "ranAt": "2026-12-30T11:21:42.039Z",
+  "vramMb": null,
+  "notes": [
+    "GPU frame time comes from the WebGL timer extension; null means unavailable on this machine.",
+    "VRAM is not exposed by the platform and is recorded as null.",
+    "Automated browser measurement is not a human playtest and does not replace KI-42."
+  ],
+  "scenarios": {
+    "title": {
+      "fps": 80.5,
+      "frameMsAvg": 18.48,
+      "frameMsP50": 4.2,
+      "frameMsP95": 4.4,
+      "frameMsP99": 929.2,
+      "frameMsMax": 1000,
+      "framesOver16_67": 4,
+      "framesOver33_33": 3,
+      "framesOver16_67Ratio": 0.0242,
+      "cpuFrameMsAvg": 9.57,
+      "renderMsAvg": 9.42,
+      "gpuFrameMs": null,
+      "vramMb": null,
+      "jsHeapMb": 33.54,
+      "heapTrendMb": {
+        "first": 35.93,
+        "last": 31.12,
+        "min": 31.12,
+        "max": 35.93,
+        "delta": -4.81
+      },
+      "drawCalls": 357,
+      "triangles": 325198,
+      "geometries": 596,
+      "textures": 75,
+      "render": {
+        "calls": 357,
+        "triangles": 325198,
+        "points": 260,
+        "geometries": 596,
+        "textures": 75,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "perfNotes": {
+        "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+        "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+        "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+      },
+      "titleReadyMs": 1650
+    },
+    "xinglan": {
+      "fps": 222,
+      "frameMsAvg": 4.52,
+      "frameMsP50": 4.2,
+      "frameMsP95": 8.3,
+      "frameMsP99": 12.1,
+      "frameMsMax": 12.6,
+      "framesOver16_67": 0,
+      "framesOver33_33": 0,
+      "framesOver16_67Ratio": 0,
+      "cpuFrameMsAvg": 3.62,
+      "renderMsAvg": 3.14,
+      "gpuFrameMs": null,
+      "vramMb": null,
+      "jsHeapMb": 38.75,
+      "heapTrendMb": {
+        "first": 35.93,
+        "last": 38.15,
+        "min": 31.12,
+        "max": 38.15,
+        "delta": 2.22
+      },
+      "drawCalls": 718,
+      "triangles": 568960,
+      "geometries": 596,
+      "textures": 76,
+      "render": {
+        "calls": 718,
+        "triangles": 568960,
+        "points": 260,
+        "geometries": 596,
+        "textures": 76,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "perfNotes": {
+        "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+        "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+        "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+      }
+    },
+    "wetlandExplore": {
+      "fps": 198.5,
+      "frameMsAvg": 5.05,
+      "frameMsP50": 4.2,
+      "frameMsP95": 8.4,
+      "frameMsP99": 13.4,
+      "frameMsMax": 50,
+      "framesOver16_67": 1,
+      "framesOver33_33": 1,
+      "framesOver16_67Ratio": 0.0017,
+      "cpuFrameMsAvg": 4.39,
+      "renderMsAvg": 3.88,
+      "gpuFrameMs": null,
+      "vramMb": null,
+      "jsHeapMb": 51.02,
+      "heapTrendMb": {
+        "first": 35.93,
+        "last": 38.15,
+        "min": 31.12,
+        "max": 38.15,
+        "delta": 2.22
+      },
+      "drawCalls": 766,
+      "triangles": 734886,
+      "geometries": 596,
+      "textures": 76,
+      "render": {
+        "calls": 766,
+        "triangles": 734886,
+        "points": 324,
+        "geometries": 596,
+        "textures": 76,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "perfNotes": {
+        "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+        "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+        "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+      },
+      "wetlandRegion": "wetland",
+      "wetlandEnterMs": 926
+    },
+    "wetlandCombat": {
+      "fps": 170,
+      "frameMsAvg": 5.96,
+      "frameMsP50": 4.2,
+      "frameMsP95": 12.5,
+      "frameMsP99": 16.7,
+      "frameMsMax": 29.1,
+      "framesOver16_67": 7,
+      "framesOver33_33": 0,
+      "framesOver16_67Ratio": 0.0117,
+      "cpuFrameMsAvg": 4.69,
+      "renderMsAvg": 4.12,
+      "gpuFrameMs": null,
+      "vramMb": null,
+      "jsHeapMb": 54.25,
+      "heapTrendMb": {
+        "first": 35.93,
+        "last": 38.15,
+        "min": 31.12,
+        "max": 38.15,
+        "delta": 2.22
+      },
+      "drawCalls": 759,
+      "triangles": 730882,
+      "geometries": 617,
+      "textures": 76,
+      "render": {
+        "calls": 759,
+        "triangles": 730882,
+        "points": 324,
+        "geometries": 617,
+        "textures": 76,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "perfNotes": {
+        "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+        "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+        "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+      },
+      "mirePhase2": true,
+      "mire": {
+        "id": "boss-mire",
+        "kind": "boss-mire",
+        "name": "蚀潮沼主",
+        "hp": 26,
+        "maxHp": 260,
+        "state": "stagger",
+        "x": 18,
+        "y": 0.52,
+        "z": 107.15,
+        "yaw": -3.142,
+        "aggro": true,
+        "alive": true,
+        "homeX": 18,
+        "homeZ": 106,
+        "group": "mainline",
+        "respawnRemaining": 0,
+        "role": "boss",
+        "phase": 2,
+        "maxPhase": 2,
+        "pattern": "slam"
+      }
+    },
+    "frostveilExplore": {
+      "fps": 237,
+      "frameMsAvg": 4.24,
+      "frameMsP50": 4.2,
+      "frameMsP95": 6.1,
+      "frameMsP99": 7.7,
+      "frameMsMax": 9.8,
+      "framesOver16_67": 0,
+      "framesOver33_33": 0,
+      "framesOver16_67Ratio": 0,
+      "cpuFrameMsAvg": 1.92,
+      "renderMsAvg": 1.52,
+      "gpuFrameMs": null,
+      "vramMb": null,
+      "jsHeapMb": 59.98,
+      "heapTrendMb": {
+        "first": 35.93,
+        "last": 40.49,
+        "min": 31.12,
+        "max": 40.49,
+        "delta": 4.56
+      },
+      "drawCalls": 228,
+      "triangles": 307988,
+      "geometries": 664,
+      "textures": 78,
+      "render": {
+        "calls": 228,
+        "triangles": 307988,
+        "points": 260,
+        "geometries": 664,
+        "textures": 78,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "perfNotes": {
+        "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+        "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+        "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+      },
+      "frostveilActiveMs": 52,
+      "frostveilReadyMs": 392
+    },
+    "frostveilCombat": {
+      "fps": 234.5,
+      "frameMsAvg": 4.22,
+      "frameMsP50": 4.2,
+      "frameMsP95": 4.5,
+      "frameMsP99": 7.4,
+      "frameMsMax": 8.5,
+      "framesOver16_67": 0,
+      "framesOver33_33": 0,
+      "framesOver16_67Ratio": 0,
+      "cpuFrameMsAvg": 1.79,
+      "renderMsAvg": 1.35,
+      "gpuFrameMs": null,
+      "vramMb": null,
+      "jsHeapMb": 46.04,
+      "heapTrendMb": {
+        "first": 35.93,
+        "last": 40.49,
+        "min": 31.12,
+        "max": 40.49,
+        "delta": 4.56
+      },
+      "drawCalls": 143,
+      "triangles": 235176,
+      "geometries": 666,
+      "textures": 79,
+      "render": {
+        "calls": 143,
+        "triangles": 235176,
+        "points": 260,
+        "geometries": 666,
+        "textures": 79,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "perfNotes": {
+        "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+        "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+        "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+      },
+      "frostPhase2": true,
+      "bossFrost": {
+        "id": "boss-frost",
+        "kind": "boss-frost",
+        "name": "霜镜司辰",
+        "hp": 115,
+        "maxHp": 300,
+        "state": "chase",
+        "x": -10.3,
+        "y": 5.04,
+        "z": -165.64,
+        "yaw": 3.126,
+        "aggro": true,
+        "alive": true,
+        "homeX": -10,
+        "homeZ": -164,
+        "group": "mainline",
+        "respawnRemaining": 0,
+        "role": "boss",
+        "phase": 2,
+        "maxPhase": 2,
+        "pattern": "ring"
+      }
+    },
+    "ending": {
+      "fps": 223.1,
+      "frameMsAvg": 4.49,
+      "frameMsP50": 4.2,
+      "frameMsP95": 4.4,
+      "frameMsP99": 8.5,
+      "frameMsMax": 79.2,
+      "framesOver16_67": 2,
+      "framesOver33_33": 2,
+      "framesOver16_67Ratio": 0.0034,
+      "cpuFrameMsAvg": 1.72,
+      "renderMsAvg": 1.56,
+      "gpuFrameMs": null,
+      "vramMb": null,
+      "jsHeapMb": 44.2,
+      "heapTrendMb": {
+        "first": 35.93,
+        "last": 40.49,
+        "min": 31.12,
+        "max": 40.49,
+        "delta": 4.56
+      },
+      "drawCalls": 149,
+      "triangles": 276326,
+      "geometries": 597,
+      "textures": 78,
+      "render": {
+        "calls": 149,
+        "triangles": 276326,
+        "points": 260,
+        "geometries": 597,
+        "textures": 78,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "perfNotes": {
+        "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+        "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+        "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+      },
+      "endingVisible": true,
+      "endingPhase": "dawn",
+      "endingCreditsVersion": "Project Everworld · v1.7.0 正式结局《长夜有灯》"
+    }
+  },
+  "checks": [
+    {
+      "name": "14-perf scenarios: all seven rendered scenarios produce finite FPS/draw calls/triangles",
+      "ok": true,
+      "detail": "{\"title\":{\"fps\":80.5,\"calls\":357,\"tris\":325198},\"xinglan\":{\"fps\":222,\"calls\":718,\"tris\":568960},\"wetlandExplore\":{\"fps\":198.5,\"calls\":766,\"tris\":734886},\"wetlandCombat\":{\"fps\":170,\"calls\":759,\"tris\":730882},\"frostveilExplore\":{\"fps\":237,\"calls\":228,\"tris\":307988},\"frostveilCombat\":{\"fps\":234.5,\"calls\":143,\"tris\":235176},\"ending\":{\"fps\":223.1,\"calls\":149,\"tris\":276326}}"
+    },
+    {
+      "name": "14-perf timing: titleReady and firstEnter are finite positive durations",
+      "ok": true,
+      "detail": "{\"titleReadyMs\":1650,\"firstEnterMs\":1899}"
+    },
+    {
+      "name": "14-perf wetland: exploration enters wetland region with real scene delta",
+      "ok": true,
+      "detail": "wetland"
+    },
+    {
+      "name": "14-perf wetland combat: boss-mire fight renders and reaches phase 2 or survives cleanly",
+      "ok": true,
+      "detail": "{\"phase2\":true,\"mire\":{\"id\":\"boss-mire\",\"kind\":\"boss-mire\",\"name\":\"蚀潮沼主\",\"hp\":26,\"maxHp\":260,\"state\":\"stagger\",\"x\":18,\"y\":0.52,\"z\":107.15,\"yaw\":-3.142,\"aggro\":true,\"alive\":true,\"homeX\":18,\"homeZ\":106,\"group\":\"mainline\",\"respawnRemaining\":0,\"role\":\"boss\",\"phase\":2,\"maxPhase\":2,\"pattern\":\"slam\"}}"
+    },
+    {
+      "name": "14-perf frostveil: cold load reaches active + ready with finite timings",
+      "ok": true,
+      "detail": "{\"frostveilActiveMs\":52,\"frostveilReadyMs\":392}"
+    },
+    {
+      "name": "14-perf frostveil combat: boss-frost fight reaches phase 2",
+      "ok": true,
+      "detail": "{\"id\":\"boss-frost\",\"kind\":\"boss-frost\",\"name\":\"霜镜司辰\",\"hp\":115,\"maxHp\":300,\"state\":\"chase\",\"x\":-10.3,\"y\":5.04,\"z\":-165.64,\"yaw\":3.126,\"aggro\":true,\"alive\":true,\"homeX\":-10,\"homeZ\":-164,\"group\":\"mainline\",\"respawnRemaining\":0,\"role\":\"boss\",\"phase\":2,\"maxPhase\":2,\"pattern\":\"ring\"}"
+    },
+    {
+      "name": "14-perf ending: ending overlay shows dawn + v1.7.0 credits",
+      "ok": true,
+      "detail": "{\"visible\":true,\"phase\":\"dawn\",\"credits\":\"Project Everworld · v1.7.0 正式结局《长夜有灯》\"}"
+    },
+    {
+      "name": "14-perf resource bounds: geometries/textures stay near baseline after combat and ending",
+      "ok": true,
+      "detail": "{\"baseGeo\":596,\"baseTex\":76,\"geo\":597,\"tex\":78}"
+    },
+    {
+      "name": "14-perf gpu/vram: unavailable metrics are null, not guessed",
+      "ok": true,
+      "detail": "{\"gpuFrameMs\":null,\"gpuMemoryMb\":null,\"vramMb\":null}"
+    },
+    {
+      "name": "14-perf console: no page or console errors",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "timing": {
+    "titleReadyMs": 1650,
+    "firstEnterMs": 1899
+  },
+  "passed": true,
+  "summary": "10/10 checks passed"
+}

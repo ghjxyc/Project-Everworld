@@ -24,6 +24,10 @@ export interface AudioSystem {
   playBeaconChime(order: number): void;
   playGateReject(remaining: number): void;
   playGateComplete(): void;
+  /** Phase 14-C: low impact + rising interval for boss phase-two transition. */
+  playBossPhase(): void;
+  /** Phase 14-D: soft sustained dawn swell layered after the gate chord. */
+  playEndingDawn(): void;
   playJump(): void;
   playLand(speed: number): void;
   playSwing(heavy?: boolean): void;
@@ -403,6 +407,23 @@ export function createAudio(): AudioSystem {
         playTone(PENTATONIC[noteIndex]!, 0.18 + i * 0.13, 1.8, 'sine', 0.085, master, 0, true);
       });
       playNoiseBurst(0, 1.4, 'bandpass', 1900, 0.6, 0.045);
+    },
+    playBossPhase() {
+      playTone(61.74, 0, 0.55, 'sine', 0.16, master);
+      playTone(92.5, 0.05, 0.4, 'triangle', 0.08, sfxBus);
+      playNoiseBurst(0, 0.35, 'lowpass', 340, 0.8, 0.075);
+      [392.0, 523.25, 659.25].forEach((freq, i) => {
+        playTone(freq, 0.08 + i * 0.08, 0.85, 'triangle', 0.055, master, 0, true);
+      });
+    },
+    playEndingDawn() {
+      [110.0, 164.81, 220.0, 329.63].forEach((freq, i) => {
+        playTone(freq, 0.45 + i * 0.12, 4.6, 'sine', 0.05, master, i % 2 === 0 ? -4 : 4, true);
+      });
+      [5, 7, 9, 10].forEach((noteIndex, i) => {
+        playTone(PENTATONIC[noteIndex]!, 0.9 + i * 0.22, 2.6, 'sine', 0.04, master, 0, true);
+      });
+      playNoiseBurst(0.4, 2.2, 'highpass', 2200, 0.5, 0.018);
     },
     playJump() {
       playNoiseBurst(0, 0.16, 'bandpass', 520, 0.7, 0.045);

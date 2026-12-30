@@ -1,5 +1,30 @@
 # Changelog
 
+## [1.7.0] — 2026-12-30（Phase 14：三域体验深化与终局打磨）
+
+### Added
+- **14-A 真人试玩闭环准备**：`PHASE_14_AUDIT.md`（基于 v1.6.0 源码的 15 任务衔接/三域节奏/三 Boss/成长装备/卡关点/结局/已知问题/最优先问题审计）、`PHASE_14_PLAYTEST_GUIDE.md`（17 步真人试玩操作、预期、观察点与截图清单）、`PHASE_14_FEEDBACK_LOG.md`（A/B/C/D/E 分类台账，状态 `WAITING_FOR_USER_PLAYTEST`，0 条真实反馈）、`PHASE_14_A_REPORT.md`。
+- **14-B 主线引导与节奏**：`src/game/mainline.ts` 新增 `getMainlineGuidance`（15 任务目标/坐标/距离/文案；`main-06` 湿地入口→渡口旧记录、`main-10` 北门盐碑→旧观星台两段式）、`getActTransitionCopy`（仅 main-06/10/15 幕/终章切换）、`getMainlineProgressHint`（NPC 当前任务提示，与 offer 互斥）；`app.ts` 接入 HUD“最近目标：… · 约 N m”、小地图主线优先、对话 hint 注入与幕切换 toast；`dialogues.ts` 追加 `progressHint`；`ui.ts` 幕切换 toast 提权到 3；报告 `PHASE_14_QUEST_PACING_AUDIT.md`、`PHASE_14_B_REPORT.md`。
+- **14-C Boss 战斗反馈**：新增 `src/game/combatFeedback.ts`（六遭遇 intro/phase2/defeat 三态横幅与真实机制提示）；`ui.ts` 新增 `showBossBanner/hideBossBanner/getBossBannerState`，`index.html`/`style.css` 新增 `#boss-banner` 与 elite/boss/phase 三套样式；`audio.ts` 新增 `playBossPhase()`；`app.ts` 接入首次警觉 intro、Boss 转阶段 phase banner + 音效、首次击杀 defeat banner 与 snapshot `bossBanner`。**Boss/装备/熟练度数值未改**；报告 `PHASE_14_C_REPORT.md`、`PHASE_14_COMBAT_BALANCE.md`。
+- **14-D 结局演出与结局后世界**：`buildEndingView` 新增章节“终章 · 长夜有灯”、副标题/credits `v1.7.0`、`continueHint`；`ui.showEnding` 分段入场动画与 `ending-enter` 类，`style.css` 晨曦 wash/上浮/逐行显现；`worldTime.ts` 新增 `ENDING_DAWN_MINUTE=5*60+40`，`refreshDayNightEnvironment` 在 `endingSeen` 时采样黎明，HUD 世界时钟“天明 · 长夜有灯”，不改原始存档 `worldTime`；`audio.playEndingDawn()`；`getSnapshot` 新增 `mainlineGuidance`、`bossBanner`、`ending` 诊断字段。核心结局文本/触发/单次奖励/Continue 后自由探索/重复触门防重不变。
+- **验证脚本与测试**：`tests/phase14.test.ts`（9 项）；`scripts/phase14-e2e.mjs`（26/26 PASS，含真实 F 闪避、boss-gate 真实攻击到二阶段并采集 phase banner、击杀、致死 1.9s 重生、结局章节/继续/刷新恢复）；`scripts/phase14-perf.mjs`（10/10 PASS，7 场景有头 1920×1080，证据 `docs/evidence/phase14-perf.json` 与 4 张截图）；`scripts/pages-phase14-live-probe.mjs`（线上探针）；证据 `docs/evidence/phase14-e2e.json` 与 3 张截图。
+- **文档回写**：`README.md`、`CHANGELOG.md`、`GAME_DESIGN_DOCUMENT.md`、`docs/PERFORMANCE.md`、`KNOWN_ISSUES.md`、`TEST_REPORT.md`、`PROJECT_PHASE15_ROADMAP.md`、`PHASE_14_FINAL_REPORT.md`。
+
+### Changed
+- 版本 `1.6.0 → 1.7.0`；`package.json` 新增 `e2e:phase14`、`perf:phase14`、`pages:probe:phase14`。
+- 存档仍为 v6（未升版，无新增字段）。
+- 性能基线更新至 Phase 14（`docs/PERFORMANCE.md` §0-I）：title 80.5 / xinglan 222 / wetlandExplore 198.5 / wetlandCombat 170 / frostveilExplore 237 / frostveilCombat 234.5 / ending 223.1 FPS；titleReady 1650ms、firstEnter 1899ms；GPU 帧时间/显存 `null`。
+
+### Fixed
+- 主线中后期 HUD 缺少最近目标/距离、小地图未跟随当前主线 → 接入 `getMainlineGuidance` 并覆盖 `main-06`/`main-10` 两段式目标。
+- 幕切换提示可能被见闻录/熟练度 toast 挤掉 → 幕/终章 toast 优先级提至 3。
+- 结局副标题/制作名单仍硬编码 `v1.6.0`/`Phase 13`、结局缺少章节与保存提示、结局后世界无变化 → 全部修正为 v1.7.0 并新增章节/入场/晨曦/音效/持久化黎明。
+- Boss 二阶段只有通用 toast、机制不可读 → 补专属 phase banner 与机制关键词提示。
+
+### Known limitations
+- **KI-42 保持 `WAITING_FOR_USER_PLAYTEST`**：尚无真人完整通关；`phase14-e2e`/`phase14-perf` 为自动化浏览器测量，不等同真人体验或真实低端设备。KI-43 仍开放（Safari/真实移动/真实低端 `NOT_TESTED`，触屏未实现）；KI-41/44/46 观察；GPU 帧时间/显存 `null`。
+- 真人试玩后可能发现的新卡点/难度/演出意见尚未知；`PHASE_14_FEEDBACK_LOG.md` 当前 0 条反馈。
+
 ## [1.6.0] — 2026-12-30（Phase 13：核心玩法与完整剧情《长夜有灯》）
 
 ### Added

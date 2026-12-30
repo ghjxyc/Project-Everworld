@@ -25,6 +25,8 @@ export const MAX_TIME_SCALE = 10;
 /** World clock starts at 17:30 dusk to preserve the established opening mood. */
 export const INITIAL_WORLD_MINUTE = 17 * 60 + 30;
 export const REST_TIME_ADVANCE_MINUTES = 120;
+/** Phase 14-D: after the formal ending the world settles into a calm dawn. */
+export const ENDING_DAWN_MINUTE = 5 * 60 + 40;
 
 export const TIME_PHASE_BOUNDARIES = {
   dawn: 5 * 60,
