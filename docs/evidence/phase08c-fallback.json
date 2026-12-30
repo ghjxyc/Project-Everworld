@@ -1,6 +1,6 @@
 {
   "phase": "08-C fallback",
-  "ranAt": "2026-12-30T00:15:39.588Z",
+  "ranAt": "2026-12-30T02:27:54.006Z",
   "blockedRequests": 2,
   "passed": true,
   "system": {
@@ -11,21 +11,30 @@
     "saltSpires": 72,
     "windRocks": 46,
     "triangles": 7216,
-    "drawCalls": 8,
+    "drawCalls": 46,
+    "questObjects": 38,
+    "puzzleMirrors": [
+      0,
+      0,
+      0
+    ],
+    "puzzleSolved": false,
+    "weatherKind": "cold-wind",
+    "weatherParticlesVisible": 1,
     "scope": {
       "id": "frostveil-region",
-      "liveResources": 30,
+      "liveResources": 80,
       "liveByKind": {
-        "geometry": 18,
-        "material": 9,
+        "geometry": 58,
+        "material": 19,
         "other": 2,
         "texture": 1
       },
-      "acquired": 34,
+      "acquired": 84,
       "released": 0,
       "disposed": 0
     },
-    "loadMs": 91.8,
+    "loadMs": 123.2,
     "error": "Failed to fetch; Failed to fetch"
   },
   "pageErrors": []

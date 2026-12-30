@@ -187,7 +187,10 @@ function createDistantPeaks(scene: THREE.Scene): void {
     highColor: '#74837f',
     columns: 176,
     southStretch: 0.62,
-    northStretch: 0.62,
+    // Phase 09-C: push the nearest northern arc beyond Frostveil's observatory
+    // (z≈−174) and playable bounds (z≥−196); 0.62 left the ridge crossing the
+    // observatory plateau and filling the teleport camera view.
+    northStretch: 1.35,
   });
   createMountainRing(scene, {
     innerRadius: 138,

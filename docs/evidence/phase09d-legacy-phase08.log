@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "total": 16,
+  "passedCount": 16,
+  "failed": [],
+  "switchTiming": [
+    {
+      "tier": "low",
+      "ms": 5.1
+    },
+    {
+      "tier": "high",
+      "ms": 4.4
+    },
+    {
+      "tier": "standard",
+      "ms": 8.9
+    },
+    {
+      "tier": "high",
+      "ms": 7
+    }
+  ]
+}

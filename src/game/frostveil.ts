@@ -6,6 +6,8 @@ import { distanceToPath, terrainHeightAt, walkableHeightAt } from './terrain';
 import { createGlowTexture } from './textures';
 import { loadRiggedGltf, type RiggedAsset } from './assetPipeline';
 import { ResourceScope, type ScopeStats } from './resourceLifecycle';
+import { MIRROR_TARGET } from './frostveilData';
+import type { FrostveilWeatherKind, FrostveilWeatherState } from './frostveilWeather';
 
 export type FrostveilLoadStatus = 'unloaded' | 'loading' | 'ready' | 'fallback';
 
@@ -18,6 +20,12 @@ export interface FrostveilDebugState {
   windRocks: number;
   triangles: number;
   drawCalls: number;
+  /** Phase 09-C: procedural quest/puzzle props owned by the region scope. */
+  questObjects: number;
+  puzzleMirrors: [number, number, number];
+  puzzleSolved: boolean;
+  weatherKind: FrostveilWeatherKind;
+  weatherParticlesVisible: number;
   scope: ScopeStats;
   loadMs: number;
   error: string | null;
@@ -29,7 +37,14 @@ export interface FrostveilSystem {
   readonly loaded: boolean;
   setActive(active: boolean): void;
   setObservatoryLit(lit: boolean): void;
-  update(time: number): void;
+  /** Updates mirror orientation/glow from saved puzzle state (idempotent). */
+  setPuzzleState(orientations: readonly [number, number, number], solved: boolean): void;
+  update(
+    time: number,
+    dt?: number,
+    focus?: { x: number; z: number },
+    weather?: FrostveilWeatherState | null,
+  ): void;
   dispose(): void;
   getDebugState(): FrostveilDebugState;
 }
@@ -128,6 +143,21 @@ export function createFrostveilSystem(options: FrostveilOptions): FrostveilSyste
   let beaconMaterial: THREE.SpriteMaterial | null = null;
   let observatoryBase: THREE.Object3D | null = null;
   let observatoryLit = false;
+  // Phase 09-C state (all cleared on unload; objects owned by the region scope).
+  let questObjects = 0;
+  let mirrorGroups: THREE.Group[] = [];
+  let mirrorMaterials: THREE.MeshStandardMaterial[] = [];
+  let claimGlowMaterial: THREE.MeshStandardMaterial | null = null;
+  let puzzleOrientations: [number, number, number] = [0, 0, 0];
+  let puzzleSolved = false;
+  let weatherKind: FrostveilWeatherKind = 'calm';
+  let dustPoints: THREE.Points | null = null;
+  let dustMaterial: THREE.PointsMaterial | null = null;
+  let dustBase: Float32Array | null = null;
+  let windPoints: THREE.Points | null = null;
+  let windMaterial: THREE.PointsMaterial | null = null;
+  let windBase: Float32Array | null = null;
+  let weatherParticlesVisible = 0;
 
   function addRegionCollider(collider: Collider): void {
     colliders.push(collider);
@@ -239,19 +269,242 @@ export function createFrostveilSystem(options: FrostveilOptions): FrostveilSyste
     root.add(beaconSprite);
   }
 
+  function applyPuzzleVisuals(): void {
+    mirrorGroups.forEach((group, index) => {
+      group.rotation.y = -(puzzleOrientations[index] ?? 0) * Math.PI / 2;
+    });
+    for (const material of mirrorMaterials) {
+      material.emissiveIntensity = puzzleSolved ? 0.95 : 0.3;
+      material.color.set(puzzleSolved ? '#e8fbff' : '#cfe9ff');
+    }
+    if (claimGlowMaterial) {
+      claimGlowMaterial.emissiveIntensity = puzzleSolved ? 0.85 : 0.18;
+    }
+  }
+
+  /**
+   * Phase 09-C: lightweight procedural quest props, the three-mirror ruin
+   * puzzle, and two points-based weather layers. Everything created here is
+   * owned by the region ResourceScope and released with it on region exit.
+   */
+  function buildPhase09Content(currentScope: ResourceScope): void {
+    questObjects = 0;
+    mirrorGroups = [];
+    mirrorMaterials = [];
+    claimGlowMaterial = null;
+    const sealSalt = makeMaterial('FrostveilSealSalt', '#d7f1fb', 0.3, 0.18);
+    sealSalt.emissive.set('#2a5a6a');
+    sealSalt.emissiveIntensity = 0.12;
+    const ironDark = makeMaterial('FrostveilIronDark', '#3f4750', 0.82, 0.25);
+    const cloth = new THREE.MeshStandardMaterial({
+      name: 'FrostveilWindCloth',
+      color: '#b46a4e',
+      roughness: 0.9,
+      side: THREE.DoubleSide,
+    });
+    currentScope.own(cloth, 'material');
+    const glint = new THREE.MeshStandardMaterial({
+      name: 'FrostveilGlyphGlow',
+      color: '#8fd6ea',
+      roughness: 0.35,
+      metalness: 0.2,
+      emissive: '#3b93b0',
+      emissiveIntensity: 0.45,
+    });
+    currentScope.own(glint, 'material');
+
+    const addMesh = (
+      group: THREE.Group,
+      geometry: THREE.BufferGeometry,
+      material: THREE.Material,
+      x: number,
+      y: number,
+      z: number,
+      rotationY = 0,
+      castShadow = true,
+    ): THREE.Mesh => {
+      currentScope.own(geometry, 'geometry');
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.position.set(x, y, z);
+      mesh.rotation.y = rotationY;
+      mesh.castShadow = castShadow;
+      mesh.receiveShadow = true;
+      group.add(mesh);
+      questObjects += 1;
+      return mesh;
+    };
+    const placeGroup = (name: string, x: number, z: number): THREE.Group => {
+      const group = new THREE.Group();
+      group.name = name;
+      group.position.set(x, terrainHeightAt(x, z), z);
+      root.add(group);
+      return group;
+    };
+
+    // Side quest A — 盐镜中的旧影
+    const archiveCase = placeGroup('frostveil-archive-case', 12.5, -103.2);
+    addMesh(archiveCase, new THREE.BoxGeometry(0.82, 0.46, 0.56), ironDark, 0, 0.23, 0, 0.18);
+    const caseLid = addMesh(archiveCase, new THREE.BoxGeometry(0.9, 0.1, 0.62), sealSalt, 0.02, 0.5, 0, 0.18);
+    caseLid.rotation.z = 0.06;
+    addMesh(archiveCase, new THREE.BoxGeometry(0.24, 0.12, 0.08), glint, 0.4, 0.3, 0.25, 0.18, false);
+    addRegionCollider({ kind: 'circle', x: 12.5, z: -103.2, radius: 0.56 });
+
+    const archiveMirror = placeGroup('frostveil-archive-mirror', 14.5, -107.5);
+    addMesh(archiveMirror, new THREE.CylinderGeometry(0.42, 0.52, 0.55, 8), ironDark, 0, 0.275, 0);
+    const archiveDisc = addMesh(archiveMirror, new THREE.CircleGeometry(0.48, 20), sealSalt, 0, 0.62, 0, 0, false);
+    archiveDisc.rotation.x = -Math.PI / 2;
+    const archiveRing = addMesh(archiveMirror, new THREE.TorusGeometry(0.5, 0.045, 6, 20), glint, 0, 0.63, 0, 0, false);
+    archiveRing.rotation.x = Math.PI / 2;
+    addRegionCollider({ kind: 'circle', x: 14.5, z: -107.5, radius: 0.55 });
+
+    const archiveLedger = placeGroup('frostveil-archive-ledger', 19.0, -131.0);
+    addMesh(archiveLedger, new THREE.BoxGeometry(0.26, 1.0, 0.26), ironDark, 0, 0.5, 0, -0.25);
+    const lectern = addMesh(archiveLedger, new THREE.BoxGeometry(0.74, 0.1, 0.54), ironDark, 0, 1.02, 0, -0.25);
+    lectern.rotation.x = -0.32;
+    const book = addMesh(archiveLedger, new THREE.BoxGeometry(0.44, 0.07, 0.34), cloth, 0, 1.12, 0.02, -0.25);
+    book.rotation.x = -0.32;
+    addRegionCollider({ kind: 'circle', x: 19.0, z: -131.0, radius: 0.46 });
+
+    // Side quest B — 听风者的遗愿
+    const windStrip = placeGroup('frostveil-wind-strip', 28.5, -141.5);
+    addMesh(windStrip, new THREE.CylinderGeometry(0.06, 0.09, 2.5, 6), ironDark, 0, 1.25, 0);
+    const stripCloth = addMesh(windStrip, new THREE.PlaneGeometry(0.38, 1.1), cloth, 0.22, 1.72, 0, 0.25, false);
+    stripCloth.rotation.z = -0.12;
+    addRegionCollider({ kind: 'circle', x: 28.5, z: -141.5, radius: 0.26 });
+
+    const ridgeOverlook = placeGroup('frostveil-ridge-overlook', 22.0, -139.0);
+    addMesh(ridgeOverlook, new THREE.CylinderGeometry(0.82, 0.98, 0.24, 9), ironDark, 0, 0.12, 0);
+    addMesh(ridgeOverlook, new THREE.TorusGeometry(0.52, 0.035, 5, 16), glint, 0, 0.255, 0, 0, false).rotation.x = Math.PI / 2;
+    addRegionCollider({ kind: 'circle', x: 22.0, z: -139.0, radius: 0.85 });
+
+    const windStele = placeGroup('frostveil-wind-stele', -6.2, -171.5);
+    addMesh(windStele, new THREE.BoxGeometry(0.74, 1.7, 0.3), ironDark, 0, 0.85, 0, 0.22);
+    addMesh(windStele, new THREE.BoxGeometry(0.18, 1.15, 0.03), glint, 0.02, 0.92, 0.17, 0.22, false);
+    addRegionCollider({ kind: 'circle', x: -6.2, z: -171.5, radius: 0.52 });
+
+    // Ruin puzzle — 星光三镜
+    const clueStele = placeGroup('frostveil-puzzle-clue-stele', -13.0, -172.5);
+    addMesh(clueStele, new THREE.BoxGeometry(1.12, 1.52, 0.32), ironDark, 0, 0.76, 0, -0.3);
+    addMesh(clueStele, new THREE.BoxGeometry(0.74, 0.62, 0.035), glint, 0, 1.05, 0.18, -0.3, false);
+    for (const [cx, cy] of [[-0.22, 1.18], [0.02, 1.02], [0.22, 1.2]] as const) {
+      const marker = addMesh(clueStele, new THREE.OctahedronGeometry(0.075, 0), sealSalt, cx, cy, 0.2, -0.3, false);
+      marker.castShadow = false;
+    }
+    addRegionCollider({ kind: 'circle', x: -13.0, z: -172.5, radius: 0.66 });
+
+    const mirrorPositions: ReadonlyArray<readonly [number, number]> = [[-15.0, -179.0], [-10.0, -181.0], [-5.0, -179.0]];
+    mirrorPositions.forEach(([mx, mz], index) => {
+      const group = placeGroup(`frostveil-puzzle-mirror-${index}`, mx, mz);
+      addMesh(group, new THREE.CylinderGeometry(0.36, 0.52, 0.86, 8), ironDark, 0, 0.43, 0);
+      const mirrorMaterial = new THREE.MeshStandardMaterial({
+        name: `FrostveilStarMirror-${index}`,
+        color: '#cfe9ff',
+        metalness: 0.72,
+        roughness: 0.12,
+        emissive: '#3a6a80',
+        emissiveIntensity: 0.3,
+        side: THREE.DoubleSide,
+      });
+      currentScope.own(mirrorMaterial, 'material');
+      mirrorMaterials.push(mirrorMaterial);
+      addMesh(group, new THREE.CircleGeometry(0.58, 24), mirrorMaterial, 0, 1.55, 0, 0, false);
+      const frame = addMesh(group, new THREE.TorusGeometry(0.59, 0.055, 6, 24), glint, 0, 1.55, 0.02, 0, false);
+      frame.castShadow = true;
+      addMesh(group, new THREE.CylinderGeometry(0.045, 0.06, 0.72, 5), ironDark, 0, 1.06, 0);
+      // North-pointing needle makes each mirror's orientation readable from the approach path.
+      const needle = addMesh(group, new THREE.ConeGeometry(0.12, 0.44, 4), glint, 0, 2.38, -0.26, 0, false);
+      needle.rotation.x = -Math.PI / 2;
+      addRegionCollider({ kind: 'circle', x: mx, z: mz, radius: 0.52 });
+      mirrorGroups.push(group);
+    });
+
+    const claimPedestal = placeGroup('frostveil-puzzle-claim', -10.0, -177.2);
+    addMesh(claimPedestal, new THREE.CylinderGeometry(0.56, 0.72, 0.56, 9), ironDark, 0, 0.28, 0);
+    addMesh(claimPedestal, new THREE.CylinderGeometry(0.43, 0.32, 0.16, 10), sealSalt, 0, 0.64, 0);
+    claimGlowMaterial = new THREE.MeshStandardMaterial({
+      name: 'FrostveilClaimCore',
+      color: '#bfe8ff',
+      roughness: 0.25,
+      metalness: 0.35,
+      emissive: '#7fd4f4',
+      emissiveIntensity: 0.18,
+    });
+    currentScope.own(claimGlowMaterial, 'material');
+    addMesh(claimPedestal, new THREE.OctahedronGeometry(0.19, 0), claimGlowMaterial, 0, 0.9, 0, 0, false);
+    addRegionCollider({ kind: 'circle', x: -10.0, z: -177.2, radius: 0.6 });
+
+    // Lightweight weather layers: salt-dust (warm white) and cold-wind ice motes.
+    const rngDust = createRng(9901);
+    dustBase = new Float32Array(150 * 3);
+    for (let i = 0; i < 150; i += 1) {
+      dustBase[i * 3] = (rngDust() - 0.5) * 38;
+      dustBase[i * 3 + 1] = rngDust() * 7;
+      dustBase[i * 3 + 2] = (rngDust() - 0.5) * 38;
+    }
+    const dustGeometry = new THREE.BufferGeometry();
+    dustGeometry.setAttribute('position', new THREE.BufferAttribute(dustBase, 3));
+    currentScope.own(dustGeometry, 'geometry');
+    dustMaterial = new THREE.PointsMaterial({
+      name: 'FrostveilSaltDust',
+      color: '#f3ead2',
+      size: 0.085,
+      sizeAttenuation: true,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+    });
+    currentScope.own(dustMaterial, 'material');
+    dustPoints = new THREE.Points(dustGeometry, dustMaterial);
+    dustPoints.name = 'frostveil-weather-salt-dust';
+    dustPoints.frustumCulled = false;
+    dustPoints.visible = false;
+    root.add(dustPoints);
+
+    const rngWind = createRng(9917);
+    windBase = new Float32Array(90 * 3);
+    for (let i = 0; i < 90; i += 1) {
+      windBase[i * 3] = (rngWind() - 0.5) * 34;
+      windBase[i * 3 + 1] = 0.4 + rngWind() * 5.5;
+      windBase[i * 3 + 2] = (rngWind() - 0.5) * 34;
+    }
+    const windGeometry = new THREE.BufferGeometry();
+    windGeometry.setAttribute('position', new THREE.BufferAttribute(windBase, 3));
+    currentScope.own(windGeometry, 'geometry');
+    windMaterial = new THREE.PointsMaterial({
+      name: 'FrostveilColdWindMotes',
+      color: '#dff2ff',
+      size: 0.06,
+      sizeAttenuation: true,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+    });
+    currentScope.own(windMaterial, 'material');
+    windPoints = new THREE.Points(windGeometry, windMaterial);
+    windPoints.name = 'frostveil-weather-cold-wind';
+    windPoints.frustumCulled = false;
+    windPoints.visible = false;
+    root.add(windPoints);
+
+    drawCalls += questObjects;
+    applyPuzzleVisuals();
+  }
+
   function buildSaltSpires(currentScope: ResourceScope, geometry: THREE.BufferGeometry, material: THREE.Material, source: 'glb' | 'procedural'): void {
     const rng = createRng(8041);
     const matrices: THREE.Matrix4[] = [];
     const dummy = new THREE.Object3D();
     let attempts = 0;
-    while (matrices.length < 72 && attempts < 900) {
+    while (matrices.length < 72 && attempts < 1600) {
       attempts += 1;
       const x = (rng() - 0.5) * 92;
       const z = -72 - rng() * 112;
       if (x < FROSTVEIL_BOUNDS.minX + 4 || x > FROSTVEIL_BOUNDS.maxX - 4) continue;
       if (z < FROSTVEIL_BOUNDS.minZ + 4) continue;
-      if (distanceToPath(x, z) < 3.3) continue;
-      if (Math.hypot(x - FROSTVEIL_SPOTS.observatory.x, z - FROSTVEIL_SPOTS.observatory.z) < 8.5) continue;
+      // Phase 09-C: keep the main path camera corridor and the observatory
+      // approach/teleport view clear of large instanced spires.
+      if (distanceToPath(x, z) < 5.0) continue;
+      if (Math.hypot(x - FROSTVEIL_SPOTS.observatory.x, z - FROSTVEIL_SPOTS.observatory.z) < 16) continue;
       const basinDistance = Math.hypot(x - FROSTVEIL_SPOTS.basin.x, (z - FROSTVEIL_SPOTS.basin.z) * 0.82);
       if (basinDistance < 12.5) continue;
       if (terrainHeightAt(x, z) < 1.45) continue;
@@ -309,15 +562,15 @@ export function createFrostveilSystem(options: FrostveilOptions): FrostveilSyste
     const matrices: THREE.Matrix4[] = [];
     const dummy = new THREE.Object3D();
     let attempts = 0;
-    while (matrices.length < 46 && attempts < 700) {
+    while (matrices.length < 46 && attempts < 1400) {
       attempts += 1;
       const x = (rng() - 0.5) * 100;
       const z = -72 - rng() * 112;
       if (x < FROSTVEIL_BOUNDS.minX + 3 || x > FROSTVEIL_BOUNDS.maxX - 3) continue;
       if (z < FROSTVEIL_BOUNDS.minZ + 3) continue;
-      if (distanceToPath(x, z) < 3.8) continue;
+      if (distanceToPath(x, z) < 5.6) continue;
       if (Math.hypot(x - FROSTVEIL_SPOTS.basin.x, (z - FROSTVEIL_SPOTS.basin.z) * 0.82) < 14) continue;
-      if (Math.hypot(x - FROSTVEIL_SPOTS.observatory.x, z - FROSTVEIL_SPOTS.observatory.z) < 9.5) continue;
+      if (Math.hypot(x - FROSTVEIL_SPOTS.observatory.x, z - FROSTVEIL_SPOTS.observatory.z) < 17) continue;
       const ridgeWeight = Math.exp(-((x - 27) ** 2 + (z + 145) ** 2) / (2 * 24 * 24));
       const scale = 0.55 + ridgeWeight * 1.2 + rng() * 0.65;
       dummy.position.set(x, terrainHeightAt(x, z) + scale * 0.16, z);
@@ -489,6 +742,7 @@ export function createFrostveilSystem(options: FrostveilOptions): FrostveilSyste
     buildWindRocks(currentScope);
     buildSaltMirror(currentScope);
     buildStaticLandmarks(currentScope);
+    buildPhase09Content(currentScope);
     loadMs = Math.round((performance.now() - startedAt) * 10) / 10;
     status = 'ready';
   }
@@ -509,6 +763,20 @@ export function createFrostveilSystem(options: FrostveilOptions): FrostveilSyste
     beaconSprite = null;
     beaconMaterial = null;
     observatoryBase = null;
+    questObjects = 0;
+    mirrorGroups = [];
+    mirrorMaterials = [];
+    claimGlowMaterial = null;
+    puzzleOrientations = [0, 0, 0];
+    puzzleSolved = false;
+    weatherKind = 'calm';
+    dustPoints = null;
+    dustMaterial = null;
+    dustBase = null;
+    windPoints = null;
+    windMaterial = null;
+    windBase = null;
+    weatherParticlesVisible = 0;
     loadToken += 1;
     void loadRegion(loadToken);
   }
@@ -536,6 +804,20 @@ export function createFrostveilSystem(options: FrostveilOptions): FrostveilSyste
     beaconSprite = null;
     beaconMaterial = null;
     observatoryBase = null;
+    questObjects = 0;
+    mirrorGroups = [];
+    mirrorMaterials = [];
+    claimGlowMaterial = null;
+    puzzleOrientations = [0, 0, 0];
+    puzzleSolved = false;
+    weatherKind = 'calm';
+    dustPoints = null;
+    dustMaterial = null;
+    dustBase = null;
+    windPoints = null;
+    windMaterial = null;
+    windBase = null;
+    weatherParticlesVisible = 0;
   }
 
   return {
@@ -561,15 +843,74 @@ export function createFrostveilSystem(options: FrostveilOptions): FrostveilSyste
       observatoryLit = lit;
       if (beaconMaterial) beaconMaterial.opacity = lit ? 0.7 : 0;
     },
-    update(time) {
-      if (!beaconSprite || !beaconMaterial) return;
-      if (!observatoryLit) {
-        beaconMaterial.opacity = 0;
-        return;
+    setPuzzleState(orientations, solved) {
+      puzzleOrientations = [
+        Math.max(0, Math.min(3, Math.trunc(orientations[0]))),
+        Math.max(0, Math.min(3, Math.trunc(orientations[1]))),
+        Math.max(0, Math.min(3, Math.trunc(orientations[2]))),
+      ];
+      puzzleSolved = solved || (
+        puzzleOrientations[0] === MIRROR_TARGET[0] &&
+        puzzleOrientations[1] === MIRROR_TARGET[1] &&
+        puzzleOrientations[2] === MIRROR_TARGET[2]
+      );
+      applyPuzzleVisuals();
+    },
+    update(time, dt = 0, focus, weather) {
+      if (beaconSprite && beaconMaterial) {
+        if (!observatoryLit) {
+          beaconMaterial.opacity = 0;
+        } else {
+          const pulse = 0.72 + Math.sin(time * 1.8) * 0.22;
+          beaconSprite.scale.setScalar((observatoryBase ? 4.1 : 3.4) * pulse);
+          beaconMaterial.opacity = 0.55 + Math.sin(time * 1.8) * 0.16;
+        }
       }
-      const pulse = 0.72 + Math.sin(time * 1.8) * 0.22;
-      beaconSprite.scale.setScalar((observatoryBase ? 4.1 : 3.4) * pulse);
-      beaconMaterial.opacity = 0.55 + Math.sin(time * 1.8) * 0.16;
+      weatherKind = weather?.kind ?? 'calm';
+      // Salt-dust layer: slow diagonal drift, visible only during salt-dust.
+      if (dustPoints && dustMaterial && dustBase) {
+        const strength = weather?.kind === 'salt-dust' ? weather.dustStrength : 0;
+        dustPoints.visible = active && strength > 0.02;
+        dustMaterial.opacity = Number.isFinite(dt) ? dustMaterial.opacity + (0.42 * strength - dustMaterial.opacity) * Math.min(1, dt * 1.8) : 0.42 * strength;
+        if (dustPoints.visible) {
+          const attribute = dustPoints.geometry.getAttribute('position') as THREE.BufferAttribute;
+          const arr = attribute.array as Float32Array;
+          const drift = dt > 0 ? dt : 0.016;
+          for (let i = 0; i < 150; i += 1) {
+            let x = arr[i * 3] + drift * (3.4 + (i % 5) * 0.32);
+            let y = arr[i * 3 + 1] + Math.sin(time * 1.7 + i) * drift * 0.25;
+            if (x > 19) x = -19;
+            if (y > 7.2) y = 0.35;
+            arr[i * 3] = x;
+            arr[i * 3 + 1] = y;
+          }
+          attribute.needsUpdate = true;
+          if (focus) dustPoints.position.set(focus.x, terrainHeightAt(focus.x, focus.z) + 1.2, focus.z);
+        }
+      }
+      // Cold-wind layer: faster pale motes streaming across the ridge.
+      if (windPoints && windMaterial && windBase) {
+        const strength = weather?.kind === 'cold-wind' ? weather.windStrength : 0;
+        windPoints.visible = active && strength > 0.02;
+        windMaterial.opacity = Number.isFinite(dt) ? windMaterial.opacity + (0.3 * strength - windMaterial.opacity) * Math.min(1, dt * 2.2) : 0.3 * strength;
+        if (windPoints.visible) {
+          const attribute = windPoints.geometry.getAttribute('position') as THREE.BufferAttribute;
+          const arr = attribute.array as Float32Array;
+          const drift = dt > 0 ? dt : 0.016;
+          for (let i = 0; i < 90; i += 1) {
+            let x = arr[i * 3] + drift * (8.5 + (i % 7) * 0.55);
+            let y = arr[i * 3 + 1] + Math.sin(time * 2.4 + i * 0.7) * drift * 0.6;
+            if (x > 17) x = -17;
+            if (y > 6) y = 0.4;
+            if (y < 0.2) y = 5.7;
+            arr[i * 3] = x;
+            arr[i * 3 + 1] = y;
+          }
+          attribute.needsUpdate = true;
+          if (focus) windPoints.position.set(focus.x, terrainHeightAt(focus.x, focus.z) + 1.0, focus.z);
+        }
+      }
+      weatherParticlesVisible = (dustPoints?.visible ? 1 : 0) + (windPoints?.visible ? 1 : 0);
     },
     dispose() {
       unload();
@@ -585,6 +926,11 @@ export function createFrostveilSystem(options: FrostveilOptions): FrostveilSyste
         windRocks,
         triangles,
         drawCalls,
+        questObjects,
+        puzzleMirrors: [puzzleOrientations[0], puzzleOrientations[1], puzzleOrientations[2]],
+        puzzleSolved,
+        weatherKind,
+        weatherParticlesVisible,
         scope: scope
           ? scope.stats
           : { id: 'frostveil-region-inactive', liveResources: 0, liveByKind: {}, acquired: 0, released: 0, disposed: 0 },

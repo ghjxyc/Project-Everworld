@@ -91,6 +91,13 @@ describe('save data codec', () => {
       ridgeClue: false,
       observatoryLit: false,
       rewardClaimed: false,
+      saltArchiveStage: 0,
+      windVowStage: 0,
+      mirrorA: 0,
+      mirrorB: 0,
+      mirrorC: 0,
+      mirrorSolved: false,
+      mirrorRewardClaimed: false,
     });
     expect(parsed!.camera.pitch).toBe(0.92);
     expect(parsed!.progress.activatedBeacons).toEqual(['grove']);

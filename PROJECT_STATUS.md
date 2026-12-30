@@ -1,11 +1,14 @@
 # Project Status
 
 - 更新时间：2026-12-30（Asia/Shanghai）
-- 当前阶段：**Phase 08 — 霜垣盐原垂直切片与体验稳定化（v1.1.0 候选）**
-- 阶段状态：**本地实现、证据与线上发布完成（v1.1.0）**。发布：`3eebbc6` → develop `14bfa2c` → main `14bfa2c` + tag `v1.1.0`；CI #61（develop）/ #62（main）success、Deploy Pages #17 success、线上探针 **15/15** `passed=true`（`docs/evidence/phase08-pages-live.json`，`PHASE_08_FINAL_REPORT.md` §4）。
-- 当前版本：`1.1.0` ｜ 存档：`SAVE_VERSION = 6`（未升版，additive `frostveil`）｜ 快照版本：`phase08-visual`
-- 可玩状态：**是**。正式可玩区域 **三片**：星岚驿、沉星渡湿地、霜垣盐原垂直切片（星岚北门→盐镜盆地→听风脊→旧观星台）。
-- 本地验证：ESLint 0 / tsc 0 / Vitest **31 文件 307 项** / Vite build v1.1.0；Phase 08 E2E **16/16**、GLB fallback 通过、Phase 07-D E2E **9/9**、Phase 06 回归 **173/173**；有头 1080p 霜垣盆地 high 87 calls / 230,094 tris、low 44 / 153,456，原湿地战斗 high 594 / 704,686（p95 12.5 / p99 20.7 ms，8 帧超 16.67 ms；预算 933 / 878,000 内）；画质切换 sync 3.9–6.9 ms、0 帧 >100 ms；300 s 长跑 Heap +2.544 MB、Renderer geo +17 / tex +2（第 2 轮平台，残余 KI-41），区域作用域每轮 `liveResources=0`；Chrome/Firefox 本机未安装；真人视觉验收未完成（KI-42）；GPU 帧时间/显存 `null`。
+- 当前阶段：**Phase 09 — 三域体验验证与世界内容深化（v1.2.0 候选）**
+- 阶段状态：**本地开发、验证、文档与三域整合完成；发布状态以 `PHASE_09_FINAL_REPORT.md` 为准**。
+- 当前版本：`1.2.0` ｜ 存档：`SAVE_VERSION = 6`（未升版，`SaveFrostveil` additive）｜ 快照版本：`phase08-visual`（历史回归耦合保持）
+- 可玩状态：**是**。正式可玩区域 **三片**：星岚驿、沉星渡湿地、霜垣盐原（星岚北门→盐镜盆地→听风脊→旧观星台）；霜垣新增支线 A/B、三镜谜题、2 个霜盐晶配方、风寒/盐尘/风歇事件；`questObjects=38`、交互点 15。
+- 本地验证：ESLint 0 / tsc 0 / Vitest **32 文件 323 项** / Vite build v1.2.0；Phase 09 E2E **30/30**、09-A 有头体验 **6/6**、Phase 06 回归 **173/173**（配方数 7→9）、Phase 07-D E2E **9/9**、Phase 08 E2E **16/16**、GLB fallback 通过；有头 1080p 12 阶段：湿地探索首次 129.7 fps / p50 8.3 / p95 12.6 / p99 16.7 / max 75.0 ms / 715 calls / 725,208 tris，预热后 142.3 fps / max 20.9 ms / 660 calls / 713,090 tris；霜垣各视角 231–238 fps、0–1 帧超 16.67 ms、43–155 calls、15.2–24.0 万 tris；画质切换 sync 3.1–7.0 ms、0 帧 >100 ms；首屏 3 次冷启动中位 title 1467.8 ms / firstFrame 3379.7 ms；KI-41 四轮无单调增长、残余一次性台阶未逐一命名；KI-44 归因为冷启动 renderer-init；GPU 帧时间/显存 `null`；真人体验（KI-42）、Chrome/Firefox/Safari/移动端/真实低端设备（KI-43）未完成。
+- 关键证据与报告：`PHASE_09_AUDIT.md`、`PHASE_09_A_REPORT.md`、`PHASE_09_B_REPORT.md`、`PHASE_09_C_REPORT.md`、`PHASE_09_D_REPORT.md`、`PHASE_09_FINAL_REPORT.md`、`FROSTVEIL_QUESTS.md`、`FROSTVEIL_PUZZLE_DESIGN.md`、`FROSTVEIL_ENVIRONMENT_EVENTS.md`；`docs/evidence/phase09-*`、`phase09a-*`、`phase09b-*`、`phase09c-*`、`phase09d-*`。
+
+## Phase 08（v1.1.0，已归档）
 
 ## Phase 07（v1.0.0，已归档）
 - 当前阶段：**Phase 07 — 星岚生活圈扩展与第三片探索区预研（v1.0.0）**

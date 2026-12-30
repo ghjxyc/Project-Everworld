@@ -2,15 +2,15 @@
 
 浏览器首发的原创 3D 开放世界游戏：**3D 开放世界动作 RPG + 生活模拟 + 沙盒冒险**。原创东西方融合幻想世界，第三人称越肩视角，TypeScript + Three.js + WebGL。
 
-> **当前状态：Phase 08 — 霜垣盐原垂直切片与体验稳定化（v1.1.0 候选，存档 v6）。** 第三片可玩区域 **霜垣盐原 Frostveil Saltlands** 已进入游戏：星岚北门 → 盐镜盆地 → 听风脊 → 旧观星台，含三处环境线索、观星台星晷解锁奖励（唯一护符 `stargazer-lens`）与两处霜盐晶采集点；新增 2 个原创 GLB（晶盐簇、旧观星台星晷拱门）及程序化 fallback；`ResourceScope` + `PinnedLruCache` 治理区域资源生命周期；三档画质真实接入植被密度/LOD/阴影/像素比/视距/Bloom/雾，标题页与暂停菜单可切换并独立持久化；第三人称相机新增 swept-sphere 避障、平滑恢复与玩家遮挡淡出。
+> **当前状态：Phase 09 — 三域体验验证与世界内容深化（v1.2.0 候选，存档 v6）。** 星岚驿、沉星渡湿地、霜垣盐原三片区域完成体验与兼容性验证；霜垣盐原新增 **2 条支线**（盐镜中的旧影 / 听风者的遗愿）、**三镜遗迹谜题**（星图刻石 → 观星镜对齐 → 领奖座）、**2 个霜盐晶配方**（`frost-salt-tonic`、`frost-salt-charm`）与确定性 **风寒 / 盐尘 / 风歇** 环境事件；旧观星台被山体内壁遮挡导致画面空白、刻石锚点遮挡、湿地 HUD 区域名等 09-A 发现的问题已修复。KI-41/KI-44 完成对象级与分段归因（详见 `PHASE_09_B_REPORT.md`）。
 
-### 版本与验证摘要（v1.1.0 / Phase 08）
+### 版本与验证摘要（v1.2.0 / Phase 09）
 
-- 版本：`1.1.0` ｜ 存档：`SAVE_VERSION = 6`（**未升版**；v6 内 additive `frostveil` 字段，旧档补默认值，保留 v1–v6 迁移）｜ 快照版本：`phase08-visual`
-- 原创 GLB：**8 个**（新增 `frostveil-salt-spire.glb` 128 tris / 16,576 B、`frostveil-observatory-arch.glb` 1,148 tris / 2 材质 / 133,904 B），全部 author-owned、零第三方模型/贴图；记录于 `public/assets/models/ASSET_SOURCES.md`、`FROSTVEIL_ASSET_REPORT.md`
-- 地图：正式可玩 **三片**（星岚驿、沉星渡湿地、霜垣盐原垂直切片）；盐原边界 x∈[-56,56]、z∈[-192,-64]，北门走廊 x∈[-10,10]、z∈[-86,-56]
-- 本地验证（2026-12-30）：`npm run ci` PASS（ESLint 0、tsc 0、Vitest **31 文件 / 307 项**、Vite build）；Phase 08 E2E **16/16**、GLB fallback E2E 通过、Phase 07-D E2E **9/9**、Phase 06 回归 **173/173**；无头 300 s 长跑 Heap 32.524→35.068 MB（三轮 +2.544 MB；第 2 轮 +0.227、第 3 轮 −0.116），Renderer geometries 429→446（+17，Phase 07 +104）、textures 72→74（+2，Phase 07 +121），Detached 16 稳定、监听 71 稳定、区域作用域每轮 `liveResources=0`；有头 1080p 自动采样：霜垣盆地 high 87 calls / 230,094 tris、standard 87 / 221,949、low 44 / 153,456，原湿地战斗 high 594 calls / 704,686 tris（p95 12.5 ms、p99 20.7 ms、8 帧 >16.67 ms），画质切换 sync 3.9–6.9 ms / 最大帧间隔 ≤16.8 ms；首屏 titleReady 1263 ms、firstFrame 3186.4 ms；GPU 帧时间/显存 `null`（不可得）
-- 重要边界：无头/自动 E2E 不等于真人试玩；性能仅代表本机有头 Edge 1080p；低/标准档为软件限制模拟，非真实低端硬件；Chrome/Firefox 本机未安装未测试；第 3 轮残余 +8 geometries / +1 texture 尚未完全归因（KI-41）；线上已发布 **v1.1.0**（`14bfa2c`，tag `v1.1.0`，CI #61/#62 success、Deploy Pages #17 success、线上探针 15/15，详见 `PHASE_08_FINAL_REPORT.md` §4）；真人视觉验收仍未完成（KI-42）
+- 版本：`1.2.0` ｜ 存档：`SAVE_VERSION = 6`（**未升版**；`SaveFrostveil` 纯 additive：`saltArchiveStage`、`windVowStage`、`mirrorA/B/C`、`mirrorSolved`、`mirrorRewardClaimed`，旧档补默认值，保留 v1–v6 迁移）｜ 快照版本：`phase08-visual`（历史回归断言保持）
+- 原创资产：GLB 仍为 **8 个**（Phase 08 的 2 个霜垣 GLB 复用并保留程序化 fallback；Phase 09 新内容为代码程序化构件/粒子/UI，无第三方素材）
+- 地图：正式可玩 **三片**（星岚驿、沉星渡湿地、霜垣盐原）；盐原未扩建，边界仍为 x∈[-56,56]、z∈[-192,-64]
+- 本地验证（2026-12-30）：`npm run ci` PASS（ESLint 0、tsc 0、Vitest **32 文件 / 323 项**、Vite build）；Phase 09 专项 E2E **30/30**、09-A 有头体验 **6/6**、历史 Phase 06 回归 **173/173**（工作台配方数 7→9 合法更新）、Phase 07-D E2E **9/9**、Phase 08 E2E **16/16**、GLB fallback 通过；KI-41 四轮 182.83 s：Heap 20.672→19.390 MB、Detached 16 稳定、区域 `liveResources=0`、无单调增长（残余一次性 +14 geometry/+1 texture 台阶未逐一命名，KI-41 保留观察）；KI-44 三次冷启动中位 `titleShown 1467.8 ms / firstFrame 3379.7 ms`，首次渲染段 1951.3 ms 与 Phase 08 基本持平，增量来自冷启动 renderer-init；有头 1080p 自动采样霜垣各场景 high ~231–238 fps / 0–1 帧 >16.67 ms / 103–155 calls / 22.9–24.0 万 tris，湿地探索 warm 142.3 fps / p50 8.2 / p95 12.6 / p99 16.7 ms / 660 calls / 713,090 tris，湿地首次进入有 75 ms 单帧卡顿；首屏/性能为单机自动采样，GPU 帧时间/显存 `null`
+- 重要边界：**无头/有头自动化测试与 AI 看图不等于真人试玩**（KI-42 未关闭）；Chrome/Firefox/Safari/移动端及真实低端设备本机未验证（KI-43 未关闭），Low 档仅为 RTX 5060 Laptop 上的软件限制档；线上部署与探针结果以 `PHASE_09_FINAL_REPORT.md` 为准
 
 - 公开仓库：<https://github.com/ghjxyc/Project-Everworld>
 - 远程 CI：<https://github.com/ghjxyc/Project-Everworld/actions>
@@ -18,10 +18,10 @@
 
 ### 文档入口
 
-- 审计与阶段报告：`PHASE_08_AUDIT.md`、`PHASE_08_A_REPORT.md`、`PHASE_08_B_REPORT.md`、`PHASE_08_C_REPORT.md`、`PHASE_08_D_REPORT.md`、`PHASE_08_FINAL_REPORT.md`、`FROSTVEIL_REGION_DESIGN.md`、`FROSTVEIL_ASSET_REPORT.md`
-- 历史报告：`PHASE_07_AUDIT.md`、`PHASE_07_A_REPORT.md`、`PHASE_07_B_REPORT.md`、`PHASE_07_C_REGION_CONCEPT.md`、`PHASE_07_C_GRAYBOX_REPORT.md`、`PHASE_07_D_REPORT.md`、`PHASE_07_FINAL_REPORT.md`
-- 设计与资产：`GAME_DESIGN_DOCUMENT.md`（§20 Phase 08）、`ART_PIPELINE.md`（§15 Phase 08）、`public/assets/models/ASSET_SOURCES.md`
-- 质量与运维：`docs/PERFORMANCE.md`（§0-E）、`KNOWN_ISSUES.md`、`TEST_REPORT.md`、`docs/SAVE_SYSTEM.md`、`PROJECT_STATUS.md`、`TASK_BOARD.md`
+- 审计与阶段报告：`PHASE_09_AUDIT.md`、`PHASE_09_A_REPORT.md`、`PHASE_09_B_REPORT.md`、`PHASE_09_C_REPORT.md`、`PHASE_09_D_REPORT.md`、`PHASE_09_FINAL_REPORT.md`、`FROSTVEIL_QUESTS.md`、`FROSTVEIL_PUZZLE_DESIGN.md`、`FROSTVEIL_ENVIRONMENT_EVENTS.md`
+- 历史报告：`PHASE_08_AUDIT.md`、`PHASE_08_A_REPORT.md`、`PHASE_08_B_REPORT.md`、`PHASE_08_C_REPORT.md`、`PHASE_08_D_REPORT.md`、`PHASE_08_FINAL_REPORT.md`、`FROSTVEIL_REGION_DESIGN.md`、`FROSTVEIL_ASSET_REPORT.md`、`PHASE_07_*`
+- 设计与资产：`GAME_DESIGN_DOCUMENT.md`（§21 Phase 08、§22 Phase 09）、`ART_PIPELINE.md`（§15 Phase 08）、`public/assets/models/ASSET_SOURCES.md`
+- 质量与运维：`docs/PERFORMANCE.md`（§0-F Phase 09）、`KNOWN_ISSUES.md`、`TEST_REPORT.md`、`docs/SAVE_SYSTEM.md`、`PROJECT_STATUS.md`、`TASK_BOARD.md`
 - 历史阶段：`PHASE_06_FINAL_REPORT.md`、`PHASE_05_FINAL_REPORT.md` 等保留
 
 ## 快速开始

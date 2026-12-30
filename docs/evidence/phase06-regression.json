@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-12-29T17:04:41.370Z",
-  "startedAt": "2026-12-29T17:02:22.366Z",
+  "timestamp": "2026-12-30T02:26:30.117Z",
+  "startedAt": "2026-12-30T02:24:02.766Z",
   "url": "http://127.0.0.1:4173/",
   "browser": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
   "viewport": {
@@ -80,7 +80,7 @@
       "name": "initial save written to IndexedDB",
       "passed": true,
       "detail": {
-        "lastSavedAt": "2026-12-29T17:02:28.885Z",
+        "lastSavedAt": "2026-12-30T02:24:10.898Z",
         "backend": "indexeddb",
         "hasCachedSave": true,
         "schemaVersion": 6
@@ -98,13 +98,13 @@
       "name": "world geometry loaded with colliders",
       "passed": true,
       "detail": {
-        "colliders": 202,
+        "colliders": 203,
         "render": {
-          "calls": 723,
-          "triangles": 541580,
+          "calls": 706,
+          "triangles": 567776,
           "points": 260,
-          "geometries": 354,
-          "textures": 69,
+          "geometries": 357,
+          "textures": 70,
           "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
           "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
         }
@@ -115,22 +115,22 @@
       "passed": true,
       "detail": {
         "fromZ": 35,
-        "toZ": 28.55002160493268
+        "toZ": 28.559279249440806
       }
     },
     {
       "name": "walking accumulates distance and play time",
       "passed": true,
       "detail": {
-        "playTime": 2.045799999999997,
-        "distanceTraveled": 6.449978395067319
+        "playTime": 2.0180999999999947,
+        "distanceTraveled": 6.440720750559194
       }
     },
     {
       "name": "camera follows player",
       "passed": true,
       "detail": {
-        "cameraZ": 32.811813205207116
+        "cameraZ": 32.82203061309141
       }
     },
     {
@@ -139,9 +139,9 @@
       "detail": {
         "x": 0,
         "y": 2.15,
-        "z": 28.55002160493268,
+        "z": 28.559279249440806,
         "yaw": 0,
-        "speed": 0.4985327328850493,
+        "speed": 0.518583545528184,
         "stamina": 100,
         "exhausted": false,
         "grounded": true,
@@ -153,44 +153,44 @@
       "name": "sprint reaches speed above walking pace",
       "passed": true,
       "detail": {
-        "speed": 7.398807438683497
+        "speed": 7.398999335247979
       }
     },
     {
       "name": "sprint drains stamina",
       "passed": true,
-      "detail": 78.90874999999951
+      "detail": 78.88984999999995
     },
     {
       "name": "sprint covers more ground quickly",
       "passed": true,
       "detail": {
-        "moved": 10.76433560580423
+        "moved": 10.795563265946523
       }
     },
     {
       "name": "stamina regenerates after sprint",
       "passed": true,
       "detail": {
-        "before": 78.90874999999951,
-        "after": 90.41874999999956
+        "before": 78.88984999999995,
+        "after": 90.36235
       }
     },
     {
       "name": "Space launches a jump",
       "passed": true,
       "detail": {
-        "beforeY": 0.6868956550915307,
-        "airY": 1.499460875091521,
-        "vy": 3.2160499999999854
+        "beforeY": 0.68565165159949,
+        "airY": 1.5394520015994846,
+        "vy": 3.0624999999999987
       }
     },
     {
       "name": "player lands back on terrain",
       "passed": true,
       "detail": {
-        "landedY": 0.6868956550914641,
-        "beforeY": 0.6868956550915307
+        "landedY": 0.6856516515994869,
+        "beforeY": 0.68565165159949
       }
     },
     {
@@ -206,8 +206,8 @@
       "name": "camera stays above terrain after look",
       "passed": true,
       "detail": {
-        "camY": 1.983397203985334,
-        "playerY": 0.6562324020703152
+        "camY": 1.9775309256071627,
+        "playerY": 0.6528164527279511
       }
     },
     {
@@ -272,13 +272,13 @@
       "passed": true,
       "detail": {
         "beacons": {
-          "grove": 0.9406035013715567,
+          "grove": 0.9405702300172148,
           "pool": 0,
           "ridge": 0,
           "wetland": 0
         },
-        "gateAwake": 0.0467132643820051,
-        "gateUnlock": 0.0934265287640102,
+        "gateAwake": 0.046709545364929654,
+        "gateUnlock": 0.09341909072985931,
         "gateComplete": 0,
         "gateReject": 0
       }
@@ -287,7 +287,7 @@
       "name": "beacon activation auto-saves",
       "passed": true,
       "detail": {
-        "lastSavedAt": "2026-12-29T17:02:41.190Z",
+        "lastSavedAt": "2026-12-30T02:24:25.363Z",
         "backend": "indexeddb",
         "hasCachedSave": true,
         "schemaVersion": 6
@@ -321,7 +321,7 @@
       "name": "locked gate rejects interaction with visible feedback",
       "passed": true,
       "detail": {
-        "reject": 0.5325918010068981,
+        "reject": 0.5328155365444913,
         "toast": "星门尚未回应 还需要唤醒 2 座星辉信标，环心才会重新亮起。"
       }
     },
@@ -383,15 +383,15 @@
         },
         "structures": {
           "beacons": {
-            "grove": 0.9999613807615414,
-            "pool": 0.9561403273701515,
+            "grove": 0.999972130007902,
+            "pool": 0.9571358728574767,
             "ridge": 0,
             "wetland": 0
           },
-          "gateAwake": 0.10671990140566896,
-          "gateUnlock": 0.21343980281133793,
+          "gateAwake": 0.1068770964945147,
+          "gateUnlock": 0.2137541929890294,
           "gateComplete": 0,
-          "gateReject": 0.0003247353548890424
+          "gateReject": 0.0002633359406546885
         }
       }
     },
@@ -425,15 +425,15 @@
         },
         "structures": {
           "beacons": {
-            "grove": 0.9999996769827147,
-            "pool": 0.9996331509124265,
-            "ridge": 0.9561403273701518,
+            "grove": 0.9999998109397328,
+            "pool": 0.9997092247715272,
+            "ridge": 0.9561403273701519,
             "wetland": 0
           },
-          "gateAwake": 0.43514194261991657,
-          "gateUnlock": 0.8702838852398331,
+          "gateAwake": 0.4352239156759164,
+          "gateUnlock": 0.8704478313518328,
           "gateComplete": 0,
-          "gateReject": 2.484063310234377e-7
+          "gateReject": 1.471313664374592e-7
         }
       }
     },
@@ -481,15 +481,15 @@
       "passed": true,
       "detail": {
         "beacons": {
-          "grove": 0.9999999980955641,
-          "pool": 0.9999978371418643,
-          "ridge": 0.9997414134231566,
+          "grove": 0.9999999991958216,
+          "pool": 0.9999987631713565,
+          "ridge": 0.9998134404375193,
           "wetland": 0
         },
         "gateAwake": 1,
-        "gateUnlock": 0.9930973297463684,
-        "gateComplete": 0.7368734016303649,
-        "gateReject": 1.124536476586503e-10
+        "gateUnlock": 0.9942793430698665,
+        "gateComplete": 0.7355121593981419,
+        "gateReject": 4.081628385704676e-11
       }
     },
     {
@@ -507,9 +507,9 @@
       "detail": {
         "x": 0,
         "y": 5.51,
-        "z": -32.26057379701114,
+        "z": -32.26149157427572,
         "yaw": 0,
-        "speed": 0.25266678884560767,
+        "speed": 0.2526696855649971,
         "stamina": 114,
         "exhausted": false,
         "grounded": true,
@@ -538,8 +538,8 @@
       "name": "manual save writes newer timestamp",
       "passed": true,
       "detail": {
-        "before": "2026-12-29T17:02:50.780Z",
-        "after": "2026-12-29T17:02:51.783Z"
+        "before": "2026-12-30T02:24:35.364Z",
+        "after": "2026-12-30T02:24:36.383Z"
       }
     },
     {
@@ -570,7 +570,7 @@
       "name": "save survives full page reload",
       "passed": true,
       "detail": {
-        "lastSavedAt": "2026-12-29T17:02:51.783Z",
+        "lastSavedAt": "2026-12-30T02:24:36.383Z",
         "backend": null,
         "hasCachedSave": true,
         "schemaVersion": 6
@@ -579,7 +579,7 @@
     {
       "name": "continue button visible with 3/3 summary",
       "passed": true,
-      "detail": "第 1 日 17:43 黄昏 · 3 / 3 座信标 · 星门已苏醒 · 行程 22 m · 存档 12-30 01:02"
+      "detail": "第 1 日 17:44 黄昏 · 3 / 3 座信标 · 星门已苏醒 · 行程 22 m · 存档 12-30 10:24"
     },
     {
       "name": "continue restores player position and facing",
@@ -587,11 +587,11 @@
       "detail": {
         "before": {
           "x": 0,
-          "z": -32.26245248488918
+          "z": -32.263379451242955
         },
         "after": {
           "x": 0,
-          "z": -32.26071175585479
+          "z": -32.26198358616756
         }
       }
     },
@@ -602,7 +602,7 @@
         "before": {
           "x": 0.56,
           "y": 8.024006424958035,
-          "z": -28.03713228423312,
+          "z": -28.038059254764544,
           "yaw": 0,
           "pitch": 0.24,
           "distance": 4.35,
@@ -611,7 +611,7 @@
         "after": {
           "x": 0.56,
           "y": 8.024006424958035,
-          "z": -28.035391565248464,
+          "z": -28.03666339556123,
           "yaw": 0,
           "pitch": 0.24,
           "distance": 4.35,
@@ -668,7 +668,7 @@
           "captain-1",
           "mire-4"
         ],
-        "ecs": 24
+        "ecs": 26
       }
     },
     {
@@ -683,18 +683,18 @@
     {
       "name": "phase03a: F3 opens live performance panel",
       "passed": true,
-      "detail": "PERF · 205.8 fps (loop) · window 3.8s frame 4.74ms p95 4.30ms cpu 2.15ms p95 3.30ms render 1.83ms p95 2.90ms gpu n/a (timer ext unavailable) calls 182 · tris 27"
+      "detail": "PERF · 175.6 fps (loop) · window 3.5s frame 5.21ms p95 8.30ms cpu 3.30ms p95 5.00ms render 2.86ms p95 4.60ms gpu n/a (timer ext unavailable) calls 201 · tris 28"
     },
     {
       "name": "phase03a: performance monitor records real render stats",
       "passed": true,
       "detail": {
-        "samples": 842,
-        "calls": 182,
-        "tris": 274194,
-        "cpu": 2.13,
-        "render": 1.8,
-        "load": 603.0999999940395
+        "samples": 664,
+        "calls": 201,
+        "tris": 287430,
+        "cpu": 3.16,
+        "render": 2.71,
+        "load": 816.8000000119209
       }
     },
     {
@@ -813,14 +813,14 @@
         "invulnerable": true,
         "dodgeCount": 1,
         "staminaBefore": 114,
-        "staminaMid": 97.14625000000001
+        "staminaMid": 97.14124999999999
       }
     },
     {
       "name": "phase03a: dodge displaces player with forced movement",
       "passed": true,
       "detail": {
-        "dodgeDistance": 1.2870505250827482
+        "dodgeDistance": 1.2874220456307568
       }
     },
     {
@@ -843,10 +843,10 @@
           "hp": 0,
           "maxHp": 48,
           "state": "dead",
-          "x": -14.49,
+          "x": -14.48,
           "y": 0.27,
           "z": 16.09,
-          "yaw": -2.651,
+          "yaw": -2.6,
           "aggro": true,
           "alive": false,
           "homeX": -14.4,
@@ -875,10 +875,10 @@
           "hp": 0,
           "maxHp": 48,
           "state": "dead",
-          "x": -16.71,
+          "x": -16.7,
           "y": 0.25,
-          "z": 13.82,
-          "yaw": -2.975,
+          "z": 13.81,
+          "yaw": -2.987,
           "aggro": true,
           "alive": false,
           "homeX": -18.3,
@@ -981,7 +981,9 @@
               "day": 0,
               "mireKills": 0,
               "captainDay": 0
-            }
+            },
+            "eventDay": 0,
+            "eventClaims": 0
           },
           "equipmentUpgrades": {},
           "daily": {
@@ -1008,7 +1010,7 @@
       "detail": {
         "toast": "战斗熟练度提升 · Lv.2 攻击 +1 · 生命上限 +2 | 营地已肃清 残火渐息，这片高地的星光重新安静下来。 | 战斗熟练度提升 · Lv.3 攻击 +2 · 生命上限 +4",
         "save": {
-          "lastSavedAt": "2026-12-29T17:03:08.903Z",
+          "lastSavedAt": "2026-12-30T02:24:53.289Z",
           "backend": "indexeddb",
           "hasCachedSave": true,
           "schemaVersion": 6
@@ -1027,7 +1029,7 @@
       "name": "phase03a: v3 save records combat HP, defeated list and flags",
       "passed": true,
       "detail": {
-        "lastSavedAt": "2026-12-29T17:03:11.698Z",
+        "lastSavedAt": "2026-12-30T02:24:56.127Z",
         "backend": "indexeddb",
         "hasCachedSave": true,
         "schemaVersion": 6
@@ -1108,13 +1110,13 @@
       }
     },
     {
-      "name": "phase03b: baseline exposes life slice, 10 resource nodes (7 original + 3 wetland), 2 stations and shared ECS entities",
+      "name": "phase03b: baseline exposes life slice, 12 resource nodes (7 original + 3 wetland + 2 Frostveil), 2 stations and shared ECS entities",
       "passed": true,
       "detail": {
-        "version": "phase06-visual",
-        "nodes": 10,
+        "version": "phase08-visual",
+        "nodes": 12,
         "stations": 2,
-        "ecs": 24
+        "ecs": 26
       }
     },
     {
@@ -1211,7 +1213,7 @@
         "dialogueOpen": false,
         "questLogOpen": false,
         "gathering": "herb-1",
-        "gatherProgress": 0.24200000000000024,
+        "gatherProgress": 0.2499999999999999,
         "resting": false,
         "restProgress": 0,
         "craftingRecipeId": null,
@@ -1245,7 +1247,7 @@
         ],
         "life": {
           "depletedNodes": {
-            "herb-1": 1798563817921
+            "herb-1": 1798597524393
           },
           "lanternOilUntil": 0,
           "lanternActive": false,
@@ -1268,7 +1270,7 @@
         "y": 2.15,
         "z": 39.2,
         "ready": false,
-        "readyAt": 1798563817921,
+        "readyAt": 1798597524393,
         "remainingSeconds": 14,
         "gatherTime": 1.05,
         "yieldCount": 2,
@@ -1346,7 +1348,7 @@
       }
     },
     {
-      "name": "phase03b/04b: E opens the workbench overlay with 3 original + 3 Phase 03-D equipment + 1 Phase 04-B ferry-charm recipes",
+      "name": "phase03b/04b/09: E opens the workbench overlay with 3 original + 3 Phase 03-D + 1 Phase 04-B + 2 Phase 09 frost-salt recipes",
       "passed": true,
       "detail": {
         "inventoryOpen": false,
@@ -1469,8 +1471,8 @@
         ],
         "life": {
           "depletedNodes": {
-            "herb-1": 1798563817921,
-            "ore-1": 1798563828588
+            "herb-1": 1798597524393,
+            "ore-1": 1798597535662
           },
           "lanternOilUntil": 0,
           "lanternActive": false,
@@ -1522,7 +1524,7 @@
           "resting": false,
           "restProgress": 0,
           "craftingRecipeId": "recipe-healing-potion",
-          "craftingProgress": 0.35269230769231064,
+          "craftingProgress": 0.3444230769230742,
           "stationTab": "craft",
           "enhancingItemId": null,
           "enhancingProgress": 0,
@@ -1556,8 +1558,8 @@
       "detail": {
         "life": {
           "depletedNodes": {
-            "herb-1": 1798563817921,
-            "ore-1": 1798563828588
+            "herb-1": 1798597524393,
+            "ore-1": 1798597535662
           },
           "lanternOilUntil": 0,
           "lanternActive": false,
@@ -1722,8 +1724,8 @@
         },
         "life": {
           "depletedNodes": {
-            "herb-1": 1798563817921,
-            "ore-1": 1798563828588
+            "herb-1": 1798597524393,
+            "ore-1": 1798597535662
           },
           "lanternOilUntil": 0,
           "lanternActive": false,
@@ -1777,9 +1779,9 @@
         ],
         "life": {
           "depletedNodes": {
-            "herb-1": 1798563817921,
-            "ore-1": 1798563828588,
-            "herb-2": 1798563830529
+            "herb-1": 1798597524393,
+            "ore-1": 1798597535662,
+            "herb-2": 1798597538104
           },
           "lanternOilUntil": 0,
           "lanternActive": false,
@@ -1816,10 +1818,10 @@
         ],
         "life": {
           "depletedNodes": {
-            "herb-1": 1798563817921,
-            "ore-1": 1798563828588,
-            "herb-2": 1798563830529,
-            "herb-3": 1798563834138
+            "herb-1": 1798597524393,
+            "ore-1": 1798597535662,
+            "herb-2": 1798597538104,
+            "herb-3": 1798597541722
           },
           "lanternOilUntil": 0,
           "lanternActive": false,
@@ -1856,11 +1858,11 @@
         ],
         "life": {
           "depletedNodes": {
-            "herb-1": 1798563817921,
-            "ore-1": 1798563828588,
-            "herb-2": 1798563830529,
-            "herb-3": 1798563834138,
-            "ore-2": 1798563840142
+            "herb-1": 1798597524393,
+            "ore-1": 1798597535662,
+            "herb-2": 1798597538104,
+            "herb-3": 1798597541722,
+            "ore-2": 1798597547734
           },
           "lanternOilUntil": 0,
           "lanternActive": false,
@@ -1900,12 +1902,12 @@
         ],
         "life": {
           "depletedNodes": {
-            "herb-1": 1798563817921,
-            "ore-1": 1798563828588,
-            "herb-2": 1798563830529,
-            "herb-3": 1798563834138,
-            "ore-2": 1798563840142,
-            "wood-1": 1798563839958
+            "herb-1": 1798597524393,
+            "ore-1": 1798597535662,
+            "herb-2": 1798597538104,
+            "herb-3": 1798597541722,
+            "ore-2": 1798597547734,
+            "wood-1": 1798597547558
           },
           "lanternOilUntil": 0,
           "lanternActive": false,
@@ -1945,13 +1947,13 @@
         ],
         "life": {
           "depletedNodes": {
-            "herb-1": 1798563817921,
-            "ore-1": 1798563828588,
-            "herb-2": 1798563830529,
-            "herb-3": 1798563834138,
-            "ore-2": 1798563840142,
-            "wood-1": 1798563839958,
-            "wood-2": 1798563842092
+            "herb-1": 1798597524393,
+            "ore-1": 1798597535662,
+            "herb-2": 1798597538104,
+            "herb-3": 1798597541722,
+            "ore-2": 1798597547734,
+            "wood-1": 1798597547558,
+            "wood-2": 1798597549811
           },
           "lanternOilUntil": 0,
           "lanternActive": false,
@@ -1991,13 +1993,13 @@
         ],
         "life": {
           "depletedNodes": {
-            "herb-1": 1798563839613,
-            "ore-1": 1798563828588,
-            "herb-2": 1798563830529,
-            "herb-3": 1798563834138,
-            "ore-2": 1798563840142,
-            "wood-1": 1798563839958,
-            "wood-2": 1798563842092
+            "herb-1": 1798597547338,
+            "ore-1": 1798597535662,
+            "herb-2": 1798597538104,
+            "herb-3": 1798597541722,
+            "ore-2": 1798597547734,
+            "wood-1": 1798597547558,
+            "wood-2": 1798597549811
           },
           "lanternOilUntil": 0,
           "lanternActive": false,
@@ -2037,13 +2039,13 @@
         ],
         "life": {
           "depletedNodes": {
-            "herb-1": 1798563839613,
-            "ore-1": 1798563828588,
-            "herb-2": 1798563830529,
-            "herb-3": 1798563834138,
-            "ore-2": 1798563840142,
-            "wood-1": 1798563859575,
-            "wood-2": 1798563842092
+            "herb-1": 1798597547338,
+            "ore-1": 1798597535662,
+            "herb-2": 1798597538104,
+            "herb-3": 1798597541722,
+            "ore-2": 1798597547734,
+            "wood-1": 1798597567174,
+            "wood-2": 1798597549811
           },
           "lanternOilUntil": 0,
           "lanternActive": false,
@@ -2086,13 +2088,13 @@
         ],
         "life": {
           "depletedNodes": {
-            "herb-1": 1798563839613,
-            "ore-1": 1798563828588,
-            "herb-2": 1798563830529,
-            "herb-3": 1798563834138,
-            "ore-2": 1798563840142,
-            "wood-1": 1798563859575,
-            "wood-2": 1798563842092
+            "herb-1": 1798597547338,
+            "ore-1": 1798597535662,
+            "herb-2": 1798597538104,
+            "herb-3": 1798597541722,
+            "ore-2": 1798597547734,
+            "wood-1": 1798597567174,
+            "wood-2": 1798597549811
           },
           "lanternOilUntil": 0,
           "lanternActive": false,
@@ -2114,17 +2116,17 @@
       "detail": {
         "life": {
           "depletedNodes": {
-            "herb-1": 1798563839613,
-            "ore-1": 1798563828588,
-            "herb-2": 1798563830529,
-            "herb-3": 1798563834138,
-            "ore-2": 1798563840142,
-            "wood-1": 1798563859575,
-            "wood-2": 1798563842092
+            "herb-1": 1798597547338,
+            "ore-1": 1798597535662,
+            "herb-2": 1798597538104,
+            "herb-3": 1798597541722,
+            "ore-2": 1798597547734,
+            "wood-1": 1798597567174,
+            "wood-2": 1798597549811
           },
-          "lanternOilUntil": 1798563934162,
+          "lanternOilUntil": 1798597641866,
           "lanternActive": true,
-          "lanternRemainingMs": 89696,
+          "lanternRemainingMs": 89689,
           "restCount": 0,
           "crafts": 2,
           "totalGathered": 18
@@ -2191,17 +2193,17 @@
         ],
         "life": {
           "depletedNodes": {
-            "herb-1": 1798563839613,
-            "ore-1": 1798563828588,
-            "herb-2": 1798563830529,
-            "herb-3": 1798563834138,
-            "ore-2": 1798563840142,
-            "wood-1": 1798563859575,
-            "wood-2": 1798563842092
+            "herb-1": 1798597547338,
+            "ore-1": 1798597535662,
+            "herb-2": 1798597538104,
+            "herb-3": 1798597541722,
+            "ore-2": 1798597547734,
+            "wood-1": 1798597567174,
+            "wood-2": 1798597549811
           },
-          "lanternOilUntil": 1798563934162,
+          "lanternOilUntil": 1798597641866,
           "lanternActive": true,
-          "lanternRemainingMs": 87405,
+          "lanternRemainingMs": 87375,
           "restCount": 0,
           "crafts": 3,
           "totalGathered": 18
@@ -2273,17 +2275,17 @@
         ],
         "life": {
           "depletedNodes": {
-            "herb-1": 1798563839613,
-            "ore-1": 1798563828588,
-            "herb-2": 1798563830529,
-            "herb-3": 1798563834138,
-            "ore-2": 1798563840142,
-            "wood-1": 1798563859575,
-            "wood-2": 1798563842092
+            "herb-1": 1798597547338,
+            "ore-1": 1798597535662,
+            "herb-2": 1798597538104,
+            "herb-3": 1798597541722,
+            "ore-2": 1798597547734,
+            "wood-1": 1798597567174,
+            "wood-2": 1798597549811
           },
-          "lanternOilUntil": 1798563934162,
+          "lanternOilUntil": 1798597641866,
           "lanternActive": true,
-          "lanternRemainingMs": 84338,
+          "lanternRemainingMs": 84168,
           "restCount": 0,
           "crafts": 4,
           "totalGathered": 18
@@ -2348,10 +2350,10 @@
               "hp": 48,
               "maxHp": 48,
               "state": "patrol",
-              "x": -17.04,
-              "y": 0.23,
-              "z": 12.93,
-              "yaw": -2.927,
+              "x": -17.49,
+              "y": 0.21,
+              "z": 10.86,
+              "yaw": -1.381,
               "aggro": false,
               "alive": true,
               "homeX": -18.3,
@@ -2384,10 +2386,10 @@
               "hp": 54,
               "maxHp": 54,
               "state": "patrol",
-              "x": 16.14,
-              "y": -0.09,
-              "z": 89,
-              "yaw": -13.976,
+              "x": 15.4,
+              "y": -0.23,
+              "z": 89.1,
+              "yaw": -13.589,
               "aggro": false,
               "alive": true,
               "homeX": 17,
@@ -2419,11 +2421,11 @@
               "name": "湿地游荡者",
               "hp": 54,
               "maxHp": 54,
-              "state": "idle",
-              "x": -7.62,
+              "state": "patrol",
+              "x": -10.21,
               "y": 1.45,
-              "z": 106.73,
-              "yaw": -9.697,
+              "z": 104.38,
+              "yaw": -11.988,
               "aggro": false,
               "alive": true,
               "homeX": -8.2,
@@ -2438,10 +2440,10 @@
               "hp": 40,
               "maxHp": 40,
               "state": "patrol",
-              "x": -5.2,
+              "x": -5.21,
               "y": 1.45,
-              "z": 100.68,
-              "yaw": -2.28,
+              "z": 100.78,
+              "yaw": -2.591,
               "aggro": false,
               "alive": true,
               "homeX": -6,
@@ -2473,11 +2475,11 @@
               "name": "湿地游荡者",
               "hp": 54,
               "maxHp": 54,
-              "state": "patrol",
-              "x": 29.31,
-              "y": 2.51,
-              "z": 102.89,
-              "yaw": 2.221,
+              "state": "idle",
+              "x": 30.63,
+              "y": 2.53,
+              "z": 101.87,
+              "yaw": -0.913,
               "aggro": false,
               "alive": true,
               "homeX": 30,
@@ -2486,7 +2488,7 @@
               "respawnRemaining": 0
             }
           ],
-          "ecsEntities": 24,
+          "ecsEntities": 26,
           "projectiles": 0,
           "threatDistance": null
         },
@@ -2584,7 +2586,7 @@
         "gathering": null,
         "gatherProgress": 0,
         "resting": true,
-        "restProgress": 0.21344000000000243,
+        "restProgress": 0.23344000000000245,
         "craftingRecipeId": null,
         "craftingProgress": 0,
         "stationTab": "craft",
@@ -2603,17 +2605,17 @@
         "maxStamina": 114,
         "life": {
           "depletedNodes": {
-            "herb-1": 1798563839613,
-            "ore-1": 1798563828588,
-            "herb-2": 1798563830529,
-            "herb-3": 1798563834138,
-            "ore-2": 1798563840142,
-            "wood-1": 1798563859575,
-            "wood-2": 1798563842092
+            "herb-1": 1798597547338,
+            "ore-1": 1798597535662,
+            "herb-2": 1798597538104,
+            "herb-3": 1798597541722,
+            "ore-2": 1798597547734,
+            "wood-1": 1798597567174,
+            "wood-2": 1798597549811
           },
-          "lanternOilUntil": 1798563934162,
+          "lanternOilUntil": 1798597641866,
           "lanternActive": true,
-          "lanternRemainingMs": 78700,
+          "lanternRemainingMs": 78202,
           "restCount": 1,
           "crafts": 4,
           "totalGathered": 18
@@ -2626,12 +2628,12 @@
       "detail": {
         "toast": "驿火休憩 生命与体力已完全恢复，时间流逝 2 个游戏小时；行囊、装备、采集状态与战斗进度已记入存档。",
         "save": {
-          "lastSavedAt": "2026-12-29T17:04:15.095Z",
+          "lastSavedAt": "2026-12-30T02:26:03.284Z",
           "backend": "indexeddb",
           "hasCachedSave": true,
           "schemaVersion": 6
         },
-        "before": "2026-12-29T17:04:11.059Z"
+        "before": "2026-12-30T02:25:59.020Z"
       }
     },
     {
@@ -2663,17 +2665,17 @@
         ],
         "life": {
           "depletedNodes": {
-            "herb-1": 1798563839613,
-            "ore-1": 1798563877642,
-            "herb-2": 1798563830529,
-            "herb-3": 1798563834138,
-            "ore-2": 1798563840142,
-            "wood-1": 1798563859575,
-            "wood-2": 1798563842092
+            "herb-1": 1798597547338,
+            "ore-1": 1798597585940,
+            "herb-2": 1798597538104,
+            "herb-3": 1798597541722,
+            "ore-2": 1798597547734,
+            "wood-1": 1798597567174,
+            "wood-2": 1798597549811
           },
-          "lanternOilUntil": 1798563934162,
+          "lanternOilUntil": 1798597641866,
           "lanternActive": true,
-          "lanternRemainingMs": 76334,
+          "lanternRemainingMs": 75727,
           "restCount": 1,
           "crafts": 4,
           "totalGathered": 20
@@ -2685,24 +2687,24 @@
       "passed": true,
       "detail": {
         "save": {
-          "lastSavedAt": "2026-12-29T17:04:17.970Z",
+          "lastSavedAt": "2026-12-30T02:26:06.286Z",
           "backend": "indexeddb",
           "hasCachedSave": true,
           "schemaVersion": 6
         },
         "life": {
           "depletedNodes": {
-            "herb-1": 1798563839613,
-            "ore-1": 1798563877642,
-            "herb-2": 1798563830529,
-            "herb-3": 1798563834138,
-            "ore-2": 1798563840142,
-            "wood-1": 1798563859575,
-            "wood-2": 1798563842092
+            "herb-1": 1798597547338,
+            "ore-1": 1798597585940,
+            "herb-2": 1798597538104,
+            "herb-3": 1798597541722,
+            "ore-2": 1798597547734,
+            "wood-1": 1798597567174,
+            "wood-2": 1798597549811
           },
-          "lanternOilUntil": 1798563934162,
+          "lanternOilUntil": 1798597641866,
           "lanternActive": true,
-          "lanternRemainingMs": 75664,
+          "lanternRemainingMs": 75039,
           "restCount": 1,
           "crafts": 4,
           "totalGathered": 20
@@ -2751,14 +2753,13 @@
       "passed": true,
       "detail": {
         "save": {
-          "lastSavedAt": "2026-12-29T17:04:17.970Z",
+          "lastSavedAt": "2026-12-30T02:26:06.286Z",
           "backend": null,
           "hasCachedSave": true,
           "schemaVersion": 6
         },
         "depleted": {
-          "ore-1": 1798563877642,
-          "wood-1": 1798563859575
+          "ore-1": 1798597585940
         }
       }
     },
@@ -2833,11 +2834,11 @@
               "name": "苔铠游荡者",
               "hp": 48,
               "maxHp": 48,
-              "state": "patrol",
-              "x": -14.46,
-              "y": 0.29,
-              "z": 16.45,
-              "yaw": 0.486,
+              "state": "idle",
+              "x": -14.4,
+              "y": 0.28,
+              "z": 16.4,
+              "yaw": 0,
               "aggro": false,
               "alive": true,
               "homeX": -14.4,
@@ -2990,7 +2991,7 @@
               "respawnRemaining": 0
             }
           ],
-          "ecsEntities": 24,
+          "ecsEntities": 26,
           "projectiles": 0,
           "threatDistance": null
         }
@@ -3002,12 +3003,11 @@
       "detail": {
         "life": {
           "depletedNodes": {
-            "ore-1": 1798563877642,
-            "wood-1": 1798563859575
+            "ore-1": 1798597585940
           },
-          "lanternOilUntil": 1798563934162,
+          "lanternOilUntil": 1798597641866,
           "lanternActive": true,
-          "lanternRemainingMs": 72662,
+          "lanternRemainingMs": 72333,
           "restCount": 1,
           "crafts": 4,
           "totalGathered": 20
@@ -3021,7 +3021,7 @@
           "y": 0.6928553814574332,
           "z": 26.8,
           "ready": false,
-          "readyAt": 1798563877642,
+          "readyAt": 1798597585940,
           "remainingSeconds": 17,
           "gatherTime": 1.55,
           "yieldCount": 2,
@@ -3076,11 +3076,11 @@
               "name": "苔铠游荡者",
               "hp": 48,
               "maxHp": 48,
-              "state": "patrol",
-              "x": -14.93,
-              "y": 0.31,
-              "z": 16.79,
-              "yaw": 1.93,
+              "state": "idle",
+              "x": -14.4,
+              "y": 0.28,
+              "z": 16.4,
+              "yaw": 0,
               "aggro": false,
               "alive": true,
               "homeX": -14.4,
@@ -3094,11 +3094,11 @@
               "name": "苔铠游荡者",
               "hp": 48,
               "maxHp": 48,
-              "state": "idle",
-              "x": -18.3,
-              "y": 0.21,
-              "z": 12.3,
-              "yaw": 0,
+              "state": "patrol",
+              "x": -18.05,
+              "y": 0.22,
+              "z": 12.58,
+              "yaw": -1.672,
               "aggro": false,
               "alive": true,
               "homeX": -18.3,
@@ -3130,11 +3130,11 @@
               "name": "湿地游荡者",
               "hp": 54,
               "maxHp": 54,
-              "state": "patrol",
-              "x": 17.2,
+              "state": "idle",
+              "x": 17,
               "y": 0.16,
-              "z": 89.87,
-              "yaw": -0.576,
+              "z": 90,
+              "yaw": 0,
               "aggro": false,
               "alive": true,
               "homeX": 17,
@@ -3184,11 +3184,11 @@
               "name": "星辉哨兵",
               "hp": 40,
               "maxHp": 40,
-              "state": "patrol",
-              "x": -5.78,
+              "state": "idle",
+              "x": -6,
               "y": 1.45,
-              "z": 100.9,
-              "yaw": -0.5,
+              "z": 101.2,
+              "yaw": 0,
               "aggro": false,
               "alive": true,
               "homeX": -6,
@@ -3221,10 +3221,10 @@
               "hp": 54,
               "maxHp": 54,
               "state": "patrol",
-              "x": 30.15,
+              "x": 30.21,
               "y": 2.5,
-              "z": 103.63,
-              "yaw": -0.297,
+              "z": 103.49,
+              "yaw": -0.335,
               "aggro": false,
               "alive": true,
               "homeX": 30,
@@ -3233,7 +3233,7 @@
               "respawnRemaining": 0
             }
           ],
-          "ecsEntities": 24,
+          "ecsEntities": 26,
           "projectiles": 0,
           "threatDistance": null
         },
@@ -3279,7 +3279,7 @@
       "name": "phase03b: v2 save is recognized and migrated to schema v3 on load",
       "passed": true,
       "detail": {
-        "lastSavedAt": "2026-12-29T17:04:22.963Z",
+        "lastSavedAt": "2026-12-30T02:26:11.056Z",
         "backend": null,
         "hasCachedSave": true,
         "schemaVersion": 6
@@ -3288,7 +3288,7 @@
     {
       "name": "phase03b: migrated v2 save keeps its beacon summary on the title screen",
       "passed": true,
-      "detail": "第 1 日 17:30 黄昏 · 1 / 3 座信标 · 行程 6 m · 存档 12-30 01:04"
+      "detail": "第 1 日 17:30 黄昏 · 1 / 3 座信标 · 行程 6 m · 存档 12-30 10:26"
     },
     {
       "name": "phase03b: v2→v3 browser migration restores old progress/combat and seeds default inventory and life",
@@ -3475,7 +3475,7 @@
               "respawnRemaining": 0
             }
           ],
-          "ecsEntities": 24,
+          "ecsEntities": 26,
           "projectiles": 0,
           "threatDistance": null
         },
@@ -3759,7 +3759,7 @@
               "respawnRemaining": 0
             }
           ],
-          "ecsEntities": 24,
+          "ecsEntities": 26,
           "projectiles": 0,
           "threatDistance": null
         },
@@ -3888,7 +3888,7 @@
         ],
         "life": {
           "depletedNodes": {
-            "herb-1": 1798563886785
+            "herb-1": 1798597594942
           },
           "lanternOilUntil": 0,
           "lanternActive": false,
@@ -4194,16 +4194,16 @@
         "contextState": "uninitialized"
       },
       "render": {
-        "calls": 246,
-        "triangles": 282626,
+        "calls": 261,
+        "triangles": 295318,
         "points": 260,
-        "geometries": 206,
-        "textures": 19,
+        "geometries": 214,
+        "textures": 20,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": false,
-      "colliders": 201,
+      "colliders": 202,
       "fps": 56.800000000000004,
       "combat": {
         "playerHp": 120,
@@ -4211,15 +4211,15 @@
         "phase": "idle",
         "enemiesDefeated": 0,
         "campCleared": false,
-        "ecsEntities": 24
+        "ecsEntities": 26
       },
       "perf": {
         "sampleCount": 1,
-        "drawCalls": 246,
-        "triangles": 282626,
-        "cpuFrameMsAvg": 1412.9,
-        "renderMsAvg": 1411.9,
-        "sceneLoadMs": 2505.7000000178814
+        "drawCalls": 261,
+        "triangles": 295318,
+        "cpuFrameMsAvg": 1666.6,
+        "renderMsAvg": 1665.3,
+        "sceneLoadMs": 3348.5
       },
       "attributes": {
         "maxHp": 120,
@@ -4310,7 +4310,7 @@
         "gateCompleted": false
       },
       "stats": {
-        "playTime": 0.2457999999999993,
+        "playTime": 0.2162999999999993,
         "distanceTraveled": 0
       },
       "structures": {
@@ -4328,7 +4328,7 @@
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T17:02:28.885Z",
+        "lastSavedAt": "2026-12-30T02:24:10.898Z",
         "backend": "indexeddb",
         "hasCachedSave": true,
         "schemaVersion": 6
@@ -4338,32 +4338,32 @@
         "contextState": "running"
       },
       "render": {
-        "calls": 723,
-        "triangles": 541580,
+        "calls": 706,
+        "triangles": 567776,
         "points": 260,
-        "geometries": 354,
-        "textures": 69,
+        "geometries": 357,
+        "textures": 70,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 202,
-      "fps": 88.34710924567979,
+      "colliders": 203,
+      "fps": 85.97302798030456,
       "combat": {
         "playerHp": 120,
         "playerMaxHp": 120,
         "phase": "idle",
         "enemiesDefeated": 0,
         "campCleared": false,
-        "ecsEntities": 24
+        "ecsEntities": 26
       },
       "perf": {
-        "sampleCount": 315,
-        "drawCalls": 723,
-        "triangles": 541580,
-        "cpuFrameMsAvg": 20.35,
-        "renderMsAvg": 20.15,
-        "sceneLoadMs": 2505.7000000178814
+        "sampleCount": 288,
+        "drawCalls": 706,
+        "triangles": 567776,
+        "cpuFrameMsAvg": 31.24,
+        "renderMsAvg": 31.01,
+        "sceneLoadMs": 3348.5
       },
       "attributes": {
         "maxHp": 120,
@@ -4431,9 +4431,9 @@
       "player": {
         "x": 0,
         "y": 2.15,
-        "z": 28.55002160493268,
+        "z": 28.559279249440806,
         "yaw": 0,
-        "speed": 0.4985327328850493,
+        "speed": 0.518583545528184,
         "stamina": 100,
         "exhausted": false,
         "grounded": true,
@@ -4442,8 +4442,8 @@
       },
       "camera": {
         "x": 0.56,
-        "y": 4.6640077120522285,
-        "z": 32.811813205207116,
+        "y": 4.664007887612027,
+        "z": 32.82203061309141,
         "yaw": 0,
         "pitch": 0.24,
         "distance": 4.35,
@@ -4454,8 +4454,8 @@
         "gateCompleted": false
       },
       "stats": {
-        "playTime": 2.045799999999997,
-        "distanceTraveled": 6.449978395067319
+        "playTime": 2.0180999999999947,
+        "distanceTraveled": 6.440720750559194
       },
       "structures": {
         "beacons": {
@@ -4472,7 +4472,7 @@
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T17:02:28.885Z",
+        "lastSavedAt": "2026-12-30T02:24:10.898Z",
         "backend": "indexeddb",
         "hasCachedSave": true,
         "schemaVersion": 6
@@ -4482,32 +4482,32 @@
         "contextState": "running"
       },
       "render": {
-        "calls": 355,
-        "triangles": 295604,
+        "calls": 383,
+        "triangles": 314216,
         "points": 260,
-        "geometries": 354,
-        "textures": 69,
+        "geometries": 357,
+        "textures": 70,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 202,
-      "fps": 119.99999999999959,
+      "colliders": 203,
+      "fps": 119.99320784516756,
       "combat": {
         "playerHp": 120,
         "playerMaxHp": 120,
         "phase": "idle",
         "enemiesDefeated": 0,
         "campCleared": false,
-        "ecsEntities": 24
+        "ecsEntities": 26
       },
       "perf": {
-        "sampleCount": 722,
-        "drawCalls": 355,
-        "triangles": 295604,
-        "cpuFrameMsAvg": 8.46,
-        "renderMsAvg": 8.09,
-        "sceneLoadMs": 2505.7000000178814
+        "sampleCount": 642,
+        "drawCalls": 383,
+        "triangles": 314216,
+        "cpuFrameMsAvg": 12.7,
+        "renderMsAvg": 12.2,
+        "sceneLoadMs": 3348.5
       },
       "attributes": {
         "maxHp": 120,
@@ -4574,11 +4574,11 @@
       "mode": "playing",
       "player": {
         "x": 0,
-        "y": 0.6873605499693478,
-        "z": 17.78568599912845,
+        "y": 0.6860830196610934,
+        "z": 17.763715983494283,
         "yaw": 0,
-        "speed": 0.8567948966558454,
-        "stamina": 78.90874999999951,
+        "speed": 0.8060613186215092,
+        "stamina": 78.88984999999995,
         "exhausted": false,
         "grounded": true,
         "verticalVelocity": 0,
@@ -4586,8 +4586,8 @@
       },
       "camera": {
         "x": 0.56,
-        "y": 3.2047121268708523,
-        "z": 22.073678465716384,
+        "y": 3.2032082429469195,
+        "z": 22.04692103478602,
         "yaw": 0,
         "pitch": 0.24,
         "distance": 4.35,
@@ -4598,8 +4598,8 @@
         "gateCompleted": false
       },
       "stats": {
-        "playTime": 3.7417000000000105,
-        "distanceTraveled": 17.21431400087155
+        "playTime": 3.733100000000001,
+        "distanceTraveled": 17.236284016505717
       },
       "structures": {
         "beacons": {
@@ -4616,7 +4616,7 @@
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T17:02:28.885Z",
+        "lastSavedAt": "2026-12-30T02:24:10.898Z",
         "backend": "indexeddb",
         "hasCachedSave": true,
         "schemaVersion": 6
@@ -4626,32 +4626,32 @@
         "contextState": "running"
       },
       "render": {
-        "calls": 279,
-        "triangles": 285532,
+        "calls": 306,
+        "triangles": 303904,
         "points": 260,
-        "geometries": 354,
-        "textures": 69,
+        "geometries": 357,
+        "textures": 70,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 202,
-      "fps": 119.9999999999999,
+      "colliders": 203,
+      "fps": 119.20395889945542,
       "combat": {
         "playerHp": 120,
         "playerMaxHp": 120,
         "phase": "idle",
         "enemiesDefeated": 0,
         "campCleared": false,
-        "ecsEntities": 24
+        "ecsEntities": 26
       },
       "perf": {
-        "sampleCount": 1129,
-        "drawCalls": 279,
-        "triangles": 285532,
-        "cpuFrameMsAvg": 1.79,
-        "renderMsAvg": 1.43,
-        "sceneLoadMs": 2505.7000000178814
+        "sampleCount": 1013,
+        "drawCalls": 306,
+        "triangles": 303904,
+        "cpuFrameMsAvg": 3.54,
+        "renderMsAvg": 2.91,
+        "sceneLoadMs": 3348.5
       },
       "attributes": {
         "maxHp": 120,
@@ -4718,20 +4718,20 @@
       "mode": "playing",
       "player": {
         "x": 0,
-        "y": 1.499460875091521,
-        "z": 17.77767731549769,
+        "y": 1.5394520015994846,
+        "z": 17.756324081838617,
         "yaw": 0,
-        "speed": 2.1305558281239523e-10,
-        "stamina": 96.8262499999996,
+        "speed": 1.3886406973140247e-11,
+        "stamina": 98.8886,
         "exhausted": false,
         "grounded": false,
-        "verticalVelocity": 3.2160499999999854,
+        "verticalVelocity": 3.0624999999999987,
         "wading": false
       },
       "camera": {
         "x": 0.56,
-        "y": 3.69738711025827,
-        "z": 22.00299750610479,
+        "y": 3.7479748120686875,
+        "z": 21.981644272444978,
         "yaw": 0,
         "pitch": 0.24,
         "distance": 4.35,
@@ -4742,8 +4742,8 @@
         "gateCompleted": false
       },
       "stats": {
-        "playTime": 5.175100000000015,
-        "distanceTraveled": 17.22232268450231
+        "playTime": 5.332999999999999,
+        "distanceTraveled": 17.243675918161383
       },
       "structures": {
         "beacons": {
@@ -4760,7 +4760,7 @@
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T17:02:28.885Z",
+        "lastSavedAt": "2026-12-30T02:24:10.898Z",
         "backend": "indexeddb",
         "hasCachedSave": true,
         "schemaVersion": 6
@@ -4770,32 +4770,32 @@
         "contextState": "running"
       },
       "render": {
-        "calls": 279,
-        "triangles": 285532,
+        "calls": 307,
+        "triangles": 304144,
         "points": 260,
-        "geometries": 354,
-        "textures": 69,
+        "geometries": 357,
+        "textures": 70,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 202,
-      "fps": 119.9999999999999,
+      "colliders": 203,
+      "fps": 119.99773027706586,
       "combat": {
         "playerHp": 120,
         "playerMaxHp": 120,
         "phase": "idle",
         "enemiesDefeated": 0,
         "campCleared": false,
-        "ecsEntities": 24
+        "ecsEntities": 26
       },
       "perf": {
-        "sampleCount": 1473,
-        "drawCalls": 279,
-        "triangles": 285532,
-        "cpuFrameMsAvg": 1.63,
-        "renderMsAvg": 1.28,
-        "sceneLoadMs": 2505.7000000178814
+        "sampleCount": 1380,
+        "drawCalls": 307,
+        "triangles": 304144,
+        "cpuFrameMsAvg": 3.02,
+        "renderMsAvg": 2.49,
+        "sceneLoadMs": 3348.5
       },
       "attributes": {
         "maxHp": 120,
@@ -4862,20 +4862,20 @@
       "mode": "playing",
       "player": {
         "x": 0,
-        "y": 0.6562324020703152,
-        "z": 17.271593307613415,
+        "y": 0.6528164527279511,
+        "z": 17.216175453342682,
         "yaw": 0,
-        "speed": 0.7331102705630723,
-        "stamina": 96.11375000000002,
+        "speed": 0.14172439819391444,
+        "stamina": 97.80250000000005,
         "exhausted": false,
         "grounded": true,
         "verticalVelocity": 0,
         "wading": false
       },
       "camera": {
-        "x": -2.0129360509540843,
-        "y": 1.983397203985334,
-        "z": 21.22187048829977,
+        "x": -1.9981830451481166,
+        "y": 1.9775309256071627,
+        "z": 21.092094119580935,
         "yaw": -0.6063000000000001,
         "pitch": -0.035999999999999976,
         "distance": 4.35,
@@ -4886,8 +4886,8 @@
         "gateCompleted": false
       },
       "stats": {
-        "playTime": 6.637500000000014,
-        "distanceTraveled": 17.728406692386585
+        "playTime": 6.942999999999998,
+        "distanceTraveled": 17.783824546657318
       },
       "structures": {
         "beacons": {
@@ -4904,7 +4904,7 @@
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T17:02:28.885Z",
+        "lastSavedAt": "2026-12-30T02:24:10.898Z",
         "backend": "indexeddb",
         "hasCachedSave": true,
         "schemaVersion": 6
@@ -4914,32 +4914,32 @@
         "contextState": "running"
       },
       "render": {
-        "calls": 304,
-        "triangles": 289574,
+        "calls": 331,
+        "triangles": 308146,
         "points": 260,
-        "geometries": 361,
-        "textures": 69,
+        "geometries": 364,
+        "textures": 70,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 202,
-      "fps": 119.9999999999999,
+      "colliders": 203,
+      "fps": 119.99361473266158,
       "combat": {
         "playerHp": 120,
         "playerMaxHp": 120,
         "phase": "attack",
         "enemiesDefeated": 0,
         "campCleared": false,
-        "ecsEntities": 24
+        "ecsEntities": 26
       },
       "perf": {
-        "sampleCount": 1824,
-        "drawCalls": 304,
-        "triangles": 289574,
-        "cpuFrameMsAvg": 1.66,
-        "renderMsAvg": 1.31,
-        "sceneLoadMs": 2505.7000000178814
+        "sampleCount": 1731,
+        "drawCalls": 331,
+        "triangles": 308146,
+        "cpuFrameMsAvg": 3.1,
+        "renderMsAvg": 2.53,
+        "sceneLoadMs": 3348.5
       },
       "attributes": {
         "maxHp": 120,
@@ -5009,7 +5009,7 @@
         "y": 2.89,
         "z": 5.42,
         "yaw": 0,
-        "speed": 2.1431433407960566e-7,
+        "speed": 2.6229141407648114e-7,
         "stamina": 102,
         "exhausted": false,
         "grounded": true,
@@ -5018,8 +5018,8 @@
       },
       "camera": {
         "x": 40.56,
-        "y": 5.4040064249556945,
-        "z": 9.645320190711875,
+        "y": 5.404006424955083,
+        "z": 9.645320190745124,
         "yaw": 0,
         "pitch": 0.24,
         "distance": 4.35,
@@ -5030,8 +5030,8 @@
         "gateCompleted": false
       },
       "stats": {
-        "playTime": 8.762600000000074,
-        "distanceTraveled": 19.25919090176404
+        "playTime": 9.145800000000047,
+        "distanceTraveled": 19.313873682496542
       },
       "structures": {
         "beacons": {
@@ -5062,7 +5062,7 @@
       },
       "promptVisible": true,
       "save": {
-        "lastSavedAt": "2026-12-29T17:02:28.885Z",
+        "lastSavedAt": "2026-12-30T02:24:10.898Z",
         "backend": "indexeddb",
         "hasCachedSave": true,
         "schemaVersion": 6
@@ -5072,16 +5072,16 @@
         "contextState": "running"
       },
       "render": {
-        "calls": 170,
-        "triangles": 276436,
+        "calls": 197,
+        "triangles": 292536,
         "points": 260,
-        "geometries": 361,
-        "textures": 69,
+        "geometries": 364,
+        "textures": 70,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 202,
+      "colliders": 203,
       "fps": 119.9999999999999,
       "combat": {
         "playerHp": 120,
@@ -5089,15 +5089,15 @@
         "phase": "idle",
         "enemiesDefeated": 0,
         "campCleared": false,
-        "ecsEntities": 24
+        "ecsEntities": 26
       },
       "perf": {
-        "sampleCount": 2323,
-        "drawCalls": 170,
-        "triangles": 276436,
-        "cpuFrameMsAvg": 1.48,
-        "renderMsAvg": 1.12,
-        "sceneLoadMs": 2505.7000000178814
+        "sampleCount": 2230,
+        "drawCalls": 197,
+        "triangles": 292536,
+        "cpuFrameMsAvg": 2.42,
+        "renderMsAvg": 1.9,
+        "sceneLoadMs": 3348.5
       },
       "attributes": {
         "maxHp": 120,
@@ -5167,7 +5167,7 @@
         "y": 2.89,
         "z": 5.42,
         "yaw": 0,
-        "speed": 1.9746067273353515e-14,
+        "speed": 2.3293322024049083e-14,
         "stamina": 102,
         "exhausted": false,
         "grounded": true,
@@ -5176,8 +5176,8 @@
       },
       "camera": {
         "x": 40.56,
-        "y": 5.40400642495803,
-        "z": 9.645320190606341,
+        "y": 5.404006424958033,
+        "z": 9.645320190606334,
         "yaw": 0,
         "pitch": 0.24,
         "distance": 4.35,
@@ -5190,25 +5190,25 @@
         "gateCompleted": false
       },
       "stats": {
-        "playTime": 9.775100000000135,
-        "distanceTraveled": 19.25919090176404
+        "playTime": 10.160600000000091,
+        "distanceTraveled": 19.313873682496542
       },
       "structures": {
         "beacons": {
-          "grove": 0.9406035013715567,
+          "grove": 0.9405702300172148,
           "pool": 0,
           "ridge": 0,
           "wetland": 0
         },
-        "gateAwake": 0.0467132643820051,
-        "gateUnlock": 0.0934265287640102,
+        "gateAwake": 0.046709545364929654,
+        "gateUnlock": 0.09341909072985931,
         "gateComplete": 0,
         "gateReject": 0
       },
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T17:02:41.190Z",
+        "lastSavedAt": "2026-12-30T02:24:25.363Z",
         "backend": "indexeddb",
         "hasCachedSave": true,
         "schemaVersion": 6
@@ -5218,32 +5218,32 @@
         "contextState": "running"
       },
       "render": {
-        "calls": 171,
-        "triangles": 276472,
+        "calls": 198,
+        "triangles": 292572,
         "points": 260,
-        "geometries": 362,
-        "textures": 69,
+        "geometries": 365,
+        "textures": 70,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 202,
-      "fps": 119.99999979996082,
+      "colliders": 203,
+      "fps": 119.99999203735864,
       "combat": {
         "playerHp": 120,
         "playerMaxHp": 120,
         "phase": "idle",
         "enemiesDefeated": 0,
         "campCleared": false,
-        "ecsEntities": 24
+        "ecsEntities": 26
       },
       "perf": {
-        "sampleCount": 2554,
-        "drawCalls": 171,
-        "triangles": 276472,
-        "cpuFrameMsAvg": 1.49,
-        "renderMsAvg": 1.14,
-        "sceneLoadMs": 2505.7000000178814
+        "sampleCount": 2449,
+        "drawCalls": 198,
+        "triangles": 292572,
+        "cpuFrameMsAvg": 2.25,
+        "renderMsAvg": 1.77,
+        "sceneLoadMs": 3348.5
       },
       "attributes": {
         "maxHp": 120,
@@ -5336,18 +5336,18 @@
         "gateCompleted": false
       },
       "stats": {
-        "playTime": 10.479200000000182,
-        "distanceTraveled": 19.25919090176404
+        "playTime": 10.931500000000135,
+        "distanceTraveled": 19.313873682496542
       },
       "structures": {
         "beacons": {
-          "grove": 0.9917290011722291,
+          "grove": 0.9931361035303281,
           "pool": 0,
           "ridge": 0,
           "wetland": 0
         },
-        "gateAwake": 0.05456672976456513,
-        "gateUnlock": 0.10913345952913026,
+        "gateAwake": 0.05494745386755835,
+        "gateUnlock": 0.1098949077351167,
         "gateComplete": 0,
         "gateReject": 0
       },
@@ -5368,7 +5368,7 @@
       },
       "promptVisible": true,
       "save": {
-        "lastSavedAt": "2026-12-29T17:02:41.190Z",
+        "lastSavedAt": "2026-12-30T02:24:25.363Z",
         "backend": "indexeddb",
         "hasCachedSave": true,
         "schemaVersion": 6
@@ -5378,32 +5378,32 @@
         "contextState": "running"
       },
       "render": {
-        "calls": 180,
-        "triangles": 274122,
+        "calls": 199,
+        "triangles": 287358,
         "points": 260,
-        "geometries": 362,
-        "textures": 69,
+        "geometries": 365,
+        "textures": 70,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 202,
-      "fps": 119.99999999999983,
+      "colliders": 203,
+      "fps": 119.99997455911907,
       "combat": {
         "playerHp": 120,
         "playerMaxHp": 120,
         "phase": "idle",
         "enemiesDefeated": 0,
         "campCleared": false,
-        "ecsEntities": 24
+        "ecsEntities": 26
       },
       "perf": {
-        "sampleCount": 2723,
-        "drawCalls": 180,
-        "triangles": 274122,
-        "cpuFrameMsAvg": 1.53,
-        "renderMsAvg": 1.16,
-        "sceneLoadMs": 2505.7000000178814
+        "sampleCount": 2632,
+        "drawCalls": 199,
+        "triangles": 287358,
+        "cpuFrameMsAvg": 2.2,
+        "renderMsAvg": 1.73,
+        "sceneLoadMs": 3348.5
       },
       "attributes": {
         "maxHp": 120,
@@ -5496,20 +5496,20 @@
         "gateCompleted": false
       },
       "stats": {
-        "playTime": 10.633400000000195,
-        "distanceTraveled": 19.25919090176404
+        "playTime": 11.085600000000142,
+        "distanceTraveled": 19.313873682496542
       },
       "structures": {
         "beacons": {
-          "grove": 0.9946291011454035,
+          "grove": 0.9955415762736296,
           "pool": 0,
           "ridge": 0,
           "wetland": 0
         },
-        "gateAwake": 0.05539026206477043,
-        "gateUnlock": 0.11078052412954086,
+        "gateAwake": 0.05568732110994233,
+        "gateUnlock": 0.11137464221988466,
         "gateComplete": 0,
-        "gateReject": 0.5325918010068981
+        "gateReject": 0.5328155365444913
       },
       "interaction": {
         "kind": "gate",
@@ -5528,7 +5528,7 @@
       },
       "promptVisible": true,
       "save": {
-        "lastSavedAt": "2026-12-29T17:02:41.190Z",
+        "lastSavedAt": "2026-12-30T02:24:25.363Z",
         "backend": "indexeddb",
         "hasCachedSave": true,
         "schemaVersion": 6
@@ -5538,32 +5538,32 @@
         "contextState": "running"
       },
       "render": {
-        "calls": 180,
-        "triangles": 274122,
+        "calls": 199,
+        "triangles": 287358,
         "points": 260,
-        "geometries": 362,
-        "textures": 69,
+        "geometries": 365,
+        "textures": 70,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 202,
-      "fps": 119.9999999999999,
+      "colliders": 203,
+      "fps": 119.99999883672669,
       "combat": {
         "playerHp": 120,
         "playerMaxHp": 120,
         "phase": "idle",
         "enemiesDefeated": 0,
         "campCleared": false,
-        "ecsEntities": 24
+        "ecsEntities": 26
       },
       "perf": {
-        "sampleCount": 2760,
-        "drawCalls": 180,
-        "triangles": 274122,
-        "cpuFrameMsAvg": 1.55,
-        "renderMsAvg": 1.18,
-        "sceneLoadMs": 2505.7000000178814
+        "sampleCount": 2669,
+        "drawCalls": 199,
+        "triangles": 287358,
+        "cpuFrameMsAvg": 2.18,
+        "renderMsAvg": 1.71,
+        "sceneLoadMs": 3348.5
       },
       "attributes": {
         "maxHp": 120,
@@ -5657,25 +5657,25 @@
         "gateCompleted": false
       },
       "stats": {
-        "playTime": 12.395900000000324,
-        "distanceTraveled": 19.25919090176404
+        "playTime": 12.89810000000023,
+        "distanceTraveled": 19.313873682496542
       },
       "structures": {
         "beacons": {
-          "grove": 0.9999613807615414,
-          "pool": 0.9561403273701515,
+          "grove": 0.999972130007902,
+          "pool": 0.9571358728574767,
           "ridge": 0,
           "wetland": 0
         },
-        "gateAwake": 0.10671990140566896,
-        "gateUnlock": 0.21343980281133793,
+        "gateAwake": 0.1068770964945147,
+        "gateUnlock": 0.2137541929890294,
         "gateComplete": 0,
-        "gateReject": 0.0003247353548890424
+        "gateReject": 0.0002633359406546885
       },
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T17:02:43.702Z",
+        "lastSavedAt": "2026-12-30T02:24:27.987Z",
         "backend": "indexeddb",
         "hasCachedSave": true,
         "schemaVersion": 6
@@ -5685,32 +5685,32 @@
         "contextState": "running"
       },
       "render": {
-        "calls": 177,
-        "triangles": 269608,
+        "calls": 194,
+        "triangles": 282664,
         "points": 260,
-        "geometries": 363,
-        "textures": 69,
+        "geometries": 366,
+        "textures": 70,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 202,
-      "fps": 119.9999999999999,
+      "colliders": 203,
+      "fps": 119.99999917989324,
       "combat": {
         "playerHp": 120,
         "playerMaxHp": 120,
         "phase": "idle",
         "enemiesDefeated": 0,
         "campCleared": false,
-        "ecsEntities": 24
+        "ecsEntities": 26
       },
       "perf": {
-        "sampleCount": 3183,
-        "drawCalls": 177,
-        "triangles": 269608,
-        "cpuFrameMsAvg": 1.42,
-        "renderMsAvg": 1.06,
-        "sceneLoadMs": 2505.7000000178814
+        "sampleCount": 3082,
+        "drawCalls": 194,
+        "triangles": 282664,
+        "cpuFrameMsAvg": 2.04,
+        "renderMsAvg": 1.59,
+        "sceneLoadMs": 3348.5
       },
       "attributes": {
         "maxHp": 120,
@@ -5805,25 +5805,25 @@
         "gateCompleted": false
       },
       "stats": {
-        "playTime": 14.104400000000428,
-        "distanceTraveled": 19.25919090176404
+        "playTime": 14.681400000000309,
+        "distanceTraveled": 19.313873682496542
       },
       "structures": {
         "beacons": {
-          "grove": 0.9999996769827147,
-          "pool": 0.9996331509124265,
-          "ridge": 0.9561403273701518,
+          "grove": 0.9999998109397328,
+          "pool": 0.9997092247715272,
+          "ridge": 0.9561403273701519,
           "wetland": 0
         },
-        "gateAwake": 0.43514194261991657,
-        "gateUnlock": 0.8702838852398331,
+        "gateAwake": 0.4352239156759164,
+        "gateUnlock": 0.8704478313518328,
         "gateComplete": 0,
-        "gateReject": 2.484063310234377e-7
+        "gateReject": 1.471313664374592e-7
       },
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T17:02:45.515Z",
+        "lastSavedAt": "2026-12-30T02:24:29.907Z",
         "backend": "indexeddb",
         "hasCachedSave": true,
         "schemaVersion": 6
@@ -5833,32 +5833,32 @@
         "contextState": "running"
       },
       "render": {
-        "calls": 359,
-        "triangles": 353520,
+        "calls": 377,
+        "triangles": 369088,
         "points": 260,
-        "geometries": 370,
-        "textures": 69,
+        "geometries": 373,
+        "textures": 70,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 202,
-      "fps": 119.9999999746791,
+      "colliders": 203,
+      "fps": 119.99999794203414,
       "combat": {
         "playerHp": 120,
         "playerMaxHp": 120,
         "phase": "idle",
         "enemiesDefeated": 0,
         "campCleared": false,
-        "ecsEntities": 24
+        "ecsEntities": 26
       },
       "perf": {
-        "sampleCount": 3563,
-        "drawCalls": 359,
-        "triangles": 353520,
-        "cpuFrameMsAvg": 2.02,
-        "renderMsAvg": 1.67,
-        "sceneLoadMs": 2505.7000000178814
+        "sampleCount": 3449,
+        "drawCalls": 377,
+        "triangles": 369088,
+        "cpuFrameMsAvg": 2.87,
+        "renderMsAvg": 2.41,
+        "sceneLoadMs": 3348.5
       },
       "attributes": {
         "maxHp": 120,
@@ -5953,25 +5953,25 @@
         "gateCompleted": true
       },
       "stats": {
-        "playTime": 14.829400000000481,
-        "distanceTraveled": 19.25919090176404
+        "playTime": 15.527200000000354,
+        "distanceTraveled": 19.313873682496542
       },
       "structures": {
         "beacons": {
-          "grove": 0.9999999980955641,
-          "pool": 0.9999978371418643,
-          "ridge": 0.9997414134231566,
+          "grove": 0.9999999991958216,
+          "pool": 0.9999987631713565,
+          "ridge": 0.9998134404375193,
           "wetland": 0
         },
         "gateAwake": 1,
-        "gateUnlock": 0.9930973297463684,
-        "gateComplete": 0.7368734016303649,
-        "gateReject": 1.124536476586503e-10
+        "gateUnlock": 0.9942793430698665,
+        "gateComplete": 0.7355121593981419,
+        "gateReject": 4.081628385704676e-11
       },
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T17:02:47.353Z",
+        "lastSavedAt": "2026-12-30T02:24:31.856Z",
         "backend": "indexeddb",
         "hasCachedSave": true,
         "schemaVersion": 6
@@ -5981,32 +5981,32 @@
         "contextState": "running"
       },
       "render": {
-        "calls": 182,
-        "triangles": 274194,
+        "calls": 201,
+        "triangles": 287430,
         "points": 260,
-        "geometries": 370,
-        "textures": 69,
+        "geometries": 373,
+        "textures": 70,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": false,
-      "colliders": 202,
-      "fps": 119.99999999881835,
+      "colliders": 203,
+      "fps": 119.98638896272386,
       "combat": {
         "playerHp": 120,
         "playerMaxHp": 120,
         "phase": "idle",
         "enemiesDefeated": 0,
         "campCleared": false,
-        "ecsEntities": 24
+        "ecsEntities": 26
       },
       "perf": {
-        "sampleCount": 3999,
-        "drawCalls": 182,
-        "triangles": 274194,
-        "cpuFrameMsAvg": 1.57,
-        "renderMsAvg": 1.29,
-        "sceneLoadMs": 2505.7000000178814
+        "sampleCount": 3907,
+        "drawCalls": 201,
+        "triangles": 287430,
+        "cpuFrameMsAvg": 2.28,
+        "renderMsAvg": 1.94,
+        "sceneLoadMs": 3348.5
       },
       "attributes": {
         "maxHp": 120,
@@ -6074,9 +6074,9 @@
       "player": {
         "x": 0,
         "y": 5.51,
-        "z": -32.26071175585479,
+        "z": -32.26198358616756,
         "yaw": 0,
-        "speed": 0.23838032325557235,
+        "speed": 0.20028885709694452,
         "stamina": 114,
         "exhausted": false,
         "grounded": true,
@@ -6086,7 +6086,7 @@
       "camera": {
         "x": 0.56,
         "y": 8.024006424958035,
-        "z": -28.019351520213224,
+        "z": -28.023468776586753,
         "yaw": 0,
         "pitch": 0.24,
         "distance": 4.35,
@@ -6101,25 +6101,25 @@
         "gateCompleted": true
       },
       "stats": {
-        "playTime": 16.925200000000526,
-        "distanceTraveled": 22.019902657618832
+        "playTime": 17.67300000000035,
+        "distanceTraveled": 22.0758572686641
       },
       "structures": {
         "beacons": {
-          "grove": 0.9999999999970978,
-          "pool": 0.9999999967040123,
-          "ridge": 0.9999996059389539,
+          "grove": 0.9999999999990301,
+          "pool": 0.9999999985077185,
+          "ridge": 0.9999997749087587,
           "wetland": 0
         },
         "gateAwake": 1,
-        "gateUnlock": 0.9998304575040439,
-        "gateComplete": 0.9836747126151145,
-        "gateReject": 6.689749268653961e-15
+        "gateUnlock": 0.9998770424805117,
+        "gateComplete": 0.9851530377953024,
+        "gateReject": 1.710586672333105e-15
       },
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T17:02:50.780Z",
+        "lastSavedAt": "2026-12-30T02:24:35.364Z",
         "backend": "indexeddb",
         "hasCachedSave": true,
         "schemaVersion": 6
@@ -6129,32 +6129,32 @@
         "contextState": "running"
       },
       "render": {
-        "calls": 182,
-        "triangles": 274194,
+        "calls": 201,
+        "triangles": 287430,
         "points": 260,
-        "geometries": 370,
-        "textures": 69,
+        "geometries": 373,
+        "textures": 70,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": false,
-      "colliders": 202,
-      "fps": 119.9999999999999,
+      "colliders": 203,
+      "fps": 119.97197796908532,
       "combat": {
         "playerHp": 120,
         "playerMaxHp": 120,
         "phase": "idle",
         "enemiesDefeated": 0,
         "campCleared": false,
-        "ecsEntities": 24
+        "ecsEntities": 26
       },
       "perf": {
-        "sampleCount": 4666,
-        "drawCalls": 182,
-        "triangles": 274194,
-        "cpuFrameMsAvg": 1.38,
-        "renderMsAvg": 1.09,
-        "sceneLoadMs": 2505.7000000178814
+        "sampleCount": 4590,
+        "drawCalls": 201,
+        "triangles": 287430,
+        "cpuFrameMsAvg": 1.95,
+        "renderMsAvg": 1.61,
+        "sceneLoadMs": 3348.5
       },
       "attributes": {
         "maxHp": 120,
@@ -6222,9 +6222,9 @@
       "player": {
         "x": 0,
         "y": 5.51,
-        "z": -32.262452059626845,
+        "z": -32.26337918227606,
         "yaw": 0,
-        "speed": 0.00023869108306426886,
+        "speed": 0.00016160013431422876,
         "stamina": 114,
         "exhausted": false,
         "grounded": true,
@@ -6234,7 +6234,7 @@
       "camera": {
         "x": 0.56,
         "y": 8.024006424958035,
-        "z": -28.037126337124306,
+        "z": -28.038055446655996,
         "yaw": 0,
         "pitch": 0.24,
         "distance": 4.35,
@@ -6249,25 +6249,25 @@
         "gateCompleted": true
       },
       "stats": {
-        "playTime": 17.38770000000053,
-        "distanceTraveled": 22.021642961390885
+        "playTime": 18.148200000000344,
+        "distanceTraveled": 22.077252864772603
       },
       "structures": {
         "beacons": {
-          "grove": 0.9999999999992053,
-          "pool": 0.9999999990972358,
-          "ridge": 0.999999892067521,
+          "grove": 0.9999999999997436,
+          "pool": 0.9999999996055463,
+          "ridge": 0.9999999405018128,
           "wetland": 0
         },
         "gateAwake": 1,
-        "gateUnlock": 0.999919108915907,
-        "gateComplete": 0.9906281053562773,
-        "gateReject": 9.589430361419249e-16
+        "gateUnlock": 0.9999425152942361,
+        "gateComplete": 0.9916056800643933,
+        "gateReject": 2.324677890926965e-16
       },
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T17:02:51.783Z",
+        "lastSavedAt": "2026-12-30T02:24:36.383Z",
         "backend": "indexeddb",
         "hasCachedSave": true,
         "schemaVersion": 6
@@ -6277,32 +6277,32 @@
         "contextState": "running"
       },
       "render": {
-        "calls": 182,
-        "triangles": 274194,
+        "calls": 201,
+        "triangles": 287430,
         "points": 260,
-        "geometries": 370,
-        "textures": 69,
+        "geometries": 373,
+        "textures": 70,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 202,
-      "fps": 119.99994611825315,
+      "colliders": 203,
+      "fps": 119.99999999999616,
       "combat": {
         "playerHp": 120,
         "playerMaxHp": 120,
         "phase": "idle",
         "enemiesDefeated": 0,
         "campCleared": false,
-        "ecsEntities": 24
+        "ecsEntities": 26
       },
       "perf": {
-        "sampleCount": 5188,
-        "drawCalls": 182,
-        "triangles": 274194,
-        "cpuFrameMsAvg": 1.28,
-        "renderMsAvg": 1.15,
-        "sceneLoadMs": 2505.7000000178814
+        "sampleCount": 5122,
+        "drawCalls": 201,
+        "triangles": 287430,
+        "cpuFrameMsAvg": 1.91,
+        "renderMsAvg": 1.76,
+        "sceneLoadMs": 3348.5
       },
       "attributes": {
         "maxHp": 120,
@@ -6370,9 +6370,9 @@
       "player": {
         "x": 0,
         "y": 5.51,
-        "z": -32.26245248488918,
+        "z": -32.263379451242955,
         "yaw": 0,
-        "speed": 8.745244504042087e-7,
+        "speed": 5.5149949639319e-7,
         "stamina": 114,
         "exhausted": false,
         "grounded": true,
@@ -6382,7 +6382,7 @@
       "camera": {
         "x": 0.56,
         "y": 8.024006424958035,
-        "z": -28.03713228423312,
+        "z": -28.038059254764544,
         "yaw": 0,
         "pitch": 0.24,
         "distance": 4.35,
@@ -6397,25 +6397,25 @@
         "gateCompleted": true
       },
       "stats": {
-        "playTime": 17.746000000000514,
-        "distanceTraveled": 22.02164338665322
+        "playTime": 18.510500000000352,
+        "distanceTraveled": 22.077253133739497
       },
       "structures": {
         "beacons": {
-          "grove": 0.9999999999997088,
-          "pool": 0.999999999668966,
-          "ridge": 0.9999999604222998,
+          "grove": 0.9999999999999072,
+          "pool": 0.9999999998569689,
+          "ridge": 0.999999978425634,
           "wetland": 0
         },
         "gateAwake": 1,
-        "gateUnlock": 0.9999544038351413,
-        "gateComplete": 0.9939032534344843,
-        "gateReject": 2.129317461810562e-16
+        "gateUnlock": 0.9999678041061026,
+        "gateComplete": 0.9945653491418325,
+        "gateReject": 5.075913866323638e-17
       },
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T17:02:51.783Z",
+        "lastSavedAt": "2026-12-30T02:24:36.383Z",
         "backend": "indexeddb",
         "hasCachedSave": true,
         "schemaVersion": 6
@@ -6425,32 +6425,32 @@
         "contextState": "running"
       },
       "render": {
-        "calls": 182,
-        "triangles": 274194,
+        "calls": 201,
+        "triangles": 287430,
         "points": 260,
-        "geometries": 370,
-        "textures": 69,
+        "geometries": 373,
+        "textures": 70,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 202,
-      "fps": 119.99999995858145,
+      "colliders": 203,
+      "fps": 119.94530706027723,
       "combat": {
         "playerHp": 120,
         "playerMaxHp": 120,
         "phase": "idle",
         "enemiesDefeated": 0,
         "campCleared": false,
-        "ecsEntities": 24
+        "ecsEntities": 26
       },
       "perf": {
-        "sampleCount": 5274,
-        "drawCalls": 182,
-        "triangles": 274194,
-        "cpuFrameMsAvg": 1.3,
-        "renderMsAvg": 1.14,
-        "sceneLoadMs": 2505.7000000178814
+        "sampleCount": 5204,
+        "drawCalls": 201,
+        "triangles": 287430,
+        "cpuFrameMsAvg": 2.03,
+        "renderMsAvg": 1.83,
+        "sceneLoadMs": 3348.5
       },
       "attributes": {
         "maxHp": 120,
@@ -6528,9 +6528,9 @@
         "wading": false
       },
       "camera": {
-        "x": -14.860939565506508,
-        "y": 13.519123016514143,
-        "z": -11.916041419299109,
+        "x": -15.087470546378693,
+        "y": 13.49022718707528,
+        "z": -12.130414338025147,
         "yaw": 0,
         "pitch": 0.24,
         "distance": 4.35,
@@ -6545,8 +6545,8 @@
         "gateCompleted": true
       },
       "stats": {
-        "playTime": 16.925200000000526,
-        "distanceTraveled": 22.019902657618832
+        "playTime": 17.67300000000035,
+        "distanceTraveled": 22.0758572686641
       },
       "structures": {
         "beacons": {
@@ -6563,7 +6563,7 @@
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T17:02:51.783Z",
+        "lastSavedAt": "2026-12-30T02:24:36.383Z",
         "backend": null,
         "hasCachedSave": true,
         "schemaVersion": 6
@@ -6573,32 +6573,32 @@
         "contextState": "uninitialized"
       },
       "render": {
-        "calls": 325,
-        "triangles": 304114,
+        "calls": 355,
+        "triangles": 322962,
         "points": 260,
-        "geometries": 242,
-        "textures": 62,
+        "geometries": 260,
+        "textures": 64,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": false,
-      "colliders": 202,
-      "fps": 119.99999999573004,
+      "colliders": 203,
+      "fps": 119.7722133038025,
       "combat": {
         "playerHp": 120,
         "playerMaxHp": 120,
         "phase": "idle",
         "enemiesDefeated": 0,
         "campCleared": false,
-        "ecsEntities": 24
+        "ecsEntities": 26
       },
       "perf": {
-        "sampleCount": 287,
-        "drawCalls": 325,
-        "triangles": 304114,
-        "cpuFrameMsAvg": 2.51,
-        "renderMsAvg": 2.37,
-        "sceneLoadMs": 603.0999999940395
+        "sampleCount": 119,
+        "drawCalls": 355,
+        "triangles": 322962,
+        "cpuFrameMsAvg": 5.72,
+        "renderMsAvg": 5.51,
+        "sceneLoadMs": 816.8000000119209
       },
       "attributes": {
         "maxHp": 120,
@@ -6666,7 +6666,7 @@
       "player": {
         "x": 0,
         "y": 5.51,
-        "z": -32.26071175585479,
+        "z": -32.26198358616756,
         "yaw": 0,
         "speed": 0,
         "stamina": 114,
@@ -6678,7 +6678,7 @@
       "camera": {
         "x": 0.56,
         "y": 8.024006424958035,
-        "z": -28.035391565248464,
+        "z": -28.03666339556123,
         "yaw": 0,
         "pitch": 0.24,
         "distance": 4.35,
@@ -6693,8 +6693,8 @@
         "gateCompleted": true
       },
       "stats": {
-        "playTime": 17.787800000000654,
-        "distanceTraveled": 22.019902657618832
+        "playTime": 18.51020000000042,
+        "distanceTraveled": 22.0758572686641
       },
       "structures": {
         "beacons": {
@@ -6711,7 +6711,7 @@
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T17:02:51.783Z",
+        "lastSavedAt": "2026-12-30T02:24:36.383Z",
         "backend": null,
         "hasCachedSave": true,
         "schemaVersion": 6
@@ -6721,32 +6721,32 @@
         "contextState": "running"
       },
       "render": {
-        "calls": 182,
-        "triangles": 274194,
+        "calls": 201,
+        "triangles": 287430,
         "points": 260,
-        "geometries": 244,
-        "textures": 63,
+        "geometries": 262,
+        "textures": 65,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 202,
-      "fps": 119.9997978168405,
+      "colliders": 203,
+      "fps": 119.99939684451678,
       "combat": {
         "playerHp": 120,
         "playerMaxHp": 120,
         "phase": "idle",
         "enemiesDefeated": 0,
         "campCleared": false,
-        "ecsEntities": 24
+        "ecsEntities": 26
       },
       "perf": {
-        "sampleCount": 535,
-        "drawCalls": 182,
-        "triangles": 274194,
-        "cpuFrameMsAvg": 2.69,
-        "renderMsAvg": 2.46,
-        "sceneLoadMs": 603.0999999940395
+        "sampleCount": 355,
+        "drawCalls": 201,
+        "triangles": 287430,
+        "cpuFrameMsAvg": 4.52,
+        "renderMsAvg": 4.16,
+        "sceneLoadMs": 816.8000000119209
       },
       "attributes": {
         "maxHp": 120,
@@ -6814,7 +6814,7 @@
       "player": {
         "x": 0,
         "y": 5.51,
-        "z": -32.26071175585479,
+        "z": -32.26198358616756,
         "yaw": 0,
         "speed": 0,
         "stamina": 114,
@@ -6826,7 +6826,7 @@
       "camera": {
         "x": 0.56,
         "y": 8.024006424958035,
-        "z": -28.035391565248464,
+        "z": -28.03666339556123,
         "yaw": 0,
         "pitch": 0.24,
         "distance": 4.35,
@@ -6841,8 +6841,8 @@
         "gateCompleted": true
       },
       "stats": {
-        "playTime": 18.35030000000078,
-        "distanceTraveled": 22.019902657618832
+        "playTime": 19.139400000000503,
+        "distanceTraveled": 22.0758572686641
       },
       "structures": {
         "beacons": {
@@ -6859,7 +6859,7 @@
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T17:02:51.783Z",
+        "lastSavedAt": "2026-12-30T02:24:36.383Z",
         "backend": null,
         "hasCachedSave": true,
         "schemaVersion": 6
@@ -6869,32 +6869,32 @@
         "contextState": "running"
       },
       "render": {
-        "calls": 182,
-        "triangles": 274194,
+        "calls": 201,
+        "triangles": 287430,
         "points": 260,
-        "geometries": 244,
-        "textures": 63,
+        "geometries": 262,
+        "textures": 65,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 202,
-      "fps": 119.99999999738722,
+      "colliders": 203,
+      "fps": 119.39444389114644,
       "combat": {
         "playerHp": 120,
         "playerMaxHp": 120,
         "phase": "idle",
         "enemiesDefeated": 0,
         "campCleared": false,
-        "ecsEntities": 24
+        "ecsEntities": 26
       },
       "perf": {
-        "sampleCount": 670,
-        "drawCalls": 182,
-        "triangles": 274194,
-        "cpuFrameMsAvg": 2.22,
-        "renderMsAvg": 1.94,
-        "sceneLoadMs": 603.0999999940395
+        "sampleCount": 496,
+        "drawCalls": 201,
+        "triangles": 287430,
+        "cpuFrameMsAvg": 4.02,
+        "renderMsAvg": 3.6,
+        "sceneLoadMs": 816.8000000119209
       },
       "attributes": {
         "maxHp": 120,
@@ -6962,7 +6962,7 @@
       "player": {
         "x": 0,
         "y": 5.51,
-        "z": -32.26071175585479,
+        "z": -32.26198358616756,
         "yaw": 0,
         "speed": 0,
         "stamina": 114,
@@ -6974,7 +6974,7 @@
       "camera": {
         "x": 0.56,
         "y": 8.024006424958035,
-        "z": -28.035391565248464,
+        "z": -28.03666339556123,
         "yaw": 0,
         "pitch": 0.24,
         "distance": 4.35,
@@ -6989,8 +6989,8 @@
         "gateCompleted": true
       },
       "stats": {
-        "playTime": 19.071100000000943,
-        "distanceTraveled": 22.019902657618832
+        "playTime": 19.86440000000061,
+        "distanceTraveled": 22.0758572686641
       },
       "structures": {
         "beacons": {
@@ -7007,7 +7007,7 @@
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T17:02:51.783Z",
+        "lastSavedAt": "2026-12-30T02:24:36.383Z",
         "backend": null,
         "hasCachedSave": true,
         "schemaVersion": 6
@@ -7017,32 +7017,32 @@
         "contextState": "running"
       },
       "render": {
-        "calls": 182,
-        "triangles": 274194,
+        "calls": 201,
+        "triangles": 287430,
         "points": 260,
-        "geometries": 244,
-        "textures": 63,
+        "geometries": 262,
+        "textures": 65,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 202,
-      "fps": 119.99999985716195,
+      "colliders": 203,
+      "fps": 119.99999950053,
       "combat": {
         "playerHp": 120,
         "playerMaxHp": 120,
         "phase": "idle",
         "enemiesDefeated": 0,
         "campCleared": false,
-        "ecsEntities": 24
+        "ecsEntities": 26
       },
       "perf": {
-        "sampleCount": 842,
-        "drawCalls": 182,
-        "triangles": 274194,
-        "cpuFrameMsAvg": 2.13,
-        "renderMsAvg": 1.8,
-        "sceneLoadMs": 603.0999999940395
+        "sampleCount": 664,
+        "drawCalls": 201,
+        "triangles": 287430,
+        "cpuFrameMsAvg": 3.16,
+        "renderMsAvg": 2.71,
+        "sceneLoadMs": 816.8000000119209
       },
       "attributes": {
         "maxHp": 120,
@@ -7120,7 +7120,7 @@
         "wading": false
       },
       "camera": {
-        "x": -15.44,
+        "x": -15.297693359832751,
         "y": 3.1996347155228158,
         "z": 25.425320190606328,
         "yaw": 0,
@@ -7137,8 +7137,8 @@
         "gateCompleted": true
       },
       "stats": {
-        "playTime": 20.92530000000133,
-        "distanceTraveled": 22.019902657618832
+        "playTime": 21.669600000000752,
+        "distanceTraveled": 22.0758572686641
       },
       "structures": {
         "beacons": {
@@ -7155,7 +7155,7 @@
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T17:02:51.783Z",
+        "lastSavedAt": "2026-12-30T02:24:36.383Z",
         "backend": null,
         "hasCachedSave": true,
         "schemaVersion": 6
@@ -7165,32 +7165,32 @@
         "contextState": "running"
       },
       "render": {
-        "calls": 353,
-        "triangles": 291768,
+        "calls": 381,
+        "triangles": 310380,
         "points": 260,
-        "geometries": 306,
-        "textures": 64,
+        "geometries": 324,
+        "textures": 66,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 202,
-      "fps": 119.9999999999511,
+      "colliders": 203,
+      "fps": 114.96993708000876,
       "combat": {
         "playerHp": 120,
         "playerMaxHp": 120,
         "phase": "idle",
         "enemiesDefeated": 0,
         "campCleared": false,
-        "ecsEntities": 24
+        "ecsEntities": 26
       },
       "perf": {
-        "sampleCount": 1281,
-        "drawCalls": 353,
-        "triangles": 291768,
-        "cpuFrameMsAvg": 1.94,
-        "renderMsAvg": 1.52,
-        "sceneLoadMs": 603.0999999940395
+        "sampleCount": 1031,
+        "drawCalls": 381,
+        "triangles": 310380,
+        "cpuFrameMsAvg": 3.05,
+        "renderMsAvg": 2.48,
+        "sceneLoadMs": 816.8000000119209
       },
       "attributes": {
         "maxHp": 120,
@@ -7256,11 +7256,11 @@
     "enemyStrike": {
       "mode": "playing",
       "player": {
-        "x": -14.377732906370504,
-        "y": 0.49466004082928056,
-        "z": 18.414463019399474,
+        "x": -14.369954319502773,
+        "y": 0.49413623635392934,
+        "z": 18.411117376576865,
         "yaw": 0,
-        "speed": 1.4457959234193756,
+        "speed": 1.4286636332293463,
         "stamina": 114,
         "exhausted": false,
         "grounded": true,
@@ -7268,9 +7268,9 @@
         "wading": false
       },
       "camera": {
-        "x": -13.837711990174617,
-        "y": 2.9938111717753486,
-        "z": 22.53708160488815,
+        "x": -13.618457257729158,
+        "y": 2.9938721390196044,
+        "z": 22.53753334902183,
         "yaw": 0,
         "pitch": 0.24,
         "distance": 4.35,
@@ -7285,8 +7285,8 @@
         "gateCompleted": true
       },
       "stats": {
-        "playTime": 22.98370000000169,
-        "distanceTraveled": 22.136511432026037
+        "playTime": 24.022700000000903,
+        "distanceTraveled": 22.190965106337597
       },
       "structures": {
         "beacons": {
@@ -7303,7 +7303,7 @@
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T17:02:51.783Z",
+        "lastSavedAt": "2026-12-30T02:24:36.383Z",
         "backend": null,
         "hasCachedSave": true,
         "schemaVersion": 6
@@ -7313,32 +7313,32 @@
         "contextState": "running"
       },
       "render": {
-        "calls": 356,
-        "triangles": 292090,
+        "calls": 383,
+        "triangles": 310682,
         "points": 260,
-        "geometries": 307,
-        "textures": 65,
+        "geometries": 325,
+        "textures": 67,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 202,
-      "fps": 119.96089760966586,
+      "colliders": 203,
+      "fps": 118.71248723763888,
       "combat": {
         "playerHp": 111,
         "playerMaxHp": 120,
         "phase": "hurt",
         "enemiesDefeated": 0,
         "campCleared": false,
-        "ecsEntities": 24
+        "ecsEntities": 26
       },
       "perf": {
-        "sampleCount": 1767,
-        "drawCalls": 356,
-        "triangles": 292090,
-        "cpuFrameMsAvg": 2.04,
-        "renderMsAvg": 1.67,
-        "sceneLoadMs": 603.0999999940395
+        "sampleCount": 1544,
+        "drawCalls": 383,
+        "triangles": 310682,
+        "cpuFrameMsAvg": 3.09,
+        "renderMsAvg": 2.55,
+        "sceneLoadMs": 816.8000000119209
       },
       "attributes": {
         "maxHp": 120,
@@ -7405,20 +7405,20 @@
       "mode": "playing",
       "player": {
         "x": -14.4,
-        "y": 0.3670857686186699,
-        "z": 17.511742940523785,
+        "y": 0.3670577012371055,
+        "z": 17.511518829940197,
         "yaw": 0,
-        "speed": 0.004378449094470053,
-        "stamina": 102.07875000000008,
+        "speed": 0.003398745948625053,
+        "stamina": 102.29125000000012,
         "exhausted": false,
         "grounded": true,
         "verticalVelocity": 0,
         "wading": false
       },
       "camera": {
-        "x": -13.84,
-        "y": 2.8811171717431705,
-        "z": 21.73726114748571,
+        "x": -13.500158639077856,
+        "y": 2.881082644304449,
+        "z": 21.73698591979727,
         "yaw": 0,
         "pitch": 0.24,
         "distance": 4.35,
@@ -7433,8 +7433,8 @@
         "gateCompleted": true
       },
       "stats": {
-        "playTime": 24.462800000001696,
-        "distanceTraveled": 23.706111145694248
+        "playTime": 25.460200000000906,
+        "distanceTraveled": 23.719836681678938
       },
       "structures": {
         "beacons": {
@@ -7451,7 +7451,7 @@
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T17:02:51.783Z",
+        "lastSavedAt": "2026-12-30T02:24:36.383Z",
         "backend": null,
         "hasCachedSave": true,
         "schemaVersion": 6
@@ -7461,32 +7461,32 @@
         "contextState": "running"
       },
       "render": {
-        "calls": 351,
-        "triangles": 291564,
+        "calls": 378,
+        "triangles": 310136,
         "points": 260,
-        "geometries": 308,
-        "textures": 65,
+        "geometries": 326,
+        "textures": 67,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 202,
-      "fps": 119.99993075895944,
+      "colliders": 203,
+      "fps": 119.99993722175192,
       "combat": {
         "playerHp": 120,
         "playerMaxHp": 120,
         "phase": "attack",
         "enemiesDefeated": 0,
         "campCleared": false,
-        "ecsEntities": 24
+        "ecsEntities": 26
       },
       "perf": {
-        "sampleCount": 2106,
-        "drawCalls": 351,
-        "triangles": 291564,
-        "cpuFrameMsAvg": 2.38,
-        "renderMsAvg": 1.94,
-        "sceneLoadMs": 603.0999999940395
+        "sampleCount": 1840,
+        "drawCalls": 378,
+        "triangles": 310136,
+        "cpuFrameMsAvg": 2.85,
+        "renderMsAvg": 2.35,
+        "sceneLoadMs": 816.8000000119209
       },
       "attributes": {
         "maxHp": 120,
@@ -7553,20 +7553,20 @@
       "mode": "playing",
       "player": {
         "x": -14.4,
-        "y": 0.43570489294008996,
-        "z": 18.010830833521712,
+        "y": 0.4362337531057962,
+        "z": 18.014463409502834,
         "yaw": 0,
-        "speed": 5.551917631394169,
-        "stamina": 97.14625000000001,
+        "speed": 5.531163095597864,
+        "stamina": 97.14124999999999,
         "exhausted": false,
         "grounded": true,
         "verticalVelocity": 0,
         "wading": false
       },
       "camera": {
-        "x": -13.84,
-        "y": 3.012799049785548,
-        "z": 22.669980927632047,
+        "x": -13.5,
+        "y": 3.013054752715138,
+        "z": 22.671746405448626,
         "yaw": 0,
         "pitch": 0.24,
         "distance": 4.35,
@@ -7581,8 +7581,8 @@
         "gateCompleted": true
       },
       "stats": {
-        "playTime": 25.533700000001712,
-        "distanceTraveled": 24.767636824624198
+        "playTime": 26.531100000000897,
+        "distanceTraveled": 24.43531216779654
       },
       "structures": {
         "beacons": {
@@ -7599,7 +7599,7 @@
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T17:02:51.783Z",
+        "lastSavedAt": "2026-12-30T02:24:36.383Z",
         "backend": null,
         "hasCachedSave": true,
         "schemaVersion": 6
@@ -7609,32 +7609,32 @@
         "contextState": "running"
       },
       "render": {
-        "calls": 390,
-        "triangles": 300768,
+        "calls": 416,
+        "triangles": 319320,
         "points": 260,
-        "geometries": 308,
-        "textures": 65,
+        "geometries": 326,
+        "textures": 67,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 202,
-      "fps": 119.9999999999999,
+      "colliders": 203,
+      "fps": 119.99999999714879,
       "combat": {
         "playerHp": 120,
         "playerMaxHp": 120,
         "phase": "dodge",
         "enemiesDefeated": 0,
         "campCleared": false,
-        "ecsEntities": 24
+        "ecsEntities": 26
       },
       "perf": {
-        "sampleCount": 2362,
-        "drawCalls": 390,
-        "triangles": 300768,
-        "cpuFrameMsAvg": 2.51,
-        "renderMsAvg": 2.02,
-        "sceneLoadMs": 603.0999999940395
+        "sampleCount": 2093,
+        "drawCalls": 416,
+        "triangles": 319320,
+        "cpuFrameMsAvg": 2.8,
+        "renderMsAvg": 2.29,
+        "sceneLoadMs": 816.8000000119209
       },
       "attributes": {
         "maxHp": 120,
@@ -7700,21 +7700,21 @@
     "combo": {
       "mode": "playing",
       "player": {
-        "x": -14.45080014357537,
-        "y": 0.2914610388499578,
-        "z": 16.612809171185265,
-        "yaw": 0.07572466656873358,
-        "speed": 0.07399084687965017,
-        "stamina": 100.14625000000012,
+        "x": -14.442947444092324,
+        "y": 0.2913452870519041,
+        "z": 16.61217406226458,
+        "yaw": 0.07068909141271151,
+        "speed": 0.12493109519094919,
+        "stamina": 99.52125000000002,
         "exhausted": false,
         "grounded": true,
         "verticalVelocity": 0,
         "wading": false
       },
       "camera": {
-        "x": -13.890445038187933,
-        "y": 2.805694669766476,
-        "z": 20.842813234724183,
+        "x": -13.551102479121896,
+        "y": 2.805767645236381,
+        "z": 20.84595025623767,
         "yaw": 0,
         "pitch": 0.24,
         "distance": 4.35,
@@ -7729,8 +7729,8 @@
         "gateCompleted": true
       },
       "stats": {
-        "playTime": 27.86700000000169,
-        "distanceTraveled": 27.223991993171865
+        "playTime": 28.797800000000905,
+        "distanceTraveled": 26.897418537345587
       },
       "structures": {
         "beacons": {
@@ -7747,7 +7747,7 @@
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T17:02:51.783Z",
+        "lastSavedAt": "2026-12-30T02:24:36.383Z",
         "backend": null,
         "hasCachedSave": true,
         "schemaVersion": 6
@@ -7757,32 +7757,32 @@
         "contextState": "running"
       },
       "render": {
-        "calls": 351,
-        "triangles": 291564,
+        "calls": 378,
+        "triangles": 310136,
         "points": 260,
-        "geometries": 308,
-        "textures": 65,
+        "geometries": 326,
+        "textures": 67,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 202,
-      "fps": 119.9999999999999,
+      "colliders": 203,
+      "fps": 119.99998169481725,
       "combat": {
         "playerHp": 120,
         "playerMaxHp": 120,
         "phase": "attack",
         "enemiesDefeated": 1,
         "campCleared": false,
-        "ecsEntities": 24
+        "ecsEntities": 26
       },
       "perf": {
-        "sampleCount": 2921,
-        "drawCalls": 351,
-        "triangles": 291564,
-        "cpuFrameMsAvg": 1.98,
-        "renderMsAvg": 1.62,
-        "sceneLoadMs": 603.0999999940395
+        "sampleCount": 2624,
+        "drawCalls": 378,
+        "triangles": 310136,
+        "cpuFrameMsAvg": 2.63,
+        "renderMsAvg": 2.2,
+        "sceneLoadMs": 816.8000000119209
       },
       "attributes": {
         "maxHp": 120,
@@ -7848,21 +7848,21 @@
     "campCleared": {
       "mode": "playing",
       "player": {
-        "x": -13.699712541742612,
-        "y": 0.15513830197270884,
-        "z": 12.205781693486507,
-        "yaw": 0.00004276925592244435,
-        "speed": 0.011991879120754688,
-        "stamina": 99.00000000000011,
+        "x": -13.9,
+        "y": 0.11454181820398193,
+        "z": 11.676412610196376,
+        "yaw": 0,
+        "speed": 0.7872360231955696,
+        "stamina": 95.25125000000011,
         "exhausted": false,
         "grounded": true,
         "verticalVelocity": 0,
         "wading": false
       },
       "camera": {
-        "x": -13.139712518893134,
-        "y": 2.6691995003172244,
-        "z": 16.431699786771873,
+        "x": -13.328160488968695,
+        "y": 2.634986845486662,
+        "z": 15.964071452104069,
         "yaw": 0,
         "pitch": 0.24,
         "distance": 4.35,
@@ -7877,8 +7877,8 @@
         "gateCompleted": true
       },
       "stats": {
-        "playTime": 30.12120000000164,
-        "distanceTraveled": 29.75431551704845
+        "playTime": 30.806100000000896,
+        "distanceTraveled": 30.05041336217405
       },
       "structures": {
         "beacons": {
@@ -7895,7 +7895,7 @@
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T17:03:08.903Z",
+        "lastSavedAt": "2026-12-30T02:24:53.289Z",
         "backend": "indexeddb",
         "hasCachedSave": true,
         "schemaVersion": 6
@@ -7905,32 +7905,32 @@
         "contextState": "running"
       },
       "render": {
-        "calls": 269,
-        "triangles": 283948,
+        "calls": 303,
+        "triangles": 303876,
         "points": 260,
-        "geometries": 308,
-        "textures": 65,
+        "geometries": 326,
+        "textures": 67,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 202,
-      "fps": 119.99990965922775,
+      "colliders": 203,
+      "fps": 119.99995253105118,
       "combat": {
         "playerHp": 122,
         "playerMaxHp": 124,
         "phase": "attack",
         "enemiesDefeated": 3,
         "campCleared": true,
-        "ecsEntities": 24
+        "ecsEntities": 26
       },
       "perf": {
-        "sampleCount": 3458,
-        "drawCalls": 269,
-        "triangles": 283948,
-        "cpuFrameMsAvg": 1.93,
-        "renderMsAvg": 1.52,
-        "sceneLoadMs": 603.0999999940395
+        "sampleCount": 3056,
+        "drawCalls": 303,
+        "triangles": 303876,
+        "cpuFrameMsAvg": 2.69,
+        "renderMsAvg": 2.2,
+        "sceneLoadMs": 816.8000000119209
       },
       "attributes": {
         "maxHp": 124,
@@ -7996,21 +7996,21 @@
     "preReloadCombat": {
       "mode": "playing",
       "player": {
-        "x": -13.699712543868486,
-        "y": 0.15513368284134166,
-        "z": 12.205731986159007,
-        "yaw": 0.00004276925592244435,
-        "speed": 2.785851665115088e-10,
-        "stamina": 113.0612500000002,
+        "x": -13.9,
+        "y": 0.11341769726725605,
+        "z": 11.66544857182832,
+        "yaw": 0,
+        "speed": 7.352136632586463e-8,
+        "stamina": 108.68750000000031,
         "exhausted": false,
         "grounded": true,
         "verticalVelocity": 0,
         "wading": false
       },
       "camera": {
-        "x": -13.139712543868471,
-        "y": 2.669140107799486,
-        "z": 16.431052176766503,
+        "x": -13.339993595068469,
+        "y": 2.6274241222911843,
+        "z": 15.890768763077956,
         "yaw": 0,
         "pitch": 0.24,
         "distance": 4.35,
@@ -8025,8 +8025,8 @@
         "gateCompleted": true
       },
       "stats": {
-        "playTime": 31.246100000001622,
-        "distanceTraveled": 29.7543652243761
+        "playTime": 31.88100000000093,
+        "distanceTraveled": 30.061377400542092
       },
       "structures": {
         "beacons": {
@@ -8043,7 +8043,7 @@
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T17:03:11.698Z",
+        "lastSavedAt": "2026-12-30T02:24:56.127Z",
         "backend": "indexeddb",
         "hasCachedSave": true,
         "schemaVersion": 6
@@ -8053,32 +8053,32 @@
         "contextState": "running"
       },
       "render": {
-        "calls": 258,
-        "triangles": 282526,
+        "calls": 278,
+        "triangles": 300646,
         "points": 260,
-        "geometries": 308,
-        "textures": 65,
+        "geometries": 326,
+        "textures": 67,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 202,
-      "fps": 119.98892619354093,
+      "colliders": 203,
+      "fps": 119.99883937109585,
       "combat": {
         "playerHp": 97,
         "playerMaxHp": 124,
-        "phase": "idle",
+        "phase": "attack",
         "enemiesDefeated": 3,
         "campCleared": true,
-        "ecsEntities": 24
+        "ecsEntities": 26
       },
       "perf": {
-        "sampleCount": 3704,
-        "drawCalls": 258,
-        "triangles": 282526,
-        "cpuFrameMsAvg": 4.6,
-        "renderMsAvg": 4.23,
-        "sceneLoadMs": 603.0999999940395
+        "sampleCount": 3297,
+        "drawCalls": 278,
+        "triangles": 300646,
+        "cpuFrameMsAvg": 5.42,
+        "renderMsAvg": 4.95,
+        "sceneLoadMs": 816.8000000119209
       },
       "attributes": {
         "maxHp": 124,
@@ -8144,10 +8144,10 @@
     "restoredCombat": {
       "mode": "playing",
       "player": {
-        "x": -13.69971254386847,
-        "y": 0.15513368290059834,
-        "z": 12.205731986796671,
-        "yaw": 0.00004276925592244435,
+        "x": -13.9,
+        "y": 0.1134177231882609,
+        "z": 11.665448824922652,
+        "yaw": 0,
         "speed": 0,
         "stamina": 114,
         "exhausted": false,
@@ -8156,9 +8156,9 @@
         "wading": false
       },
       "camera": {
-        "x": -13.13971254386847,
-        "y": 2.6691401078586336,
-        "z": 16.431052177403,
+        "x": -13.34,
+        "y": 2.6274241481462965,
+        "z": 15.890769015528981,
         "yaw": 0,
         "pitch": 0.24,
         "distance": 4.35,
@@ -8173,8 +8173,8 @@
         "gateCompleted": true
       },
       "stats": {
-        "playTime": 31.579300000001783,
-        "distanceTraveled": 29.75436522373843
+        "playTime": 31.598100000000926,
+        "distanceTraveled": 30.061377147447786
       },
       "structures": {
         "beacons": {
@@ -8191,7 +8191,7 @@
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T17:03:11.698Z",
+        "lastSavedAt": "2026-12-30T02:24:56.127Z",
         "backend": null,
         "hasCachedSave": true,
         "schemaVersion": 6
@@ -8201,32 +8201,32 @@
         "contextState": "running"
       },
       "render": {
-        "calls": 258,
-        "triangles": 282526,
+        "calls": 283,
+        "triangles": 301070,
         "points": 260,
-        "geometries": 248,
-        "textures": 63,
+        "geometries": 265,
+        "textures": 65,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 202,
-      "fps": 119.99990014076714,
+      "colliders": 203,
+      "fps": 118.42975407053052,
       "combat": {
         "playerHp": 97,
         "playerMaxHp": 124,
         "phase": "idle",
         "enemiesDefeated": 3,
         "campCleared": true,
-        "ecsEntities": 24
+        "ecsEntities": 26
       },
       "perf": {
-        "sampleCount": 380,
-        "drawCalls": 258,
-        "triangles": 282526,
-        "cpuFrameMsAvg": 7.61,
-        "renderMsAvg": 7.35,
-        "sceneLoadMs": 1548.0999999940395
+        "sampleCount": 215,
+        "drawCalls": 283,
+        "triangles": 301070,
+        "cpuFrameMsAvg": 21.64,
+        "renderMsAvg": 21.37,
+        "sceneLoadMs": 1888.0999999940395
       },
       "attributes": {
         "maxHp": 124,
@@ -8292,10 +8292,10 @@
     "death": {
       "mode": "playing",
       "player": {
-        "x": -13.69971254386847,
-        "y": 0.15513368290059834,
-        "z": 12.205731986796671,
-        "yaw": 0.00004276925592244435,
+        "x": -13.9,
+        "y": 0.1134177231882609,
+        "z": 11.665448824922652,
+        "yaw": 0,
         "speed": 0,
         "stamina": 114,
         "exhausted": false,
@@ -8304,9 +8304,9 @@
         "wading": false
       },
       "camera": {
-        "x": -13.13971254386847,
-        "y": 2.6691401078586336,
-        "z": 16.431052177403,
+        "x": -13.34,
+        "y": 2.6274241481462965,
+        "z": 15.890769015528981,
         "yaw": 0,
         "pitch": 0.24,
         "distance": 4.35,
@@ -8321,8 +8321,8 @@
         "gateCompleted": true
       },
       "stats": {
-        "playTime": 31.92100000000186,
-        "distanceTraveled": 29.75436522373843
+        "playTime": 32.210700000000955,
+        "distanceTraveled": 30.061377147447786
       },
       "structures": {
         "beacons": {
@@ -8339,7 +8339,7 @@
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T17:03:11.698Z",
+        "lastSavedAt": "2026-12-30T02:24:56.127Z",
         "backend": null,
         "hasCachedSave": true,
         "schemaVersion": 6
@@ -8349,32 +8349,32 @@
         "contextState": "running"
       },
       "render": {
-        "calls": 258,
-        "triangles": 282526,
+        "calls": 281,
+        "triangles": 301050,
         "points": 260,
-        "geometries": 248,
-        "textures": 63,
+        "geometries": 265,
+        "textures": 65,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 202,
-      "fps": 119.98085481484705,
+      "colliders": 203,
+      "fps": 119.94747647978737,
       "combat": {
         "playerHp": 0,
         "playerMaxHp": 124,
         "phase": "dead",
         "enemiesDefeated": 3,
         "campCleared": true,
-        "ecsEntities": 24
+        "ecsEntities": 26
       },
       "perf": {
-        "sampleCount": 538,
-        "drawCalls": 258,
-        "triangles": 282526,
-        "cpuFrameMsAvg": 5.88,
-        "renderMsAvg": 5.59,
-        "sceneLoadMs": 1548.0999999940395
+        "sampleCount": 408,
+        "drawCalls": 281,
+        "triangles": 301050,
+        "cpuFrameMsAvg": 13.01,
+        "renderMsAvg": 12.57,
+        "sceneLoadMs": 1888.0999999940395
       },
       "attributes": {
         "maxHp": 124,
@@ -8469,8 +8469,8 @@
         "gateCompleted": true
       },
       "stats": {
-        "playTime": 32.662600000001845,
-        "distanceTraveled": 29.75436522373843
+        "playTime": 32.80230000000092,
+        "distanceTraveled": 30.061377147447786
       },
       "structures": {
         "beacons": {
@@ -8487,7 +8487,7 @@
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2026-12-29T17:03:11.698Z",
+        "lastSavedAt": "2026-12-30T02:24:56.127Z",
         "backend": null,
         "hasCachedSave": true,
         "schemaVersion": 6
@@ -8497,32 +8497,32 @@
         "contextState": "running"
       },
       "render": {
-        "calls": 726,
-        "triangles": 541688,
+        "calls": 709,
+        "triangles": 567884,
         "points": 260,
-        "geometries": 357,
-        "textures": 69,
+        "geometries": 360,
+        "textures": 70,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
       },
       "pointerLocked": true,
-      "colliders": 202,
-      "fps": 117.98558774163477,
+      "colliders": 203,
+      "fps": 119.3101572673476,
       "combat": {
         "playerHp": 74,
         "playerMaxHp": 124,
         "phase": "idle",
         "enemiesDefeated": 3,
         "campCleared": false,
-        "ecsEntities": 24
+        "ecsEntities": 26
       },
       "perf": {
-        "sampleCount": 1001,
-        "drawCalls": 726,
-        "triangles": 541688,
-        "cpuFrameMsAvg": 3.58,
-        "renderMsAvg": 3.23,
-        "sceneLoadMs": 1548.0999999940395
+        "sampleCount": 845,
+        "drawCalls": 709,
+        "triangles": 567884,
+        "cpuFrameMsAvg": 5.14,
+        "renderMsAvg": 4.62,
+        "sceneLoadMs": 1888.0999999940395
       },
       "attributes": {
         "maxHp": 124,

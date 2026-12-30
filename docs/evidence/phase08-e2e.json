@@ -1,6 +1,6 @@
 {
   "phase": "08",
-  "ranAt": "2026-12-30T00:15:23.518Z",
+  "ranAt": "2026-12-30T02:27:25.608Z",
   "mode": "local headless Edge 1280x720 (functional E2E, not human playtest)",
   "passed": true,
   "total": 16,
@@ -34,17 +34,17 @@
     {
       "name": "Frostveil region streams in and loads both original GLBs",
       "ok": true,
-      "detail": "{\"status\":\"ready\",\"loaded\":true,\"saltSpireSource\":\"glb\",\"observatorySource\":\"glb\",\"saltSpires\":72,\"windRocks\":46,\"triangles\":14124,\"drawCalls\":5,\"scope\":{\"id\":\"frostveil-region\",\"liveResources\":27,\"liveByKind\":{\"geometry\":14,\"material\":9,\"other\":3,\"texture\":1},\"acquired\":27,\"released\":0,\"disposed\":0},\"loadMs\":252.3,\"error\":null}"
+      "detail": "{\"status\":\"ready\",\"loaded\":true,\"saltSpireSource\":\"glb\",\"observatorySource\":\"glb\",\"saltSpires\":72,\"windRocks\":46,\"triangles\":14124,\"drawCalls\":43,\"questObjects\":38,\"puzzleMirrors\":[0,0,0],\"puzzleSolved\":false,\"weatherKind\":\"cold-wind\",\"weatherParticlesVisible\":1,\"scope\":{\"id\":\"frostveil-region\",\"liveResources\":77,\"liveByKind\":{\"geometry\":54,\"material\":19,\"other\":3,\"texture\":1},\"acquired\":77,\"released\":0,\"disposed\":0},\"loadMs\":73.7,\"error\":null}"
     },
     {
       "name": "three clues unlock observatory objective",
       "ok": true,
-      "detail": "{\"visited\":true,\"gateClue\":true,\"basinClue\":true,\"ridgeClue\":true,\"observatoryLit\":false,\"rewardClaimed\":false}"
+      "detail": "{\"visited\":true,\"gateClue\":true,\"basinClue\":true,\"ridgeClue\":true,\"observatoryLit\":false,\"rewardClaimed\":false,\"saltArchiveStage\":0,\"windVowStage\":0,\"mirrorA\":0,\"mirrorB\":0,\"mirrorC\":0,\"mirrorSolved\":false,\"mirrorRewardClaimed\":false}"
     },
     {
       "name": "observatory completes loop, lights beacon and grants unique lens once",
       "ok": true,
-      "detail": "{\"lensCount\":1,\"state\":{\"visited\":true,\"gateClue\":true,\"basinClue\":true,\"ridgeClue\":true,\"observatoryLit\":true,\"rewardClaimed\":true}}"
+      "detail": "{\"lensCount\":1,\"state\":{\"visited\":true,\"gateClue\":true,\"basinClue\":true,\"ridgeClue\":true,\"observatoryLit\":true,\"rewardClaimed\":true,\"saltArchiveStage\":0,\"windVowStage\":0,\"mirrorA\":0,\"mirrorB\":0,\"mirrorC\":0,\"mirrorSolved\":false,\"mirrorRewardClaimed\":false}}"
     },
     {
       "name": "player can fade camera when occluded and starts clear",
@@ -64,22 +64,22 @@
     {
       "name": "save/reload restores Frostveil clues, position, beacon and lens",
       "ok": true,
-      "detail": "{\"state\":{\"visited\":true,\"gateClue\":true,\"basinClue\":true,\"ridgeClue\":true,\"observatoryLit\":true,\"rewardClaimed\":true},\"player\":{\"x\":14,\"y\":1.3172581609280494,\"z\":-98.2,\"yaw\":0,\"speed\":0,\"stamina\":100,\"exhausted\":false,\"grounded\":true,\"verticalVelocity\":0,\"wading\":false},\"lens\":1}"
+      "detail": "{\"state\":{\"visited\":true,\"gateClue\":true,\"basinClue\":true,\"ridgeClue\":true,\"observatoryLit\":true,\"rewardClaimed\":true,\"saltArchiveStage\":0,\"windVowStage\":0,\"mirrorA\":0,\"mirrorB\":0,\"mirrorC\":0,\"mirrorSolved\":false,\"mirrorRewardClaimed\":false},\"player\":{\"x\":14,\"y\":1.3172581609280494,\"z\":-98.2,\"yaw\":0,\"speed\":0,\"stamina\":100,\"exhausted\":false,\"grounded\":true,\"verticalVelocity\":0,\"wading\":false},\"lens\":1}"
     },
     {
       "name": "leaving Frostveil unloads region and releases exclusive resources",
       "ok": true,
-      "detail": "{\"active\":false,\"system\":{\"status\":\"unloaded\",\"loaded\":false,\"saltSpireSource\":\"none\",\"observatorySource\":\"none\",\"saltSpires\":0,\"windRocks\":0,\"triangles\":0,\"drawCalls\":0,\"scope\":{\"id\":\"frostveil-region-inactive\",\"liveResources\":0,\"liveByKind\":{},\"acquired\":0,\"released\":0,\"disposed\":0},\"loadMs\":313.1,\"error\":null}}"
+      "detail": "{\"active\":false,\"system\":{\"status\":\"unloaded\",\"loaded\":false,\"saltSpireSource\":\"none\",\"observatorySource\":\"none\",\"saltSpires\":0,\"windRocks\":0,\"triangles\":0,\"drawCalls\":0,\"questObjects\":0,\"puzzleMirrors\":[0,0,0],\"puzzleSolved\":false,\"weatherKind\":\"calm\",\"weatherParticlesVisible\":0,\"scope\":{\"id\":\"frostveil-region-inactive\",\"liveResources\":0,\"liveByKind\":{},\"acquired\":0,\"released\":0,\"disposed\":0},\"loadMs\":347.7,\"error\":null}}"
     },
     {
       "name": "re-entering Frostveil rebuilds same resource count (no growth across cycles)",
       "ok": true,
-      "detail": "{\"first\":27,\"second\":27}"
+      "detail": "{\"first\":77,\"second\":77}"
     },
     {
       "name": "runtime quality switching executes without long synchronous stall",
       "ok": true,
-      "detail": "[{\"tier\":\"low\",\"ms\":2.4},{\"tier\":\"high\",\"ms\":2.8},{\"tier\":\"standard\",\"ms\":2.4},{\"tier\":\"high\",\"ms\":2.6}]"
+      "detail": "[{\"tier\":\"low\",\"ms\":5.1},{\"tier\":\"high\",\"ms\":4.4},{\"tier\":\"standard\",\"ms\":8.9},{\"tier\":\"high\",\"ms\":7}]"
     },
     {
       "name": "no unexpected console or page errors",
@@ -181,39 +181,48 @@
     "saltSpires": 72,
     "windRocks": 46,
     "triangles": 14124,
-    "drawCalls": 5,
+    "drawCalls": 43,
+    "questObjects": 38,
+    "puzzleMirrors": [
+      0,
+      0,
+      0
+    ],
+    "puzzleSolved": false,
+    "weatherKind": "cold-wind",
+    "weatherParticlesVisible": 1,
     "scope": {
       "id": "frostveil-region",
-      "liveResources": 27,
+      "liveResources": 77,
       "liveByKind": {
-        "geometry": 14,
-        "material": 9,
+        "geometry": 54,
+        "material": 19,
         "other": 3,
         "texture": 1
       },
-      "acquired": 27,
+      "acquired": 77,
       "released": 0,
       "disposed": 0
     },
-    "loadMs": 313.1,
+    "loadMs": 347.7,
     "error": null
   },
   "switchTiming": [
     {
       "tier": "low",
-      "ms": 2.4
+      "ms": 5.1
     },
     {
       "tier": "high",
-      "ms": 2.8
+      "ms": 4.4
     },
     {
       "tier": "standard",
-      "ms": 2.4
+      "ms": 8.9
     },
     {
       "tier": "high",
-      "ms": 2.6
+      "ms": 7
     }
   ],
   "consoleErrors": [],

@@ -174,14 +174,23 @@ import {
 import { ResourceScope } from './resourceLifecycle';
 import { createFrostveilSystem, isInsideFrostveil, type FrostveilSystem } from './frostveil';
 import {
+  claimMirrorReward,
   completeObservatory,
+  cycleMirror,
   frostveilClueCount,
   frostveilInteractions,
+  frostveilSideContentSummary,
+  mirrorOrientations,
   observatoryReady,
+  progressSaltArchive,
+  progressWindVow,
   readFrostveilClue,
   type FrostveilClueId,
+  type FrostveilGrant,
+  type FrostveilQuestResult,
   type SaveFrostveil,
 } from './frostveilData';
+import { frostveilWeatherAt, type FrostveilWeatherState } from './frostveilWeather';
 import {
   claimWetlandEvent,
   isWetlandEventClaimed,
@@ -378,6 +387,14 @@ interface DebugSnapshot {
     state: SaveFrostveil;
     clues: number;
     observatoryReady: boolean;
+    weather: {
+      kind: FrostveilWeatherState['kind'];
+      label: string;
+      fogMultiplier: number;
+      slotId: string;
+      minutesRemaining: number;
+    };
+    questSummary: string;
     system: ReturnType<FrostveilSystem['getDebugState']>;
   };
   progress: GameProgress;
@@ -662,7 +679,12 @@ interface EverworldDebugApi {
   teleportToChest(id: string): DebugSnapshot;
   teleportToLore(id: string): DebugSnapshot;
   teleportToFerryLamp(): DebugSnapshot;
-  teleportToFrostveil(spot: 'gate' | 'basin' | 'ridge' | 'observatory' | 'salt-node' | 'crystal-node' | 'gate-return'): DebugSnapshot;
+  teleportToFrostveil(spot:
+      | 'gate' | 'basin' | 'ridge' | 'observatory' | 'salt-node' | 'crystal-node' | 'gate-return'
+      | 'archive-case' | 'archive-mirror' | 'archive-ledger'
+      | 'wind-strip' | 'overlook' | 'wind-stele'
+      | 'puzzle-clue' | 'puzzle-claim' | 'mirror-0' | 'mirror-1' | 'mirror-2'
+    ): DebugSnapshot;
   setProficiencyLevel(track: ProficiencyTrack, level: number): DebugSnapshot;
   setCaptainRespawnRemaining(seconds: number): DebugSnapshot;
   resetResources(): DebugSnapshot;
@@ -679,6 +701,29 @@ interface EverworldDebugApi {
   resetPerf(keepHeap?: boolean): PerfSummary;
   getBootProfile(): BootProfile;
   getRendererMemory(): { geometries: number; textures: number; programs: number };
+  getSceneResourceReport(): {
+    renderer: { geometries: number; textures: number; programs: number };
+    scene: {
+      geometries: number;
+      materials: number;
+      textures: number;
+      meshes: number;
+      instancedMeshes: number;
+      points: number;
+      sprites: number;
+      objects: number;
+    };
+    geometryTypes: Record<string, number>;
+    materialNames: Record<string, number>;
+    textureTypes: Record<string, number>;
+    geometryIndex: Record<string, string>;
+    materialIndex: Record<string, string>;
+    textureIndex: Record<string, string>;
+    frostveilRootAttached: boolean;
+    frostveilRootChildren: number;
+    frostveilScope: ReturnType<FrostveilSystem['getDebugState']>['scope'];
+    assetPipeline: ReturnType<typeof getAssetPipelineStats>;
+  };
   getLodStates(): {
     enemies: ReturnType<EnemySystem['getLodStates']>;
     npcs: ReturnType<ReturnType<typeof createNpcSystem>['getLodStates']>;
@@ -1105,9 +1150,12 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     const fog = world.scene.fog;
     return fog && 'density' in fog ? (fog as THREE.FogExp2).density : 0;
   })();
+  let qualityFogScale = 1;
+  let appliedPuzzleKey = '';
   function applyQualityProfile(name: QualityProfileName): void {
     qualityProfileName = name;
     const profile = getQualityProfile(name);
+    qualityFogScale = profile.fogScale;
     const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
     pixelRatio = Math.min(profile.maxPixelRatio, dpr * profile.pixelRatioScale);
     renderer.setPixelRatio(pixelRatio);
@@ -1358,6 +1406,20 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     const inFrostveil = isInsideFrostveil(player.position.x, player.position.z, 2) || player.position.z < -64;
     let regionName = '星岚驿';
     let regionSub = 'XINGLAN CROSSING';
+    if (!inFrostveil) {
+      const px = player.position.x;
+      const pz = player.position.z;
+      const inWetlandRect =
+        px >= WETLAND_BOUNDS.minX && px <= WETLAND_BOUNDS.maxX &&
+        pz >= WETLAND_BOUNDS.minZ && pz <= WETLAND_BOUNDS.maxZ;
+      const inWetlandCorridor =
+        px >= WETLAND_BOUNDS.corridorMinX && px <= WETLAND_BOUNDS.corridorMaxX &&
+        pz >= WETLAND_BOUNDS.corridorMinZ && pz <= WETLAND_BOUNDS.corridorMaxZ;
+      if (inWetlandRect || inWetlandCorridor) {
+        regionName = '沉星渡湿地';
+        regionSub = 'SINKFALL WETLAND';
+      }
+    }
     if (inFrostveil) {
       regionName = '霜垣盐原';
       regionSub = 'FROSTVEIL SALTLANDS';
@@ -1373,6 +1435,12 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       } else {
         objective = { title: '旧观星台 · 校准星晷', detail: '三处线索已齐，前往西北高台校准旧观星台星晷。', progressText: '线索 3 / 3', complete: false };
       }
+      // Phase 09-C: surface deterministic weather + side-content progress in the HUD.
+      const weatherLabel = frostveilWeatherAt(state.worldTime.day, state.worldTime.minuteOfDay).label;
+      objective = {
+        ...objective,
+        detail: `${objective.detail} 天气：${weatherLabel}。支线：${frostveilSideContentSummary(fv)}`,
+      };
     }
     const usedSlots = countUsedSlots(state.inventory);
     const lanternRemainingMs = Math.max(0, state.life.lanternOilUntil - Date.now());
@@ -1979,6 +2047,41 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       ui.toast('提灯已添油', '提灯的暖光将照亮更远的路。', 'good');
       finalizeInventoryUse();
       void persistGame('使用灯油', true);
+      return;
+    }
+    if (def.useEffect.kind === 'tonic') {
+      const hpMissing = playerCombat.maxHp - playerCombat.hp;
+      const staminaMissing = player.maxStamina - player.stamina;
+      if (hpMissing <= 0.01 && staminaMissing <= 0.01) {
+        setInventoryFeedback('生命与体力已满，无需饮用醒神饮。', 'warn');
+        audio.playDenied();
+        refreshInventoryUI();
+        return;
+      }
+      const consumed = consumeFromSlot(state.inventory, selectedSlotIndex);
+      if (!consumed.ok) return;
+      const hpBefore = playerCombat.hp;
+      const healedHp = Math.min(playerCombat.maxHp, hpBefore + (def.useEffect.amount ?? 0));
+      const gainedHp = healedHp - hpBefore;
+      const staminaBefore = player.stamina;
+      const restoredStamina = Math.min(player.maxStamina, staminaBefore + (def.useEffect.stamina ?? 0));
+      const gainedStamina = restoredStamina - staminaBefore;
+      playerCombat.setHp(healedHp);
+      player.stamina = restoredStamina;
+      if (restoredStamina > 0) player.exhausted = false;
+      commitState('use-frost-salt-tonic', (current) => ({
+        ...current,
+        inventory: consumed.inventory,
+      }));
+      audio.playItemUse(true);
+      if (gainedHp > 0) showDamageAt(player.position.x, player.position.y + 2.05, player.position.z, `+${Math.round(gainedHp)}`, 'gain');
+      setInventoryFeedback(
+        `饮用${def.name}：恢复 ${Math.round(gainedHp)} 点生命、${Math.round(gainedStamina)} 点体力。`,
+        'good',
+      );
+      ui.toast('使用物品', `${def.name} · 生命 +${Math.round(gainedHp)} · 体力 +${Math.round(gainedStamina)}`, 'good');
+      finalizeInventoryUse();
+      void persistGame('使用霜盐醒神饮', true);
     }
   }
 
@@ -4151,6 +4254,180 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       updateHUDNow();
       updateInteractionPrompt();
       void persistGame('旧观星台校准', true);
+      return;
+    }
+
+    // Phase 09-C side quests, ruin puzzle. All state transitions are pure
+    // functions in frostveilData; this layer only commits and gives feedback.
+    const describeGrants = (granted: readonly FrostveilGrant[]): string =>
+      granted
+        .map((grant) => `${getItemDefinition(grant.itemId)?.name ?? grant.itemId} ×${grant.count}`)
+        .join('、');
+
+    const applyQuestResult = (
+      result: FrostveilQuestResult,
+      copy: {
+        title: string;
+        started?: [string, string];
+        progress?: [string, string];
+        completed?: [string, string];
+        info?: [string, string];
+        wrongStep?: [string, string];
+        alreadyDone?: [string, string];
+        full?: [string, string];
+      },
+    ): void => {
+      if (result.outcome === 'inventory-full') {
+        audio.playDenied();
+        const [t, body] = copy.full ?? ['行囊已满', '奖励无法全部放下，已保留当前进度；腾出空位后可再来。'];
+        ui.toast(t, body, 'warn');
+        updateInteractionPrompt();
+        return;
+      }
+      if (result.outcome === 'wrong-step' || result.outcome === 'already-done') {
+        audio.playDenied();
+        const pair = result.outcome === 'wrong-step'
+          ? copy.wrongStep ?? [copy.title, '这里的线索还接不上，先完成前一步。']
+          : copy.alreadyDone ?? [copy.title, '这件事已经办妥。'];
+        ui.toast(pair[0], pair[1], 'normal');
+        updateInteractionPrompt();
+        return;
+      }
+      commitState(`frostveil-quest-${key}`, (current) => ({
+        ...current,
+        inventory: result.inventory,
+        frostveil: result.state,
+      }));
+      if (result.outcome === 'completed') {
+        audio.playEquip();
+        const [t, body] = copy.completed ?? [copy.title, '完成了。'];
+        const suffix = result.granted.length ? ` 获得：${describeGrants(result.granted)}。` : '';
+        ui.toast(t, `${body}${suffix}`, 'good');
+      } else if (result.outcome === 'started' || result.outcome === 'progress') {
+        audio.playInteract();
+        const pair = result.outcome === 'started' ? copy.started : copy.progress;
+        const [t, body] = pair ?? [copy.title, '记录已更新。'];
+        ui.toast(t, body, 'good');
+      } else {
+        audio.playInteract();
+        const [t, body] = copy.info ?? [copy.title, '没有新的发现。'];
+        ui.toast(t, body, 'normal');
+      }
+      hudTimer = 1;
+      updateHUDNow();
+      updateInteractionPrompt();
+      void persistGame(copy.title, true);
+    };
+
+    if (key === 'archive-case' || key === 'archive-mirror' || key === 'archive-ledger') {
+      const target = key === 'archive-case' ? 'case' : key === 'archive-mirror' ? 'mirror' : 'ledger';
+      const result = progressSaltArchive(state.inventory, state.frostveil, target);
+      applyQuestResult(result, {
+        title: '盐镜中的旧影',
+        started: [
+          '盐镜中的旧影 · 接取',
+          '盐封旧匣里有一枚观测队的铜牌和半页清单，末尾写着：「旧影留在盐镜里，手记留在风里。」去盐镜边细看倒影，再沿听风脊找那本手记。',
+        ],
+        progress: target === 'mirror'
+          ? ['盐镜中的旧影 · 旧影', '盐镜倒影里浮出一列褪色的观测刻度，指向听风脊的方向。去听风脊找观测队留下的手记。']
+          : ['盐镜中的旧影 · 手记', '风蚀木架上的手记只剩最后几页：「最后一批器材已封存于盐镜边的旧匣，等后来者把名字带回。」回盐镜盆地把手记交还旧匣。'],
+        completed: ['盐镜中的旧影 · 完成', '手记放回盐封旧匣，铜牌与观测刻度重新对上。旧观测队留在盐原上的痕迹终于被人读完。'],
+        info: target === 'case'
+          ? ['盐镜中的旧影', '旧匣还开着，里面缺一本观测手记。先去细看盐镜里的旧影。']
+          : ['盐镜中的旧影', '这里的东西已经查看过了，按照线索继续调查即可。'],
+        wrongStep: ['盐镜中的旧影', '盐镜和手记还没有线索可循；先去看看盐镜盆地边的盐封旧匣。'],
+        alreadyDone: ['盐镜中的旧影', '旧匣里的东西已经归位，旧观测队的痕迹安静地留在盐镜边。'],
+        full: ['行囊已满', '盐封旧匣可以合上，但两份回礼无法全部放进行囊；腾出空位后再来交付。'],
+      });
+      return;
+    }
+
+    if (key === 'wind-strip' || key === 'ridge-overlook' || key === 'wind-stele') {
+      const target = key === 'wind-strip' ? 'strip' : key === 'ridge-overlook' ? 'overlook' : 'stele';
+      const result = progressWindVow(state.inventory, state.frostveil, target);
+      applyQuestResult(result, {
+        title: '听风者的遗愿',
+        started: [
+          '听风者的遗愿 · 接取',
+          '旧布风幡背面缝着一行褪色小字：「把我没听完的风听完，再在观星台侧的碑上刻下我的名字——听风者·祁澜。」去听风崖口静立听风。',
+        ],
+        progress: target === 'overlook'
+          ? ['听风者的遗愿 · 听风', '风从崖口穿过，带着旧测风石的回响。布幡上的嘱托已经完成一半，去旧观星台东侧找那面侧碑。']
+          : ['听风者的遗愿 · 刻名', '侧碑上多了一道新刻的名字。祁澜没有留下别的，只有一句：「风往北去，星晷记得每个听风的人。」'],
+        completed: ['听风者的遗愿 · 完成', '观星台侧碑上刻下「听风者·祁澜」，旧布风幡在崖口重新扬起。'],
+        info: target === 'overlook'
+          ? ['听风者的遗愿', '风已经听过，去旧观星台东侧找侧碑。']
+          : ['听风者的遗愿', '布幡已经解下；按照上面的嘱托继续即可。'],
+        wrongStep: ['听风者的遗愿', '这里还没有可做的事；先去听风脊上看看那面旧布风幡。'],
+        alreadyDone: ['听风者的遗愿', '侧碑上的名字已经刻好，风也替祁澜听完了。'],
+        full: ['行囊已满', '侧碑已经刻完，但回礼无法全部放进行囊；腾出空位后再来刻名。'],
+      });
+      return;
+    }
+
+    if (key === 'puzzle-clue') {
+      audio.playInteract();
+      ui.toast('星图刻石', '刻石上只有三行短句：「左镜朝北，中镜朝东，右镜朝北。三镜指向同一颗星，星晷的馈赠才会亮起。」转动旧观星台后的三面观星镜，使指针与刻石一致。', 'normal');
+      updateInteractionPrompt();
+      return;
+    }
+
+    if (key === 'mirror-0' || key === 'mirror-1' || key === 'mirror-2') {
+      const index = Number(key.slice(-1));
+      const result = cycleMirror(state.frostveil, index);
+      if (result.outcome === 'already-done') {
+        audio.playInteract();
+        ui.toast('星光三镜', '三面观星镜已经对齐，镜面映着同一颗星。到馈赠座领取奖励吧。', 'normal');
+        updateInteractionPrompt();
+        return;
+      }
+      commitState(`frostveil-mirror-${index}`, (current) => ({
+        ...current,
+        frostveil: result.state,
+      }));
+      frostveilSystem.setPuzzleState(mirrorOrientations(result.state), result.state.mirrorSolved);
+      const mirrorName = ['左观星镜', '中观星镜', '右观星镜'][result.index] ?? '观星镜';
+      const dirName = ['北', '东', '南', '西'][result.orientation] ?? '北';
+      if (result.outcome === 'solved') {
+        audio.playEquip();
+        ui.toast('星光三镜 · 归位', '三面观星镜同时映出同一颗星，观星台后的馈赠座亮起冷光。', 'good');
+      } else {
+        audio.playInteract();
+        ui.toast(mirrorName, `镜面缓缓转向${dirName}。重新对准星图刻石上的三个方向即可。`, 'normal');
+      }
+      hudTimer = 1;
+      updateHUDNow();
+      updateInteractionPrompt();
+      void persistGame('星光三镜', true);
+      return;
+    }
+
+    if (key === 'puzzle-claim') {
+      const result = claimMirrorReward(state.inventory, state.frostveil);
+      if (!result.ok) {
+        audio.playDenied();
+        if (result.outcome === 'inventory-full') {
+          ui.toast('行囊已满', '馈赠座已经亮起，但奖励无法全部放下；腾出空位后再来领取。', 'warn');
+        } else if (result.outcome === 'already-done') {
+          ui.toast('星晷馈赠座', '奖励已经领取，馈赠座只剩余温。', 'normal');
+        } else {
+          ui.toast('星晷馈赠座', '三面观星镜尚未对齐。先读星图刻石，再转动左、中、右三面观星镜。', 'warn');
+        }
+        updateInteractionPrompt();
+        return;
+      }
+      commitState('frostveil-puzzle-claim', (current) => ({
+        ...current,
+        inventory: result.inventory,
+        frostveil: result.state,
+      }));
+      audio.playEquip();
+      ui.toast('星光三镜 · 馈赠', `三镜归位，馈赠座落下回礼：获得 ${describeGrants(result.granted)}。`, 'good');
+      hudTimer = 1;
+      updateHUDNow();
+      updateInteractionPrompt();
+      void persistGame('星光三镜馈赠', true);
+      return;
     }
   }
 
@@ -4488,8 +4765,21 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     // Phase 08-A/08-C: stream the Frostveil region scope in/out with the player.
     const inFrostveil = isInsideFrostveil(player.position.x, player.position.z, 2) || player.position.z < -64;
     frostveilSystem.setActive(inFrostveil);
-    frostveilSystem.setObservatoryLit(gameStore.getState().frostveil.observatoryLit);
-    frostveilSystem.update(worldTime);
+    if (!frostveilSystem.active) appliedPuzzleKey = '';
+    const liveState = gameStore.getState();
+    frostveilSystem.setObservatoryLit(liveState.frostveil.observatoryLit);
+    const puzzleKey = `${liveState.frostveil.mirrorA}${liveState.frostveil.mirrorB}${liveState.frostveil.mirrorC}:${liveState.frostveil.mirrorSolved}`;
+    if (!frostveilSystem.active) {
+      appliedPuzzleKey = '';
+    } else if (puzzleKey !== appliedPuzzleKey) {
+      appliedPuzzleKey = puzzleKey;
+      frostveilSystem.setPuzzleState(mirrorOrientations(liveState.frostveil), liveState.frostveil.mirrorSolved);
+    }
+    const weather = inFrostveil
+      ? frostveilWeatherAt(liveState.worldTime.day, liveState.worldTime.minuteOfDay)
+      : null;
+    frostveilSystem.update(worldTime, dt, { x: player.position.x, z: player.position.z }, weather);
+    audio.setWeatherAmbience(weather?.kind ?? 'calm');
     audio.update(worldTime, dt, {
       speed: player.speed,
       grounded: player.grounded,
@@ -4870,14 +5160,25 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
           vegetation: world.nature.getDebugState(),
         };
       })(),
-      frostveil: {
-        active: frostveilSystem.active,
-        playerInside: isInsideFrostveil(player.position.x, player.position.z, 2),
-        state: { ...state.frostveil },
-        clues: frostveilClueCount(state.frostveil),
-        observatoryReady: observatoryReady(state.frostveil),
-        system: frostveilSystem.getDebugState(),
-      },
+      frostveil: (() => {
+        const weather = frostveilWeatherAt(state.worldTime.day, state.worldTime.minuteOfDay);
+        return {
+          active: frostveilSystem.active,
+          playerInside: isInsideFrostveil(player.position.x, player.position.z, 2),
+          state: { ...state.frostveil },
+          clues: frostveilClueCount(state.frostveil),
+          observatoryReady: observatoryReady(state.frostveil),
+          weather: {
+            kind: weather.kind,
+            label: weather.label,
+            fogMultiplier: weather.fogMultiplier,
+            slotId: weather.slotId,
+            minutesRemaining: weather.minutesRemaining,
+          },
+          questSummary: frostveilSideContentSummary(state.frostveil),
+          system: frostveilSystem.getDebugState(),
+        };
+      })(),
       progress: {
         activatedBeacons: [...progress.activatedBeacons],
         gateCompleted: progress.gateCompleted,
@@ -5267,6 +5568,18 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
           'salt-node': { x: FROSTVEIL_SPOTS.saltNode.x, z: FROSTVEIL_SPOTS.saltNode.z + 1.8, yaw: 0 },
           'crystal-node': { x: FROSTVEIL_SPOTS.crystalNode.x, z: FROSTVEIL_SPOTS.crystalNode.z + 1.8, yaw: 0 },
           'gate-return': { x: 0, z: -53.5, yaw: Math.PI },
+          // Phase 09-C content anchors (kept inside each interaction radius, clear of neighbours).
+          'archive-case': { x: 11.2, z: -102.0, yaw: 0 },
+          'archive-mirror': { x: 14.5, z: -105.6, yaw: 0 },
+          'archive-ledger': { x: 19.0, z: -129.0, yaw: 0 },
+          'wind-strip': { x: 28.5, z: -139.4, yaw: 0 },
+          overlook: { x: 22.0, z: -136.9, yaw: 0 },
+          'wind-stele': { x: -6.2, z: -169.6, yaw: 0 },
+          'puzzle-clue': { x: -15.4, z: -172.4, yaw: 0 },
+          'puzzle-claim': { x: -10.0, z: -175.1, yaw: 0 },
+          'mirror-0': { x: -16.8, z: -178.4, yaw: 0 },
+          'mirror-1': { x: -11.9, z: -180.6, yaw: 0 },
+          'mirror-2': { x: -3.2, z: -178.4, yaw: 0 },
         };
         const anchor = anchors[spot];
         if (anchor) {
@@ -5397,6 +5710,106 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         geometries: renderer.info.memory.geometries,
         textures: renderer.info.memory.textures,
         programs: renderer.info.programs?.length ?? 0,
+      };
+    },
+    getSceneResourceReport() {
+      const geometries = new Set<THREE.BufferGeometry>();
+      const materials = new Set<THREE.Material>();
+      const textures = new Set<THREE.Texture>();
+      const geometryTypes: Record<string, number> = {};
+      const materialNames: Record<string, number> = {};
+      const textureTypes: Record<string, number> = {};
+      const geometryIndex: Record<string, string> = {};
+      const materialIndex: Record<string, string> = {};
+      const textureIndex: Record<string, string> = {};
+      let meshes = 0;
+      let instancedMeshes = 0;
+      let points = 0;
+      let sprites = 0;
+      let objects = 0;
+      const recordTexture = (value: THREE.Texture, owner: string): void => {
+        if (textures.has(value)) return;
+        textures.add(value);
+        const tKey = value.name || value.type;
+        textureTypes[tKey] = (textureTypes[tKey] ?? 0) + 1;
+        const image = value.image as { width?: number; height?: number } | undefined;
+        textureIndex[value.uuid] = `${value.type}|${value.name || '-'}|${image?.width ?? '?'}x${image?.height ?? '?'}|owner=${owner}`;
+      };
+      const collectMaterial = (material: THREE.Material, owner: string): void => {
+        if (materials.has(material)) return;
+        materials.add(material);
+        const key = material.name || material.type;
+        materialNames[key] = (materialNames[key] ?? 0) + 1;
+        materialIndex[material.uuid] = `${material.type}|${material.name || '-'}|owner=${owner}`;
+        const record = material as unknown as Record<string, unknown>;
+        for (const prop of Object.keys(record)) {
+          const value = record[prop];
+          if (value instanceof THREE.Texture) recordTexture(value, `${material.name || material.type}.${prop}`);
+        }
+        const uniforms = (material as THREE.ShaderMaterial).uniforms;
+        if (uniforms && typeof uniforms === 'object') {
+          for (const [uniformName, uniform] of Object.entries(uniforms)) {
+            const value = (uniform as { value?: unknown } | null)?.value;
+            if (value instanceof THREE.Texture) recordTexture(value, `${material.name || material.type}.uniform:${uniformName}`);
+          }
+        }
+      };
+      world.scene.traverse((object) => {
+        objects += 1;
+        const mesh = object as THREE.Mesh;
+        const instanced = object as THREE.InstancedMesh;
+        const pts = object as THREE.Points;
+        const sprite = object as THREE.Sprite;
+        if (sprite.isSprite) sprites += 1;
+        if (pts.isPoints) points += 1;
+        if (instanced.isInstancedMesh) instancedMeshes += 1;
+        if (mesh.isMesh || pts.isPoints || sprite.isSprite) {
+          if (mesh.isMesh) meshes += 1;
+          const owner = `${object.name || object.type}${object.parent?.name ? `<${object.parent.name}` : ''}`;
+          const geometry = (mesh as THREE.Mesh).geometry;
+          if (geometry && !geometries.has(geometry)) {
+            geometries.add(geometry);
+            const key = geometry.name || geometry.type;
+            geometryTypes[key] = (geometryTypes[key] ?? 0) + 1;
+            const attrs = geometry.attributes ? Object.keys(geometry.attributes).join(',') : '';
+            const vertexCount = geometry.getAttribute?.('position')?.count ?? 0;
+            geometryIndex[geometry.uuid] = `${geometry.type}|${geometry.name || '-'}|v=${vertexCount}|attrs=${attrs}|owner=${owner}`;
+          }
+          const material = (mesh as THREE.Mesh).material;
+          if (Array.isArray(material)) material.forEach((m) => collectMaterial(m, owner));
+          else if (material) collectMaterial(material, owner);
+        }
+      });
+      if (world.scene.environment instanceof THREE.Texture) {
+        recordTexture(world.scene.environment, 'scene.environment');
+      }
+      const frostDebug = frostveilSystem.getDebugState();
+      return {
+        renderer: {
+          geometries: renderer.info.memory.geometries,
+          textures: renderer.info.memory.textures,
+          programs: renderer.info.programs?.length ?? 0,
+        },
+        scene: {
+          geometries: geometries.size,
+          materials: materials.size,
+          textures: textures.size,
+          meshes,
+          instancedMeshes,
+          points,
+          sprites,
+          objects,
+        },
+        geometryTypes,
+        materialNames,
+        textureTypes,
+        geometryIndex,
+        materialIndex,
+        textureIndex,
+        frostveilRootAttached: frostveilSystem.root.parent === world.scene,
+        frostveilRootChildren: frostveilSystem.root.children.length,
+        frostveilScope: frostDebug.scope,
+        assetPipeline: getAssetPipelineStats(),
       };
     },
     getLodStates() {
@@ -5580,8 +5993,25 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       world.update(worldTime, 0, cameraController.camera, player.position, dayNightSample);
     }
 
-    if (mode === 'title' || mode === 'intro' || mode === 'complete') frostveilSystem.setActive(false);
-    frostveilSystem.update(worldTime);
+    if (mode !== 'playing') {
+      if (mode === 'title' || mode === 'intro' || mode === 'complete') {
+        frostveilSystem.setActive(false);
+        audio.setWeatherAmbience('calm');
+      }
+      frostveilSystem.update(worldTime, 0, undefined, null);
+    }
+    // Single authoritative fog-density write each frame: day-night baseline ×
+    // quality profile fog scale × Frostveil weather multiplier (calm = 1).
+    {
+      const fog = world.scene.fog;
+      if (fog && 'density' in fog) {
+        const stateNow = gameStore.getState();
+        const weatherMult = mode === 'playing' && frostveilSystem.active
+          ? frostveilWeatherAt(stateNow.worldTime.day, stateNow.worldTime.minuteOfDay).fogMultiplier
+          : 1;
+        (fog as THREE.FogExp2).density = dayNightSample.fogDensity * qualityFogScale * weatherMult;
+      }
+    }
     // Life-simulation world visuals: resource nodes show depleted/regrowth
     // state from the persisted epoch timestamps, stations keep their ember lit.
     resourceSystem.update(worldTime, visualDt, gameStore.getState().life.depletedNodes, Date.now());

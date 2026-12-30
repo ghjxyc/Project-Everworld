@@ -1,9 +1,21 @@
 # Task Board
 
 - 更新时间：2026-12-30（Asia/Shanghai）
-- 当前阶段：**Phase 08 — 霜垣盐原垂直切片与体验稳定化（v1.1.0 候选）**
+- 当前阶段：**Phase 09 — 三域体验验证与世界内容深化（v1.2.0 候选）**
 
-## Phase 08（v1.1.0 候选）
+## Phase 09（v1.2.0 候选）
+
+| ID | 任务 | 状态 | 证据 / 备注 |
+| --- | --- | --- | --- |
+| P09-00 | 仓库审计 | 已完成 | `PHASE_09_AUDIT.md` |
+| P09-A | 三域体验验证、浏览器兼容与低端设备评估 | 部分完成（自动 6/6 + 30/30；真人 KI-42、Chrome/Firefox/低端 KI-43 未完成） | `PHASE_09_A_REPORT.md`、`phase09a-experience.json`、`phase09a-headed-*.png`；截图审阅修复观星台山体遮挡/刻石遮挡/湿地 HUD 名 |
+| P09-B | KI-41 对象归因与 KI-44 首屏分段 | 已完成归因（两项均保留观察，不宣称关闭） | `PHASE_09_B_REPORT.md`、`phase09b-resources.json`、`phase09b-boot.json` |
+| P09-C | 霜垣内容深化（2 支线、三镜谜题、2 配方、天气事件） | 已完成并验证 | `PHASE_09_C_REPORT.md`、`FROSTVEIL_QUESTS.md`、`FROSTVEIL_PUZZLE_DESIGN.md`、`FROSTVEIL_ENVIRONMENT_EVENTS.md`、`tests/phase09.test.ts` |
+| P09-D-1 | 三域整合、存档兼容、全量回归与性能 | 已完成（本地） | `PHASE_09_D_REPORT.md`、`phase09d-perf.json`、`phase09-e2e.json`（30/30）、CI 323 tests、历史回归 173/173 + 9/9 + 16/16 + fallback |
+| P09-D-2 | v1.2.0 提交、CI、tag、Pages 部署与线上探针 | 进行中 | 发布记录见 `PHASE_09_FINAL_REPORT.md`（部署后以实测结果回填） |
+| P10 | Phase 10 推荐路线 | 待用户批准 | 见 `PHASE_09_FINAL_REPORT.md` 建议，不提前开发 |
+
+## Phase 08（v1.1.0）
 
 | ID | 任务 | 状态 | 证据 / 备注 |
 | --- | --- | --- | --- |
