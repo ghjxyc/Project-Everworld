@@ -39,6 +39,8 @@ export interface HudData {
   regionSub: string;
   objectiveTitle: string;
   objectiveDetail: string;
+  /** Phase 15-A: beacon pips only belong to the legacy beacon objective. */
+  showBeaconPips: boolean;
   activatedBeacons: Set<string>;
   gateCompleted: boolean;
   stamina: number;
@@ -286,6 +288,31 @@ export interface UIHooks {
   onEndingContinue?(): void;
 }
 
+export interface ConfirmDialogOptions {
+  kicker?: string;
+  title: string;
+  message: string;
+  confirmLabel: string;
+  cancelLabel: string;
+}
+
+export interface ObjectiveCompassView {
+  visible: boolean;
+  /** Screen-relative yaw in radians: 0 = straight ahead, positive = to the right. */
+  angle: number;
+  label: string;
+  distanceText: string;
+}
+
+export interface NpcNameplateView {
+  id: string;
+  name: string;
+  role: string;
+  x: number;
+  y: number;
+  visible: boolean;
+}
+
 export interface UISystem {
   bind(hooks: UIHooks): void;
   setMode(mode: AppMode): void;
@@ -304,8 +331,12 @@ export interface UISystem {
   updatePerf(text: string): void;
   setPerfVisible(visible: boolean): void;
   isPerfVisible(): boolean;
-  showPrompt(text: string): void;
+  showPrompt(text: string, disabled?: boolean): void;
   hidePrompt(): void;
+  /** Phase 15-A: in-game confirmation dialog (replaces window.confirm). */
+  showConfirm(options: ConfirmDialogOptions): Promise<boolean>;
+  updateObjectiveCompass(view: ObjectiveCompassView): void;
+  updateNpcNameplates(plates: NpcNameplateView[]): void;
   toast(title: string, message?: string, tone?: 'normal' | 'good' | 'warn'): void;
   /** Phase 10-B: clears queued/visible toasts (region switch, reset, title). */
   clearToasts(): void;
@@ -428,6 +459,7 @@ export function createUI(): UISystem {
   const worldClock = requireElement<HTMLDivElement>('world-clock');
   const objectiveDetail = requireElement<HTMLDivElement>('objective-detail');
   const objectivePips = Array.from(document.querySelectorAll<HTMLElement>('.pip'));
+  const objectivePipsBox = requireElement<HTMLDivElement>('objective-pips');
   const staminaFill = requireElement<HTMLDivElement>('stamina-fill');
   const staminaLabel = requireElement<HTMLSpanElement>('stamina-label');
   const hpFill = requireElement<HTMLDivElement>('hp-fill');
@@ -444,6 +476,24 @@ export function createUI(): UISystem {
   const interactionPrompt = requireElement<HTMLDivElement>('interaction-prompt');
   const interactionText = requireElement<HTMLSpanElement>('interaction-text');
   const toastLayer = requireElement<HTMLDivElement>('toast-layer');
+  const objectiveCompass = requireElement<HTMLDivElement>('objective-compass');
+  const objectiveCompassArrow = requireElement<HTMLSpanElement>('objective-compass-arrow');
+  const objectiveCompassLabel = requireElement<HTMLSpanElement>('objective-compass-label');
+  const npcNameplatesLayer = requireElement<HTMLDivElement>('npc-nameplates');
+  const confirmDialog = requireElement<HTMLDivElement>('confirm-dialog');
+  const confirmKicker = requireElement<HTMLDivElement>('confirm-kicker');
+  const confirmTitle = requireElement<HTMLHeadingElement>('confirm-title');
+  const confirmMessage = requireElement<HTMLParagraphElement>('confirm-message');
+  const confirmOk = requireElement<HTMLButtonElement>('btn-confirm-ok');
+  const confirmCancel = requireElement<HTMLButtonElement>('btn-confirm-cancel');
+
+  // Phase 15-A: choice buttons are armed briefly after appearing so a rapid
+  // double-click used to advance text can never select the option that just
+  // popped up under the cursor.
+  const CHOICE_ARM_DELAY_MS = 260;
+  let choicesShownAt = 0;
+  let confirmResolver: ((confirmed: boolean) => void) | null = null;
+  const nameplateElements = new Map<string, HTMLDivElement>();
 
   // Phase 10-B unified toast scheduler: bounded queue, priority, de-dup,
   // staggered visibility and lifecycle cleanup. Important messages are never
@@ -1066,6 +1116,7 @@ export function createUI(): UISystem {
     dialogueCard.classList.toggle('has-choices', view.showChoices);
     dialogueCard.classList.toggle('is-lore', panelKind === 'lore');
     dialogueChoices.classList.toggle('hidden', !view.showChoices);
+    if (view.showChoices) choicesShownAt = performance.now();
     if (panelKind === 'lore') {
       dialogueHintText.textContent = 'E / 空格 / 点击 合上';
     } else if (view.showChoices) {
@@ -1074,17 +1125,51 @@ export function createUI(): UISystem {
         button.type = 'button';
         button.className = 'dialogue-choice';
         button.dataset.choiceIndex = String(index);
-        button.textContent = choice.label;
+        const keyBadge = document.createElement('span');
+        keyBadge.className = 'dialogue-choice-key';
+        keyBadge.textContent = String(index + 1);
+        keyBadge.setAttribute('aria-hidden', 'true');
+        const label = document.createElement('span');
+        label.className = 'dialogue-choice-label';
+        label.textContent = choice.label;
+        button.append(keyBadge, label);
         button.addEventListener('click', (event) => {
           event.stopPropagation();
+          if (event.isTrusted && performance.now() - choicesShownAt < CHOICE_ARM_DELAY_MS) return;
           hooks?.onDialogueChoice(index);
         });
         dialogueChoices.append(button);
       });
-      dialogueHintText.textContent = '请选择回应 · Esc 离开';
+      dialogueHintText.textContent = '按 1–9 或点击选择 · Esc 离开';
     } else {
       dialogueHintText.textContent = view.isLastLine ? 'E / 空格 / 点击 继续' : `E / 空格 / 点击 继续（${view.lineIndex + 1} / ${view.lineCount}）`;
     }
+  }
+
+  function settleConfirm(confirmed: boolean): void {
+    if (!confirmResolver) return;
+    const resolve = confirmResolver;
+    confirmResolver = null;
+    confirmDialog.classList.add('hidden');
+    confirmDialog.setAttribute('aria-hidden', 'true');
+    resolve(confirmed);
+  }
+
+  function showConfirmDialog(options: ConfirmDialogOptions): Promise<boolean> {
+    if (confirmResolver) settleConfirm(false);
+    confirmKicker.textContent = options.kicker ?? '';
+    confirmKicker.classList.toggle('hidden', !options.kicker);
+    confirmTitle.textContent = options.title;
+    confirmMessage.textContent = options.message;
+    confirmOk.textContent = options.confirmLabel;
+    confirmCancel.textContent = options.cancelLabel;
+    confirmDialog.classList.remove('hidden');
+    confirmDialog.setAttribute('aria-hidden', 'false');
+    // Default focus on the safe choice so a stray Enter/Space never overwrites.
+    confirmCancel.focus({ preventScroll: true });
+    return new Promise<boolean>((resolve) => {
+      confirmResolver = resolve;
+    });
   }
 
   function renderQuestLog(entries: QuestLogEntryView[]): void {
@@ -1384,6 +1469,28 @@ export function createUI(): UISystem {
         if (target) return;
         hooks?.onDialogueAdvance();
       });
+      confirmOk.addEventListener('click', () => settleConfirm(true));
+      confirmCancel.addEventListener('click', () => settleConfirm(false));
+      confirmDialog.addEventListener('click', (event) => {
+        if (event.target === confirmDialog) settleConfirm(false);
+      });
+      // Capture phase so Esc cancels the dialog before any gameplay/UI handler.
+      window.addEventListener(
+        'keydown',
+        (event) => {
+          if (!confirmResolver) return;
+          if (event.code === 'Escape') {
+            event.preventDefault();
+            event.stopPropagation();
+            settleConfirm(false);
+          } else if (event.code === 'Enter' && document.activeElement === confirmOk) {
+            event.preventDefault();
+            event.stopPropagation();
+            settleConfirm(true);
+          }
+        },
+        true,
+      );
 
       window.addEventListener('keydown', (event) => {
         if (!introActive) return;
@@ -1477,6 +1584,7 @@ export function createUI(): UISystem {
     updateHUD(data) {
       objectiveTitle.textContent = data.objectiveTitle;
       objectiveDetail.textContent = data.objectiveDetail;
+      objectivePipsBox.classList.toggle('hidden', data.showBeaconPips === false);
       worldClockLabel.textContent = data.worldClockLabel;
       worldClock.dataset.phase = data.worldPhase;
       hudLocaleName.textContent = data.regionName;
@@ -1578,13 +1686,60 @@ export function createUI(): UISystem {
       return perfVisible;
     },
 
-    showPrompt(text) {
+    showPrompt(text, disabled = false) {
       if (interactionText.textContent !== text) interactionText.textContent = text;
+      interactionPrompt.classList.toggle('disabled', disabled);
       interactionPrompt.classList.remove('hidden');
     },
 
     hidePrompt() {
       interactionPrompt.classList.add('hidden');
+      interactionPrompt.classList.remove('disabled');
+    },
+
+    showConfirm(options) {
+      return showConfirmDialog(options);
+    },
+
+    updateObjectiveCompass(view) {
+      if (!view.visible) {
+        if (!objectiveCompass.classList.contains('hidden')) objectiveCompass.classList.add('hidden');
+        return;
+      }
+      objectiveCompass.classList.remove('hidden');
+      const deg = Math.round((view.angle * 180) / Math.PI);
+      objectiveCompassArrow.style.transform = `rotate(${deg}deg)`;
+      const text = `${view.label} · ${view.distanceText}`;
+      if (objectiveCompassLabel.textContent !== text) objectiveCompassLabel.textContent = text;
+      objectiveCompass.dataset.angle = String(deg);
+    },
+
+    updateNpcNameplates(plates) {
+      for (const plate of plates) {
+        let element = nameplateElements.get(plate.id);
+        if (!element) {
+          element = document.createElement('div');
+          element.className = 'npc-nameplate';
+          element.dataset.npcId = plate.id;
+          const name = document.createElement('strong');
+          name.className = 'npc-nameplate-name';
+          const role = document.createElement('span');
+          role.className = 'npc-nameplate-role';
+          element.append(name, role);
+          npcNameplatesLayer.append(element);
+          nameplateElements.set(plate.id, element);
+        }
+        const nameEl = element.querySelector<HTMLElement>('.npc-nameplate-name');
+        const roleEl = element.querySelector<HTMLElement>('.npc-nameplate-role');
+        if (nameEl && nameEl.textContent !== plate.name) nameEl.textContent = plate.name;
+        if (roleEl && roleEl.textContent !== plate.role) roleEl.textContent = plate.role;
+        if (!plate.visible) {
+          if (!element.classList.contains('hidden')) element.classList.add('hidden');
+          continue;
+        }
+        element.classList.remove('hidden');
+        element.style.transform = `translate3d(${Math.round(plate.x)}px, ${Math.round(plate.y)}px, 0) translate(-50%, -100%)`;
+      }
     },
 
     toast(title, message = '', tone = 'normal') {
@@ -1637,6 +1792,10 @@ export function createUI(): UISystem {
 
     hidePause() {
       pauseScreen.classList.add('hidden');
+      // Phase 15-A: a hidden pause button must not keep focus, otherwise Space
+      // (jump) or Enter can re-activate it after resuming.
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && pauseScreen.contains(active)) active.blur();
     },
 
     setQualitySelection(name) {
@@ -1863,6 +2022,9 @@ export function createUI(): UISystem {
       dialogueScreen.dataset.panelKind = 'dialogue';
       dialogueScreen.dataset.loreId = '';
       dialogueChoices.replaceChildren();
+      choicesShownAt = 0;
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && dialogueScreen.contains(active)) active.blur();
     },
 
     showQuestLog(entries) {
