@@ -36,8 +36,8 @@
   - `realHitSpawnsCombatFx`：高画质真实命中 `marauder-1` → bursts 1 / slashes 1 / rings 1 / impulseFrames 2 / `hitStopPeak=0.03`（≤0.09）/ quality=high。
   - `reloadRestoresWithV6AndVolume`：`saveNow()` + 刷新 + Continue → `mode=playing`、`schemaVersion=6`、语音音量 0.55 持久。
   - `glbHttp200AllEight`：8 个 GLB 全部 200（共 16 条 200 响应）。
-- 发布记录提交与 Tag：main 发布记录提交（本报告 §A 回填 + `docs/evidence/phase16-pages-live.json` 与 4 张探针截图 + KNOWN_ISSUES/README/分报告回填），其上打 annotated tag `v1.9.0`（tag 对象 id 见下方「Tag」行）；随后仅在 main 上补充 tag 对象 id 回填提交，再把 main 同步回 develop。历史 tag `v1.2.0` … `v1.8.0` 未覆盖。
-- Tag：annotated tag `v1.9.0`（对象与指向 commit 待回填）。
+- 发布记录提交与 Tag：main 发布记录提交 `390b2c7`（"docs(phase16): add final report and record v1.9.0 release CI, Pages and live probe results"：本报告 §A + `docs/evidence/phase16-pages-live.json` 与 4 张 `phase16-pages-live-{title,pause,dialogue,hit}.png` + KNOWN_ISSUES/README/分报告回填），其上打 annotated tag **`v1.9.0`**（tag 对象 `bc38269d84685a3eff7ff11b831f343c6f2f6e69`，`v1.9.0^{}` = `390b2c7`）；随后仅在 main 上提交 tag 对象 id 回填（仅改本段，不改代码/证据），再把 main 同步回 develop。历史 tag `v1.2.0` … `v1.8.0` 未覆盖。
+- Tag：annotated tag `v1.9.0`（对象 `bc38269d84685a3eff7ff11b831f343c6f2f6e69` → `390b2c7`）。
 
 ## B. 指令执行对照
 
