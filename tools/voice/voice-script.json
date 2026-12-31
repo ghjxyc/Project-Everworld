@@ -1,0 +1,699 @@
+{
+  "schema": 1,
+  "note": "Phase 16 角色语音脚本（唯一数据源）。运行时按 speaker + 原文（FNV-1a 32 位）定位音频；修改任何 text 都会生成新 key，旧资源自动失配并退回纯文字。",
+  "voices": {
+    "keeper": {
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-6%",
+      "pitch": "-3Hz",
+      "label": "岑岚 · 星岚守望者（沉稳温和的女声）"
+    },
+    "artisan": {
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "-4%",
+      "pitch": "-2Hz",
+      "label": "闻砚 · 星岚匠人（年轻沉稳的男声）"
+    },
+    "ranger": {
+      "voice": "zh-CN-YunjianNeural",
+      "rate": "-2%",
+      "pitch": "-4Hz",
+      "label": "云朔 · 巡林人（爽朗风尘的男声）"
+    },
+    "boss-mire": {
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-14%",
+      "pitch": "-12Hz",
+      "label": "蚀潮沼主（低沉厚重的男声）"
+    },
+    "boss-frost": {
+      "voice": "zh-CN-XiaoyiNeural",
+      "rate": "-8%",
+      "pitch": "-6Hz",
+      "label": "霜镜司辰（清冷空灵的女声）"
+    },
+    "boss-gate": {
+      "voice": "zh-CN-YunxiaNeural",
+      "rate": "-16%",
+      "pitch": "-10Hz",
+      "label": "守夜残影·无相（幽远空无的少年声）"
+    }
+  },
+  "lines": [
+    {
+      "speaker": "keeper",
+      "kind": "mainline",
+      "text": "三件委托都办得稳妥。可驿火虽然续上了，火色还是偏冷。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "mainline",
+      "text": "东边林径近来有东西在截星辉——不是寻常游荡者。你愿意替我去看看吗？"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "mainline",
+      "text": "沿东侧林径往苔金林方向走，留意一个带着旧校准纹的影子。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "mainline",
+      "text": "记住：先看清它的起手，再还击。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "mainline",
+      "text": "你从湿地回来了？雾是不是退了又聚？"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "mainline",
+      "text": "我早知道南边不对，可一个人守不过来。旧观测队当年从渡口北上去过霜垣。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "mainline",
+      "text": "从星岚北门出去就是盐原。旧观星台在听风脊更北，那里应该藏着星门的真事。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "mainline",
+      "text": "路上小心，别只盯着脚下。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "mainline",
+      "text": "你看到星晷里的旧图景了。旧观测队想让一个人留在门里，做新的灯芯。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "mainline",
+      "text": "我不愿你走那条路。可三域的灯若能一起点着，星门就不必再困住谁。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "mainline",
+      "text": "去吧，到星门前。守夜残影会试着拦你——它只是在守旧规矩。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "mainline",
+      "text": "别怕。这一次，我们都在。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "mainline-hint",
+      "text": "东林那边的树影比往常沉。沿东侧林径走，留意旧校准纹的痕迹；它一蓄力就侧开，别硬接。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "mainline-hint",
+      "text": "南边的雾又压过来了。从南坡缺口下去就是沉星渡，渡口和塔边都有旧记录，读一页就好。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "mainline-hint",
+      "text": "湿地的芦影哨卫盘在栈道东侧。它横扫之前地上会亮圈，先退出去再回来。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "mainline-hint",
+      "text": "潮门在落星台前。蚀潮沼主半血后会连爪，看清预警再贴近，别贪最后一刀。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "mainline-hint",
+      "text": "出了北门先看盐碑。进了盐原别急着往深处闯，旧观星台的三面镜子会给你提示。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "mainline-hint",
+      "text": "听风脊上的残卫会用扇形霜晶远射。别站在它正前方，从侧面贴近。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "mainline-hint",
+      "text": "霜镜司辰半血后会开裂。它贴上来时会绽开霜环，先拉开距离，等它收招。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "mainline-hint",
+      "text": "星门前那道残影是在守旧规矩。看清地上的环和十字星爆，从空隙穿出去。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "mainline-hint",
+      "text": "只差最后一步了。去星门，把三域灯火汇进环心。天亮之后，这里还是你的家。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "ending",
+      "text": "天亮了。驿火这一回不是勉强续着，是暖的。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "side",
+      "text": "旧灯芯是我师父留下的，烧了很多年，芯里已经发脆。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "side",
+      "text": "我想照着原样再编一枚备着——要两束星辉草。你路上要是见着，帮我带回来。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "side",
+      "text": "不急。星辉草在林径和坡地都能见到，留意草叶背面的银光。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "side",
+      "text": "两束星辉草，正好够编一枚新灯芯。我这就把旧模重新穿上线。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "side",
+      "text": "这枚新灯芯留给你。旧灯芯我也收好了——不是念旧，是提醒灯要往下传。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "side",
+      "text": "新灯芯已经编好了。旧灯芯留着，是提醒；新灯芯亮着，是传下去。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "greeting",
+      "text": "灯先亮着，路才有人走。南边雾重，别走太深。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "greeting",
+      "text": "石阶湿，踩稳。渡口红柱上那盏灯，早没人添油了。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "greeting",
+      "text": "今天的灯和砂都齐了，歇着吧。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "greeting",
+      "text": "南边的旧渡近来安静了些。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "greeting",
+      "text": "塔里还剩几页旧日志。看完就回来。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "ambient",
+      "text": "炉上的水开了，歇一会儿再走。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "ambient",
+      "text": "北边的风今天有点硬，出驿记得添衣。"
+    },
+    {
+      "speaker": "artisan",
+      "kind": "mainline-hint",
+      "text": "要出门打架，先把武器强化一级，再带足恢复药剂。工坊的炉子一直热着。"
+    },
+    {
+      "speaker": "artisan",
+      "kind": "mainline-hint",
+      "text": "Boss 半血后会换招。别省药剂，也别把体力一次用空。"
+    },
+    {
+      "speaker": "artisan",
+      "kind": "ending",
+      "text": "我把旧模重新开了一遍，多打了几枚灯芯。以后灯不用只靠一个人添。"
+    },
+    {
+      "speaker": "artisan",
+      "kind": "greeting",
+      "text": "沉星砂吃火，别贪快。急了，刃口会裂。"
+    },
+    {
+      "speaker": "artisan",
+      "kind": "greeting",
+      "text": "慢慢来。东西用顺了，比什么都要紧。"
+    },
+    {
+      "speaker": "artisan",
+      "kind": "greeting",
+      "text": "砂备齐了，灯油也换过了，今天炉边清闲。"
+    },
+    {
+      "speaker": "artisan",
+      "kind": "greeting",
+      "text": "沉星砂还够用？不够再去浅滩取。"
+    },
+    {
+      "speaker": "artisan",
+      "kind": "greeting",
+      "text": "先干磨，再拿灯油收一遍。你手上稳了，我教你打坠子。"
+    },
+    {
+      "speaker": "artisan",
+      "kind": "ambient",
+      "text": "这卷皮子还得再晾半个时辰。"
+    },
+    {
+      "speaker": "artisan",
+      "kind": "ambient",
+      "text": "灯油放东架了，缺了就来取。"
+    },
+    {
+      "speaker": "ranger",
+      "kind": "mainline-hint",
+      "text": "东林的影子跑得快。它一蓄力你就侧开，等它突进落空再还击。"
+    },
+    {
+      "speaker": "ranger",
+      "kind": "mainline-hint",
+      "text": "渡口旧日志写着潮雾的来路。读完一页，星络就会把下一处异动标出来。"
+    },
+    {
+      "speaker": "ranger",
+      "kind": "mainline-hint",
+      "text": "芦影哨卫的横扫范围不小，但收招慢。退开预警圈，趁它收招再上。"
+    },
+    {
+      "speaker": "ranger",
+      "kind": "mainline-hint",
+      "text": "沼主第二阶段会震地也会连爪。别站在圈里硬拼，留一点体力闪避。"
+    },
+    {
+      "speaker": "ranger",
+      "kind": "mainline-hint",
+      "text": "从北门盐碑一路往北，听风脊后再到旧观星台。三面镜子对齐，星晷才会亮。"
+    },
+    {
+      "speaker": "ranger",
+      "kind": "mainline-hint",
+      "text": "听风残卫的霜晶是三连扇形，往它侧翼绕着走，别直线后退。"
+    },
+    {
+      "speaker": "ranger",
+      "kind": "mainline-hint",
+      "text": "霜镜司辰近身会放霜环。它冲上来时先拉开，等环散了再贴回去。"
+    },
+    {
+      "speaker": "ranger",
+      "kind": "mainline-hint",
+      "text": "残影的十字星爆看着密，其实中间有空隙。别站在环心，也别贪刀。"
+    },
+    {
+      "speaker": "ranger",
+      "kind": "mainline-hint",
+      "text": "星门在等你。去吧，云朔。"
+    },
+    {
+      "speaker": "ranger",
+      "kind": "ending",
+      "text": "北边的路我重新走过了。清晨的湿地，比夜里好认得多。"
+    },
+    {
+      "speaker": "ranger",
+      "kind": "greeting",
+      "text": "夜里浅滩反光，看不清深浅。提灯，别信水面。"
+    },
+    {
+      "speaker": "ranger",
+      "kind": "greeting",
+      "text": "天亮好。苇荡里那东西，最爱人低头看路的时候。"
+    },
+    {
+      "speaker": "ranger",
+      "kind": "greeting",
+      "text": "灯添了，砂也取了，今天湿地的路安静。"
+    },
+    {
+      "speaker": "ranger",
+      "kind": "greeting",
+      "text": "落星台那披旧甲的，起身时慢，别在浅滩跟它比远。"
+    },
+    {
+      "speaker": "ranger",
+      "kind": "greeting",
+      "text": "披旧甲的，转身慢。别站在浅滩跟它比远。"
+    },
+    {
+      "speaker": "ranger",
+      "kind": "side",
+      "text": "旧观测队当年在湿地里留过沉星砂做的路签，夜里能反一点微光。"
+    },
+    {
+      "speaker": "ranger",
+      "kind": "side",
+      "text": "我想沿着北去的路再系几枚，后来的人就不至于在雾里走岔。你能帮我带一撮沉星砂回来吗？"
+    },
+    {
+      "speaker": "ranger",
+      "kind": "side",
+      "text": "沉星砂在湿地浅滩和旧营地附近能采到。带一撮就够。"
+    },
+    {
+      "speaker": "ranger",
+      "kind": "side",
+      "text": "这就是沉星砂。握在手里还有一点水汽的凉。"
+    },
+    {
+      "speaker": "ranger",
+      "kind": "side",
+      "text": "路签我会系在北门和湿地之间。以后巡林，不用一个人摸黑了。"
+    },
+    {
+      "speaker": "ranger",
+      "kind": "side",
+      "text": "路签系在北门了。后来的人顺着沉星砂的记号走，就不会在盐雾里迷路。"
+    },
+    {
+      "speaker": "boss-mire",
+      "kind": "boss-intro",
+      "text": "潮门已开。留下你的灯火，喂这片雾。"
+    },
+    {
+      "speaker": "boss-mire",
+      "kind": "boss-battle",
+      "text": "蚀潮沼主在此——凡入潮门者，皆为潮食。"
+    },
+    {
+      "speaker": "boss-mire",
+      "kind": "boss-phase2",
+      "text": "潮怒！退无可退，你们都得沉下去。"
+    },
+    {
+      "speaker": "boss-mire",
+      "kind": "boss-hint",
+      "text": "看脚下——震地之前，潮水先退。"
+    },
+    {
+      "speaker": "boss-mire",
+      "kind": "boss-death",
+      "text": "潮……退了。可雾……还会回来……"
+    },
+    {
+      "speaker": "boss-frost",
+      "kind": "boss-intro",
+      "text": "镜中无路。你们看到的，只是自己的影子。"
+    },
+    {
+      "speaker": "boss-frost",
+      "kind": "boss-battle",
+      "text": "霜镜司辰，奉命守晷。擅近星晷者，照影而碎。"
+    },
+    {
+      "speaker": "boss-frost",
+      "kind": "boss-phase2",
+      "text": "镜裂……万千残像，皆为吾眼。"
+    },
+    {
+      "speaker": "boss-frost",
+      "kind": "boss-hint",
+      "text": "霜环将合，退开——镜面之下，没有活路。"
+    },
+    {
+      "speaker": "boss-frost",
+      "kind": "boss-death",
+      "text": "镜光……散作尘……星晷，归你们了……"
+    },
+    {
+      "speaker": "boss-gate",
+      "kind": "boss-intro",
+      "text": "守夜未竟，门不可启。来者，报上你的旧誓。"
+    },
+    {
+      "speaker": "boss-gate",
+      "kind": "boss-battle",
+      "text": "守夜残影·无相。旧规在此，一步不让。"
+    },
+    {
+      "speaker": "boss-gate",
+      "kind": "boss-phase2",
+      "text": "无相·星陨。旧规不可违。"
+    },
+    {
+      "speaker": "boss-gate",
+      "kind": "boss-hint",
+      "text": "环与十字，是规矩留下的空隙。看准，再穿过。"
+    },
+    {
+      "speaker": "boss-gate",
+      "kind": "boss-death",
+      "text": "旧规矩……到今夜为止。长夜之后，自有人在。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "text": "愿星火照亮你的路。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "text": "你是新来的旅人吧。星岚驿的驿火快到换焰的时候了。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "text": "火盆缺一缕灯油。若你愿意，去采两株星辉草和一段沉霜木，在星岚工坊熬一瓶灯油回来。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "text": "工坊就在广场西侧。星辉草长在东径与南坡，沉霜木在南侧林缘。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "text": "材料备齐后，到工坊前按 E 就能开炉。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "text": "驿火还等着灯油。去采集两株星辉草和一段沉霜木——东径、南坡和林缘都能找到。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "text": "材料齐了？把星辉草和沉霜木带到星岚工坊，按旧方熬成灯油。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "text": "灯油已经熬好了？驿火就在广场东南侧。交给我吧，我来续上这缕灯芯。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "text": "火盆认了这缕灯油，暖意重新漫开。这两瓶药剂是驿站的心意，收好。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "text": "灯油还差一步。星岚工坊就在广场西侧，按 E 开炉熬一瓶灯油。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "text": "驿火重新亮起来了，多谢你。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "text": "西南星风营地的游荡者似乎已经被清掉了？正好，替我去看一趟，把这事记进驿簿。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "text": "还有一件事：西南高地的星风营地最近有星蚀游荡者盘踞。去营地肃清它们，再回来告诉我。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "text": "营地已经安静了？那就回去核对一下，再向我复命。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "text": "营地在地图西南方。它们会在靠近时先发现你，别被围住。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "text": "你回来了。星风营地那边，情形如何？"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "text": "营地的风安静了。这瓶灯油和一瓶药剂你收好，路上用得着。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "text": "星风营地在西南高地，沿着旧路向火光外走。小心那些游荡者，也别让它们围住你。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "text": "驿火与星岚驿都记着你的名字，旅人。愿星火常明。"
+    },
+    {
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "text": "入夜后星道会有雾，提灯要早些点亮。"
+    },
+    {
+      "speaker": "artisan",
+      "kind": "dialogue",
+      "text": "炉火还温着，随时来用。"
+    },
+    {
+      "speaker": "artisan",
+      "kind": "dialogue",
+      "text": "工坊的炉火不熄。只要材料够，药剂、灯油和护符都能做。"
+    },
+    {
+      "speaker": "artisan",
+      "kind": "dialogue",
+      "text": "需要方子的话，问我一声。"
+    },
+    {
+      "speaker": "artisan",
+      "kind": "dialogue",
+      "text": "要熬灯油？星辉草两株、沉霜木一段。东径的草最亮，南林边缘的木最沉。"
+    },
+    {
+      "speaker": "artisan",
+      "kind": "dialogue",
+      "text": "材料带齐了就来工作台前按 E。星辉草先下，沉霜木最后压香。"
+    },
+    {
+      "speaker": "artisan",
+      "kind": "dialogue",
+      "text": "灯油熬出来了？闻着有星辉草的味道。快送去驿火吧，别让火盆等凉了。"
+    },
+    {
+      "speaker": "artisan",
+      "kind": "dialogue",
+      "text": "基础恢复药剂：星辉草 ×2、星铁矿 ×1。"
+    },
+    {
+      "speaker": "artisan",
+      "kind": "dialogue",
+      "text": "灯油：星辉草 ×2、沉霜木 ×1。"
+    },
+    {
+      "speaker": "artisan",
+      "kind": "dialogue",
+      "text": "基础护符：星铁矿 ×2、沉霜木 ×2、灯油 ×1。"
+    },
+    {
+      "speaker": "artisan",
+      "kind": "dialogue",
+      "text": "柜底压着一副旧灯模，是我师父那辈留下的。纹路里缺一味湿地的砂，我一直没顾上试。"
+    },
+    {
+      "speaker": "artisan",
+      "kind": "dialogue",
+      "text": "你若有空，先在工坊试制一件器物替我看看火候，再去沉星渡湿地瞧瞧砂脉。回来告诉我结果。"
+    },
+    {
+      "speaker": "artisan",
+      "kind": "dialogue",
+      "text": "先在星岚工坊做一件东西吧——药、灯油、护符都行，让我看看这炉火听不听话。"
+    },
+    {
+      "speaker": "artisan",
+      "kind": "dialogue",
+      "text": "炉火试过了？那就去沉星渡湿地走一趟，浅滩的砂脉会告诉你还缺哪一味。"
+    },
+    {
+      "speaker": "artisan",
+      "kind": "dialogue",
+      "text": "你从湿地回来了？砂脉的成色如何？"
+    },
+    {
+      "speaker": "artisan",
+      "kind": "dialogue",
+      "text": "让我看看……嗯，正好能补旧模的纹路。"
+    },
+    {
+      "speaker": "artisan",
+      "kind": "dialogue",
+      "text": "先在工坊试制一件器物，再去沉星渡湿地看看砂脉，回来告诉我。"
+    },
+    {
+      "speaker": "artisan",
+      "kind": "dialogue",
+      "text": "旧模的纹路对上了，灯漆也调成了。这瓶灯油和两瓶药剂是工坊的谢礼。"
+    },
+    {
+      "speaker": "artisan",
+      "kind": "dialogue",
+      "text": "今天已经收过你的东西了，明天再来吧。"
+    },
+    {
+      "speaker": "ranger",
+      "kind": "dialogue",
+      "text": "不过你先把驿火和高地的事处理完再来找我——星岚驿的夜巡不欠人情。"
+    },
+    {
+      "speaker": "ranger",
+      "kind": "dialogue",
+      "text": "若你愿意，点亮提灯，入夜后走完东林口、星道中段、镜池岔口三处。"
+    },
+    {
+      "speaker": "ranger",
+      "kind": "dialogue",
+      "text": "驿站东南的休憩处可以歇到入夜，也能恢复体力。灯油在工坊里熬。"
+    },
+    {
+      "speaker": "ranger",
+      "kind": "dialogue",
+      "text": "入夜后带着亮着的提灯来找我，我会告诉你巡查的路线。"
+    },
+    {
+      "speaker": "ranger",
+      "kind": "dialogue",
+      "text": "三处灯火都还亮着吧？辛苦了，夜里的星道会记得你。"
+    },
+    {
+      "speaker": "ranger",
+      "kind": "dialogue",
+      "text": "这是备用的灯油和一瓶药剂。夜还长，路上小心。"
+    },
+    {
+      "speaker": "ranger",
+      "kind": "dialogue",
+      "text": "三处都巡过了，回来交差吧。"
+    },
+    {
+      "speaker": "ranger",
+      "kind": "dialogue",
+      "text": "入夜了，可你的提灯没亮。喝一瓶灯油再来。"
+    },
+    {
+      "speaker": "ranger",
+      "kind": "dialogue",
+      "text": "天亮了，雾里的东西都散了。等入夜再接着巡吧。"
+    },
+    {
+      "speaker": "ranger",
+      "kind": "dialogue",
+      "text": "灯亮着，正好。东林口、星道中段、镜池岔口，走完三处再回来。"
+    },
+    {
+      "speaker": "ranger",
+      "kind": "dialogue",
+      "text": "还差一步：喝一瓶灯油点亮提灯，巡夜色才作数。"
+    },
+    {
+      "speaker": "ranger",
+      "kind": "dialogue",
+      "text": "三处夜巡都记在星图上了。改日要再走夜路，尽管来寻我。"
+    }
+  ]
+}
