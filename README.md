@@ -12,7 +12,7 @@
 - 全量历史回归：`node scripts/phase16-history-regression.mjs` **17/17 套件通过**（Phase 06–16，约 15.3 分钟；含 `phase13-full-run` 61/61、`phase15-e2e` 35/35、`phase14-e2e` 26/26、`phase13-special-e2e` 26/26、`browser-phase06-regression` 173/173；首轮 16/17 暴露的 Boss 击杀过场后交互被判 busy 缺陷已作为 KI-50 修复并回归）；明细见 `PHASE_16_REGRESSION_REPORT.md` 与 `docs/evidence/phase16-history-regression.json`
 - 重要边界：自动化不等于真人体验（KI-42 `WAITING_FOR_USER_PLAYTEST`）；KI-51 语音授权边界（`edge-tts` 无商用 SLA/明确再分发授权，商用需替换）；KI-52 动态插值/多说话者台词无语音；KI-53 `hitsLanded` 恒 0；KI-54 语音无人工听校；KI-43 仍开放（Safari/真实移动/真实低端 `NOT_TESTED`，触屏未实现）
 - 文档：`PHASE_16_AUDIT.md`、`PHASE_16_VOICE_ASSET_PLAN.md`、`PHASE_16_COMBAT_PRESENTATION_PLAN.md`、`PHASE_16_COMBAT_REPORT.md`、`PHASE_16_VOICE_REPORT.md`、`PHASE_16_PERFORMANCE_REPORT.md`、`PHASE_16_REGRESSION_REPORT.md`、`PHASE_16_FINAL_REPORT.md`
-- 线上发布：**v1.9.0 已发布** — annotated tag `v1.9.0`；CI/Pages 部署与线上探针结果见 `PHASE_16_FINAL_REPORT.md` §A
+- 线上发布：**v1.9.0 已发布** — annotated tag `v1.9.0`（main `967b6a5` 部署：CI `52885079009` success、Deploy Pages `52885078961` success）；线上探针 **19/19 `passed=true`**（manifest 131 行、4 声线 MP3 200/`audio/mp3`/字节一致、对话语音起播与跳过、音量持久化 schema 6、真实命中 FX、8 GLB 200、无错误）；详情见 `PHASE_16_FINAL_REPORT.md` §A
 
 > **上一版本（v1.8.0）：Phase 15 — 全面修复与代码质量审计（存档 v6 未升版）。** 基于 v1.7.0 真人体验反馈修复 A–G 七类问题（输入焦点/存档/采集/开局提示/矮屏布局/游戏内重开确认/昼夜时间），并完成全项目代码审计（21 项缺陷全部修复）；自动化验证 Vitest 40 文件 403 项、`phase15-e2e` 35/35、历史回归 15/15；详见 `PHASE_15_FINAL_REPORT.md`、`PHASE_15_REGRESSION_REPORT.md`、`KNOWN_ISSUES.md` Phase 15 段。
 

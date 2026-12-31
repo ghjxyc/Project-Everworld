@@ -74,7 +74,7 @@
 | `tests/phase16.test.ts`（语音相关断言） | manifest 131 行、entries=131、lineCount=131、`totalBytes > 4_500_000`、`totalDur > 780`、`keeper ≥ 55 / artisan ≥ 28 / ranger ≥ 33`；key 向量 `keeper-5275d1b4`；音量默认值/夹取/脏数据收敛/持久化 key 独立；6 声音设定档完整、无重复音色；Boss 语音 15 条与 `BOSS_VOICE_LINES` 一一对应 |
 | `scripts/phase16-e2e.mjs`（32/32 PASS） | C1 manifest 非阻塞加载 131 行；C2 语音 UI DOM（头像/状态/跳过/字幕/4 滑杆）就绪且静止时隐藏；6.1a 四滑杆更新设置、输出与独立 localStorage key；6.1b 刷新后持久且不影响 `SAVE_VERSION 6` 存档槽；C3 岑岚对话真实起播（`state=playing`，或 `blocked/error` 优雅降级）；C4 跳过按钮仅播放时可见；C5 `X` 跳过语音但不推进台词；C6 快速连按 `E` 不叠加语音（单一 active key、历史有界）；C7 关闭对话停音且隐藏跳过；6.1c 主音量 0 → 语音 `muted` 且文字对话正常；6.1d 恢复主音量后各轨增益保持；5.6 `boss-mire` 警觉触发登场语音 + 字幕；4.4 Boss 死亡字幕/语音随过场出现 |
 | `scripts/phase16-perf.mjs` | 语音 MP3 被真实拉取且播放时帧率 > 20；详见 `PHASE_16_PERFORMANCE_REPORT.md` |
-| `scripts/pages-phase16-live-probe.mjs`（线上） | 静态 fetch manifest 131 行 + `content-type`；抽检 keeper/artisan/ranger/boss-mire 的 MP3：`200`、`audio/mpeg`、字节数等于 manifest 且 > 12 kB、magic 为 ID3 或 `0xFF`；线上暂停设语音 55% 写 localStorage 且存档 schema 6；岑岚对话 `state=playing`/状态条 `playing`/头像「岑」/跳过可见；`X` 跳过不推进；关闭停音；刷新后 schema 6 且语音音量 0.55。结果见 `PHASE_16_FINAL_REPORT.md` §A |
+| `scripts/pages-phase16-live-probe.mjs`（线上） | 静态 fetch manifest 131 行 + `content-type`（`application/json; charset=utf-8`）；抽检 keeper/artisan/ranger/boss-mire 的 MP3：`200`、`content-type: audio/mp3`（GitHub Pages 对 .mp3 返回的别名 MIME，浏览器可解码，探针接受 `audio/mpeg` 或 `audio/mp3` 且必须 `audio/*`）、字节数等于 manifest 且 > 12 kB、magic 为 ID3；线上暂停设语音 55% 写 localStorage 且存档 schema 6；岑岚对话 `state=playing`/状态条 `playing`/头像「岑」/跳过可见；`X` 跳过不推进；关闭停音；刷新后 schema 6 且语音音量 0.55。**最终运行 19/19 全 true，`passed: true`**，结果见 `PHASE_16_FINAL_REPORT.md` §A |
 
 ## 7. 已知限制
 

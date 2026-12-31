@@ -8,12 +8,36 @@
 
 ## A. 发布记录（Git / CI / Pages / 线上探针 / Tag）
 
-> 待发布完成后回填（提交链、CI run、Deploy Pages run、线上探针结果、annotated tag 对象 id、main→develop 同步）。
+**实际发布记录（2026-12-31 09:44Z 起，即北京时间 09:44 ~ 10:20+）**
 
 - 分支工作流：自本地 `develop`（`726f497`）新建 `feature/phase16-combat-voice` → push → 合并 develop → 合并 main；未强制推送、未覆盖历史 tag、未改动已有提交。
-- 版本：`package.json` `1.9.0`；新增 scripts `voice:build`、`e2e:phase16`、`regression:phase16:history`、`pages:probe:phase16`、`perf:phase16`；结局版本副标题与制作名单版本 `v1.8.0 → v1.9.0`；`SAVE_VERSION` 保持 `6`。
-- 线上探针：`node scripts/pages-phase16-live-probe.mjs`（结果待回填）。
-- Tag：annotated tag `v1.9.0`（待创建）。
+- 提交链（feature，5 个提交）：
+  - `61f4ff0` feat(phase16): combat presentation system and unified Chinese voice system (v1.9.0) — 12 files：`src/game/{app,audio,playerCombat,ui,voice,combatPresentation,combatFx,cameraImpulse}.ts`、`src/style.css`、`index.html`、`package.json`（1.9.0 + 5 个新 scripts）、`tests/phase16.test.ts`。
+  - `1c86758` feat(phase16): add 131 offline-generated voice assets and batch voice build tooling — `public/audio/voice/`（manifest.json + 6 目录 131 MP3）+ `tools/voice/{build-voice.mjs,voice-script.json,voice-build-report.json}`。
+  - `d3526ae` test(phase16): add e2e, headed perf, history regression and live probe scripts with evidence — 新增 `phase16-e2e.mjs`、`phase16-perf.mjs`、`phase16-history-regression.mjs`、`pages-phase16-live-probe.mjs`；历史脚本适配 `phase13-full-run.mjs`、`phase13-special-e2e.mjs`、`phase14-e2e.mjs`；证据 `phase16-e2e.json`、`phase16-perf.json`、`phase16-history-regression.json`、`phase16-voice-samples/`。
+  - `09afb7d` docs(phase16): add eight PHASE_16 reports, update project docs and add UI/perf screenshots — 8 份 `PHASE_16_*.md`、README、CHANGELOG、GAME_DESIGN_DOCUMENT、docs/PERFORMANCE、KNOWN_ISSUES、TEST_REPORT、PROJECT_PHASE15_ROADMAP + 15 张 `phase16-{e2e,pause,title,perf}-*.png`。
+  - `eb6de52` fix(phase16): live probe accepts GitHub Pages audio/mp3 mime and ignores expected voice abort on skip — 仅改 `scripts/pages-phase16-live-probe.mjs`（37+/9−），不改应用代码。
+- 第一次合并与部署（`531bc8b`）：
+  - develop 合并提交 `f015ebd`（"merge(phase16): feature/phase16-combat-voice into develop"）→ develop CI run `52880978885` **success**（updated 2026-12-31T01:46:10Z）。
+  - main 合并提交 `531bc8b`（"merge(phase16): develop into main for v1.9.0"）→ main CI run `52881225512` **success**（completed 约 01:48:34Z）；Deploy Pages run `52881225451` **success**（completed 约 01:48:52Z）。线上 bundle `assets/main-I8o5aWGl.js`（含 `v1.9.0 正式结局`）、`assets/three-vendor-Cl66O5D3.js`。
+- 线上探针的迭代（如实记录，未放宽任何有关应用正确性的断言）：
+  1. 首次运行（2026-12-31T01:49:07Z）：`sampleMp3Http200WithAudioMime=false` —— Node 侧第 2 个 MP3 静态抓取经代理偶发 `fetch failed`（首个成功、仅记录 1 条）。给静态抓取加 3 次重试。
+  2. 第二次（01:53:21Z）：4 个 MP3 全部 200 且字节=manifest、magic 正确，但 MIME 断言失败：**GitHub Pages 以 `Content-Type: audio/mp3` 提供 .mp3**（非注册别名，Chrome/Edge/Firefox/Safari 均可解码；同一次运行页面内真实播放 `keeperDialogueVoiced=true`、`state=playing`）。探针断言改为接受 `audio/mpeg` 或 `audio/mp3` 且必须 `audio/*`。同次 `bundleV190=false` 源于 Node fetch 偶发失败 → bundle 文本读取增加页面内 `fetch` 回退。
+  3. 第三次（01:59Z 起）：18/19，`failedRequests=[GET …/keeper/keeper-732dc3b3.mp3 :: net::ERR_ABORTED]` —— 这是 `X` 跳过/关闭对话时主动取消在播语音的预期中止，Chromium 以 `ERR_ABORTED` 上报；探针改为把「voice MP3 + ERR_ABORTED」记入单独的 `abortedVoiceRequests`，其余请求失败仍计入。
+  4. 修复提交 `eb6de52` → develop 合并 `ce7a1d5`（"merge(phase16): live probe mime/abort fix into develop"）→ develop CI run `52883839616` **success**（1m 19s）→ main 合并 `967b6a5`（"merge(phase16): live probe mime/abort fix into main"）→ main CI run `52885079009` **success**（1m 13s，completed 约 02:18:57Z）；Deploy Pages run `52885078961` **success**（1m 33s，completed 约 02:19:21Z）。
+- 最终线上探针：`node scripts/pages-phase16-live-probe.mjs` 对 `https://ghjxyc.github.io/Project-Everworld/` 运行（`startedAt: 2026-12-31T02:19:29.414Z`）→ **19/19 checks 全部 true，`passed: true`，exit 0**（证据 `docs/evidence/phase16-pages-live.json` + 截图 `phase16-pages-live-{title,pause,dialogue,hit}.png`）：
+  - `httpOk`（HTTP 200；title「Project Everworld · 星岚驿」）、`grayboxNotPublished`（本次探针内 `grayboxStatus=0` 因代理抓取失败；同页 02:00:39Z 前一次运行记录 `grayboxStatus=404`，并用 `curl -x` 复核 `graybox.html` → **404**）、`noConsoleErrors` / `noPageErrors` / `noFailedRequests` / `noNativeDialogs`（全部 0）、`abortedVoiceRequests=[]`。
+  - `bundleV190`：线上 `assets/main-I8o5aWGl.js` 含 `v1.9.0 正式结局`。
+  - `manifestHttp200`：`audio/voice/manifest.json` 200、`application/json; charset=utf-8`、**131 行**（curl 复核 23,661 B）。
+  - `sampleMp3Http200WithAudioMime`：抽检 4 个声线各 1 条 —— `keeper-011caa8a` 200 / `audio/mp3` / 57,744 B；`artisan-01dc934e` 200 / `audio/mp3` / 48,528 B；`ranger-00bf5428` 200 / `audio/mp3` / 21,312 B；`boss-mire-00d28c9e` 200 / `audio/mp3` / 29,376 B；字节均等于 manifest、magic 为 ID3、全部 >12 kB。
+  - `voiceUiDomPresent`：滑杆 4 条、`btn-voice-skip`、`dialogue-avatar`、`subtitle-line`、`cinematic-skip`、保存/回标题/继续按钮齐全；`voiceManifestReady`：`manifestState=ready`、`lineCount=131`。
+  - `volumeSliderPersistsIndependently`：暂停菜单把 voice 滑杆设为 55 → `getVolumeSettings()` 与 `localStorage['everworld.settings.volume.v1']` 均为 `{master:0.8, music:0.65, sfx:0.85, voice:0.55}` 且 `schemaVersion=6`。
+  - `keeperDialogueVoiced`：真实与岑岚对话首句「你是新来的旅人吧。星岚驿的驿火快到换焰的时候了。」→ `currentKey=keeper-732dc3b3`、`state=playing`、状态条 `playing`「语音播放中」、头像「岑」、跳过按钮可见；`xSkipsVoiceWithoutAdvancing`：按 `X` 后 `state=idle`、`currentKey=null`、对话仍开；`closeStopsVoice`：Esc 关闭对话后 `dialogueOpen=false`、`state=idle`、`currentKey=null`。
+  - `realHitSpawnsCombatFx`：高画质真实命中 `marauder-1` → bursts 1 / slashes 1 / rings 1 / impulseFrames 2 / `hitStopPeak=0.03`（≤0.09）/ quality=high。
+  - `reloadRestoresWithV6AndVolume`：`saveNow()` + 刷新 + Continue → `mode=playing`、`schemaVersion=6`、语音音量 0.55 持久。
+  - `glbHttp200AllEight`：8 个 GLB 全部 200（共 16 条 200 响应）。
+- 发布记录提交与 Tag：main 发布记录提交 `390b2c7`（"docs(phase16): add final report and record v1.9.0 release CI, Pages and live probe results"：本报告 §A + `docs/evidence/phase16-pages-live.json` 与 4 张 `phase16-pages-live-{title,pause,dialogue,hit}.png` + KNOWN_ISSUES/README/分报告回填），其上打 annotated tag **`v1.9.0`**（tag 对象 `bc38269d84685a3eff7ff11b831f343c6f2f6e69`，`v1.9.0^{}` = `390b2c7`）；随后仅在 main 上提交 tag 对象 id 回填（仅改本段，不改代码/证据），再把 main 同步回 develop。历史 tag `v1.2.0` … `v1.8.0` 未覆盖。
+- Tag：annotated tag `v1.9.0`（对象 `bc38269d84685a3eff7ff11b831f343c6f2f6e69` → `390b2c7`）。
 
 ## B. 指令执行对照
 
