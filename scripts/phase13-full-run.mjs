@@ -171,6 +171,14 @@ async function main() {
       }
       const after = await waitMainline(page, (m, task) => m.view.taskId === task, 7000, [taskAfter]);
       check(`${label}: defeat advances mainline to ${taskAfter}`, after.view.taskId === taskAfter, after.view);
+      if (id.startsWith('boss-')) {
+        // Phase 16-B adaptation: boss defeats now play a short (2.2 s max) un-skippable-by-idle cinematic.
+        // Wait for it to finish (E would skip it instead of triggering the next interaction).
+        await page.waitForFunction(() => {
+          const st = window.__EVERWORLD__.getCombatPresentationState?.();
+          return !st || st.bossCinematic === null;
+        }, null, { timeout: 6000 }).catch(() => {});
+      }
       return { fight, after };
     };
 

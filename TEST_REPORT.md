@@ -1,5 +1,17 @@
 # Test Report
 
+## Phase 16 — 战斗表现与角色声音沉浸升级 / v1.9.0（2026-12-31）
+
+- 证据来源：本地真实执行（Windows 11 / PowerShell 7；本地 Vitest；无头 Edge 自动化 E2E；有头 Edge 1600×900 性能采样；`vite preview` 4173 服务 dist；历史回归 17 套件）+ GitHub Actions / Pages 线上探针（发布后回填，见 `PHASE_16_FINAL_REPORT.md` §A）。**全部为自动化验证：非真人试玩；非 Safari；非真实移动设备；非低端硬件；语音无人工听校。** KI-42 保持 `WAITING_FOR_USER_PLAYTEST`。
+- 本地最终 CI：ESLint 0、`tsc --noEmit` 0、Vitest **41 文件 / 434 项全部通过**（新增 `tests/phase16.test.ts` **31 项**：战斗表现/特效池/镜头冲量 29 项 + KI-50 修复新增 2 项）、Vite build 成功（`main-I8o5aWGl.js` 566.77 kB / gzip 194.35；`three-vendor-Cl66O5D3.js` 618.10 / 151.83；`main-CKax1HrJ.css` 56.59 / 12.73；`gltf-loader-DDq2jOy-.js` 43.85 / 12.75；`dist` 13.51 MB，含 `audio/voice` 131 个 MP3 共 4,936,608 B / 822.8 s）。
+- Phase 16 专项 E2E（`node scripts/phase16-e2e.mjs`，`docs/evidence/phase16-e2e.json` + 5 张 `phase16-e2e-*.png`、5 张 `phase16-pause-*.png`、2 张 `phase16-title-*.png`）：**32/32 PASS**，consoleErrors=0——640×400 标题页底部文字不与画质卡重叠、800×500 同样通过；暂停+音量面板 5 分辨率布局；语音 manifest 131 行非阻塞加载、语音 DOM 就位；四轨音量写独立 localStorage 并跨刷新持久化（不动 SAVE_VERSION 6）；岑岚对话真实起播（`playing` 或优雅降级）；跳过按钮仅播放时出现、X 跳过不推进台词；快速连按 E 不叠音；关闭对话停音；主音量 0 → `muted` 文字仍可读；主音量恢复后各 bus 增益保持；高画质命中 burst+ring+slash 有界池、镜头冲量帧、hit-stop <90 ms；低画质去 ring/slash、镜头 kick 0、hit-stop 更短；boss-mire 登场语音+字幕；boss-mire/boss-gate 真实攻击击败→奖励先结算→专属死亡演出+字幕+死亡语音→≤2.2 s 自动结束→可移动→E 可跳过→刷新不重播不复活；普通敌人死亡 FX；无原生 dialog。
+- 有头性能（`node scripts/phase16-perf.mjs`，`docs/evidence/phase16-perf.json` + 3 张 png）：**10/10 PASS**——`xinglan 209.8 FPS / combatHigh 194.2 / combatLow 165.1 / dialogueVoice 205.2 / bossCombat 141.4 / bossCinematic 183.6 / title 74.3`；粒子峰值 64/240、`droppedFxTotal 0`、`maxLiveFx 5`、`maxAliveParticles 64`、`hitStopPeak ≤ 0.03`；战后 `aliveParticles/aliveRings/aliveSlashes/pending/liveFx` 全 0；`geo 599→620`、`tex 75→77`、`jsHeap 42.73 MB`；`vramMb`/`gpuFrameMs` 采集 `null`（不可得，未伪造）。低画质 FPS 低于高画质为单次采样波动，未作性能结论（详见 `PHASE_16_PERFORMANCE_REPORT.md`）。
+- 全量历史回归（`node scripts/phase16-history-regression.mjs`，`docs/evidence/phase16-history-regression.json`，`ranAt=2026-12-31T01:40:43Z`，套件合计 915.2 s）：**17/17 套件通过**——phase16-e2e **32/32**、phase15-e2e **35/35**、phase14-e2e **26/26**、phase13-full-run **61/61**、phase13-special-e2e **26/26**、first-hour-audit-phase12 exit 0、browser-compat-phase12 exit 0、first-screen-phase12 exit 0、phase11-e2e exit 0、ki46-phase11d exit 0、phase10-e2e exit 0、browser-phase09-e2e exit 0、browser-phase08-e2e exit 0、browser-phase07a exit 0、browser-phase07b exit 0（14/14）、browser-phase07d exit 0、browser-phase06-regression **173/173**。
+- 回归真实记录的迭代修复：① 首轮 16/17，`phase13-full-run` 30/31 失败于 Boss 击杀后 NPC 对话超时 → 根因定位（过场冻结期间击杀刀后摇被冻结 + 缓冲的下一刀 `pendingLight` 保留到过场后首帧自动挥出 + `hitStopRemaining` 未消费，导致过场后 0.4–1.0 s E 被 `interactionRules` 判 busy）→ KI-50：`playerCombat.cancelAction()` + `app.ts` 过场始末调用并清零 hitStop + 过场时长按画质（2.2/1.6/0.9 s）+ 2 项单测 → 单跑 61/61，最终全量 61/61；② `scripts/pages-phase16-live-probe.mjs`、`scripts/phase16-perf.mjs` 的 `/* global */` 注释导致 eslint 4 错 → 修正后 0 错；③ 历史脚本适配仅 3 处 11 行（`phase13-full-run`/`phase13-special-e2e` 击杀 Boss 后等待演出结束、`phase14-e2e` 版本字面量 v1.9.0），`phase13-common.mjs` 无改动，无测试被删除。
+- 未验证：KI-42 真人复验战斗手感与语音听感、真人完整通关；KI-51 `edge-tts` 商用/再分发授权边界（零费用，运行时不调用外部 TTS）；KI-52 语音覆盖缺口（动态插值台词、多说话者 Phase04C 台词、制作/交付/赠礼拼接对白、见闻录与结局旁白）；KI-53 `hitsLanded` 恒 0（QA 指标缺陷）；KI-54 语音无人工听校；KI-43 Safari/真实移动/低端/触屏。
+
+---
+
 ## Phase 15 — 全面修复与代码质量审计 / v1.8.0（2026-12-30）
 
 - 证据来源：本地真实执行（Windows 11 / PowerShell；本地 Vitest；无头 Edge 自动化 E2E；`vite preview` 4173；历史回归 15 套件）+ GitHub Actions / Pages 线上探针（发布后回填，见 `PHASE_15_FINAL_REPORT.md` §A）。**非真人试玩；非 Safari；非真实移动设备；非低端硬件；未重建有头性能基线。**

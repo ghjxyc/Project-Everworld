@@ -130,6 +130,13 @@
 
         <div id="npc-nameplates" class="npc-nameplates" aria-hidden="true"></div>
 
+        <div id="subtitle-line" class="subtitle-line hidden" role="status" aria-live="polite">
+          <span id="subtitle-speaker" class="subtitle-speaker"></span>
+          <span id="subtitle-text" class="subtitle-text"></span>
+        </div>
+
+        <div id="cinematic-skip" class="cinematic-skip hidden" aria-live="off">按 E / 空格 跳过演出</div>
+
         <div id="tutorial-hint" class="tutorial-hint hidden" role="status" aria-live="polite">
           <div class="tutorial-hint-head">
             <span class="tutorial-hint-kicker">旅途小笺</span>
@@ -189,7 +196,7 @@
           </div>
         </div>
         <div class="title-footer">
-          <span>Phase 11 · 旅者见闻录、驿使委托与设备适配</span>
+          <span>Phase 16 · 战斗表现升级与角色中文语音</span>
           <span>键鼠操作 · PC 浏览器 · 单人</span>
         </div>
         <div class="title-ornament bottom-line"></div>
@@ -238,6 +245,29 @@
             </div>
           </div>
           <div id="pause-save-status" class="modal-note">上次存档：—</div>
+          <div class="volume-panel" id="volume-panel" role="group" aria-label="音量设置">
+            <div class="volume-panel-head"><span>音量</span><span class="volume-panel-note">独立保存 · 不影响存档</span></div>
+            <label class="volume-row" for="volume-master">
+              <span>主音量</span>
+              <input id="volume-master" type="range" min="0" max="100" step="1" value="80" aria-label="主音量" data-volume-bus="master" />
+              <output id="volume-master-value" for="volume-master">80%</output>
+            </label>
+            <label class="volume-row" for="volume-music">
+              <span>音乐音量</span>
+              <input id="volume-music" type="range" min="0" max="100" step="1" value="65" aria-label="音乐音量" data-volume-bus="music" />
+              <output id="volume-music-value" for="volume-music">65%</output>
+            </label>
+            <label class="volume-row" for="volume-sfx">
+              <span>音效音量</span>
+              <input id="volume-sfx" type="range" min="0" max="100" step="1" value="85" aria-label="音效音量" data-volume-bus="sfx" />
+              <output id="volume-sfx-value" for="volume-sfx">85%</output>
+            </label>
+            <label class="volume-row" for="volume-voice">
+              <span>角色语音</span>
+              <input id="volume-voice" type="range" min="0" max="100" step="1" value="95" aria-label="角色语音音量" data-volume-bus="voice" />
+              <output id="volume-voice-value" for="volume-voice">95%</output>
+            </label>
+          </div>
         </div>
       </section>
 
@@ -358,13 +388,16 @@
       <section id="dialogue-screen" class="dialogue-layer hidden" aria-label="对话">
         <div id="dialogue-card" class="dialogue-card">
           <div class="dialogue-head">
+            <span id="dialogue-avatar" class="dialogue-avatar" aria-hidden="true">岚</span>
             <span id="dialogue-speaker-name" class="dialogue-speaker-name">岑岚</span>
             <span id="dialogue-speaker-role" class="dialogue-speaker-role">星岚守望者</span>
+            <span id="dialogue-voice-status" class="dialogue-voice-status" data-state="idle" aria-live="polite"></span>
           </div>
           <p id="dialogue-text" class="dialogue-text"></p>
           <div id="dialogue-choices" class="dialogue-choices"></div>
           <div class="dialogue-hint">
             <span id="dialogue-hint-text">E / 空格 继续</span>
+            <button id="btn-voice-skip" class="dialogue-voice-skip hidden" type="button">跳过语音 · X</button>
             <span>Esc 离开</span>
           </div>
         </div>

@@ -1,8 +1,27 @@
 # Known Issues
 
-- 更新时间：2026-12-30（Asia/Shanghai）
-- 适用版本：v1.8.0（Phase 15 — 全面修复与代码质量审计；存档 v6 保持；仍为 8 个原创 GLB）
-- 说明：以下 Phase 15 复核为当前真实状态；历史 Phase 14 及更早条目保留为历史记录。Phase 15 缺口见 `PROJECT_PHASE15_ROADMAP.md`。
+- 更新时间：2026-12-31（Asia/Shanghai）
+- 适用版本：v1.9.0（Phase 16 — 战斗表现与角色声音沉浸升级；存档 v6 保持；仍为 8 个原创 GLB；新增 131 条静态语音 MP3）
+- 说明：以下 Phase 16 复核为当前真实状态；历史 Phase 15 及更早条目保留为历史记录。
+
+## Phase 16 复核（v1.9.0，2026-12-31）
+
+- **KI-50（新登记，P1，已修复并回归确认）：Boss 击杀过场结束后的输入缓冲 / 挥砍后摇 / hit-stop 余量**。首轮历史回归 `phase13-full-run` 在「击败蚀潮沼主后立即与云朔交谈」处失败（E 被 `interactionRules` 判 `busy`）。逐层插桩确认为三个叠加原因：过场冻结模拟 2.2 s 期间击杀那一刀的后摇被原样冻结；玩家在 Boss 倒下瞬间连按/缓冲的下一刀（`playerCombat.pendingLight`）留在控制器内，过场结束第一帧自动挥出；击杀时的 hit-stop 余量未在过场期间消费，过场后继续拖慢模拟 ≤90 ms。修复：`playerCombat.cancelAction()`（仅 `attack/dodge/hurt → idle`，清 `pending*/queued/attackSpec/击退/连段窗口`，不改 HP、不复活死者），在 `beginBossDefeatCinematic` 与 `endBossDefeatCinematic` 各调用一次；过场开始/结束清零 `hitStopRemaining`；过场时长改为按画质档 `fxScaleForQuality(...).bossCinematicSeconds`（高 2.2 / 中 1.6 / 低 0.9 s，原硬编码 2.2）。新增 2 项单测；`phase13-full-run` 修复后 **61/61**。
+- **KI-42（真人试玩，仍开放）**：**`WAITING_FOR_USER_PLAYTEST`**。本轮完全由用户真人体验反馈驱动（敌人击杀反馈平淡、全程无角色语音），但升级后的**主观战斗手感（顿帧时长、镜头冲量强度、精英/Boss 演出观赏性）与语音听感（音色辨识度、语速、断句、情绪）未经真人复验**；自动化（`phase16-e2e` 32/32、`phase16-perf` 10/10）与历史回归只证明功能按设计发生且受限预算，不等同于真人体验。
+- **KI-41（资源生命周期，实测有界，不宣称零泄漏）**：`phase16-perf.json`（有头 Edge 1600×900 / RTX 5060 Laptop）：基线与探索 geo 599 / tex 75–76 → 战斗 geo 600 / tex 77 → Boss 战与过场 geo 620 / tex 77 → 战后保持 620 / 77（Boss 场景实体与 FX 池驻留，属预期，不随战斗次数增长）；战斗粒子池峰值 64（上限 240）、`droppedFx 0`、战后 `aliveParticles/aliveRings/aliveSlashes/pending/liveFx` 全 0；JS 堆峰值 57.7 MB、战后 42.7 MB（无单向增长）。GPU 帧时间/显存 `null`（平台未暴露，不估算）。未做 detached DOM 专项与 120 s+ 长跑。
+- **KI-43（浏览器/设备覆盖，仍开放）**：本轮仍仅本地 Windows + Edge（无头 E2E + 线上探针无头）与有头 Edge 性能。131 条 MP3 与 4 条音量滑杆仅在桌面 Edge/Chromium 实测；Safari / iOS 的 `HTMLAudioElement` 自动播放策略可能让首句进入 `blocked`（需再做一次手势才出声），`NOT_TESTED`；Chrome/Firefox 稳定版、真实移动设备、低端设备 `NOT_TESTED`；触屏未实现。
+- **KI-44（首屏/预热，观察）**：`phase16-perf.json` 有头 `titleReadyMs 3406`、`firstEnterMs 2259`；标题页采样 P95 5.5 ms 但 P99 966.7 ms / 最大 1000 ms 为一次性的首屏预热长帧（与 Phase 14/15 同性质）；未做分包/懒加载，不宣称提速。`first-screen-phase12` 回归通过（结果见 `PHASE_16_REGRESSION_REPORT.md`）。
+- **KI-46（区域首次进入/点光约束，观察）**：`ki46-phase11d` 回归通过；Phase 16 未新增动态 PointLight，未改地形/区域加载。
+- **KI-47（矮屏观感，仍观察，P3）**：Phase 16 重写暂停菜单/音量面板 Phase 16 区块并新增 `@media (max-height:560px)` 极简档；640×400 / 800×500 / 1024×768 / 1280×720 / 1920×1080 的标题页、暂停+音量面板布局（无重叠、可点击、滑杆可达）由 `phase16-e2e` 自动化验证并截图（`docs/evidence/phase16-*.png`），未经真人目视确认观感。
+- **KI-48（性能基线，已更新）**：v1.9.0 已用 `scripts/phase16-perf.mjs` 重建有头基线（1600×900，7 场景，10/10 checks PASS；xinglan 209.8 / combatHigh 194.2 / combatLow 165.1 / dialogueVoice 205.2 / bossCombat 141.4 / bossCinematic 183.6 FPS）；`combatLow` 单次采样 FPS 略低于高画质不作快慢结论；低端硬件与跨机表现未测。详见 `docs/PERFORMANCE.md §0-K` 与 `PHASE_16_PERFORMANCE_REPORT.md`。
+- **KI-49（历史回归脚本采样敏感，仍登记，P3，仅测试脚本）**：`phase13-full-run` 的精英「telegraphed a windup」采样敏感性质未改（未放宽断言）；最终全量历史回归结果见 `PHASE_16_REGRESSION_REPORT.md` 与 `docs/evidence/phase16-history-regression.json`。
+- **KI-51（新登记，P2，授权边界，需用户决策）：`edge-tts` 生成语音的商用/再分发授权**。131 条语音由开源 `edge-tts` 客户端调用 Microsoft Edge 在线神经语音离线生成（免费、无 Key），入库为静态 MP3；游戏运行时零外部 TTS 依赖、零费用。但 `edge-tts` 非微软正式商用接口，**无商用 SLA、无明确再分发授权**；当前按个人/免费公开仓库（GitHub Pages）使用。若项目商用或需要明确授权：应以自有录音或持牌 TTS 按 `tools/voice/voice-script.json` 重渲染替换（key 由文本哈希决定，替换素材无需改代码）。
+- **KI-52（新登记，P3）：语音覆盖边界**。静态单句台词 100% 覆盖（主要 NPC 116 条 + Boss 15 条 = 131）；以下**无语音**，按 B 档「普通 NPC 以文字为主/动态文本文字呈现」边界接受：`decorateWithPhase04C` 的 5 条多说话者动态台词；含 `${}` 插值的运行时文案（计数、地点、目标数、赠礼限额等）；制作/交付/赠礼/委托进度等拼接对白；见闻录与结局旁白。
+- **KI-53（新登记，P3）：`playerCombat.hitsLanded` 恒为 0**。`src/game/playerCombat.ts` 中 `const hitsLanded = 0` 从未递增，getter 永远返回 0；无任何调用方（仅内部 debug 字段）。本轮审计发现但未改其语义（避免误导性改动），登记观察。
+- **KI-54（新登记，P3）：语音无人工听校**。构建脚本只校验文件头（ID3/`0xFF`）、大小、时长；未做逐句多音字/断句人工听校；6 个声音为通用神经音色 + 语速/音高调整，不是角色定制声线（B 档边界）。
+- **Phase 16 变更摘要**：战斗 C 档（`combatPresentation.ts` / `combatFx.ts`（240 粒子池+10 环+6 弧）/`cameraImpulse.ts`；轻/重/闪避反击差异；Hit Stop ≤90 ms；11 种 `DeathFxStyle`；3 Boss 专属死亡 FX + 过场 + 死亡语音/字幕；三档画质裁剪；`audio.ts` 5 个新合成音效 + `master/music/sfx` 总线）；语音 B 档（`voice.ts` 单实例 `VoiceManager` + manifest 131 条 + `volume` 独立 localStorage 四轨音量 + 对话头像/语音状态/跳过/字幕 + Boss 5 类语音 + 降级为文字）；UI（5 分辨率标题/暂停布局、紧凑暂停块、音量面板）；`SAVE_VERSION` 保持 6、旧存档兼容、未改主线/数值/地图/结局文本。
+- **验证**：CI（ESLint 0 / tsc 0 / Vitest **41 文件 434 项** / Vite build）；`phase16-e2e` **32/32**、`phase16-perf` **10/10**；历史回归 17 套件（Phase 06–16，明细见 `PHASE_16_REGRESSION_REPORT.md` 与 `docs/evidence/phase16-history-regression.json`）；**不写"全部通过"式笼统结论**：KI-42/KI-43/KI-51 开放，KI-47/KI-52/KI-53/KI-54 为观察项。
+- **发布验证（v1.9.0）**：见 `PHASE_16_FINAL_REPORT.md` §A（CI / Deploy Pages / 线上探针 / annotated tag `v1.9.0`，未覆盖历史 Tag）。
 
 ## Phase 15 复核（v1.8.0，2026-12-30）
 

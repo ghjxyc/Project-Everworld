@@ -68,6 +68,12 @@ export interface PlayerCombatController {
   /** QA/debug damage path that ignores invulnerability. */
   forceDamage(amount: number): void;
   revive(hp?: number): void;
+  /**
+   * Phase 16-B: drop the current attack/dodge/hurt pose back to idle without touching HP.
+   * Used when a boss-defeat cinematic takes over the frame so the blade is not left
+   * frozen mid-swing for the length of the shot and control returns cleanly afterwards.
+   */
+  cancelAction(): void;
   refillHp(): void;
   setHp(hp: number): void;
   /** Adjusts max HP from derived attributes (equipment). Optionally heals the added delta. */
@@ -302,6 +308,21 @@ export function createPlayerCombat(maxHp: number, events: PlayerCombatEvents, in
       pendingHeavy = false;
       pendingDodge = false;
       hurtGrace = 0.8;
+    },
+
+    cancelAction() {
+      if (phase === 'dead') return;
+      phase = 'idle';
+      attackSpec = null;
+      queued = null;
+      pendingLight = false;
+      pendingHeavy = false;
+      pendingDodge = false;
+      knockX = 0;
+      knockZ = 0;
+      comboIndex = 0;
+      lastComboIndex = -1;
+      comboResetTimer = 0;
     },
 
     refillHp() {
