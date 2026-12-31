@@ -33,6 +33,7 @@ if (!executablePath) {
 const consoleErrors = [];
 const pageErrors = [];
 const failedRequests = [];
+const abortedVoiceRequests = [];
 const glbResponses = [];
 const nativeDialogs = [];
 const startedAt = new Date().toISOString();
@@ -49,8 +50,18 @@ try {
 const manifestUrl = new URL('audio/voice/manifest.json', url).href;
 let manifestProbe = { status: 0, lines: 0, contentType: null, error: null };
 const mp3Probes = [];
+// GitHub Pages serves .mp3 as `audio/mp3` (unregistered alias) rather than `audio/mpeg`;
+// browsers accept both, so require an audio/* MP3 media type and let in-page playback (keeperDialogueVoiced) prove decodability.
+const isMp3AudioMime = (t) => /^audio\/(mpeg|mp3)\b/i.test(String(t || ''));
+const fetchWithRetry = async (target) => {
+  let lastErr;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try { return await fetch(target, { cache: 'no-store' }); } catch (err) { lastErr = err; await new Promise((r) => setTimeout(r, 400)); }
+  }
+  throw lastErr;
+};
 try {
-  const res = await fetch(manifestUrl, { cache: 'no-store' });
+  const res = await fetchWithRetry(manifestUrl);
   manifestProbe.status = res.status;
   manifestProbe.contentType = res.headers.get('content-type');
   const json = await res.json();
@@ -60,7 +71,7 @@ try {
   for (const key of pick) {
     const entry = json.lines[key];
     const mp3Url = new URL(`audio/voice/${entry.file}`, url).href;
-    const r = await fetch(mp3Url, { cache: 'no-store' });
+    const r = await fetchWithRetry(mp3Url);
     const buf = await r.arrayBuffer();
     mp3Probes.push({
       key, file: entry.file, speaker: entry.speaker, status: r.status,
@@ -79,7 +90,16 @@ try {
   const page = await context.newPage();
   page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
   page.on('pageerror', (e) => pageErrors.push(String(e)));
-  page.on('requestfailed', (r) => failedRequests.push(`${r.method()} ${r.url()} :: ${r.failure()?.errorText ?? 'failed'}`));
+  page.on('requestfailed', (r) => {
+    const errText = r.failure()?.errorText ?? 'failed';
+    // Skipping / closing a dialogue intentionally cancels the in-flight voice clip; Chromium reports that as
+    // net::ERR_ABORTED. Record these separately (expected lifecycle) and keep every other failure as an error.
+    if (/\/audio\/voice\/.*\.mp3(\?|$)/.test(r.url()) && errText === 'net::ERR_ABORTED') {
+      abortedVoiceRequests.push(`${r.method()} ${r.url()}`);
+      return;
+    }
+    failedRequests.push(`${r.method()} ${r.url()} :: ${errText}`);
+  });
   page.on('dialog', async (d) => { nativeDialogs.push(`${d.type()}:${d.message()}`); await d.dismiss(); });
   page.on('response', (r) => {
     if (/\.glb(\?|$)/i.test(r.url())) glbResponses.push({ url: r.url(), status: r.status(), contentType: r.headers()['content-type'] ?? null });
@@ -98,11 +118,20 @@ try {
   const bundleUrls = await page.evaluate(() => performance.getEntriesByType('resource').map((e) => e.name).filter((n) => /\.js(\?|$)/.test(n)));
   let bundleHasV190 = false;
   for (const u of bundleUrls) {
+    let text = '';
     try {
-      const res = await fetch(u, { cache: 'no-store' });
-      const text = await res.text();
-      if (text.includes('v1.9.0 正式结局')) { bundleHasV190 = true; break; }
-    } catch { /* ignore individual bundle fetch errors */ }
+      const res = await fetchWithRetry(u);
+      text = await res.text();
+    } catch { /* fall back to in-page fetch below */ }
+    if (!text.includes('v1.9.0 正式结局')) {
+      try {
+        text = await page.evaluate(async (target) => {
+          const r = await fetch(target, { cache: 'no-store' });
+          return r.ok ? await r.text() : '';
+        }, u);
+      } catch { /* ignore individual bundle fetch errors */ }
+    }
+    if (text.includes('v1.9.0 正式结局')) { bundleHasV190 = true; break; }
   }
 
   await page.click('#btn-start');
@@ -238,7 +267,7 @@ try {
     titleMode: titleInfo.mode === 'title',
     bundleV190: bundleHasV190,
     manifestHttp200: manifestProbe.status === 200 && manifestProbe.lines === 131,
-    sampleMp3Http200WithAudioMime: mp3Probes.length === 4 && mp3Probes.every((p) => p.status === 200 && String(p.contentType || '').includes('audio/mpeg') && p.bytes === p.manifestBytes && p.bytes > 12000 && p.magicOk),
+    sampleMp3Http200WithAudioMime: mp3Probes.length === 4 && mp3Probes.every((p) => p.status === 200 && isMp3AudioMime(p.contentType) && p.bytes === p.manifestBytes && p.bytes > 12000 && p.magicOk),
     voiceUiDomPresent: dom.sliders && dom.skip && dom.avatar && dom.subtitle && dom.cinematicSkip && dom.saveButtons,
     voiceManifestReady: voiceReady.manifestState === 'ready' && voiceReady.lineCount === 131,
     volumeSliderPersistsIndependently: afterSlider.settings.voice === 0.55 && afterSlider.stored?.voice === 0.55 && afterSlider.schema === 6,
@@ -253,7 +282,7 @@ try {
   const evidence = {
     phase: '16', url, startedAt, httpStatus, title: titleInfo.title, grayboxStatus, titleInfo, bundleUrls: bundleUrls.length, bundleHasV190,
     manifestProbe, mp3Probes, voiceReady, dom, afterSlider, dlg, afterX, afterClose, hit, restored, checks,
-    glbResponses, consoleErrors, pageErrors, failedRequests, nativeDialogs,
+    glbResponses, consoleErrors, pageErrors, failedRequests, abortedVoiceRequests, nativeDialogs,
     screenshots: ['phase16-pages-live-title.png', 'phase16-pages-live-pause.png', 'phase16-pages-live-dialogue.png', 'phase16-pages-live-hit.png'],
     passed: Object.values(checks).every(Boolean),
   };
