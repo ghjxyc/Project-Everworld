@@ -1,0 +1,962 @@
+{
+  "schema": 1,
+  "generatedAt": "2026-12-31T00:39:26.513Z",
+  "baseUrl": "./audio/voice/",
+  "voices": {
+    "keeper": {
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-6%",
+      "pitch": "-3Hz",
+      "label": "岑岚 · 星岚守望者（沉稳温和的女声）"
+    },
+    "artisan": {
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "-4%",
+      "pitch": "-2Hz",
+      "label": "闻砚 · 星岚匠人（年轻沉稳的男声）"
+    },
+    "ranger": {
+      "voice": "zh-CN-YunjianNeural",
+      "rate": "-2%",
+      "pitch": "-4Hz",
+      "label": "云朔 · 巡林人（爽朗风尘的男声）"
+    },
+    "boss-mire": {
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-14%",
+      "pitch": "-12Hz",
+      "label": "蚀潮沼主（低沉厚重的男声）"
+    },
+    "boss-frost": {
+      "voice": "zh-CN-XiaoyiNeural",
+      "rate": "-8%",
+      "pitch": "-6Hz",
+      "label": "霜镜司辰（清冷空灵的女声）"
+    },
+    "boss-gate": {
+      "voice": "zh-CN-YunxiaNeural",
+      "rate": "-16%",
+      "pitch": "-10Hz",
+      "label": "守夜残影·无相（幽远空无的少年声）"
+    }
+  },
+  "lines": {
+    "artisan-01dc934e": {
+      "file": "artisan/artisan-01dc934e.mp3",
+      "speaker": "artisan",
+      "kind": "dialogue",
+      "dur": 8.09,
+      "bytes": 48528
+    },
+    "artisan-0ad530d4": {
+      "file": "artisan/artisan-0ad530d4.mp3",
+      "speaker": "artisan",
+      "kind": "dialogue",
+      "dur": 4.73,
+      "bytes": 28368
+    },
+    "artisan-0c5453a8": {
+      "file": "artisan/artisan-0c5453a8.mp3",
+      "speaker": "artisan",
+      "kind": "dialogue",
+      "dur": 3.14,
+      "bytes": 18864
+    },
+    "artisan-0cfcb47d": {
+      "file": "artisan/artisan-0cfcb47d.mp3",
+      "speaker": "artisan",
+      "kind": "ambient",
+      "dur": 3.41,
+      "bytes": 20448
+    },
+    "artisan-1ba851e3": {
+      "file": "artisan/artisan-1ba851e3.mp3",
+      "speaker": "artisan",
+      "kind": "ending",
+      "dur": 6.41,
+      "bytes": 38448
+    },
+    "artisan-223307d4": {
+      "file": "artisan/artisan-223307d4.mp3",
+      "speaker": "artisan",
+      "kind": "mainline-hint",
+      "dur": 5.98,
+      "bytes": 35856
+    },
+    "artisan-256b86cd": {
+      "file": "artisan/artisan-256b86cd.mp3",
+      "speaker": "artisan",
+      "kind": "dialogue",
+      "dur": 3.62,
+      "bytes": 21744
+    },
+    "artisan-3234d0fb": {
+      "file": "artisan/artisan-3234d0fb.mp3",
+      "speaker": "artisan",
+      "kind": "dialogue",
+      "dur": 4.46,
+      "bytes": 26784
+    },
+    "artisan-4764072c": {
+      "file": "artisan/artisan-4764072c.mp3",
+      "speaker": "artisan",
+      "kind": "dialogue",
+      "dur": 7.44,
+      "bytes": 44640
+    },
+    "artisan-55b181b8": {
+      "file": "artisan/artisan-55b181b8.mp3",
+      "speaker": "artisan",
+      "kind": "dialogue",
+      "dur": 7.51,
+      "bytes": 45072
+    },
+    "artisan-6bf11fea": {
+      "file": "artisan/artisan-6bf11fea.mp3",
+      "speaker": "artisan",
+      "kind": "ambient",
+      "dur": 3.46,
+      "bytes": 20736
+    },
+    "artisan-71927369": {
+      "file": "artisan/artisan-71927369.mp3",
+      "speaker": "artisan",
+      "kind": "dialogue",
+      "dur": 9.72,
+      "bytes": 58320
+    },
+    "artisan-740ba65e": {
+      "file": "artisan/artisan-740ba65e.mp3",
+      "speaker": "artisan",
+      "kind": "greeting",
+      "dur": 5.57,
+      "bytes": 33408
+    },
+    "artisan-74c16e08": {
+      "file": "artisan/artisan-74c16e08.mp3",
+      "speaker": "artisan",
+      "kind": "dialogue",
+      "dur": 5.3,
+      "bytes": 31824
+    },
+    "artisan-84bdbf49": {
+      "file": "artisan/artisan-84bdbf49.mp3",
+      "speaker": "artisan",
+      "kind": "dialogue",
+      "dur": 4.32,
+      "bytes": 25920
+    },
+    "artisan-9394ed25": {
+      "file": "artisan/artisan-9394ed25.mp3",
+      "speaker": "artisan",
+      "kind": "dialogue",
+      "dur": 6.89,
+      "bytes": 41328
+    },
+    "artisan-a052c7bd": {
+      "file": "artisan/artisan-a052c7bd.mp3",
+      "speaker": "artisan",
+      "kind": "dialogue",
+      "dur": 6.26,
+      "bytes": 37584
+    },
+    "artisan-a9b61f0d": {
+      "file": "artisan/artisan-a9b61f0d.mp3",
+      "speaker": "artisan",
+      "kind": "dialogue",
+      "dur": 6.24,
+      "bytes": 37440
+    },
+    "artisan-af011ced": {
+      "file": "artisan/artisan-af011ced.mp3",
+      "speaker": "artisan",
+      "kind": "greeting",
+      "dur": 4.37,
+      "bytes": 26208
+    },
+    "artisan-af22945d": {
+      "file": "artisan/artisan-af22945d.mp3",
+      "speaker": "artisan",
+      "kind": "greeting",
+      "dur": 6.05,
+      "bytes": 36288
+    },
+    "artisan-b417734c": {
+      "file": "artisan/artisan-b417734c.mp3",
+      "speaker": "artisan",
+      "kind": "greeting",
+      "dur": 4.22,
+      "bytes": 25344
+    },
+    "artisan-cf0eeb3c": {
+      "file": "artisan/artisan-cf0eeb3c.mp3",
+      "speaker": "artisan",
+      "kind": "dialogue",
+      "dur": 3.24,
+      "bytes": 19440
+    },
+    "artisan-d9d1e32f": {
+      "file": "artisan/artisan-d9d1e32f.mp3",
+      "speaker": "artisan",
+      "kind": "dialogue",
+      "dur": 8.02,
+      "bytes": 48096
+    },
+    "artisan-e307d753": {
+      "file": "artisan/artisan-e307d753.mp3",
+      "speaker": "artisan",
+      "kind": "greeting",
+      "dur": 4.87,
+      "bytes": 29232
+    },
+    "artisan-e4c144b9": {
+      "file": "artisan/artisan-e4c144b9.mp3",
+      "speaker": "artisan",
+      "kind": "mainline-hint",
+      "dur": 8.11,
+      "bytes": 48672
+    },
+    "artisan-ebe6e77d": {
+      "file": "artisan/artisan-ebe6e77d.mp3",
+      "speaker": "artisan",
+      "kind": "dialogue",
+      "dur": 8.45,
+      "bytes": 50688
+    },
+    "artisan-f3cfdee6": {
+      "file": "artisan/artisan-f3cfdee6.mp3",
+      "speaker": "artisan",
+      "kind": "dialogue",
+      "dur": 7.3,
+      "bytes": 43776
+    },
+    "artisan-f6bfda80": {
+      "file": "artisan/artisan-f6bfda80.mp3",
+      "speaker": "artisan",
+      "kind": "dialogue",
+      "dur": 8.95,
+      "bytes": 53712
+    },
+    "boss-frost-7ed6dbc0": {
+      "file": "boss-frost/boss-frost-7ed6dbc0.mp3",
+      "speaker": "boss-frost",
+      "kind": "boss-phase2",
+      "dur": 4.34,
+      "bytes": 26064
+    },
+    "boss-frost-935a8d12": {
+      "file": "boss-frost/boss-frost-935a8d12.mp3",
+      "speaker": "boss-frost",
+      "kind": "boss-intro",
+      "dur": 5.04,
+      "bytes": 30240
+    },
+    "boss-frost-98b04308": {
+      "file": "boss-frost/boss-frost-98b04308.mp3",
+      "speaker": "boss-frost",
+      "kind": "boss-battle",
+      "dur": 6.36,
+      "bytes": 38160
+    },
+    "boss-frost-ab9fa996": {
+      "file": "boss-frost/boss-frost-ab9fa996.mp3",
+      "speaker": "boss-frost",
+      "kind": "boss-death",
+      "dur": 4.44,
+      "bytes": 26640
+    },
+    "boss-frost-df312824": {
+      "file": "boss-frost/boss-frost-df312824.mp3",
+      "speaker": "boss-frost",
+      "kind": "boss-hint",
+      "dur": 5.16,
+      "bytes": 30960
+    },
+    "boss-gate-b7c9f815": {
+      "file": "boss-gate/boss-gate-b7c9f815.mp3",
+      "speaker": "boss-gate",
+      "kind": "boss-intro",
+      "dur": 6.43,
+      "bytes": 38592
+    },
+    "boss-gate-ddfd297b": {
+      "file": "boss-gate/boss-gate-ddfd297b.mp3",
+      "speaker": "boss-gate",
+      "kind": "boss-phase2",
+      "dur": 4.34,
+      "bytes": 26064
+    },
+    "boss-gate-de68db4d": {
+      "file": "boss-gate/boss-gate-de68db4d.mp3",
+      "speaker": "boss-gate",
+      "kind": "boss-battle",
+      "dur": 6.5,
+      "bytes": 39024
+    },
+    "boss-gate-e3d3b6ae": {
+      "file": "boss-gate/boss-gate-e3d3b6ae.mp3",
+      "speaker": "boss-gate",
+      "kind": "boss-hint",
+      "dur": 6.7,
+      "bytes": 40176
+    },
+    "boss-gate-fdcb6778": {
+      "file": "boss-gate/boss-gate-fdcb6778.mp3",
+      "speaker": "boss-gate",
+      "kind": "boss-death",
+      "dur": 6.55,
+      "bytes": 39312
+    },
+    "boss-mire-00d28c9e": {
+      "file": "boss-mire/boss-mire-00d28c9e.mp3",
+      "speaker": "boss-mire",
+      "kind": "boss-battle",
+      "dur": 4.9,
+      "bytes": 29376
+    },
+    "boss-mire-6a669a0d": {
+      "file": "boss-mire/boss-mire-6a669a0d.mp3",
+      "speaker": "boss-mire",
+      "kind": "boss-intro",
+      "dur": 4.75,
+      "bytes": 28512
+    },
+    "boss-mire-7aa27eb1": {
+      "file": "boss-mire/boss-mire-7aa27eb1.mp3",
+      "speaker": "boss-mire",
+      "kind": "boss-phase2",
+      "dur": 4.44,
+      "bytes": 26640
+    },
+    "boss-mire-7ba36c45": {
+      "file": "boss-mire/boss-mire-7ba36c45.mp3",
+      "speaker": "boss-mire",
+      "kind": "boss-death",
+      "dur": 4.42,
+      "bytes": 26496
+    },
+    "boss-mire-c247c474": {
+      "file": "boss-mire/boss-mire-c247c474.mp3",
+      "speaker": "boss-mire",
+      "kind": "boss-hint",
+      "dur": 3.91,
+      "bytes": 23472
+    },
+    "keeper-011caa8a": {
+      "file": "keeper/keeper-011caa8a.mp3",
+      "speaker": "keeper",
+      "kind": "mainline-hint",
+      "dur": 9.62,
+      "bytes": 57744
+    },
+    "keeper-0523cc66": {
+      "file": "keeper/keeper-0523cc66.mp3",
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "dur": 8.47,
+      "bytes": 50832
+    },
+    "keeper-055b41a6": {
+      "file": "keeper/keeper-055b41a6.mp3",
+      "speaker": "keeper",
+      "kind": "mainline-hint",
+      "dur": 8.28,
+      "bytes": 49680
+    },
+    "keeper-05774cc2": {
+      "file": "keeper/keeper-05774cc2.mp3",
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "dur": 6.74,
+      "bytes": 40464
+    },
+    "keeper-0c947166": {
+      "file": "keeper/keeper-0c947166.mp3",
+      "speaker": "keeper",
+      "kind": "mainline",
+      "dur": 7.22,
+      "bytes": 43344
+    },
+    "keeper-1152fb3e": {
+      "file": "keeper/keeper-1152fb3e.mp3",
+      "speaker": "keeper",
+      "kind": "side",
+      "dur": 8.06,
+      "bytes": 48384
+    },
+    "keeper-1719d5cb": {
+      "file": "keeper/keeper-1719d5cb.mp3",
+      "speaker": "keeper",
+      "kind": "greeting",
+      "dur": 3.12,
+      "bytes": 18720
+    },
+    "keeper-1e5fd0d5": {
+      "file": "keeper/keeper-1e5fd0d5.mp3",
+      "speaker": "keeper",
+      "kind": "mainline-hint",
+      "dur": 8.69,
+      "bytes": 52128
+    },
+    "keeper-216cbd56": {
+      "file": "keeper/keeper-216cbd56.mp3",
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "dur": 5.5,
+      "bytes": 32976
+    },
+    "keeper-26480feb": {
+      "file": "keeper/keeper-26480feb.mp3",
+      "speaker": "keeper",
+      "kind": "ending",
+      "dur": 5.45,
+      "bytes": 32688
+    },
+    "keeper-3052eda1": {
+      "file": "keeper/keeper-3052eda1.mp3",
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "dur": 7.22,
+      "bytes": 43344
+    },
+    "keeper-3255155e": {
+      "file": "keeper/keeper-3255155e.mp3",
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "dur": 7.85,
+      "bytes": 47088
+    },
+    "keeper-34b3dd8c": {
+      "file": "keeper/keeper-34b3dd8c.mp3",
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "dur": 2.38,
+      "bytes": 14256
+    },
+    "keeper-3cd18797": {
+      "file": "keeper/keeper-3cd18797.mp3",
+      "speaker": "keeper",
+      "kind": "mainline",
+      "dur": 7.34,
+      "bytes": 44064
+    },
+    "keeper-4515fa2d": {
+      "file": "keeper/keeper-4515fa2d.mp3",
+      "speaker": "keeper",
+      "kind": "mainline",
+      "dur": 8.26,
+      "bytes": 49536
+    },
+    "keeper-459d1ea5": {
+      "file": "keeper/keeper-459d1ea5.mp3",
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "dur": 6.12,
+      "bytes": 36720
+    },
+    "keeper-47fd8d8c": {
+      "file": "keeper/keeper-47fd8d8c.mp3",
+      "speaker": "keeper",
+      "kind": "mainline",
+      "dur": 7.34,
+      "bytes": 44064
+    },
+    "keeper-49498548": {
+      "file": "keeper/keeper-49498548.mp3",
+      "speaker": "keeper",
+      "kind": "mainline-hint",
+      "dur": 8.57,
+      "bytes": 51408
+    },
+    "keeper-510ac4d2": {
+      "file": "keeper/keeper-510ac4d2.mp3",
+      "speaker": "keeper",
+      "kind": "mainline",
+      "dur": 4.34,
+      "bytes": 26064
+    },
+    "keeper-5275d1b4": {
+      "file": "keeper/keeper-5275d1b4.mp3",
+      "speaker": "keeper",
+      "kind": "ambient",
+      "dur": 3.22,
+      "bytes": 19296
+    },
+    "keeper-53a5e281": {
+      "file": "keeper/keeper-53a5e281.mp3",
+      "speaker": "keeper",
+      "kind": "mainline-hint",
+      "dur": 7.54,
+      "bytes": 45216
+    },
+    "keeper-55080dbd": {
+      "file": "keeper/keeper-55080dbd.mp3",
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "dur": 9.67,
+      "bytes": 58032
+    },
+    "keeper-550d58d6": {
+      "file": "keeper/keeper-550d58d6.mp3",
+      "speaker": "keeper",
+      "kind": "greeting",
+      "dur": 4.25,
+      "bytes": 25488
+    },
+    "keeper-58540170": {
+      "file": "keeper/keeper-58540170.mp3",
+      "speaker": "keeper",
+      "kind": "side",
+      "dur": 7.01,
+      "bytes": 42048
+    },
+    "keeper-596c23ef": {
+      "file": "keeper/keeper-596c23ef.mp3",
+      "speaker": "keeper",
+      "kind": "mainline-hint",
+      "dur": 8.62,
+      "bytes": 51696
+    },
+    "keeper-5982c16c": {
+      "file": "keeper/keeper-5982c16c.mp3",
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "dur": 4.1,
+      "bytes": 24624
+    },
+    "keeper-6c5ea83f": {
+      "file": "keeper/keeper-6c5ea83f.mp3",
+      "speaker": "keeper",
+      "kind": "mainline-hint",
+      "dur": 8.69,
+      "bytes": 52128
+    },
+    "keeper-6e59289c": {
+      "file": "keeper/keeper-6e59289c.mp3",
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "dur": 7.13,
+      "bytes": 42768
+    },
+    "keeper-703c1152": {
+      "file": "keeper/keeper-703c1152.mp3",
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "dur": 8.98,
+      "bytes": 53856
+    },
+    "keeper-72609ffd": {
+      "file": "keeper/keeper-72609ffd.mp3",
+      "speaker": "keeper",
+      "kind": "mainline",
+      "dur": 3.67,
+      "bytes": 22032
+    },
+    "keeper-732dc3b3": {
+      "file": "keeper/keeper-732dc3b3.mp3",
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "dur": 5.69,
+      "bytes": 34128
+    },
+    "keeper-75fcbdb3": {
+      "file": "keeper/keeper-75fcbdb3.mp3",
+      "speaker": "keeper",
+      "kind": "mainline",
+      "dur": 3.1,
+      "bytes": 18576
+    },
+    "keeper-77749b7a": {
+      "file": "keeper/keeper-77749b7a.mp3",
+      "speaker": "keeper",
+      "kind": "mainline",
+      "dur": 6.48,
+      "bytes": 38880
+    },
+    "keeper-7918264a": {
+      "file": "keeper/keeper-7918264a.mp3",
+      "speaker": "keeper",
+      "kind": "mainline-hint",
+      "dur": 9.91,
+      "bytes": 59472
+    },
+    "keeper-7d24fd19": {
+      "file": "keeper/keeper-7d24fd19.mp3",
+      "speaker": "keeper",
+      "kind": "mainline",
+      "dur": 6.48,
+      "bytes": 38880
+    },
+    "keeper-8b1c2c30": {
+      "file": "keeper/keeper-8b1c2c30.mp3",
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "dur": 4.68,
+      "bytes": 28080
+    },
+    "keeper-8b49200c": {
+      "file": "keeper/keeper-8b49200c.mp3",
+      "speaker": "keeper",
+      "kind": "side",
+      "dur": 5.52,
+      "bytes": 33120
+    },
+    "keeper-9212eca0": {
+      "file": "keeper/keeper-9212eca0.mp3",
+      "speaker": "keeper",
+      "kind": "mainline",
+      "dur": 4.01,
+      "bytes": 24048
+    },
+    "keeper-9d57c71b": {
+      "file": "keeper/keeper-9d57c71b.mp3",
+      "speaker": "keeper",
+      "kind": "greeting",
+      "dur": 5.74,
+      "bytes": 34416
+    },
+    "keeper-b30d49d5": {
+      "file": "keeper/keeper-b30d49d5.mp3",
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "dur": 6.53,
+      "bytes": 39168
+    },
+    "keeper-b41842ea": {
+      "file": "keeper/keeper-b41842ea.mp3",
+      "speaker": "keeper",
+      "kind": "side",
+      "dur": 7.78,
+      "bytes": 46656
+    },
+    "keeper-b58d63dd": {
+      "file": "keeper/keeper-b58d63dd.mp3",
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "dur": 4.44,
+      "bytes": 26640
+    },
+    "keeper-b85aa994": {
+      "file": "keeper/keeper-b85aa994.mp3",
+      "speaker": "keeper",
+      "kind": "mainline",
+      "dur": 7.08,
+      "bytes": 42480
+    },
+    "keeper-bb9c1509": {
+      "file": "keeper/keeper-bb9c1509.mp3",
+      "speaker": "keeper",
+      "kind": "mainline-hint",
+      "dur": 8.11,
+      "bytes": 48672
+    },
+    "keeper-c9ba6310": {
+      "file": "keeper/keeper-c9ba6310.mp3",
+      "speaker": "keeper",
+      "kind": "greeting",
+      "dur": 6,
+      "bytes": 36000
+    },
+    "keeper-d1dfe25c": {
+      "file": "keeper/keeper-d1dfe25c.mp3",
+      "speaker": "keeper",
+      "kind": "side",
+      "dur": 7.73,
+      "bytes": 46368
+    },
+    "keeper-dba54bf1": {
+      "file": "keeper/keeper-dba54bf1.mp3",
+      "speaker": "keeper",
+      "kind": "ambient",
+      "dur": 4.06,
+      "bytes": 24336
+    },
+    "keeper-dc3786bb": {
+      "file": "keeper/keeper-dc3786bb.mp3",
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "dur": 9.96,
+      "bytes": 59760
+    },
+    "keeper-decfc9ad": {
+      "file": "keeper/keeper-decfc9ad.mp3",
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "dur": 3.29,
+      "bytes": 19728
+    },
+    "keeper-df6b03a9": {
+      "file": "keeper/keeper-df6b03a9.mp3",
+      "speaker": "keeper",
+      "kind": "greeting",
+      "dur": 3.5,
+      "bytes": 21024
+    },
+    "keeper-e0a101e1": {
+      "file": "keeper/keeper-e0a101e1.mp3",
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "dur": 7.7,
+      "bytes": 46224
+    },
+    "keeper-eb79e9c1": {
+      "file": "keeper/keeper-eb79e9c1.mp3",
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "dur": 8.83,
+      "bytes": 52992
+    },
+    "keeper-f3cda30b": {
+      "file": "keeper/keeper-f3cda30b.mp3",
+      "speaker": "keeper",
+      "kind": "dialogue",
+      "dur": 7.8,
+      "bytes": 46800
+    },
+    "keeper-f694bc98": {
+      "file": "keeper/keeper-f694bc98.mp3",
+      "speaker": "keeper",
+      "kind": "mainline",
+      "dur": 8.83,
+      "bytes": 52992
+    },
+    "keeper-fe6aa6ba": {
+      "file": "keeper/keeper-fe6aa6ba.mp3",
+      "speaker": "keeper",
+      "kind": "side",
+      "dur": 6.96,
+      "bytes": 41760
+    },
+    "ranger-00bf5428": {
+      "file": "ranger/ranger-00bf5428.mp3",
+      "speaker": "ranger",
+      "kind": "dialogue",
+      "dur": 3.55,
+      "bytes": 21312
+    },
+    "ranger-01c3d42a": {
+      "file": "ranger/ranger-01c3d42a.mp3",
+      "speaker": "ranger",
+      "kind": "dialogue",
+      "dur": 6.46,
+      "bytes": 38736
+    },
+    "ranger-0648e413": {
+      "file": "ranger/ranger-0648e413.mp3",
+      "speaker": "ranger",
+      "kind": "dialogue",
+      "dur": 5.18,
+      "bytes": 31104
+    },
+    "ranger-10abe467": {
+      "file": "ranger/ranger-10abe467.mp3",
+      "speaker": "ranger",
+      "kind": "side",
+      "dur": 9.22,
+      "bytes": 55296
+    },
+    "ranger-18fcfa63": {
+      "file": "ranger/ranger-18fcfa63.mp3",
+      "speaker": "ranger",
+      "kind": "dialogue",
+      "dur": 7.39,
+      "bytes": 44352
+    },
+    "ranger-1bcfe3df": {
+      "file": "ranger/ranger-1bcfe3df.mp3",
+      "speaker": "ranger",
+      "kind": "greeting",
+      "dur": 5.95,
+      "bytes": 35712
+    },
+    "ranger-20449c12": {
+      "file": "ranger/ranger-20449c12.mp3",
+      "speaker": "ranger",
+      "kind": "greeting",
+      "dur": 5.95,
+      "bytes": 35712
+    },
+    "ranger-20dd9a10": {
+      "file": "ranger/ranger-20dd9a10.mp3",
+      "speaker": "ranger",
+      "kind": "dialogue",
+      "dur": 5.76,
+      "bytes": 34560
+    },
+    "ranger-286539df": {
+      "file": "ranger/ranger-286539df.mp3",
+      "speaker": "ranger",
+      "kind": "dialogue",
+      "dur": 6,
+      "bytes": 36000
+    },
+    "ranger-2a8808fa": {
+      "file": "ranger/ranger-2a8808fa.mp3",
+      "speaker": "ranger",
+      "kind": "dialogue",
+      "dur": 7.2,
+      "bytes": 43200
+    },
+    "ranger-2d84fd1b": {
+      "file": "ranger/ranger-2d84fd1b.mp3",
+      "speaker": "ranger",
+      "kind": "mainline-hint",
+      "dur": 7.15,
+      "bytes": 42912
+    },
+    "ranger-2f8e98b8": {
+      "file": "ranger/ranger-2f8e98b8.mp3",
+      "speaker": "ranger",
+      "kind": "mainline-hint",
+      "dur": 7.32,
+      "bytes": 43920
+    },
+    "ranger-32debc9e": {
+      "file": "ranger/ranger-32debc9e.mp3",
+      "speaker": "ranger",
+      "kind": "ending",
+      "dur": 6.58,
+      "bytes": 39456
+    },
+    "ranger-481352aa": {
+      "file": "ranger/ranger-481352aa.mp3",
+      "speaker": "ranger",
+      "kind": "mainline-hint",
+      "dur": 8.59,
+      "bytes": 51552
+    },
+    "ranger-5ba1ed9a": {
+      "file": "ranger/ranger-5ba1ed9a.mp3",
+      "speaker": "ranger",
+      "kind": "mainline-hint",
+      "dur": 7.7,
+      "bytes": 46224
+    },
+    "ranger-5c55b712": {
+      "file": "ranger/ranger-5c55b712.mp3",
+      "speaker": "ranger",
+      "kind": "greeting",
+      "dur": 5.74,
+      "bytes": 34416
+    },
+    "ranger-694bebdd": {
+      "file": "ranger/ranger-694bebdd.mp3",
+      "speaker": "ranger",
+      "kind": "side",
+      "dur": 6.58,
+      "bytes": 39456
+    },
+    "ranger-6fc24bea": {
+      "file": "ranger/ranger-6fc24bea.mp3",
+      "speaker": "ranger",
+      "kind": "dialogue",
+      "dur": 7.08,
+      "bytes": 42480
+    },
+    "ranger-748a6006": {
+      "file": "ranger/ranger-748a6006.mp3",
+      "speaker": "ranger",
+      "kind": "mainline-hint",
+      "dur": 4.27,
+      "bytes": 25632
+    },
+    "ranger-77b3527c": {
+      "file": "ranger/ranger-77b3527c.mp3",
+      "speaker": "ranger",
+      "kind": "mainline-hint",
+      "dur": 7.51,
+      "bytes": 45072
+    },
+    "ranger-811217d4": {
+      "file": "ranger/ranger-811217d4.mp3",
+      "speaker": "ranger",
+      "kind": "side",
+      "dur": 6.31,
+      "bytes": 37872
+    },
+    "ranger-814a5863": {
+      "file": "ranger/ranger-814a5863.mp3",
+      "speaker": "ranger",
+      "kind": "mainline-hint",
+      "dur": 7.27,
+      "bytes": 43632
+    },
+    "ranger-89e6cc5d": {
+      "file": "ranger/ranger-89e6cc5d.mp3",
+      "speaker": "ranger",
+      "kind": "mainline-hint",
+      "dur": 6.84,
+      "bytes": 41040
+    },
+    "ranger-8edd515f": {
+      "file": "ranger/ranger-8edd515f.mp3",
+      "speaker": "ranger",
+      "kind": "side",
+      "dur": 8.06,
+      "bytes": 48384
+    },
+    "ranger-9ba26e58": {
+      "file": "ranger/ranger-9ba26e58.mp3",
+      "speaker": "ranger",
+      "kind": "dialogue",
+      "dur": 5.76,
+      "bytes": 34560
+    },
+    "ranger-b30e3822": {
+      "file": "ranger/ranger-b30e3822.mp3",
+      "speaker": "ranger",
+      "kind": "dialogue",
+      "dur": 5.23,
+      "bytes": 31392
+    },
+    "ranger-ba3fcb70": {
+      "file": "ranger/ranger-ba3fcb70.mp3",
+      "speaker": "ranger",
+      "kind": "greeting",
+      "dur": 5.66,
+      "bytes": 33984
+    },
+    "ranger-c28b5edf": {
+      "file": "ranger/ranger-c28b5edf.mp3",
+      "speaker": "ranger",
+      "kind": "greeting",
+      "dur": 4.56,
+      "bytes": 27360
+    },
+    "ranger-d25882f2": {
+      "file": "ranger/ranger-d25882f2.mp3",
+      "speaker": "ranger",
+      "kind": "dialogue",
+      "dur": 7.87,
+      "bytes": 47232
+    },
+    "ranger-d542faf5": {
+      "file": "ranger/ranger-d542faf5.mp3",
+      "speaker": "ranger",
+      "kind": "side",
+      "dur": 6.62,
+      "bytes": 39744
+    },
+    "ranger-dd938a07": {
+      "file": "ranger/ranger-dd938a07.mp3",
+      "speaker": "ranger",
+      "kind": "mainline-hint",
+      "dur": 6.74,
+      "bytes": 40464
+    },
+    "ranger-e56c5ea0": {
+      "file": "ranger/ranger-e56c5ea0.mp3",
+      "speaker": "ranger",
+      "kind": "side",
+      "dur": 5.21,
+      "bytes": 31248
+    },
+    "ranger-f77bbece": {
+      "file": "ranger/ranger-f77bbece.mp3",
+      "speaker": "ranger",
+      "kind": "dialogue",
+      "dur": 7.37,
+      "bytes": 44208
+    }
+  }
+}

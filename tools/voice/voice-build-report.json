@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "builtAt": "2026-12-31T00:39:26.547Z",
+  "generator": "edge-tts (Microsoft Edge online neural TTS, free/no-key) + ffprobe/ffmpeg verification",
+  "scriptLines": 131,
+  "manifestLines": 131,
+  "coverageComplete": true,
+  "missing": [],
+  "bySpeaker": {
+    "artisan": 28,
+    "boss-frost": 5,
+    "boss-gate": 5,
+    "boss-mire": 5,
+    "keeper": 55,
+    "ranger": 33
+  },
+  "byKind": {
+    "dialogue": 50,
+    "ambient": 4,
+    "ending": 3,
+    "mainline-hint": 20,
+    "greeting": 15,
+    "boss-phase2": 3,
+    "boss-intro": 3,
+    "boss-battle": 3,
+    "boss-death": 3,
+    "boss-hint": 3,
+    "mainline": 12,
+    "side": 12
+  },
+  "totalBytes": 4936608,
+  "totalDurationSec": 822.8,
+  "avgBytesPerLine": 37684,
+  "voices": {
+    "keeper": {
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-6%",
+      "pitch": "-3Hz",
+      "label": "岑岚 · 星岚守望者（沉稳温和的女声）"
+    },
+    "artisan": {
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "-4%",
+      "pitch": "-2Hz",
+      "label": "闻砚 · 星岚匠人（年轻沉稳的男声）"
+    },
+    "ranger": {
+      "voice": "zh-CN-YunjianNeural",
+      "rate": "-2%",
+      "pitch": "-4Hz",
+      "label": "云朔 · 巡林人（爽朗风尘的男声）"
+    },
+    "boss-mire": {
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-14%",
+      "pitch": "-12Hz",
+      "label": "蚀潮沼主（低沉厚重的男声）"
+    },
+    "boss-frost": {
+      "voice": "zh-CN-XiaoyiNeural",
+      "rate": "-8%",
+      "pitch": "-6Hz",
+      "label": "霜镜司辰（清冷空灵的女声）"
+    },
+    "boss-gate": {
+      "voice": "zh-CN-YunxiaNeural",
+      "rate": "-16%",
+      "pitch": "-10Hz",
+      "label": "守夜残影·无相（幽远空无的少年声）"
+    }
+  },
+  "thisRun": {
+    "built": 50,
+    "skipped": 81,
+    "failures": []
+  }
+}

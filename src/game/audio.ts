@@ -45,6 +45,16 @@ export interface AudioSystem {
   playEquip(): void;
   playRest(): void;
   playDenied(): void;
+  /** Phase 16: independent master / music / sfx bus gains (0..1); voice is handled by VoiceManager. */
+  setBusVolume(volume: { master: number; music: number; sfx: number }): void;
+  getBusVolume(): { master: number; music: number; sfx: number };
+  /** Phase 16: layered heavy/counter hit accents. */
+  playHitHeavy(): void;
+  playDodgeCounter(): void;
+  /** Phase 16: two-/three-layer death accents per enemy theme. */
+  playEliteDeath(theme: 'moss' | 'mire' | 'frost' | 'star'): void;
+  playBossDeath(theme: 'moss' | 'mire' | 'frost' | 'star'): void;
+  playVictorySting(): void;
   dispose(): void;
 }
 
@@ -76,6 +86,18 @@ export function createAudio(): AudioSystem {
   let weatherAmbience: 'calm' | 'cold-wind' | 'salt-dust' = 'calm';
   let stepTimer = 0.25;
   let wadeTimer = 0;
+  // Phase 16: bus gains mirror the persisted volume settings (defaults match voice.ts).
+  const busVolume = { master: 0.8, music: 0.65, sfx: 0.85 };
+
+  function applyBusGains(): void {
+    if (!context) return;
+    const now = context.currentTime;
+    if (master) master.gain.setTargetAtTime(enabled ? 0.55 * (busVolume.master / 0.8) : 0, now, 0.06);
+    const musicScale = busVolume.music / 0.65;
+    if (ambientBus) ambientBus.gain.setTargetAtTime(0.9 * musicScale, now, 0.08);
+    if (musicSend) musicSend.gain.setTargetAtTime(musicScale, now, 0.08);
+    if (sfxBus) sfxBus.gain.setTargetAtTime(busVolume.sfx / 0.85, now, 0.05);
+  }
 
   function init(): void {
     if (context) return;
@@ -122,6 +144,7 @@ export function createAudio(): AudioSystem {
     for (let i = 0; i < noiseData.length; i += 1) {
       noiseData[i] = Math.random() * 2 - 1;
     }
+    applyBusGains();
   }
 
   function startAmbient(): void {
@@ -309,9 +332,16 @@ export function createAudio(): AudioSystem {
     },
     setEnabled(value) {
       enabled = value;
-      if (context && master) {
-        master.gain.setTargetAtTime(enabled ? 0.55 : 0, context.currentTime, 0.08);
-      }
+      applyBusGains();
+    },
+    setBusVolume(volume) {
+      busVolume.master = clamp(volume.master, 0, 1);
+      busVolume.music = clamp(volume.music, 0, 1);
+      busVolume.sfx = clamp(volume.sfx, 0, 1);
+      applyBusGains();
+    },
+    getBusVolume() {
+      return { ...busVolume };
     },
     isEnabled() {
       return enabled;
@@ -463,6 +493,55 @@ export function createAudio(): AudioSystem {
       playTone(196, 0, 0.28, 'sawtooth', 0.045, sfxBus);
       playTone(146.83, 0.1, 0.42, 'triangle', 0.055, sfxBus, 0, true);
       playNoiseBurst(0, 0.3, 'lowpass', 480, 0.7, 0.055);
+    },
+    playHitHeavy() {
+      // Sub thud + crack + low tail: distinguishes heavy hits from light swings.
+      playTone(58.27, 0, 0.3, 'sine', 0.17, sfxBus);
+      playTone(87.31, 0.015, 0.22, 'triangle', 0.09, sfxBus);
+      playNoiseBurst(0, 0.18, 'bandpass', 520, 0.8, 0.095);
+      playNoiseBurst(0.03, 0.12, 'highpass', 1800, 0.6, 0.035);
+    },
+    playDodgeCounter() {
+      playTone(659.25, 0, 0.12, 'triangle', 0.07, sfxBus, 0, true);
+      playTone(987.77, 0.035, 0.22, 'sine', 0.06, sfxBus, 0, true);
+      playNoiseBurst(0, 0.1, 'highpass', 2200, 0.65, 0.05);
+    },
+    playEliteDeath(theme) {
+      // Three layers: low impact, themed tonal fall, bright release.
+      playTone(73.42, 0, 0.5, 'sine', 0.14, sfxBus);
+      playNoiseBurst(0, 0.42, 'lowpass', theme === 'frost' ? 900 : 520, 0.75, 0.085);
+      if (theme === 'frost') {
+        [1318.5, 987.77, 659.25, 440.0].forEach((freq, i) => playTone(freq, 0.08 + i * 0.09, 0.5, 'triangle', 0.06, sfxBus, 3, true));
+      } else if (theme === 'mire') {
+        [146.83, 123.47, 98.0].forEach((freq, i) => playTone(freq, 0.05 + i * 0.13, 0.6, 'sine', 0.085, sfxBus, 0, true));
+      } else if (theme === 'star') {
+        [440.0, 587.33, 880.0, 1174.66].forEach((freq, i) => playTone(freq, 0.06 + i * 0.08, 0.55, 'sine', 0.065, sfxBus, 0, true));
+      } else {
+        [293.66, 392.0, 523.25].forEach((freq, i) => playTone(freq, 0.08 + i * 0.1, 0.5, 'triangle', 0.06, sfxBus, 2, true));
+      }
+    },
+    playBossDeath(theme) {
+      // Long layered defeat swell: sub drop → themed arpeggio → airy release.
+      playTone(49.0, 0, 1.5, 'sine', 0.19, master);
+      playTone(73.42, 0.08, 1.1, 'triangle', 0.1, master);
+      playNoiseBurst(0, 1.2, 'lowpass', 620, 0.75, 0.075);
+      const notes = theme === 'frost'
+        ? [1318.5, 987.77, 739.99, 554.37, 440.0, 329.63]
+        : theme === 'mire'
+          ? [110.0, 130.81, 98.0, 82.41, 61.74]
+          : theme === 'star'
+            ? [440.0, 587.33, 739.99, 880.0, 1108.73, 1318.5]
+            : [293.66, 369.99, 440.0, 587.33];
+      notes.forEach((freq, i) => {
+        playTone(freq, 0.25 + i * 0.14, 1.4, theme === 'frost' || theme === 'star' ? 'sine' : 'triangle', 0.07, master, i % 2 === 0 ? -4 : 4, true);
+      });
+      playNoiseBurst(0.5, 1.6, 'highpass', 2400, 0.5, 0.02);
+    },
+    playVictorySting() {
+      [293.66, 369.99, 440.0, 587.33, 739.99].forEach((freq, i) => {
+        playTone(freq, i * 0.11, 1.5, 'sine', 0.075, master, 0, true);
+      });
+      playTone(146.83, 0, 1.4, 'sine', 0.085, master);
     },
     playProjectile() {
       playTone(880, 0, 0.18, 'sine', 0.045, sfxBus, 0, true);
