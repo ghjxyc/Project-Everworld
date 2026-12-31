@@ -98,7 +98,7 @@
 | 对话语音、跳过语音、音量设置持久化、命中特效、Boss 死亡演出、刷新不重播 | `phase16-e2e` 32 项 | PASS |
 | 结局（真实打到正式结局、结局后自由探索/刷新/重复触门/奖励不重复） | `phase13-full-run` 61 项、`phase14-e2e` 26 项 | PASS |
 | 有头性能与特效生命周期（1600×900 有头 Edge） | `phase16-perf` 10 项 | PASS |
-| 线上部署版（v1.9.0 GitHub Pages） | `scripts/pages-phase16-live-probe.mjs` | 见 `PHASE_16_FINAL_REPORT.md` §A |
+| 线上部署版（v1.9.0 GitHub Pages，`967b6a5` 部署） | `scripts/pages-phase16-live-probe.mjs` | **19/19 全 true，`passed: true`**（`startedAt 2026-12-31T02:19:29.414Z`；证据 `docs/evidence/phase16-pages-live.json` + 4 张 `phase16-pages-live-*.png`）；详见 `PHASE_16_FINAL_REPORT.md` §A |
 
 **与真人的区别**：全部由脚本驱动（键盘/鼠标事件注入、无头或有头自动化 Edge），不包含真人手感、真实听感、真人误操作路径与真实设备差异。自动化通过 ≠ 真人确认满意。
 

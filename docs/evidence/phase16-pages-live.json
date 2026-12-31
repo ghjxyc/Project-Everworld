@@ -1,0 +1,291 @@
+{
+  "phase": "16",
+  "url": "https://ghjxyc.github.io/Project-Everworld/",
+  "startedAt": "2026-12-31T02:19:29.414Z",
+  "httpStatus": 200,
+  "title": "Project Everworld · 星岚驿",
+  "grayboxStatus": 0,
+  "titleInfo": {
+    "title": "Project Everworld · 星岚驿",
+    "mode": "title",
+    "schemaVersion": null
+  },
+  "bundleUrls": 3,
+  "bundleHasV190": true,
+  "manifestProbe": {
+    "status": 200,
+    "lines": 131,
+    "contentType": "application/json; charset=utf-8",
+    "error": null
+  },
+  "mp3Probes": [
+    {
+      "key": "keeper-011caa8a",
+      "file": "keeper/keeper-011caa8a.mp3",
+      "speaker": "keeper",
+      "status": 200,
+      "contentType": "audio/mp3",
+      "bytes": 57744,
+      "manifestBytes": 57744,
+      "magicOk": true,
+      "sha256FromManifest": null
+    },
+    {
+      "key": "artisan-01dc934e",
+      "file": "artisan/artisan-01dc934e.mp3",
+      "speaker": "artisan",
+      "status": 200,
+      "contentType": "audio/mp3",
+      "bytes": 48528,
+      "manifestBytes": 48528,
+      "magicOk": true,
+      "sha256FromManifest": null
+    },
+    {
+      "key": "ranger-00bf5428",
+      "file": "ranger/ranger-00bf5428.mp3",
+      "speaker": "ranger",
+      "status": 200,
+      "contentType": "audio/mp3",
+      "bytes": 21312,
+      "manifestBytes": 21312,
+      "magicOk": true,
+      "sha256FromManifest": null
+    },
+    {
+      "key": "boss-mire-00d28c9e",
+      "file": "boss-mire/boss-mire-00d28c9e.mp3",
+      "speaker": "boss-mire",
+      "status": 200,
+      "contentType": "audio/mp3",
+      "bytes": 29376,
+      "manifestBytes": 29376,
+      "magicOk": true,
+      "sha256FromManifest": null
+    }
+  ],
+  "voiceReady": {
+    "manifestState": "ready",
+    "lineCount": 131,
+    "currentKey": null,
+    "state": "idle",
+    "lastError": null,
+    "played": [],
+    "errors": 0,
+    "blocked": 0
+  },
+  "dom": {
+    "sliders": true,
+    "skip": true,
+    "avatar": true,
+    "subtitle": true,
+    "cinematicSkip": true,
+    "saveButtons": true
+  },
+  "afterSlider": {
+    "settings": {
+      "master": 0.8,
+      "music": 0.65,
+      "sfx": 0.85,
+      "voice": 0.55
+    },
+    "stored": {
+      "master": 0.8,
+      "music": 0.65,
+      "sfx": 0.85,
+      "voice": 0.55
+    },
+    "schema": 6
+  },
+  "dlg": {
+    "text": "你是新来的旅人吧。星岚驿的驿火快到换焰的时候了。",
+    "voice": {
+      "manifestState": "ready",
+      "lineCount": 131,
+      "currentKey": "keeper-732dc3b3",
+      "state": "playing",
+      "lastError": null,
+      "played": [
+        "keeper-732dc3b3"
+      ],
+      "errors": 0,
+      "blocked": 0
+    },
+    "status": "playing",
+    "statusText": "语音播放中",
+    "avatar": "岑",
+    "skipVisible": true
+  },
+  "afterX": {
+    "v": {
+      "manifestState": "ready",
+      "lineCount": 131,
+      "currentKey": null,
+      "state": "idle",
+      "lastError": null,
+      "played": [
+        "keeper-732dc3b3"
+      ],
+      "errors": 0,
+      "blocked": 0
+    },
+    "open": true
+  },
+  "afterClose": {
+    "v": {
+      "manifestState": "ready",
+      "lineCount": 131,
+      "currentKey": null,
+      "state": "idle",
+      "lastError": null,
+      "played": [
+        "keeper-732dc3b3"
+      ],
+      "errors": 0,
+      "blocked": 0
+    },
+    "open": false
+  },
+  "hit": {
+    "target": "marauder-1",
+    "bursts": 1,
+    "slashes": 1,
+    "rings": 1,
+    "impulse": 2,
+    "hitStopPeak": 0.03,
+    "quality": "high"
+  },
+  "restored": {
+    "mode": "playing",
+    "schema": 6,
+    "volume": {
+      "master": 0.8,
+      "music": 0.65,
+      "sfx": 0.85,
+      "voice": 0.55
+    },
+    "stored": {
+      "master": 0.8,
+      "music": 0.65,
+      "sfx": 0.85,
+      "voice": 0.55
+    }
+  },
+  "checks": {
+    "httpOk": true,
+    "noConsoleErrors": true,
+    "noPageErrors": true,
+    "noFailedRequests": true,
+    "noNativeDialogs": true,
+    "titleMode": true,
+    "bundleV190": true,
+    "manifestHttp200": true,
+    "sampleMp3Http200WithAudioMime": true,
+    "voiceUiDomPresent": true,
+    "voiceManifestReady": true,
+    "volumeSliderPersistsIndependently": true,
+    "keeperDialogueVoiced": true,
+    "xSkipsVoiceWithoutAdvancing": true,
+    "closeStopsVoice": true,
+    "realHitSpawnsCombatFx": true,
+    "reloadRestoresWithV6AndVolume": true,
+    "glbHttp200AllEight": true,
+    "grayboxNotPublished": true
+  },
+  "glbResponses": [
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/npc-keeper.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/wetland-reed-cluster.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/mire-marauder.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/traveler-rigged.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/npc-artisan.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/wetland-stone-lantern.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/traveler-rigged.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/npc-keeper.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/npc-artisan.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/mire-marauder.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/wetland-stone-lantern.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/wetland-reed-cluster.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/frostveil-observatory-arch.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/frostveil-salt-spire.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/frostveil-observatory-arch.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary",
+      "fetchedByProbe": true
+    },
+    {
+      "url": "https://ghjxyc.github.io/Project-Everworld/assets/models/frostveil-salt-spire.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary",
+      "fetchedByProbe": true
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "abortedVoiceRequests": [],
+  "nativeDialogs": [],
+  "screenshots": [
+    "phase16-pages-live-title.png",
+    "phase16-pages-live-pause.png",
+    "phase16-pages-live-dialogue.png",
+    "phase16-pages-live-hit.png"
+  ],
+  "passed": true
+}
