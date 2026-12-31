@@ -37,7 +37,8 @@
   - `reloadRestoresWithV6AndVolume`：`saveNow()` + 刷新 + Continue → `mode=playing`、`schemaVersion=6`、语音音量 0.55 持久。
   - `glbHttp200AllEight`：8 个 GLB 全部 200（共 16 条 200 响应）。
 - 发布记录提交与 Tag：main 发布记录提交 `390b2c7`（"docs(phase16): add final report and record v1.9.0 release CI, Pages and live probe results"：本报告 §A + `docs/evidence/phase16-pages-live.json` 与 4 张 `phase16-pages-live-{title,pause,dialogue,hit}.png` + KNOWN_ISSUES/README/分报告回填），其上打 annotated tag **`v1.9.0`**（tag 对象 `bc38269d84685a3eff7ff11b831f343c6f2f6e69`，`v1.9.0^{}` = `390b2c7`）；随后仅在 main 上提交 tag 对象 id 回填（仅改本段，不改代码/证据），再把 main 同步回 develop。历史 tag `v1.2.0` … `v1.8.0` 未覆盖。
-- Tag：annotated tag `v1.9.0`（对象 `bc38269d84685a3eff7ff11b831f343c6f2f6e69` → `390b2c7`）。
+- Tag：annotated tag `v1.9.0`（对象 `bc38269d84685a3eff7ff11b831f343c6f2f6e69` → `390b2c7`）。`git ls-remote` 复核：`main=24fbcea`、`develop=6b4bc88`、`feature/phase16-combat-voice=eb6de52`、`refs/tags/v1.9.0` 对象 `bc38269…` → `390b2c7`；`refs/tags/v1.8.0` 仍为对象 `dba64d5` → `76baeae`（与 v1.8.0 发布记录一致，未被覆盖）；更早 tag 未被改动。
+- 发布后 CI / Deploy 运行（全部 **success**）：`390b2c7` → main CI run `52885833453`（1m 03s）、Deploy Pages run `52885833350`（1m 45s）；`24fbcea`（tag 对象回填提交）→ main CI run `52885878447`（1m 06s）、Deploy Pages run `52885878481`（2m 54s）；develop `6b4bc88`（同步 main 发布记录）→ develop CI run `52885890795`（1m 08s）；此前 `967b6a5` → main CI run `52885079009`（1m 13s）、Deploy run `52885078961`（1m 33s）；`ce7a1d5` → develop CI run `52883839616`（1m 19s）。运行状态经 GitHub Actions 页面内嵌数据复核（API 匿名限额用尽后改用页面解析，未改任何结论）。
 
 ## B. 指令执行对照
 
