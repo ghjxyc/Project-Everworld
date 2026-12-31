@@ -170,7 +170,7 @@ async function main() {
     const ending = await snap(page);
     const endingEnterClass = await page.locator('#ending-screen').getAttribute('class');
     await page.screenshot({ path: path.join(evidenceDir, 'phase14-e2e-ending.png') });
-    check('14-D ending: overlay opens with chapter + v1.8.0 subtitle and credits', ending.ending.visible && ending.ending.chapter.includes('终章') && ending.ending.subtitle.includes('v1.8.0') && ending.ending.credits.some((line) => line.includes('v1.8.0')), ending.ending);
+    check('14-D ending: overlay opens with chapter + v1.9.0 subtitle and credits', ending.ending.visible && ending.ending.chapter.includes('终章') && ending.ending.subtitle.includes('v1.9.0') && ending.ending.credits.some((line) => line.includes('v1.9.0')), ending.ending);
     check('14-D ending: staged dawn entry animation class is applied', endingEnterClass.includes('ending-enter'), endingEnterClass);
     check('14-D ending: continue keeps single continue button with save hint', ending.ending.continueLabel === '继续探索' && ending.ending.continueHint.includes('通关标记已保存'), { label: ending.ending.continueLabel, hint: ending.ending.continueHint });
     check('14-D ending: world settles into dawn while overlay is open', ending.environment.phase === 'dawn', { env: ending.environment.phase });

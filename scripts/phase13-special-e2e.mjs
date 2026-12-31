@@ -240,6 +240,8 @@ async function main() {
     fight = await fightEnemy(page, 'boss-mire', { timeoutMs: 60_000, observeBeforeMs: 1600 });
     check('13-special boss: boss-mire crosses phase 2 with distinct patterns', fight.ok && fight.observed.sawWindup && fight.observed.reachedPhase2 && fight.observed.sawTelegraphPattern.length >= 2, fight.observed);
     await page.waitForFunction(() => window.__EVERWORLD__.getMainlineState().view.taskId === 'main-09', null, { timeout: 8000 });
+    // Phase 16-B adaptation: let the short boss defeat cinematic finish before further input.
+    await page.waitForFunction(() => window.__EVERWORLD__.getCombatPresentationState?.().bossCinematic === null, null, { timeout: 6000 }).catch(() => {});
     ml = await mainlineState(page);
     s = await snap(page);
     check('13-special boss: boss-mire reward claimed once', ml.mainline.claimedRewards.includes('main-08') && ml.mainline.pendingRewards.length === 0 && itemCount(s, 'mire-braid-charm') === 1, { claimed: ml.mainline.claimedRewards.filter((id) => id === 'main-08'), charm: itemCount(s, 'mire-braid-charm') });

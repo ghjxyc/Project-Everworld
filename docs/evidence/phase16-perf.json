@@ -1,0 +1,417 @@
+{
+  "phase": "16-perf",
+  "kind": "headed-automated-edge",
+  "humanPlaytest": false,
+  "ranAt": "2026-12-31T01:24:21.978Z",
+  "vramMb": null,
+  "budget": {
+    "fxPoolParticles": 240,
+    "fxPoolRings": 10,
+    "fxPoolSlashes": 6,
+    "hitStopMaxSeconds": 0.09,
+    "voiceFiles": 131,
+    "voiceTotalBytes": 4936608,
+    "voiceTotalSeconds": 822.8
+  },
+  "notes": [
+    "GPU frame time comes from the WebGL timer extension; null means unavailable on this machine.",
+    "VRAM is not exposed by the platform and is recorded as null.",
+    "Automated browser measurement is not a human playtest and does not replace KI-42."
+  ],
+  "scenarios": {
+    "title": {
+      "fps": 74.3,
+      "frameMsAvg": 19.92,
+      "frameMsP50": 4.2,
+      "frameMsP95": 5.5,
+      "frameMsP99": 966.7,
+      "frameMsMax": 1000,
+      "cpuFrameMsAvg": 10.75,
+      "renderMsAvg": 10.5,
+      "gpuFrameMs": null,
+      "vramMb": null,
+      "jsHeapMb": 41.05,
+      "heapTrendMb": {
+        "first": 40.59,
+        "last": 35.46,
+        "min": 35.46,
+        "max": 40.59,
+        "delta": -5.13
+      },
+      "drawCalls": 357,
+      "triangles": 325198,
+      "geometries": 599,
+      "textures": 75,
+      "render": {
+        "calls": 357,
+        "triangles": 325198,
+        "points": 260,
+        "geometries": 599,
+        "textures": 75,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "perfNotes": {
+        "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+        "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+        "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+      },
+      "titleReadyMs": 3406
+    },
+    "xinglan": {
+      "fps": 209.8,
+      "frameMsAvg": 4.76,
+      "frameMsP50": 4.2,
+      "frameMsP95": 8.4,
+      "frameMsP99": 8.7,
+      "frameMsMax": 13.4,
+      "cpuFrameMsAvg": 4.12,
+      "renderMsAvg": 3.58,
+      "gpuFrameMs": null,
+      "vramMb": null,
+      "jsHeapMb": 48.91,
+      "heapTrendMb": {
+        "first": 40.59,
+        "last": 58.69,
+        "min": 34.82,
+        "max": 58.69,
+        "delta": 18.1
+      },
+      "drawCalls": 718,
+      "triangles": 568960,
+      "geometries": 599,
+      "textures": 76,
+      "render": {
+        "calls": 718,
+        "triangles": 568960,
+        "points": 260,
+        "geometries": 599,
+        "textures": 76,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "perfNotes": {
+        "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+        "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+        "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+      }
+    },
+    "combatHigh": {
+      "fps": 194.2,
+      "frameMsAvg": 5.72,
+      "frameMsP50": 4.2,
+      "frameMsP95": 12.5,
+      "frameMsP99": 16.8,
+      "frameMsMax": 29.2,
+      "cpuFrameMsAvg": 3.79,
+      "renderMsAvg": 3.15,
+      "gpuFrameMs": null,
+      "vramMb": null,
+      "jsHeapMb": 50.57,
+      "heapTrendMb": {
+        "first": 40.59,
+        "last": 58.69,
+        "min": 34.82,
+        "max": 58.69,
+        "delta": 18.1
+      },
+      "drawCalls": 703,
+      "triangles": 724990,
+      "geometries": 600,
+      "textures": 77,
+      "render": {
+        "calls": 703,
+        "triangles": 724990,
+        "points": 564,
+        "geometries": 600,
+        "textures": 77,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "perfNotes": {
+        "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+        "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+        "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+      },
+      "samples": 59,
+      "burstsSpawned": 24,
+      "ringsSpawned": 19,
+      "slashesSpawned": 14,
+      "deathFxSpawned": 5,
+      "droppedFx": 0,
+      "maxAliveParticles": 64,
+      "maxLiveFx": 5,
+      "maxHitStop": 0.03,
+      "quality": "high"
+    },
+    "combatLow": {
+      "fps": 165.1,
+      "frameMsAvg": 5.69,
+      "frameMsP50": 4.2,
+      "frameMsP95": 9.2,
+      "frameMsP99": 12.6,
+      "frameMsMax": 17.8,
+      "cpuFrameMsAvg": 4.08,
+      "renderMsAvg": 3.42,
+      "gpuFrameMs": null,
+      "vramMb": null,
+      "jsHeapMb": 55.41,
+      "heapTrendMb": {
+        "first": 40.59,
+        "last": 58.69,
+        "min": 34.82,
+        "max": 58.69,
+        "delta": 18.1
+      },
+      "drawCalls": 521,
+      "triangles": 551435,
+      "geometries": 600,
+      "textures": 66,
+      "render": {
+        "calls": 521,
+        "triangles": 551435,
+        "points": 542,
+        "geometries": 600,
+        "textures": 66,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "perfNotes": {
+        "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+        "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+        "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+      },
+      "samples": 58,
+      "burstsSpawned": 21,
+      "ringsSpawned": 0,
+      "slashesSpawned": 0,
+      "deathFxSpawned": 3,
+      "droppedFx": 0,
+      "maxAliveParticles": 18,
+      "maxLiveFx": 2,
+      "maxHitStop": 0.015,
+      "quality": "low"
+    },
+    "dialogueVoice": {
+      "fps": 205.2,
+      "frameMsAvg": 4.89,
+      "frameMsP50": 4.2,
+      "frameMsP95": 8.4,
+      "frameMsP99": 14.1,
+      "frameMsMax": 54.1,
+      "cpuFrameMsAvg": 2.83,
+      "renderMsAvg": 2.66,
+      "gpuFrameMs": null,
+      "vramMb": null,
+      "jsHeapMb": 57.72,
+      "heapTrendMb": {
+        "first": 40.59,
+        "last": 58.69,
+        "min": 34.82,
+        "max": 58.69,
+        "delta": 18.1
+      },
+      "drawCalls": 394,
+      "triangles": 313904,
+      "geometries": 600,
+      "textures": 77,
+      "render": {
+        "calls": 394,
+        "triangles": 313904,
+        "points": 260,
+        "geometries": 600,
+        "textures": 77,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "perfNotes": {
+        "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+        "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+        "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+      },
+      "voiceState": "playing",
+      "lineCount": 131,
+      "audioResources": 2,
+      "mp3Resources": 1,
+      "mp3TotalTransferBytes": 19020,
+      "mp3DurationsMs": [
+        18
+      ]
+    },
+    "bossCombat": {
+      "fps": 141.4,
+      "frameMsAvg": 7.1,
+      "frameMsP50": 7.3,
+      "frameMsP95": 12.8,
+      "frameMsP99": 17,
+      "frameMsMax": 29.2,
+      "cpuFrameMsAvg": 4.83,
+      "renderMsAvg": 4.02,
+      "gpuFrameMs": null,
+      "vramMb": null,
+      "jsHeapMb": 45.88,
+      "heapTrendMb": {
+        "first": 40.59,
+        "last": 58.69,
+        "min": 34.82,
+        "max": 58.69,
+        "delta": 18.1
+      },
+      "drawCalls": 637,
+      "triangles": 703176,
+      "geometries": 620,
+      "textures": 77,
+      "render": {
+        "calls": 637,
+        "triangles": 703176,
+        "points": 564,
+        "geometries": 620,
+        "textures": 77,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "perfNotes": {
+        "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+        "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+        "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+      },
+      "mirePhase2": true,
+      "mire": {
+        "id": "boss-mire",
+        "kind": "boss-mire",
+        "name": "蚀潮沼主",
+        "hp": 0,
+        "maxHp": 260,
+        "state": "dead",
+        "x": 18,
+        "y": 0.49,
+        "z": 105.67,
+        "yaw": -3.139,
+        "aggro": true,
+        "alive": false,
+        "homeX": 18,
+        "homeZ": 106,
+        "group": "mainline",
+        "respawnRemaining": 0,
+        "role": "boss",
+        "phase": 2,
+        "maxPhase": 2,
+        "pattern": "combo"
+      }
+    },
+    "bossCinematic": {
+      "fps": 183.6,
+      "frameMsAvg": 5.46,
+      "frameMsP50": 4.2,
+      "frameMsP95": 11.4,
+      "frameMsP99": 16.7,
+      "frameMsMax": 20.8,
+      "cpuFrameMsAvg": 4.02,
+      "renderMsAvg": 3.78,
+      "gpuFrameMs": null,
+      "vramMb": null,
+      "jsHeapMb": 57.39,
+      "heapTrendMb": {
+        "first": 40.59,
+        "last": 58.69,
+        "min": 34.82,
+        "max": 58.69,
+        "delta": 18.1
+      },
+      "drawCalls": 635,
+      "triangles": 702968,
+      "geometries": 620,
+      "textures": 77,
+      "render": {
+        "calls": 635,
+        "triangles": 702968,
+        "points": 564,
+        "geometries": 620,
+        "textures": 77,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "perfNotes": {
+        "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+        "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+        "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+      },
+      "cinematicEnded": true,
+      "bossCinematicPlayed": 1,
+      "subtitleVisible": {
+        "visible": true,
+        "speaker": "蚀潮沼主",
+        "text": "潮……退了。可雾……还会回来……"
+      }
+    }
+  },
+  "checks": [
+    {
+      "name": "16-perf combat high: finite fps/draw calls/triangles with real hit FX spawned",
+      "ok": true,
+      "detail": "{\"fps\":194.2,\"calls\":703,\"bursts\":24,\"rings\":19,\"slashes\":14}"
+    },
+    {
+      "name": "16-perf FX budgets: particle pool peak <= 240, live FX bounded, no dropped FX",
+      "ok": true,
+      "detail": "{\"highPeak\":64,\"lowPeak\":18,\"droppedHigh\":0,\"droppedLow\":0}"
+    },
+    {
+      "name": "16-perf low quality trims presentation: fewer particles than high, no rings/slashes, shorter hit-stop",
+      "ok": true,
+      "detail": "{\"hiParticles\":64,\"loParticles\":18,\"hiHitStop\":0.03,\"loHitStop\":0.015,\"hiRings\":19,\"loRings\":0}"
+    },
+    {
+      "name": "16-perf dialogue voice: manifest ready with 131 clips and one MP3 fetched as audio resource without blocking frames",
+      "ok": true,
+      "detail": "{\"lineCount\":131,\"state\":\"playing\",\"audioResources\":2,\"mp3\":1,\"fps\":205.2}"
+    },
+    {
+      "name": "16-perf boss combat: boss-mire scenario renders with finite fps/draw calls and reaches phase 2 or dies",
+      "ok": true,
+      "detail": "{\"fps\":141.4,\"phase2\":true,\"mire\":{\"hp\":0,\"phase\":2}}"
+    },
+    {
+      "name": "16-perf boss defeat cinematic: frames rendered during cinematic and control returns afterwards",
+      "ok": true,
+      "detail": "{\"fps\":183.6,\"ended\":true}"
+    },
+    {
+      "name": "16-perf FX lifecycle: pools drain to zero after combat settles",
+      "ok": true,
+      "detail": "{\"aliveParticles\":0,\"liveFx\":0,\"pending\":0}"
+    },
+    {
+      "name": "16-perf resource bounds: geometries/textures stay near baseline after combat, dialogue and boss",
+      "ok": true,
+      "detail": "{\"baseGeo\":599,\"baseTex\":76,\"geo\":620,\"tex\":77}"
+    },
+    {
+      "name": "16-perf gpu/vram: unavailable metrics are null, not guessed",
+      "ok": true,
+      "detail": "{\"gpuFrameMs\":null,\"vramMb\":null}"
+    },
+    {
+      "name": "16-perf console: no page or console errors",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "timing": {
+    "titleReadyMs": 3406,
+    "firstEnterMs": 2259
+  },
+  "postCombat": {
+    "aliveParticles": 0,
+    "aliveRings": 0,
+    "aliveSlashes": 0,
+    "pending": 0,
+    "liveFx": 0,
+    "droppedFxTotal": 0,
+    "geometries": 620,
+    "textures": 77,
+    "jsHeapMb": 42.73
+  },
+  "passed": true,
+  "summary": "10/10 checks passed"
+}
