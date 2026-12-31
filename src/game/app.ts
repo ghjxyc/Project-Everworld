@@ -33,6 +33,40 @@ import { getAssetPipelineStats, preloadGltfLoader, prefetchGltf } from './assetP
 import { createPlayer, type PlayerMoveOverride } from './player';
 import { createInput } from './input';
 import { createAudio } from './audio';
+import { createCombatFx, type CombatFxDebugState } from './combatFx';
+import {
+  createCameraImpulse,
+  applyCameraImpulse,
+  applyBossCinematicPose,
+  restoreCameraFov,
+} from './cameraImpulse';
+import {
+  hitImpactSpec,
+  fxScaleForQuality,
+  cameraKickSpec,
+  bossDefeatCinematicSpec,
+  stepBossCinematic,
+  computeBossCinematicCamera,
+  themeForEnemy,
+  rankForEnemy,
+  BOSS_HINT_DELAY_SECONDS,
+  BOSS_VOICE_LINES,
+  BOSS_SPEAKER_NAMES,
+  type AttackKind,
+  type BossDefeatCinematicSpec,
+  type BossVoiceKind,
+  type BossCinematicState,
+} from './combatPresentation';
+import {
+  VoiceManager,
+  voiceKey,
+  loadVolumeSettings,
+  saveVolumeSettings,
+  effectiveGain,
+  type VolumeSettings,
+  type VoiceDebugState,
+  type VoiceStatus,
+} from './voice';
 import { createSaveStorage } from './storage';
 import { createMinimap } from './minimap';
 import {
@@ -90,6 +124,7 @@ import {
 } from '../core/perf';
 import {
   PLAYER_BASE_ATTRIBUTES,
+  PLAYER_HEAVY_ATTACK,
   deriveAttributes,
   mitigateDamage,
   type AttackSpec,
@@ -884,6 +919,25 @@ interface EverworldDebugApi {
   artisanAction(action: 'accept-side' | 'turnin-side' | 'accept-commission' | 'turnin-commission' | 'gift', itemId?: string): DebugSnapshot;
   saveNow(): Promise<DebugSnapshot>;
   clearSave(): Promise<DebugSnapshot>;
+  /** Phase 16: voice / volume / combat presentation QA probes (read-only). */
+  getVoiceState(): VoiceDebugState;
+  getVolumeSettings(): VolumeSettings;
+  getCombatPresentationState(): CombatPresentationDebugState;
+  skipBossCinematic(): DebugSnapshot;
+}
+
+interface CombatPresentationDebugState {
+  quality: QualityProfileName;
+  hitStopRemaining: number;
+  impulseActive: boolean;
+  hitStopPeak: number;
+  impulseFramesApplied: number;
+  fx: CombatFxDebugState;
+  bossCinematic: { enemyId: string; elapsed: number; duration: number } | null;
+  bossCinematicPlayed: number;
+  bossVoiceCue: { bossId: string; elapsed: number; battleDone: boolean; hintDone: boolean } | null;
+  subtitleVisible: { visible: boolean; speaker: string; text: string };
+  voiceSkipVisible: boolean;
 }
 
 declare global {
@@ -1360,6 +1414,191 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     recommendedLabel: getQualityProfile(deviceProfile.recommended).label,
   });
 
+  // ===== Phase 16: combat presentation, camera impulse, character voice =====
+  const combatFx = createCombatFx(world.scene, { getQuality: () => qualityProfileName });
+  const cameraImpulse = createCameraImpulse();
+  let hitStopRemaining = 0;
+  // QA counters (read by getCombatPresentationState; never used by gameplay logic).
+  let hitStopPeak = 0;
+  let impulseFramesApplied = 0;
+
+  interface BossCinematicRuntime {
+    spec: BossDefeatCinematicSpec;
+    enemyId: string;
+    state: BossCinematicState;
+    bossPos: { x: number; y: number; z: number };
+    startYaw: number;
+    startPos: { x: number; y: number; z: number };
+  }
+  let bossCinematic: BossCinematicRuntime | null = null;
+  let bossCinematicPlayed = 0;
+
+  interface BossVoiceRuntime {
+    bossId: string;
+    elapsed: number;
+    battleDone: boolean;
+    hintDone: boolean;
+  }
+  let bossVoiceCue: BossVoiceRuntime | null = null;
+
+  let volumeSettings: VolumeSettings = loadVolumeSettings();
+
+  const voice = new VoiceManager({
+    getGain: () => (audio.isEnabled() ? effectiveGain(volumeSettings, 'voice') : 0),
+    onStatus: (status: VoiceStatus) => {
+      ui.updateVoiceStatus(status);
+    },
+  });
+
+  function applyVolumeSettings(persist = true): void {
+    audio.setBusVolume(volumeSettings);
+    voice.applyGain();
+    ui.setVolumeSettings(volumeSettings);
+    if (persist) volumeSettings = saveVolumeSettings(volumeSettings);
+  }
+
+  function changeVolumeBus(bus: 'master' | 'music' | 'sfx' | 'voice', value: number): void {
+    const clean = Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0;
+    volumeSettings = { ...volumeSettings, [bus]: clean };
+    applyVolumeSettings(true);
+  }
+
+  applyVolumeSettings(false);
+  void voice.loadManifest();
+  ui.setVolumeSettings(volumeSettings);
+
+  const DIALOGUE_VOICE_SPEAKERS = new Set<string>(['keeper', 'artisan', 'ranger']);
+
+  /** Phase 16-C: play the current dialogue line's voice (if any); always stops the previous one first. */
+  function syncDialogueVoice(): void {
+    voice.stop();
+    if (overlays.top()?.kind !== 'dialogue' || !dialogueNpcId) return;
+    if (!DIALOGUE_VOICE_SPEAKERS.has(dialogueNpcId)) return;
+    const view = buildDialogueView();
+    if (!view) return;
+    voice.playForText(dialogueNpcId, view.text);
+  }
+
+  function playBossVoice(bossId: string, kind: BossVoiceKind): void {
+    const lines = BOSS_VOICE_LINES[bossId];
+    const text = lines?.[kind];
+    if (!text) return;
+    const speaker = BOSS_SPEAKER_NAMES[bossId] ?? bossId;
+    ui.showSubtitle(speaker, text, Math.min(6800, Math.max(2200, 1200 + text.length * 110)));
+    voice.playKey(voiceKey(bossId, text));
+  }
+
+  function startBossVoiceCue(bossId: string): void {
+    bossVoiceCue = { bossId, elapsed: 0, battleDone: false, hintDone: false };
+    playBossVoice(bossId, 'boss-intro');
+  }
+
+  function updateBossVoiceCue(dt: number): void {
+    if (!bossVoiceCue) return;
+    bossVoiceCue.elapsed += dt;
+    if (!bossVoiceCue.battleDone && bossVoiceCue.elapsed >= 3.4) {
+      bossVoiceCue.battleDone = true;
+      playBossVoice(bossVoiceCue.bossId, 'boss-battle');
+    }
+    if (!bossVoiceCue.hintDone && bossVoiceCue.elapsed >= BOSS_HINT_DELAY_SECONDS + 3.4) {
+      bossVoiceCue.hintDone = true;
+      playBossVoice(bossVoiceCue.bossId, 'boss-hint');
+    }
+  }
+
+  function beginBossDefeatCinematic(enemy: EnemySnapshot): void {
+    if (qaMainlineStress) return;
+    const spec = bossDefeatCinematicSpec(enemy.id);
+    if (!spec) return;
+    const cam = cameraController.camera;
+    // Phase 16-B audit fix: a boss-defeat shot freezes the simulation for its whole length.
+    // Without this, the killing swing would stay frozen mid-recovery and the player would
+    // resume slow-mo/hurt/combo state after the shot (blocking E interactions for ~0.3-1 s).
+    const duration = fxScaleForQuality(qualityProfileName).bossCinematicSeconds;
+    playerCombat.cancelAction();
+    hitStopRemaining = 0;
+    bossCinematic = {
+      spec,
+      enemyId: enemy.id,
+      state: { bossId: enemy.id, elapsed: 0, duration },
+      bossPos: { x: enemy.x, y: enemy.y, z: enemy.z },
+      startYaw: cameraController.yaw,
+      startPos: { x: cam.position.x, y: cam.position.y, z: cam.position.z },
+    };
+    bossCinematicPlayed += 1;
+    bossVoiceCue = null;
+    input.clearTransient();
+    input.releasePointerLock();
+    ui.setCinematicSkip(true, spec.skipHint);
+    playBossVoice(enemy.id, 'boss-death');
+    combatFx.playBossPhasePulse({ x: enemy.x, y: enemy.y, z: enemy.z }, spec.theme);
+    cameraImpulse.add(cameraKickSpec('boss-death', qualityProfileName), 1);
+  }
+
+  function endBossDefeatCinematic(): void {
+    if (!bossCinematic) return;
+    bossCinematic = null;
+    ui.setCinematicSkip(false);
+    restoreCameraFov(cameraController.camera, 56);
+    cameraController.snap();
+    // Phase 16-B audit fix: drop any swing/dodge request buffered while the shot was
+    // playing (e.g. a player mashing attack as the boss fell) so control returns clean.
+    playerCombat.cancelAction();
+    hitStopRemaining = 0;
+    input.setEnabled(true);
+    input.clearTransient();
+  }
+
+  function updateBossCinematic(dt: number): boolean {
+    const runtime = bossCinematic;
+    if (!runtime) return false;
+    const cam = cameraController.camera;
+    // Skip request: interact (E), jump (Space), pause (Esc) or attack keys.
+    const skipKeys = Boolean(input.consumeInteract());
+    const skipRaw =
+      skipKeys ||
+      input.consumeJump() ||
+      input.consumePause() ||
+      input.consumeLightAttack() ||
+      input.consumeHeavyAttack();
+    input.clearTransient();
+    const step = stepBossCinematic(runtime.state, dt, { skipRequested: skipRaw });
+    runtime.state.elapsed = step.elapsed;
+    if (step.finished) {
+      endBossDefeatCinematic();
+      return false;
+    }
+    const pose = computeBossCinematicCamera(
+      step.progress,
+      { x: player.position.x, y: player.position.y, z: player.position.z },
+      runtime.bossPos,
+      runtime.startYaw,
+      runtime.startPos,
+    );
+    applyBossCinematicPose(cam, pose);
+    return true;
+  }
+
+  function resetCombatPresentation(): void {
+    hitStopRemaining = 0;
+    cameraImpulse.reset();
+    combatFx.reset();
+    bossVoiceCue = null;
+    if (bossCinematic) {
+      bossCinematic = null;
+      ui.setCinematicSkip(false);
+      restoreCameraFov(cameraController.camera, 56);
+    }
+  }
+
+  // Ambient chat lines: toast text plus the voice-script speaker/text without the "名字：" prefix.
+  const AMBIENT_CHAT_LINES: ReadonlyArray<{ toast: string; speaker: 'keeper' | 'artisan'; text: string }> = [
+    { toast: '岑岚：炉上的水开了，歇一会儿再走。', speaker: 'keeper', text: '炉上的水开了，歇一会儿再走。' },
+    { toast: '闻砚：这卷皮子还得再晾半个时辰。', speaker: 'artisan', text: '这卷皮子还得再晾半个时辰。' },
+    { toast: '岑岚：北边的风今天有点硬，出驿记得添衣。', speaker: 'keeper', text: '北边的风今天有点硬，出驿记得添衣。' },
+    { toast: '闻砚：灯油放东架了，缺了就来取。', speaker: 'artisan', text: '灯油放东架了，缺了就来取。' },
+  ];
+
   // Unified state store. `mode`, `progress` and `stats` below are synchronized
   // mirrors for legacy call-sites; every write funnels through the helpers
   // below so the store stays the single source of truth for persistence.
@@ -1478,6 +1717,8 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       },
       onDodge: () => {
         audio.playDodge();
+        combatFx.playDodgeFx({ x: player.position.x, y: player.position.y + 1.0, z: player.position.z });
+        cameraImpulse.add(cameraKickSpec('dodge', qualityProfileName), 1);
       },
       onStaminaDenied: () => {
         handleStaminaDenied();
@@ -1485,6 +1726,8 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       onHurt: (amount) => {
         audio.playPlayerHurt();
         showDamageAt(player.position.x, player.position.y + 2.0, player.position.z, `-${amount}`, 'hurt');
+        combatFx.playPlayerHurtFx({ x: player.position.x, y: player.position.y + 1.1, z: player.position.z });
+        cameraImpulse.add(cameraKickSpec('player-hurt', qualityProfileName), 1);
         hudTimer = 1;
       },
       onDeath: () => {
@@ -1530,6 +1773,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
           announcedMainlineEncounters.add(enemy.id);
           const copy = getMainlineEncounterBanner(enemy.id, 'intro');
           if (copy) ui.showBossBanner(copy);
+          startBossVoiceCue(enemy.id);
         }
       },
       onDefeated: (enemy) => {
@@ -1549,6 +1793,11 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         } else {
           ui.toast(`${enemy.name} · 第二阶段`, '它的出手方式变了——留意新的地面预警与齐射节奏。', 'warn');
         }
+        // Phase 16-B/C: boss phase shockwave FX + camera kick + phase voice.
+        const phaseTheme = themeForEnemy(enemy.kind, 'boss');
+        combatFx.playBossPhasePulse({ x: enemy.x, y: enemy.y, z: enemy.z }, phaseTheme);
+        cameraImpulse.add(cameraKickSpec('boss-phase', qualityProfileName), 1);
+        if (BOSS_VOICE_LINES[enemy.id]) playBossVoice(enemy.id, 'boss-phase2');
         hudTimer = 1;
         void persistGame('Boss 阶段转换', true);
       },
@@ -2727,7 +2976,21 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       ui.toast(`${role}已击败 · ${enemy.name}`, '星络节点重新回应，战利品与成长奖励已结算。', 'good');
     }
     commitMainlineProposal(synced.state, synced.completedNow, true, `击败主线${role}·${enemy.name}`);
-    audio.playEnemyDeath();
+    // Phase 16-B: rank-specific death presentation. Rewards/quests above are already
+    // committed; the boss cinematic never blocks settlement.
+    const rank = rankForEnemy(enemy.role, enemy.kind);
+    const theme = themeForEnemy(enemy.kind, rank);
+    const deathSpec = combatFx.playEnemyDeathFx({ x: enemy.x, y: enemy.y, z: enemy.z }, enemy.kind, rank);
+    if (deathSpec.camera) cameraImpulse.add(cameraKickSpec(deathSpec.camera, qualityProfileName), 1);
+    if (rank === 'boss') {
+      audio.playBossDeath(theme);
+      audio.playEnemyDeath();
+      audio.playVictorySting();
+      if (recorded.firstKill) beginBossDefeatCinematic(enemy);
+    } else {
+      audio.playEliteDeath(theme);
+      audio.playEnemyDeath();
+    }
     hudTimer = 1;
     return true;
   }
@@ -2740,7 +3003,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     return {
       chapter: '终章 · 长夜有灯',
       title: '长夜有灯',
-      subtitle: 'Project Everworld · v1.8.0 正式结局',
+      subtitle: 'Project Everworld · v1.9.0 正式结局',
       paragraphs: [
         '星门不再只是勉强亮着。星岚驿的驿火、沉星渡的潮灯、霜垣盐原的镜光沿环心汇到一处，像三股细流终于找到同一片河床。',
         '守夜残影在光里停了一瞬。它没有脸，却像终于确认了什么，缓缓散成无数细小的光点。旧观测队留下的誓言没有消失，只是被重新写下：三域共守，不必再由一个人留在门里。',
@@ -2759,7 +3022,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         { label: '行程', value: `${Math.round(stats.distanceTraveled)} m` },
       ],
       credits: [
-        'Project Everworld · v1.8.0 正式结局《长夜有灯》',
+        'Project Everworld · v1.9.0 正式结局《长夜有灯》',
         '游戏设计 / 程序 / 世界与文本：Project Everworld 开发组（AI 协作开发）',
         '测试与发布：自动化回归 · 浏览器验证 · GitHub Actions · GitHub Pages',
         '特别致谢：每一位仍在探索星岚驿、沉星渡与霜垣盐原的旅人。',
@@ -2773,6 +3036,9 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     if (overlays.top()?.kind === 'ending') return;
     // Close life panels first: closeLifePanels() clears the overlay stack.
     closeLifePanels();
+    voice.stop();
+    ui.hideSubtitle();
+    endBossDefeatCinematic();
     overlays.open('ending');
     syncOverlayMirrors();
     hideInteractionPrompt();
@@ -3210,6 +3476,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     input.releasePointerLock();
     hideInteractionPrompt();
     audio.playInteract();
+    voice.stop();
     ui.showDialogue(buildLoreDialogueView(entry));
     if (read.firstRead || read.awarded > 0) {
       ui.toast(`环境叙事 · ${entry.title}`, read.awarded > 0 ? `首次阅读 · 探索熟练度 +${read.awarded}` : '已记录', 'good');
@@ -3223,6 +3490,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     if (overlays.top()?.kind !== 'lore') return;
     overlays.closeTop();
     syncOverlayMirrors();
+    voice.stop();
     ui.hideDialogue();
     resumeAfterLifeOverlay();
     hudTimer = 1;
@@ -3434,6 +3702,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     audio.playInteract();
     const view = buildDialogueView();
     if (view) ui.showDialogue(view);
+    syncDialogueVoice();
     hudTimer = 1;
   }
 
@@ -3441,6 +3710,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     if (overlays.top()?.kind !== 'dialogue') return;
     overlays.closeTop();
     syncOverlayMirrors();
+    voice.stop();
     ui.hideDialogue();
     resumeAfterLifeOverlay();
     hudTimer = 1;
@@ -3464,6 +3734,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     }
     const view = buildDialogueView();
     if (view) ui.updateDialogue(view);
+    syncDialogueVoice();
   }
 
   function handleDialogueChoice(choiceIndex: number): void {
@@ -3490,6 +3761,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     }
     const view = buildDialogueView();
     if (view) ui.updateDialogue(view);
+    syncDialogueVoice();
   }
 
   function buildQuestLogEntries(): QuestLogEntryView[] {
@@ -4330,7 +4602,26 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       Math.random,
     );
     if (hits.length === 0) return;
-    audio.playHit(hits.some((hit) => hit.critical));
+    const anyCrit = hits.some((hit) => hit.critical);
+    audio.playHit(anyCrit);
+    // Phase 16-B: hit-stop / camera kick / impact FX scale with attack type, crit, rank and quality.
+    const attackKind: AttackKind =
+      spec.id === 'heavy' || spec === PLAYER_HEAVY_ATTACK
+        ? 'heavy'
+        : spec.id.toLowerCase().includes('counter')
+          ? 'dodgeCounter'
+          : 'light';
+    if (attackKind === 'heavy') audio.playHitHeavy();
+    if (attackKind === 'dodgeCounter') audio.playDodgeCounter();
+    const anyKilled = hits.some((hit) => hit.killed);
+    const fxSpec = hitImpactSpec(attackKind, anyCrit, anyKilled, 'normal', qualityProfileName);
+    const firstHit = hits[0]!;
+    combatFx.playHitImpact({ x: firstHit.x, y: firstHit.y, z: firstHit.z }, attackKind, anyCrit, fxSpec, 'moss');
+    cameraImpulse.add(fxSpec.kick, 1);
+    if (fxSpec.hitStop > 0) {
+      hitStopRemaining = Math.max(hitStopRemaining, fxSpec.hitStop);
+      hitStopPeak = Math.max(hitStopPeak, hitStopRemaining);
+    }
     for (const hit of hits) {
       showDamageAt(
         hit.x,
@@ -4371,6 +4662,9 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       // First defeat per enemy ID pays one-time XP; repeat kills (after respawn)
       // pay the bounded repeatable reward.
       awardProficiencyEvent(alreadyDefeated ? 'combat:repeat-kill' : `enemy:${enemy.id}`);
+      const killRank = rankForEnemy(enemy.role, enemy.kind);
+      const killFx = combatFx.playEnemyDeathFx({ x: enemy.x, y: enemy.y, z: enemy.z }, enemy.kind, killRank);
+      if (killFx.camera) cameraImpulse.add(cameraKickSpec(killFx.camera, qualityProfileName), 1);
       audio.playEnemyDeath();
       hudTimer = 1;
       return;
@@ -4411,6 +4705,11 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       void persistGame('首次击败哨兵队长', true);
     }
     if (alreadyDefeated) hudTimer = 1;
+    const wetRank = rankForEnemy(enemy.role, enemy.kind);
+    const wetTheme = themeForEnemy(enemy.kind, wetRank);
+    const wetFx = combatFx.playEnemyDeathFx({ x: enemy.x, y: enemy.y, z: enemy.z }, enemy.kind, wetRank);
+    if (wetFx.camera) cameraImpulse.add(cameraKickSpec(wetFx.camera, qualityProfileName), 1);
+    if (wetRank === 'elite') audio.playEliteDeath(wetTheme);
     audio.playEnemyDeath();
     hudTimer = 1;
   }
@@ -4461,6 +4760,8 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
   function handlePlayerDeath(): void {
     if (playerRespawnTimer > 0) return;
     playerRespawnTimer = 1.9;
+    bossVoiceCue = null;
+    if (bossCinematic) endBossDefeatCinematic();
     cancelLifeChannel();
     input.clearTransient();
     ui.toast('星辉护佑', '你倒下了。星辉会把你带回星岚驿广场。', 'warn');
@@ -4471,6 +4772,9 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
   function respawnAfterDeath(): void {
     playerRespawnTimer = 0;
     closeLifePanels();
+    cameraImpulse.reset();
+    hitStopRemaining = 0;
+    bossVoiceCue = null;
     resetQaView(START_POSITION.x, START_POSITION.z, START_POSITION.yaw);
     player.stamina = player.maxStamina;
     player.exhausted = false;
@@ -5396,6 +5700,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     pausedAt = performance.now();
     closeLifePanels();
     hideInteractionPrompt();
+    voice.stop();
     setMode('paused');
     input.setEnabled(false);
     input.clearTransient();
@@ -5414,6 +5719,9 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
   function resumeGame(): void {
     if (mode !== 'paused') return;
     ui.hidePause();
+    voice.stop();
+    hitStopRemaining = 0;
+    cameraImpulse.reset();
     setMode('playing');
     restoreGameplayInput();
     audio.playUiClick();
@@ -5436,6 +5744,9 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     closeLifePanels();
     hideInteractionPrompt();
     overlays.close('ending');
+    voice.stop();
+    ui.hideSubtitle();
+    resetCombatPresentation();
     ui.hidePause();
     ui.hideComplete();
     ui.hideEnding();
@@ -5940,6 +6251,11 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
   }
 
   function stepPlaying(dt: number, realDt = dt): void {
+    // Phase 16-B: boss defeat cinematic owns the frame (short orbit shot; E/Space/Esc skips).
+    if (bossCinematic) {
+      updateBossCinematic(dt);
+      return;
+    }
     const look = input.consumeLook();
     if (look.x !== 0 || look.y !== 0) cameraController.applyLook(look.x, look.y);
     const zoom = input.consumeZoom();
@@ -6173,6 +6489,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       colliders: world.colliders,
       hitPlayer: (damage, sourceX, sourceZ) => applyPlayerDamage(damage, sourceX, sourceZ),
     });
+    updateBossVoiceCue(dt);
 
     const actionAfterUpdate = playerCombat.getAnimationAction();
     character.group.position.copy(player.position);
@@ -6255,15 +6572,14 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
           Math.hypot(keeper.x - artisan.x, keeper.z - artisan.z) < 13 &&
           Math.hypot(keeper.x - player.position.x, keeper.z - player.position.z) < 16;
         if (pairClose) {
-          const lines = [
-            '岑岚：炉上的水开了，歇一会儿再走。',
-            '闻砚：这卷皮子还得再晾半个时辰。',
-            '岑岚：北边的风今天有点硬，出驿记得添衣。',
-            '闻砚：灯油放东架了，缺了就来取。',
-          ] as const;
-          const line = lines[ambientChatCount % lines.length]!;
-          ui.toast('星岚驿 · 闲谈', line, 'normal');
-          ambientChatLast = line;
+          const entry = AMBIENT_CHAT_LINES[ambientChatCount % AMBIENT_CHAT_LINES.length]!;
+          ui.toast('星岚驿 · 闲谈', entry.toast, 'normal');
+          // Phase 16-C: ambient line plays with short voice + subtitle; never steals dialogue focus.
+          if (overlays.size() === 0 && !bossCinematic) {
+            ui.showSubtitle(entry.speaker === 'keeper' ? '岑岚' : '闻砚', entry.text, 3200);
+            voice.playForText(entry.speaker, entry.text);
+          }
+          ambientChatLast = entry.toast;
           ambientChatCount += 1;
           ambientChatTimer = 78;
         } else {
@@ -6478,6 +6794,12 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       if (overlays.top()?.kind === 'lore') closeLore();
       else closeDialogue();
     },
+    onDialogueVoiceSkip() {
+      voice.skip();
+    },
+    onVolumeChange(bus, value) {
+      changeVolumeBus(bus, value);
+    },
     onQualityChange(name) {
       applyQualityProfile(name);
       saveQualityPreference(name);
@@ -6555,6 +6877,10 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         if (event.code === 'Escape') {
           event.preventDefault();
           closeDialogue();
+        } else if (event.code === 'KeyX') {
+          // Phase 16-C: X skips the current voice line without advancing the dialogue.
+          event.preventDefault();
+          if (!event.repeat) voice.skip();
         } else if (event.code === 'KeyE' || event.code === 'Space' || event.code === 'Enter') {
           event.preventDefault();
           handleDialogueAdvance();
@@ -6603,6 +6929,9 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     }
   });
   window.addEventListener('pagehide', () => {
+    voice.stop();
+    voice.dispose();
+    combatFx.dispose();
     if (mode === 'playing' || mode === 'paused' || mode === 'complete') {
       // Phase 15-A: flush synchronously first — an async IDB write started here
       // is typically abandoned when the page unloads.
@@ -6613,6 +6942,8 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
   });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') {
+      voice.stop();
+      cameraImpulse.reset();
       if (mode === 'playing' || mode === 'paused' || mode === 'complete') {
         persistGameSync('切出页面');
       }
@@ -7584,6 +7915,9 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     },
     setQualityProfile(name: QualityProfileName) {
       applyQualityProfile(name);
+      // QA metric: per-profile hit-stop peak (peak is otherwise a session-long running max).
+      hitStopPeak = 0;
+      hitStopRemaining = 0;
       return getSnapshot();
     },
     getDeviceProfile() {
@@ -7661,6 +7995,40 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       if (ui.isIntroActive()) ui.skipIntro();
       return getSnapshot();
     },
+    getVoiceState() {
+      return voice.getDebugState();
+    },
+    getVolumeSettings() {
+      return { ...volumeSettings };
+    },
+    getCombatPresentationState() {
+      const fx = combatFx.getDebugState();
+      return {
+        quality: qualityProfileName,
+        hitStopRemaining,
+        impulseActive: cameraImpulse.isActive(),
+        hitStopPeak,
+        impulseFramesApplied,
+        fx,
+        bossCinematic: bossCinematic
+          ? {
+              enemyId: bossCinematic.enemyId,
+              elapsed: bossCinematic.state.elapsed,
+              duration: bossCinematic.state.duration,
+            }
+          : null,
+        bossCinematicPlayed,
+        bossVoiceCue: bossVoiceCue ? { ...bossVoiceCue } : null,
+        subtitleVisible: ui.getSubtitleState(),
+        voiceSkipVisible: ui.getVoiceSkipVisible(),
+      };
+    },
+    skipBossCinematic() {
+      if (bossCinematic) {
+        endBossDefeatCinematic();
+      }
+      return getSnapshot();
+    },
     async saveNow() {
       await persistGame('QA存档', false);
       return getSnapshot();
@@ -7704,7 +8072,14 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
 
     if (mode === 'playing') {
       const clockDt = Number.isFinite(rawDt) ? Math.min(Math.max(rawDt, 0), 0.25) : dt;
-      stepPlaying(dt, clockDt);
+      // Phase 16-B: hit stop only scales the simulation step (≤90 ms); world clock and
+      // real-time timers below keep using un-scaled dt so mechanics/timing stay intact.
+      let simDt = dt;
+      if (hitStopRemaining > 0 && !bossCinematic) {
+        simDt = dt * 0.12;
+        hitStopRemaining = Math.max(0, hitStopRemaining - clockDt);
+      }
+      stepPlaying(simDt, clockDt);
     } else if (mode === 'complete') {
       const look = input.consumeLook();
       void look;
@@ -7726,6 +8101,20 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       updateCinematicCamera(worldTime, true);
     } else if (mode === 'title') {
       updateCinematicCamera(worldTime, false);
+    }
+
+    // Phase 16-B: pooled combat FX + camera impulse, applied after cameraController.update
+    // and before world/render consume the camera. Cinematic mode owns the camera directly.
+    combatFx.update(visualDt);
+    if (mode === 'playing' && !bossCinematic) {
+      cameraImpulse.update(dt);
+      const impulseSample = cameraImpulse.sample();
+      if (impulseSample.back !== 0 || impulseSample.up !== 0 || impulseSample.side !== 0 || impulseSample.pitch !== 0 || impulseSample.roll !== 0) {
+        impulseFramesApplied += 1;
+        applyCameraImpulse(cameraController.camera, impulseSample);
+      }
+    } else if (mode !== 'playing') {
+      cameraImpulse.reset();
     }
 
     // Unified world-clock rule: time only advances during active exploration.

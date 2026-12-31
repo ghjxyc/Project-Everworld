@@ -1,4 +1,5 @@
 import { isQualityProfileName, type QualityProfileName } from './qualityProfiles';
+import type { VolumeSettings, VoiceStatus } from './voice';
 import type { EquipmentSlot, ItemIconId } from './items';
 import { JOURNAL_CATEGORIES, type JournalView } from './journal';
 import type { CrossRegionView } from './crossRegion';
@@ -286,6 +287,10 @@ export interface UIHooks {
   onTutorialDisable?(): void;
   onTutorialToggle?(): boolean;
   onEndingContinue?(): void;
+  /** Phase 16-C: independent volume buses (persisted by the app, never in save slots). */
+  onVolumeChange?(bus: 'master' | 'music' | 'sfx' | 'voice', value: number): void;
+  /** Phase 16-C: skip the currently playing dialogue voice without advancing. */
+  onDialogueVoiceSkip?(): void;
 }
 
 export interface ConfirmDialogOptions {
@@ -379,6 +384,17 @@ export interface UISystem {
   showTutorialHint(hint: TutorialHintView): void;
   hideTutorialHint(): void;
   setTutorialEnabled(enabled: boolean): void;
+  /** Phase 16-C: dialogue voice indicator / skip button. */
+  updateVoiceStatus(status: VoiceStatus): void;
+  /** Phase 16-C: four independent volume sliders in the pause menu. */
+  setVolumeSettings(settings: VolumeSettings): void;
+  /** Phase 16-B/C: one-line subtitle for boss voice lines / ambient barks. */
+  showSubtitle(speaker: string, text: string, durationMs?: number): void;
+  hideSubtitle(): void;
+  /** Phase 16-B: boss defeat cinematic skip hint. */
+  setCinematicSkip(visible: boolean, text?: string): void;
+  getSubtitleState(): { visible: boolean; speaker: string; text: string };
+  getVoiceSkipVisible(): boolean;
 }
 
 const ICON_SVGS: Record<ItemIconId, string> = {
@@ -677,6 +693,20 @@ export function createUI(): UISystem {
   const dialogueText = requireElement<HTMLParagraphElement>('dialogue-text');
   const dialogueChoices = requireElement<HTMLDivElement>('dialogue-choices');
   const dialogueHintText = requireElement<HTMLSpanElement>('dialogue-hint-text');
+  // Phase 16: voice avatar/status/skip + subtitle + cinematic skip + volume sliders.
+  const dialogueAvatar = requireElement<HTMLSpanElement>('dialogue-avatar');
+  const dialogueVoiceStatus = requireElement<HTMLSpanElement>('dialogue-voice-status');
+  const btnVoiceSkip = requireElement<HTMLButtonElement>('btn-voice-skip');
+  const subtitleLine = requireElement<HTMLDivElement>('subtitle-line');
+  const subtitleSpeaker = requireElement<HTMLSpanElement>('subtitle-speaker');
+  const subtitleText = requireElement<HTMLSpanElement>('subtitle-text');
+  const cinematicSkip = requireElement<HTMLDivElement>('cinematic-skip');
+  const volumeInputs: Array<{ bus: 'master' | 'music' | 'sfx' | 'voice'; input: HTMLInputElement; output: HTMLOutputElement }> = [
+    { bus: 'master', input: requireElement<HTMLInputElement>('volume-master'), output: requireElement<HTMLOutputElement>('volume-master-value') },
+    { bus: 'music', input: requireElement<HTMLInputElement>('volume-music'), output: requireElement<HTMLOutputElement>('volume-music-value') },
+    { bus: 'sfx', input: requireElement<HTMLInputElement>('volume-sfx'), output: requireElement<HTMLOutputElement>('volume-sfx-value') },
+    { bus: 'voice', input: requireElement<HTMLInputElement>('volume-voice'), output: requireElement<HTMLOutputElement>('volume-voice-value') },
+  ];
   const questLogScreen = requireElement<HTMLElement>('quest-log-screen');
   const questLogList = requireElement<HTMLDivElement>('quest-log-list');
   const btnQuestLogClose = requireElement<HTMLButtonElement>('btn-quest-log-close');
@@ -713,6 +743,26 @@ export function createUI(): UISystem {
   let currentQuality: QualityProfileName = 'high';
   let lastRecommendation: DeviceRecommendationView | null = null;
   let restFlashTimer: number | null = null;
+  let subtitleTimer: number | null = null;
+
+  const VOICE_STATUS_TEXT: Record<string, string> = {
+    idle: '',
+    playing: '语音播放中',
+    missing: '纯文字 · 暂无语音',
+    muted: '语音已静音',
+    error: '语音加载失败 · 已退回文字',
+    blocked: '自动播放受限 · 已退回文字',
+  };
+
+  function setVoiceStatusUI(status: VoiceStatus): void {
+    const state = status.state ?? 'idle';
+    dialogueScreen.dataset.voiceState = state;
+    dialogueCard.classList.toggle('voice-playing', state === 'playing');
+    const text = VOICE_STATUS_TEXT[state] ?? '';
+    if (dialogueVoiceStatus.textContent !== text) dialogueVoiceStatus.textContent = text;
+    dialogueVoiceStatus.dataset.state = state;
+    btnVoiceSkip.classList.toggle('hidden', state !== 'playing');
+  }
 
   function refreshRecommendationRows(): void {
     for (const row of qualityRecommendations) {
@@ -1111,6 +1161,12 @@ export function createUI(): UISystem {
     dialogueScreen.dataset.npcId = view.npcId;
     dialogueSpeakerName.textContent = view.speakerName;
     dialogueSpeakerRole.textContent = view.speakerRole;
+    // Phase 16-C: speaker avatar chip (first glyph of the display name).
+    const glyph = panelKind === 'lore' ? '' : Array.from(view.speakerName)[0] ?? '';
+    if (dialogueAvatar.textContent !== glyph) dialogueAvatar.textContent = glyph;
+    dialogueAvatar.classList.toggle('hidden', panelKind === 'lore');
+    dialogueVoiceStatus.classList.toggle('hidden', panelKind === 'lore');
+    setVoiceStatusUI({ state: 'idle', key: null, speaker: null, detail: '' });
     dialogueText.textContent = view.text;
     dialogueChoices.replaceChildren();
     dialogueCard.classList.toggle('has-choices', view.showChoices);
@@ -1410,6 +1466,19 @@ export function createUI(): UISystem {
         });
       }
       btnHudSound.addEventListener('click', toggleSound);
+      btnVoiceSkip.addEventListener('click', (event) => {
+        event.stopPropagation();
+        hooks?.onDialogueVoiceSkip?.();
+      });
+      for (const row of volumeInputs) {
+        row.input.addEventListener('input', () => {
+          const value = Math.max(0, Math.min(100, Number(row.input.value) || 0));
+          row.output.textContent = `${value}%`;
+          hooks?.onVolumeChange?.(row.bus, value / 100);
+        });
+        // Slider keys/clicks must not leak to gameplay handlers while paused.
+        row.input.addEventListener('click', (event) => event.stopPropagation());
+      }
       btnHudInventory.addEventListener('click', () => hooks?.onToggleInventory());
       btnInventoryClose.addEventListener('click', () => hooks?.onInventoryClose());
       btnInventoryUse.addEventListener('click', () => hooks?.onInventoryUse());
@@ -2023,6 +2092,11 @@ export function createUI(): UISystem {
       dialogueScreen.dataset.loreId = '';
       dialogueChoices.replaceChildren();
       choicesShownAt = 0;
+      dialogueScreen.dataset.npcId = '';
+      dialogueScreen.dataset.panelKind = 'dialogue';
+      dialogueScreen.dataset.loreId = '';
+      setVoiceStatusUI({ state: 'idle', key: null, speaker: null, detail: '' });
+      btnVoiceSkip.classList.add('hidden');
       const active = document.activeElement;
       if (active instanceof HTMLElement && dialogueScreen.contains(active)) active.blur();
     },
@@ -2082,6 +2156,64 @@ export function createUI(): UISystem {
       btnPauseTutorial.textContent = `旅途提示：${enabled ? '开启' : '关闭'}`;
       btnPauseTutorial.setAttribute('aria-pressed', enabled ? 'true' : 'false');
       if (!enabled) system.hideTutorialHint();
+    },
+
+    updateVoiceStatus(status) {
+      setVoiceStatusUI(status);
+    },
+
+    setVolumeSettings(settings) {
+      for (const row of volumeInputs) {
+        const percent = Math.round(Math.min(1, Math.max(0, settings[row.bus])) * 100);
+        if (Number(row.input.value) !== percent) row.input.value = String(percent);
+        const text = `${percent}%`;
+        if (row.output.textContent !== text) row.output.textContent = text;
+        row.input.setAttribute('aria-valuetext', text);
+      }
+    },
+
+    showSubtitle(speaker, text, durationMs = 4200) {
+      if (!text) {
+        system.hideSubtitle();
+        return;
+      }
+      subtitleSpeaker.textContent = speaker;
+      subtitleSpeaker.classList.toggle('hidden', speaker.length === 0);
+      subtitleText.textContent = text;
+      subtitleLine.classList.remove('hidden');
+      subtitleLine.classList.remove('subtitle-enter');
+      void subtitleLine.offsetWidth;
+      subtitleLine.classList.add('subtitle-enter');
+      if (subtitleTimer !== null) window.clearTimeout(subtitleTimer);
+      subtitleTimer = window.setTimeout(() => {
+        subtitleLine.classList.add('hidden');
+        subtitleTimer = null;
+      }, Math.max(800, durationMs));
+    },
+
+    hideSubtitle() {
+      if (subtitleTimer !== null) {
+        window.clearTimeout(subtitleTimer);
+        subtitleTimer = null;
+      }
+      subtitleLine.classList.add('hidden');
+    },
+
+    setCinematicSkip(visible, text) {
+      if (text) cinematicSkip.textContent = text;
+      cinematicSkip.classList.toggle('hidden', !visible);
+    },
+
+    getSubtitleState() {
+      return {
+        visible: !subtitleLine.classList.contains('hidden'),
+        speaker: subtitleSpeaker.textContent ?? '',
+        text: subtitleText.textContent ?? '',
+      };
+    },
+
+    getVoiceSkipVisible() {
+      return !btnVoiceSkip.classList.contains('hidden');
     },
   };
 
