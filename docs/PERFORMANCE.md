@@ -1,11 +1,21 @@
-# 性能基准与优化记录（Performance）— Phase 15（v1.8.0）质量修复版
+# 性能基准与优化记录（Performance）— Phase 16（v1.9.0）战斗表现与语音版
 
-> Phase 15（v1.8.0，2026-12-30）**未重新采样性能**：本轮未改动渲染逻辑、资源数量、着色器或场景内容，新增仅 DOM/CSS（HUD 罗盘、NPC 名牌、确认框、矮屏紧凑样式、对话徽章）与输入/存档/采集/HUD 逻辑；最新可用的有头基准仍是 §0-I（Phase 14-D，v1.7.0，`docs/evidence/phase14-perf.json`）。**不宣称 v1.8.0 的 FPS 数值**，详见 §0-J 与 `KNOWN_ISSUES.md` KI-48。
+> **当前最新证据（Phase 16，v1.9.0，2026-12-31）**：`docs/evidence/phase16-perf.json` + 4 张 `phase16-perf-*.png`（有头 Edge 1600×900，RTX 5060 Laptop，7 场景：title / xinglan / combatHigh / combatLow / dialogueVoice / bossCombat / bossCinematic，**10/10 checks PASS**，console/page errors 0，`humanPlaytest=false`）。新增实测：`combatHigh` 194.2 FPS（粒子峰值 64/240、droppedFx 0、hitStop 峰值 0.03 s）/ `combatLow` 165.1 FPS（0 环 0 弧、粒子峰值 18、hitStop 0.015 s）/ `dialogueVoice` 205.2 FPS（单条 MP3 真实拉取）/ `bossCombat` 141.4 FPS / `bossCinematic` 183.6 FPS；战后 FX 池全部归零，几何 599→620（Boss 场景 +21）、纹理 75→77（+2），JS 堆峰值 57.7 MB、战后 42.7 MB；GPU 帧时间/显存仍 `null`。详表见 §0-K 与根目录 `PHASE_16_PERFORMANCE_REPORT.md`。
 >
-> 以下 §0-I（Phase 14-D，v1.7.0）及更早为历史基准，保留不改。
+> Phase 15（v1.8.0，2026-12-30）未重新采样性能，其说明保留在 §0-J（当时最新基准为 §0-I Phase 14-D v1.7.0）。以下 §0-I 及更早为历史基准，保留不改。
 >
 > 本文记录 **真实有头浏览器采样** 的基准、逐项优化、优化前后对比、未优化原因与后续建议。
-> **当前最新证据（Phase 14-D，v1.7.0）**：`docs/evidence/phase14-perf.json` + 4 张 `phase14-perf-*.png`（有头 Edge 1920×1080 DPR1，RTX 5060 Laptop，7 场景，10/10 checks PASS，console/page errors 0）；`phase14-e2e.json`（无头 26/26）。**不是真人体验、不是低端硬件**；GPU 帧时间/显存 `null`。完整分析见 `PHASE_14_D_REPORT.md`。
+
+## 0-K. Phase 16（v1.9.0 / 战斗表现与角色声音）性能基线
+
+- **证据**：`docs/evidence/phase16-perf.json`（有头 Edge 1600×900，RTX 5060 Laptop / ANGLE D3D11，`humanPlaytest=false`）、`docs/evidence/phase16-perf-{combat-high,dialogue-voice,boss-combat,...}.png`；脚本 `scripts/phase16-perf.mjs`（`npm run perf:phase16`）。完整分析：`PHASE_16_PERFORMANCE_REPORT.md`。
+- **场景实测（FPS / 帧时均值 / P95 / P99 / 最大帧）**：title 74.3 / 19.92 / 5.5 / 966.7 / 1000 ms（首屏预热长帧，稳态 P95 5.5 ms）；xinglan 209.8 / 4.76 / 8.4 / 8.7 / 13.4 ms；combatHigh 194.2 / 5.72 / 12.5 / 16.8 / 29.2 ms；combatLow 165.1 / 5.69 / 9.2 / 12.6 / 17.8 ms；dialogueVoice 205.2 / 4.89 / 8.4 / 14.1 / 54.1 ms；bossCombat 141.4 / 7.10 / 12.8 / 17.0 / 29.2 ms；bossCinematic 183.6 / 5.46 / 11.4 / 16.7 / 20.8 ms。`titleReadyMs 3406`、`firstEnterMs 2259`。
+- **FX 预算实测**：粒子池 240 上限，峰值 64（高）/18（低）；`liveFx` 峰值 5（高）/2（低）；`droppedFx` 全程 0；Hit Stop 峰值 0.03 s（高）/0.015 s（低），上限 0.09 s；战后 `aliveParticles/aliveRings/aliveSlashes/pending/liveFx` 全 0。
+- **新增开销**：`THREE.Points` 240 顶点单几何 + 10 环 + 6 斩击弧（预分配复用）+ 6 槽相机冲量 + 单实例 `HTMLAudioElement`（单条懒加载 MP3，平均 37.7 kB）+ DOM 字幕/音量面板。无每帧新建几何/材质/纹理；未改渲染分辨率、阴影、后处理、GLB、地形或 LOD。
+- **资源增量**：几何 599 → 600（战斗）→ 620（Boss 场景，战后保持 620）；纹理 75 → 76/77（+2）；JS 堆峰值 57.7 MB、战后 42.7 MB（无单向增长）；显存/GPU 帧时间 `null`（不可得，不估算）。
+- **构建体积**：`dist` 合计 13.51 MB（`three-vendor 618.1 kB`、`main 566.8 kB`、`main.css 56.6 kB`、语音 MP3 4.71 MiB 为静态资产不入 bundle）。
+- **未做 / 边界**：低端集显、Safari、移动端、120 s+ 长跑堆曲线与 detached DOM 专项未测（KI-43 / KI-48 延续）；`combatLow` FPS 略低于高画质的单次采样波动不作快慢结论，只确认低画质裁剪规则生效。
+- **结论**：Phase 16 的战斗表现与语音在实测环境满足全部性能预算，无已知性能回退证据；主观手感仍待真人试玩（KI-42）。
 
 ## 0-J. Phase 15（v1.8.0 / 质量修复）性能说明 — 未重建基线
 

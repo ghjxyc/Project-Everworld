@@ -1,5 +1,36 @@
 # Changelog
 
+## [1.9.0] — 2026-12-31（Phase 16：战斗表现与角色声音沉浸升级）
+
+### Added
+- **16-B 战斗表现规划层**：`src/game/combatPresentation.ts`（`CombatRank`/`CombatFxTheme`/`FX_PALETTES`；`themeForEnemy/rankForEnemy`；`fxScaleForQuality` 三档；`hitStopSeconds`（轻 0.03 / 闪避反击 0.05 / 重击 0.055，+暴击 0.012、+击杀 0.018，Boss 目标 ≤0.07、全局 ≤0.09，再乘品质系数）；`hitImpactSpec`；`cameraKickSpec` 9 类事件；`deathFxSpec` 11 种 `DeathFxStyle`；`bossDefeatCinematicSpec/stepBossCinematic/computeBossCinematicCamera`；`BOSS_VOICE_KINDS/BOSS_VOICE_LINES/BOSS_SPEAKER_NAMES/BOSS_HINT_DELAY_SECONDS`）。
+- **16-B 执行层**：`src/game/combatFx.ts`（`createCombatFx`：`THREE.Points` 240 粒子池 + 10 扩散环 + 6 斩击弧 + 延迟队列；`playHitImpact/playEnemyDeathFx/playBossPhasePulse/playDodgeFx/playPlayerHurtFx/update/reset/dispose/getDebugState`）；`src/game/cameraImpulse.ts`（6 槽冲量 `createCameraImpulse/applyCameraImpulse/applyBossCinematicPose/restoreCameraFov`）。
+- **16-B 接线**：`audio.ts` 新增 `playHitHeavy/playDodgeCounter/playEliteDeath/playBossDeath/playVictorySting` 与 `setBusVolume/getBusVolume`；`app.ts` 命中/击杀/转阶段/受击/闪避/顿帧/镜头/过场接线；`ui.ts` 字幕 `showSubtitle/hideSubtitle` 与过场跳过提示 `setCinematicSkip`；`index.html`/`style.css` Phase 16 区块（字幕条、过场跳过、对话头像/语音状态/跳过、音量面板、紧凑暂停布局与 `@media (max-height:560px)` 极简档）。三域 Boss（蚀潮沼主/霜镜司辰/守夜残影·无相）各自拥有专属死亡 FX、过场字幕（如「蚀潮沼主 · 潮退」）与死亡语音；精英 3 种专属死亡表现；普通敌人按 kind 4 种死亡表现（尘落/冰裂/雾散）。
+- **16-C 统一语音系统**：`src/game/voice.ts`（`voiceKey/voiceKeyForDialogue`、`normalizeVoiceText/fnv1a32`；`VoiceSettings` 独立 `localStorage` key `everworld.settings.volume.v1`，默认 master 0.8 / music 0.65 / sfx 0.85 / voice 0.95；`VoiceManager` 单实例播放/跳过/停止/释放/状态 `idle|playing|missing|muted|error|blocked`，manifest 非阻塞加载，任何失败自动退回文字）；Boss 5 类语音（登场/开战/二阶段/攻击提示/死亡）带字幕。
+- **16-C 语音资源**：`tools/voice/voice-script.json`（131 行，6 speaker：keeper 55 / artisan 28 / ranger 33 / boss-mire 5 / boss-frost 5 / boss-gate 5）、`tools/voice/build-voice.mjs`（`--force/--only/--limit/--dry`；`EDGE_TTS_BIN`/`VOICE_PROXY`）、`tools/voice/voice-build-report.json`、`public/audio/voice/manifest.json` + 6 个 speaker 子目录 **131 个静态 MP3（4,936,608 B / 822.8 s）**、样本 `docs/evidence/phase16-voice-samples/`。
+- **16-D 对话与音量整合**：暂停菜单四条独立音量滑杆（主/音乐/音效/角色语音）；对话面板头像（名字首字）、`语音播放中 · 按 X 跳过` 状态、跳过按钮、`KeyX` 跳过当前语音不推进台词；关闭对话/见闻录/暂停/结局/回标题/失焦/切后台即停音；`openLore()` 不触发语音。
+- **测试与证据**：`tests/phase16.test.ts`（**31 项**：语音 key 向量/音量/131 条资产校验/VoiceManager 播放降级/战斗规划/镜头冲量/过场步进/三档画质/cancelAction）；`scripts/phase16-e2e.mjs`（**32 项**，含 5 分辨率标题+暂停/音量面板布局、音量持久化与静音、语音起播/跳过/快速推进不叠音/关闭停音/Boss 登场语音字幕、高低画质命中 FX 与 hitStop、Boss 死亡奖励先结算+过场+跳过+刷新不重播）；`scripts/phase16-history-regression.mjs`（17 套件 Phase06–16）；`scripts/phase16-perf.mjs`（有头 Edge 1600×900，7 场景，**10/10**）；`scripts/pages-phase16-live-probe.mjs`（v1.9.0 线上探针）；证据 `docs/evidence/phase16-*.{json,png}`。
+- **16 文档**：`PHASE_16_AUDIT.md`、`PHASE_16_VOICE_ASSET_PLAN.md`、`PHASE_16_COMBAT_PRESENTATION_PLAN.md`、`PHASE_16_COMBAT_REPORT.md`、`PHASE_16_VOICE_REPORT.md`、`PHASE_16_PERFORMANCE_REPORT.md`、`PHASE_16_REGRESSION_REPORT.md`、`PHASE_16_FINAL_REPORT.md`。
+
+### Changed
+- 版本 `1.8.0 → 1.9.0`；`package.json` 新增 `voice:build`、`e2e:phase16`、`regression:phase16:history`、`perf:phase16`、`pages:probe:phase16`。
+- 结局屏幕版本标识 `v1.8.0 → v1.9.0 正式结局`；`scripts/phase14-e2e.mjs` 版本字面量同步。
+- `playerCombat.ts` 新增 `cancelAction()`（仅把 attack/dodge/hurt 复位为 idle，不改 HP、不复活死者）；`app.ts` 的 `beginBossDefeatCinematic/endBossDefeatCinematic` 各调用一次，并按画质档取过场时长（高 2.2 / 中 1.6 / 低 0.9 s）。
+- 存档保持 `SAVE_VERSION = 6`（无新增字段；音量存独立 localStorage）；未改剧情/任务/地图/敌人数值/Boss 机制/昼夜周期/结局文本。
+- 历史脚本适配（未删测试、未放宽断言）：`scripts/phase14-e2e.mjs`（版本字面量）、`scripts/phase13-full-run.mjs` 与 `scripts/phase13-special-e2e.mjs`（Boss 击杀后等待新建过场结束 `bossCinematic === null`，≤6 s）、`scripts/pages-phase15-live-probe.mjs` 保留 v1.8.0 断言不动。
+
+### Fixed
+- **KI-50（P1，历史回归发现）**：Boss 击杀过场结束后的输入缓冲/后摇/hit-stop 余量 —— 过场冻结模拟期间击杀一刀的后摇与连按缓冲的下一刀被保留，过场结束第一帧自动挥出，令 E 交互在约 0.4–1.0 s 内被判 `busy`；修复后 `phase13-full-run` 61/61。
+- 战斗反馈平淡：命中/重击/闪避反击/暴击/击杀现在有主题色粒子+扩散环+斩击弧+短促 Hit Stop（≤90 ms，仅缩放模拟步长）+镜头冲量+新合成音效；普通/精英/Boss 死亡各有专属演出。
+- 全程无角色语音：131 条静态普通话语音 + 四轨音量 + 字幕 + 跳过 + 失败退回文字；Boss 5 类语音。
+- 暂停菜单在 640×400 / 800×500 下音量面板与画质卡重叠（重写 Phase 16 暂停/音量布局与矮屏媒体查询）。
+
+### Known limitations
+- `edge-tts` 生成语音的非正式商用接口/再分发授权边界（KI-51，需用户决策）。
+- 动态插值台词与 5 条多说话者 Phase04C 台词无语音（KI-52）；语音无人工听校（KI-54）。
+- 以上均为自动化验证（Vitest + 无头 Edge E2E + 有头 Edge 性能 + 线上探针），**升级后的战斗手感与语音听感无真人复验**；KI-42 仍 `WAITING_FOR_USER_PLAYTEST`。
+- Safari / 真实移动设备 / 低端硬件 / 触屏仍未验证/未实现（KI-43）。
+
 ## [1.8.0] — 2026-12-30（Phase 15：全面修复与代码质量审计）
 
 ### Added
