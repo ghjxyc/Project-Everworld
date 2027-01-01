@@ -1,5 +1,15 @@
 # Test Report
 
+## v2.0.0 — 正式版上线：合规包、玩家向文案、反馈入口、真人完整通关验收（2027-01-01）
+
+- 证据来源：本地真实执行（Windows 11 / PowerShell 7 / Node v22.23.2；本地 Vitest；无头 Edge 自动化 E2E；`vite preview` 4173 服务 dist）+ GitHub Actions / Pages 线上探针（见 `V2_0_0_RELEASE_REPORT.md` §3）。**真人部分**：用户本人 2027-01-01 完成一次从标题页到正式结局《长夜有灯》的完整通关（PF14-001，反馈整体体验可以，无 A/B/C 类问题）；**未验证**：Chrome / Firefox 稳定版、Safari/iOS、真实移动设备、真实低端硬件、触屏（未实现）；v2.0.0 未重建有头 FPS 基线。
+- 本地最终 CI（`npm run ci`，bump 2.0.0 后）：ESLint 0、`tsc --noEmit` 0、Vitest **42 文件 / 446 项全部通过**、Vite build 成功（`main-DgQjVL89.js` 586.33 kB / gzip 201.84；`three-vendor-Cl66O5D3.js` 632.93 / 156.63；`gltf-loader-DDq2jOy-.js` 44.90 / 13.16；`main-BzW-Rvtj.css` 58.10 / 13.17；`dist` 164 文件 / 17.26 MiB）；`build` 末尾 `node scripts/copy-release-docs.mjs` 将 `LICENSE`（1,658 B）、`CONTENT-LICENSE.md`（2,296 B）、`THIRD_PARTY_NOTICES.md`（4,900 B）、`PRIVACY.md`（2,856 B）、`RELEASE_NOTES_v2.0.0.md`（5,266 B）复制进 `dist/`；`public/og-cover.png`（987,193 B）随构建进入 `dist/`。
+- 专项 E2E：`node scripts/phase14-e2e.mjs` **26/26 PASS**（含结局 `v2.0.0` 字幕/制作名单断言、结局后探索与刷新恢复）；`node scripts/phase16-e2e.mjs` **32/32 PASS**（含 640×400 / 800×500 标题页布局——新增页脚链接与 `v2.0.0 正式版` 文案未溢出、未遮挡、不重叠）；`node scripts/music-e2e.mjs` **11/11 PASS**。
+- 全量历史回归（`node scripts/v2.0-history-regression.mjs`，`docs/evidence/v2.0-history-regression.json`，`ranAt 2027-01-01T10:53:21Z`，套件合计 982 s）：**17/17 套件通过**——phase16-e2e 32/32、phase15-e2e 35/35、phase14-e2e 26/26、phase13-full-run 61/61、phase13-special-e2e 26/26、first-hour-audit-phase12 exit 0、browser-compat-phase12 exit 0、first-screen-phase12 exit 0、phase11-e2e exit 0、ki46-phase11d exit 0、phase10-e2e exit 0、browser-phase09-e2e exit 0、browser-phase08-e2e exit 0、browser-phase07a/07b/07d exit 0、browser-phase06-regression 173/173。运行后已还原被 e2e 重写的 112 个历史证据文件；新证据使用 `v2.0-*` 独立命名。
+- 线上探针（`scripts/pages-v200-live-probe.mjs`）：见 `V2_0_0_RELEASE_REPORT.md` §3（HTTP 200、bundle 含 `v2.0.0 正式版`、标题 meta/og/页脚/反馈链接、`LICENSE` / `CONTENT-LICENSE.md` / `THIRD_PARTY_NOTICES.md` / `PRIVACY.md` / `RELEASE_NOTES_v2.0.0.md` / `og-cover.png` 均可访问、语音 131 条与配乐 6 首、标题曲/区域曲/语音压低/跳过/刷新 schema 6、graybox 未发布、无错误）。
+- 未验证：KI-43（Safari / 真实移动 / 低端硬件 / 触屏）；KI-56（Safari 自动播放）；KI-52（部分对白无语音）；KI-53；KI-41/44/46/47/48/49 观察；有头 FPS 基线停在 v1.9.0。
+
+---
 ## v1.10.0 — 音频升级：Kokoro 语音替换 + ACE-Step 循环配乐（2027-01-01）
 
 - 证据来源：本地真实执行（Windows 11 / PowerShell 7；本地 Vitest；无头 Edge 自动化 E2E：`music-e2e`、`phase16-e2e`、`phase14-e2e`；`vite preview` 4173 服务 dist）+ GitHub Actions / Pages 线上探针（发布后回填，见 `V1_10_0_AUDIO_UPGRADE_REPORT.md` §A）。**全部为自动化验证：非真人试听/试玩；非 Safari；非真实移动设备；非低端硬件；语音与配乐均无人工听校/复听。** KI-42 保持 `WAITING_FOR_USER_PLAYTEST`。

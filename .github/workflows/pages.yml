@@ -32,7 +32,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # 与 CI 相同的门禁：lint、类型检查、264 项单测（Phase 05 / v0.8.0）、生产构建（vite base 为相对路径 './'，可直接部署在 /Project-Everworld/ 子路径下）。
+      # 与 CI 相同的门禁：lint、类型检查、Vitest 单测、生产构建（含 copy-release-docs 随附合规文档；vite base 为相对路径 './'，可直接部署在 /Project-Everworld/ 子路径下）。
       - name: Verify and build
         run: npm run ci
 

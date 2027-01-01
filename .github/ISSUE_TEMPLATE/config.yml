@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 在线游玩 Project Everworld v2.0.0 正式版
+    url: https://ghjxyc.github.io/Project-Everworld/
+    about: PC 桌面浏览器 + 键鼠，直接打开即可游玩，无需注册。
+  - name: 正式版发布说明与已知问题
+    url: https://github.com/ghjxyc/Project-Everworld/blob/main/RELEASE_NOTES_v2.0.0.md
+    about: 上线内容、操作说明、已知限制与常见问题，请先看这里。

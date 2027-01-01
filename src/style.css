@@ -386,6 +386,17 @@ button {
   color: rgba(212, 203, 184, 0.56);
 }
 
+.title-footer a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  pointer-events: auto;
+}
+
+.title-footer a:hover {
+  color: var(--gold-bright);
+}
+
 /* ---------- Intro ---------- */
 .intro-screen {
   z-index: 25;

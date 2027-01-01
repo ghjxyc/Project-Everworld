@@ -1,0 +1,283 @@
+{
+  "ranAt": "2027-01-01T10:53:21.882Z",
+  "kind": "headless-automated-edge",
+  "results": [
+    {
+      "name": "phase16-e2e",
+      "script": "scripts/phase16-e2e.mjs",
+      "exitCode": 0,
+      "durationSec": 99.9,
+      "tail": [
+        "PASS  4.4 boss-gate defeated; mainline advances to main-15 with rewards claimed",
+        "PASS  4.4 boss-gate defeat starts its own cinematic (played count incremented)",
+        "PASS  4.4 E skips the boss cinematic early without triggering unrelated overlays",
+        "PASS  4.4 reload after defeat does not replay boss cinematic or respawn the boss; ending task & volume kept",
+        "PASS  4.2 regular enemy death spawns death FX (deathFxSpawned increments)",
+        "PASS  no native dialogs used in Phase 16 flow",
+        "",
+        "32/32 passed, consoleErrors=0"
+      ],
+      "fails": []
+    },
+    {
+      "name": "phase15-e2e",
+      "script": "scripts/phase15-e2e.mjs",
+      "exitCode": 0,
+      "durationSec": 60.3,
+      "tail": [
+        "PASS  B2 reload keeps world clock (no time rollback)",
+        "PASS  B3 restored save keeps SAVE_VERSION 6",
+        "PASS  F1 restart uses in-game confirm dialog (no native confirm)",
+        "PASS  F2 confirm dialog explains consequences and defaults to cancel",
+        "PASS  F3 Escape cancels confirm and preserves the save",
+        "PASS  F4 confirming starts a new journey (intro) and closes the dialog",
+        "",
+        "35/35 passed, consoleErrors=0"
+      ],
+      "fails": []
+    },
+    {
+      "name": "phase14-e2e",
+      "script": "scripts/phase14-e2e.mjs",
+      "exitCode": 0,
+      "durationSec": 46.8,
+      "tail": [
+        "PASS  14-D ending: ending state recorded exactly once (15/15, endingCount=1)",
+        "PASS  14-D post-ending: Continue closes overlay and returns to exploration",
+        "PASS  14-D post-ending: dawn persists after closing overlay and HUD clock shows 天明",
+        "PASS  14-D post-ending: no duplicate rewards on continue",
+        "PASS  14-D post-ending: gate does not re-open ending or increment endingCount",
+        "PASS  14-D persistence: reload after ending restores post-game dawn state",
+        "PASS  14-e2e console: no page or console errors",
+        "26/26 checks passed"
+      ],
+      "fails": []
+    },
+    {
+      "name": "phase13-full-run",
+      "script": "scripts/phase13-full-run.mjs",
+      "exitCode": 0,
+      "durationSec": 116.3,
+      "tail": [
+        "PASS  13-F reload: title hydrates completed mainline from save",
+        "PASS  13-F reload: ending state survives continue and stays post-game",
+        "PASS  13-F reload: world remains explorable after continue",
+        "PASS  13-F post-game: keeper has ending-aware dialogue",
+        "PASS  13-F post-game: gate does not re-trigger ending or duplicate rewards",
+        "PASS  13-F post-game: free exploration outside Xinglan still works",
+        "PASS  13-F console: no page or console errors during full run",
+        "61/61 passed"
+      ],
+      "fails": []
+    },
+    {
+      "name": "phase13-special-e2e",
+      "script": "scripts/phase13-special-e2e.mjs",
+      "exitCode": 0,
+      "durationSec": 114.3,
+      "tail": [
+        "PASS  13-special boss: boss-mire crosses phase 2 with distinct patterns",
+        "PASS  13-special boss: boss-mire reward claimed once",
+        "PASS  13-special boss: defeated boss does not respawn and cannot be rewarded twice",
+        "PASS  13-special boss: boss-frost phase 2, ranged pressure and distinct patterns",
+        "PASS  13-special boss: boss-gate phase 2, telegraphed windups and distinct patterns",
+        "PASS  13-special boss: later unique rewards are single-copy and pending drained",
+        "PASS  13-special console: no page or console errors",
+        "26/26 passed"
+      ],
+      "fails": []
+    },
+    {
+      "name": "first-hour-audit-phase12",
+      "script": "scripts/first-hour-audit-phase12.mjs",
+      "exitCode": 0,
+      "durationSec": 31.2,
+      "tail": [
+        "PASS  12-C gather: after herb, guidance switches to frostwood node",
+        "PASS  12-C craft step: guidance points to workbench",
+        "PASS  12-C deliver step: guidance returns to keeper with lamp oil in bag",
+        "PASS  12-C turn-in: ember completes and toast names the next quest",
+        "PASS  12-C closure: tracker advances to highland offer at keeper",
+        "PASS  12-C highland: clearing step guides to the old camp",
+        "PASS  12-C region: wetland keeps its own minimap objective and hides Xinglan distance line",
+        "PASS  12-C console: no page errors or console errors"
+      ],
+      "fails": []
+    },
+    {
+      "name": "browser-compat-phase12",
+      "script": "scripts/browser-compat-phase12.mjs",
+      "exitCode": 0,
+      "durationSec": 28.3,
+      "tail": [
+        "PASS  pause opens and audio state is queryable",
+        "PASS  Escape resumes from pause",
+        "PASS  mouse rotates the third-person camera",
+        "PASS  wetland and Frostveil remain traversable",
+        "PASS  save writes schema v6 to IndexedDB",
+        "PASS  reload + continue restores schema v6 save and progress",
+        "PASS  frame loop keeps running (headless sanity only, not a perf benchmark)",
+        "PASS  no console errors, page errors or failed requests"
+      ],
+      "fails": []
+    },
+    {
+      "name": "first-screen-phase12",
+      "script": "scripts/first-screen-phase12.mjs",
+      "exitCode": 0,
+      "durationSec": 59.8,
+      "tail": [
+        "{\"label\":\"cold-1\",\"html\":12.3,\"jsLoad\":170.5,\"uiInit\":1,\"three\":495.8,\"scene\":1212.6,\"glbAt\":12507.4,\"firstRender\":5130.2,\"titleInteractive\":1916.6,\"playingRaf\":13011.1,\"prewarm\":{\"state\":\"done\",\"durationMs\":4646.2},\"status\":{\"character\":\"loaded\",\"keeper\":\"loaded\",\"artisan\":\"loaded\",\"environment\":\"glb\"},\"errors\":0}",
+        "{\"label\":\"cold-2\",\"html\":19.8,\"jsLoad\":185.9,\"uiInit\":1,\"three\":535.5,\"scene\":1242.2,\"glbAt\":12715.9,\"firstRender\":5316.9,\"titleInteractive\":2024.6,\"playingRaf\":13181.8,\"prewarm\":{\"state\":\"done\",\"durationMs\":4652.5},\"status\":{\"character\":\"loaded\",\"keeper\":\"loaded\",\"artisan\":\"loaded\",\"environment\":\"glb\"},\"errors\":0}",
+        "{\"label\":\"cold-3\",\"html\":11.6,\"jsLoad\":182.2,\"uiInit\":1.1,\"three\":598.7,\"scene\":1198.4,\"glbAt\":13621.1,\"firstRender\":5375.4,\"titleInteractive\":2007.1,\"playingRaf\":14253.4,\"prewarm\":{\"state\":\"done\",\"durationMs\":5417.8},\"status\":{\"character\":\"loaded\",\"keeper\":\"loaded\",\"artisan\":\"loaded\",\"environment\":\"glb\"},\"errors\":0}"
+      ],
+      "fails": []
+    },
+    {
+      "name": "phase11-e2e",
+      "script": "scripts/phase11-e2e.mjs",
+      "exitCode": 0,
+      "durationSec": 40.1,
+      "tail": [
+        "PASS 11-C frostveil arrival updates region + twin-winds ready",
+        "PASS 11-C commissions: twin-winds delivers after both regions and unlocks bond entry",
+        "PASS 11-C commissions: north-road-ledger accepts after frostveil but refuses turn-in before observatory",
+        "PASS 11-C persistence: journal unlocks, commission progress and saved quality survive reload",
+        "PASS 11-D save: tutorial seen + disabled flags survive reload",
+        "PASS 11-C persistence: completed commission remains non-repeatable after reload",
+        "PASS 11-C regression: existing quest state still present after new systems",
+        "PASS no page errors or console errors"
+      ],
+      "fails": []
+    },
+    {
+      "name": "ki46-phase11d",
+      "script": "scripts/ki46-phase11d.mjs",
+      "exitCode": 0,
+      "durationSec": 51,
+      "tail": [
+        "run 1: first max=37.6ms >50=0 >100=0 longtasks=0 warm max=24.9ms",
+        "run 2: first max=25.1ms >50=0 >100=0 longtasks=0 warm max=24.8ms",
+        "run 3: first max=28.3ms >50=0 >100=0 longtasks=0 warm max=70.9ms"
+      ],
+      "fails": []
+    },
+    {
+      "name": "phase10-e2e",
+      "script": "scripts/phase10-e2e.mjs",
+      "exitCode": 0,
+      "durationSec": 34.2,
+      "tail": [
+        "PASS 10-B toast: region switch clears visible and queued toasts",
+        "PASS 10-B KI-45: 01:08 at the ember resolves rest prompt and completes rest",
+        "PASS 10-B weather: cold-wind/salt-dust carry exposure<1, bloom<1 and bounded fog",
+        "PASS 10-C NPC: keeper resets when player leaves and greets on fresh approach",
+        "PASS 10-C wetland: night ecology shows fireflies and ripples with reed wind",
+        "PASS 10-C frostveil: salt-dust wind direction turns with gust and active particles",
+        "PASS 10-C quality: low tier thins frostveil dust/wind and wetland ecology",
+        "PASS 10-B/C: no page errors or console errors"
+      ],
+      "fails": []
+    },
+    {
+      "name": "browser-phase09-e2e",
+      "script": "scripts/browser-phase09-e2e.mjs",
+      "exitCode": 0,
+      "durationSec": 45.4,
+      "tail": [
+        "PASS 09-C regression: Phase 08 observatory calibration still completes and grants unique lens once",
+        "PASS 09-D save/reload restores side quests, puzzle state, rewards and observatory without duplication",
+        "PASS 09-C recipes: workbench UI lists frost-salt-tonic and frost-salt-charm recipes",
+        "PASS 09-C recipes: crafting via station UI consumes materials and grants both items atomically",
+        "PASS 09-C lifecycle: leaving Frostveil releases Phase 09 scope-owned objects (liveResources=0)",
+        "PASS 09-C lifecycle: re-entry rebuilds identical resource count and restores puzzle visuals from saved state",
+        "PASS no browser console errors",
+        "PASS no uncaught page errors"
+      ],
+      "fails": []
+    },
+    {
+      "name": "browser-phase08-e2e",
+      "script": "scripts/browser-phase08-e2e.mjs",
+      "exitCode": 0,
+      "durationSec": 29.9,
+      "tail": [
+        "      \"ms\": 8.4",
+        "    },",
+        "    {",
+        "      \"tier\": \"high\",",
+        "      \"ms\": 5.5",
+        "    }",
+        "  ]",
+        "}"
+      ],
+      "fails": []
+    },
+    {
+      "name": "browser-phase07a-e2e",
+      "script": "scripts/browser-phase07a-e2e.mjs",
+      "exitCode": 0,
+      "durationSec": 29,
+      "tail": [
+        " \"total\": 21,",
+        " \"failed\": [],",
+        " \"consoleErrors\": [",
+        "  \"Failed to load resource: net::ERR_FAILED\",",
+        "  \"Failed to load resource: net::ERR_FAILED\"",
+        " ],",
+        " \"pageErrors\": []",
+        "}"
+      ],
+      "fails": []
+    },
+    {
+      "name": "browser-phase07b-e2e",
+      "script": "scripts/browser-phase07b-e2e.mjs",
+      "exitCode": 0,
+      "durationSec": 22.9,
+      "tail": [
+        "{",
+        "  \"passed\": true,",
+        "  \"total\": 14,",
+        "  \"passedCount\": 14,",
+        "  \"failed\": []",
+        "}"
+      ],
+      "fails": []
+    },
+    {
+      "name": "browser-phase07d-e2e",
+      "script": "scripts/browser-phase07d-e2e.mjs",
+      "exitCode": 0,
+      "durationSec": 19.6,
+      "tail": [
+        "      \"attachMs\": 0",
+        "    },",
+        "    {",
+        "      \"detachMs\": 0.10000002384185791,",
+        "      \"attachMs\": 0",
+        "    }",
+        "  ]",
+        "}"
+      ],
+      "fails": []
+    },
+    {
+      "name": "browser-phase06-regression",
+      "script": "scripts/browser-phase06-regression.mjs",
+      "exitCode": 0,
+      "durationSec": 153,
+      "tail": [
+        "PASS  phase03b: QA setup refills the last slot with ore ready for a full-bag craft test :: {\"inv\":[{\"itemId\":\"ward-charm\",\"count\":1},{\"itemId\":\"ward-charm\",\"count\":1},{\"itemId\":\"ward-charm\",\"count\":1},{\"itemId\":\"ward-charm\",\"count\":1},{\"itemId\":\"ward-charm\",\"count\":1},{\"itemId\":\"ward-charm\",\"count\":1},{\"itemId\":\"ward-charm\",\"count\":1},{\"itemId\":\"ward-charm\",\"count\":1},{\"itemId\":\"ward-charm\",\"count\":1},{\"itemId\":\"ward-charm\",\"count\":1},{\"itemId\":\"star-ore\",\"count\":2},{\"itemId\":\"starlight-grass\",\"count\":2}]}",
+        "PASS  phase03b: craft is blocked when the bag is full even with sufficient materials :: {\"text\":\"基础恢复药剂制作耗时 0.52 秒 · 产出 ×1把星辉草与星铁矿石研磨、熬煮成一小瓶清苦药液。星辉草2 / 2星铁矿石2 / 1行囊已满，无法放入成品制作 · 基础恢复药剂\",\"disabled\":true,\"counts\":[\"2 / 2\",\"2 / 1\"]}",
+        "PASS  phase03b: lethal damage enters dead state before inventory conflict check :: {\"phase\":\"dead\",\"hp\":0}",
+        "PASS  phase03b: inventory cannot open while dead and shows warning feedback :: {\"open\":false,\"phase\":\"dead\",\"toast\":\"此刻无法打开行囊\\n请先脱离战斗、完成当前动作，或等待倒地恢复。\"}",
+        "PASS  phase03b: respawn after death keeps bag contents intact and restores 60% HP :: {\"hp\":72,\"usedSlots\":12,\"inv\":[{\"itemId\":\"ward-charm\",\"count\":1},{\"itemId\":\"ward-charm\",\"count\":1},{\"itemId\":\"ward-charm\",\"count\":1},{\"itemId\":\"ward-charm\",\"count\":1},{\"itemId\":\"ward-charm\",\"count\":1},{\"itemId\":\"ward-charm\",\"count\":1},{\"itemId\":\"ward-charm\",\"count\":1},{\"itemId\":\"ward-charm\",\"count\":1},{\"itemId\":\"ward-charm\",\"count\":1},{\"itemId\":\"ward-charm\",\"count\":1},{\"itemId\":\"star-ore\",\"count\":2},{\"itemId\":\"starlight-grass\",\"count\":2}]}",
+        "PASS  no browser console errors or page errors :: []",
+        "",
+        "SMOKE PASSED — 173/173 checks passed"
+      ],
+      "fails": []
+    }
+  ]
+}
