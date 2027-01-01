@@ -1,14 +1,18 @@
 # Project Status
 
-- 更新时间：2026-12-30（Asia/Shanghai）
-- 当前阶段：**Phase 12 — 首小时体验定型、兼容性补测与体验优化（v1.5.0）**
-- 阶段状态：**完成并发布 v1.5.0** — `develop` `e7d79ad`、`main` `7ec0329`、tag `v1.5.0`；develop CI `52712857903` success、main CI `52713085525` success、Deploy Pages `52713085644` success、线上探针 **17/17** `passed=true`（2026-12-30T08:37:07.604Z）；详见 `PHASE_12D_FINAL_REPORT.md` §6。
-- 当前版本：`1.5.0` ｜ 存档：`SAVE_VERSION = 6`（未升版；无新增字段；guidance 运行时派生）｜ 快照版本：`phase08-visual` ｜ 原创 GLB 仍 8 个 ｜ 地图仍三片
-- 可玩状态：**是**（自动化验证）。星岚驿首小时指引完善：序章 Space/Enter 推进、主线世界目标 + HUD 距离行 + 小地图 `main-quest`、接取/交付 Toast 当前目标/下一步；设备画像/画质推荐、9 条行为新手引导、3 条跨区域委托、24 条见闻录保持。
-- 本地验证（bump 1.5.0 后）：ESLint 0 / tsc 0 / Vitest **36 文件 366 项** / Vite build v1.5.0；首小时 18/18；兼容 Edge/Chrome for Testing/Firefox 无头各 20/20（移动模拟 20/20 仅键鼠）；全量回归 Phase 11 28/28、Phase 10 12/12、整合 7/7、Phase 09 30/30、Phase 08 16/16、fallback PASS、Phase 07-D 9/9、Phase 06 173/173；统一首屏规范 v1 基线建立；KI-46 首入 max 58.3/21.1/20.9 ms（LongTask 0）；120 s 长跑平台期、scene live 差集 0；16 场景 avg FPS 77.8–235.5（`archiveCaseHigh` 单帧 175 ms 未归因）；GPU 帧时间/显存 `null`。
-- 开放问题：KI-42 真人试玩 `WAITING_FOR_USER_PLAYTEST`；KI-43 仍开放（Safari/真实移动/真实低端 `NOT_TESTED`，触屏未实现）；KI-44/46/41 观察。
-- 关键证据与报告：`PHASE_12_AUDIT.md`、`PHASE_12A_*`、`PHASE_12B_*`、`PHASE_12C_*`、`PHASE_12D_PERFORMANCE_REPORT.md`、`PHASE_12D_REGRESSION_REPORT.md`、`PHASE_12D_FINAL_REPORT.md`、`PHASE_12_KI_STATUS.md`、`PROJECT_PHASE15_ROADMAP.md`；`docs/evidence/phase12*`。
-- Phase 15 硬目标：见 `PROJECT_PHASE15_ROADMAP.md`（目前最大缺口：完整三域主线到正式结局、Boss/成长平衡、真人完整通关）。
+- 更新时间：2027-01-01（Asia/Shanghai）
+- 当前阶段：**音频升级 — Kokoro 语音替换 + ACE-Step 循环配乐（v1.10.0）**
+- 阶段状态：**本地完成并验证（CI / music-e2e / phase16-e2e / phase14-e2e）；发布记录见 `V1_10_0_AUDIO_UPGRADE_REPORT.md` §A**
+- 当前版本：`1.10.0` ｜ 存档：`SAVE_VERSION = 6`（未升版）｜ 快照版本：`phase08-visual` ｜ 原创 GLB 仍 8 个 ｜ 地图仍三片 ｜ 音频：131 条 Kokoro-82M-v1.1-zh 语音 MP3（4,946,214 B / 813.6 s，Apache-2.0，KI-51 关闭）+ 6 首 ACE-Step 1.5 循环配乐 MP3（2,884,381 B / 360.0 s，MIT）
+- 可玩状态：**是**（自动化验证）。新增 `MusicDirector`（标题/区域/主线 Boss/结局选曲、交叉淡切、语音压低、失败静默降级）；语音引擎由 `edge-tts` 换为本地离线 Kokoro，运行时代码/清单 key 不变。
+- 本地验证：ESLint 0 / tsc 0 / Vitest **42 文件 446 项** / Vite build v1.10.0（`dist` 16.3 MiB）；`music-e2e` **11/11**；`phase16-e2e` **32/32**；`phase14-e2e` **26/26**；`phase16.test.ts` 31/31；线上探针 `scripts/pages-v110-live-probe.mjs` 结果见报告 §A。
+- 开放问题：KI-42 真人试玩 `WAITING_FOR_USER_PLAYTEST`；KI-43 Safari/真实移动/低端/触屏 `NOT_TESTED`；KI-54 语音与配乐无人工听校/复听；KI-55 配乐整曲淡出淡入循环非无缝、风格贴合未人审；KI-56 autoplay blocked→retry 未在 Safari 实机测；KI-41/44/46/47/48/49/52/53 沿用 v1.9.0 口径（本版未重建有头 FPS 基线）。
+- 关键证据与报告：`V1_10_0_AUDIO_UPGRADE_REPORT.md`、`PHASE_16_VOICE_REPORT.md` §8、`tools/voice/README.md`、`tools/music/README.md`、`tools/music/music-build-report.json`、`tools/voice/voice-build-report.json`、`docs/evidence/v1.10-music-e2e.json`、`docs/evidence/v1.10-*.png`、`docs/evidence/v110-pages-live.json`。
+- Phase 15 硬目标：见 `PROJECT_PHASE15_ROADMAP.md`（真人完整通关仍是最大缺口；v1.10.0 不改变主线内容）。
+
+## 历史阶段（v1.9.0 / Phase 16 及更早）
+
+- 说明：下方为历史状态记录。v1.9.0（Phase 16 — 战斗表现与角色声音沉浸升级，2026-12-31，已发布）详见 `PHASE_16_FINAL_REPORT.md`；更早阶段见 `PHASE_15_FINAL_REPORT.md`、`PHASE_14_FINAL_REPORT.md` 等。
 
 ## Phase 11（v1.4.0，已归档）
 

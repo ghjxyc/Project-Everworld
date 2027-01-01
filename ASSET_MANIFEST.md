@@ -1,8 +1,8 @@
 # Asset Manifest
 
-- 更新时间：2026-12-30（v1.3.0 / Phase 10）
-- 当前阶段：Phase 10 — 三域沉浸体验与世界生命感（v1.3.0）
-- 当前资产事实（以此为准，下方 §1 表格为 Phase 03-C 历史快照）：仓库内共有 **8 个原创 GLB**（`traveler-rigged.glb`、`wetland-reed-cluster.glb`、`wetland-stone-lantern.glb`、`npc-keeper.glb`、`npc-artisan.glb`、`mire-marauder.glb`、`frostveil-salt-spire.glb`、`frostveil-observatory-arch.glb`，全部 author-owned，由 `tools/assetgen/` 生成，详见 `public/assets/models/ASSET_SOURCES.md` 与 `public/assets/models/asset-manifest.generated.json`），其余场景/植被/生态/UI/音频均为仓库内代码程序化生成或 WebAudio 合成；**无任何外部模型、贴图、音频、音乐或字体文件**。Phase 09 与 Phase 10 **未新增任何 GLB/贴图/音频资产**（Phase 10 新增的湿地萤火/涟漪、芦苇风摆、NPC 手势/招呼、霜垣风向/盐尘降采样均为程序化几何/材质/shader/既有节点）。
+- 更新时间：2027-01-01（v1.10.0 / 音频升级 — Kokoro 语音替换 + ACE-Step 循环配乐）
+- 当前阶段：v1.10.0 — 音频资源升级（不改玩法/剧情/存档；`SAVE_VERSION = 6`）
+- 当前资产事实（以此为准，下方 §1 表格为 Phase 03-C 历史快照）：仓库内共有 **8 个原创 GLB**（`traveler-rigged.glb`、`wetland-reed-cluster.glb`、`wetland-stone-lantern.glb`、`npc-keeper.glb`、`npc-artisan.glb`、`mire-marauder.glb`、`frostveil-salt-spire.glb`、`frostveil-observatory-arch.glb`，全部 author-owned，由 `tools/assetgen/` 生成，详见 `public/assets/models/ASSET_SOURCES.md` 与 `public/assets/models/asset-manifest.generated.json`）＋ **131 条静态语音 MP3**（v1.10.0 起由 Kokoro-82M-v1.1-zh 离线生成，Apache-2.0）＋ **6 首循环配乐 MP3**（ACE-Step 1.5 `acestep-v15-turbo` 离线生成，MIT）；其余场景/植被/生态/UI/程序化环境音与反馈音均为仓库内代码程序化生成或 WebAudio 合成；**无任何外部模型、贴图、字体文件入库；无第三方采样/素材**。
 
 ## 1. 项目自产资源（运行时代码生成，无独立二进制文件）
 
@@ -54,12 +54,22 @@
 
 | 类别 | 数量 | 说明 |
 | --- | ---: | --- |
-| 外部 3D 模型 | 0 | 未使用 |
+| 外部 3D 模型 | 0 | 未使用（8 个 GLB 为项目自产 `tools/assetgen/`） |
 | 外部贴图/图片 | 0 | 未使用（截图除外，属于测试证据） |
-| 外部音频/音乐 | 0 | 未使用；全部 Web Audio 合成 |
+| 外部/生成音频文件 | 137 | 131 条语音 MP3 + 6 首配乐 MP3，**全部由开源模型离线合成**（无第三方录音/采样）；登记见 §3.1；其余环境音与反馈音仍为 Web Audio 合成 |
 | 外部字体 | 0 | 未打包 |
 | 商用素材 | 0 | 未采购 |
 | 敏感凭证 / 密钥 | 0 | 未提交 |
+
+### 3.1 生成式音频资产登记（v1.10.0）
+
+| 资产 | 文件 | 数量 / 体积 | 生成模型（许可） | 生成方式与可复现依据 |
+| --- | --- | --- | --- | --- |
+| 角色 / Boss 语音（普通话） | `public/audio/voice/<speaker>/*.mp3` + `manifest.json` | 131 条 / **4,946,214 B**（813.6 s） | **Kokoro-82M-v1.1-zh** ONNX fp16（Apache-2.0；推理库 `kokoro-onnx 0.7.0`、普通话音素 `misaki-fork[zh] 0.9.6`） | `tools/voice/voice-script.json`（台词/说话人/声线）+ `tools/voice/build-voice-kokoro.py`；voice map 见 `tools/voice/README.md`；模型文件不入库（`kokoro-v1.1-zh.fp16.onnx` sha256 `a628ea5d…ea08b5`、`voices-v1.1-zh.bin` sha256 `14cb6186…3acd`） |
+| 循环配乐（器乐，无人声） | `public/audio/music/<id>.mp3` + `manifest.json`（title / xinglan / wetland / frostveil / boss / ending） | 6 首 / **2,884,381 B**（360.0 s，64 kbps 联合立体声 44.1 kHz） | **ACE-Step 1.5 `acestep-v15-turbo`**（MIT；DiT-only，8 步；`vae`、`Qwen3-Embedding-0.6B` 文本编码器） | `tools/music/music-plan.json`（caption/bpm/调/时长/seed/take/响度）+ `tools/music/generate-music.py` + `tools/music/build-music.py`；完整参数、源文件 sha256 与实测响度见 `tools/music/music-build-report.json`；检查点不入库（`acestep-v15-turbo/model.safetensors` 4,787,825,604 B sha256 `3f6e0797…e422d7`、`vae/diffusion_pytorch_model.safetensors` 337,431,388 B sha256 `da17edb6…9a99b0`、`Qwen3-Embedding-0.6B/model.safetensors` 1,191,586,416 B sha256 `0437e45c…8e23fd`） |
+
+- **署名/披露**：语音与配乐均为 AI 合成；游戏运行时零外部推理、零联网、零费用。`KNOWN_ISSUES.md` KI-54 记录「听感未经人工听校/复听」；`edge-tts` 旧语音（v1.9.0）已全部替换并只保留在仓库外备份，不再随仓库分发（KI-51 关闭）。
+- **许可边界**：Kokoro 权重 Apache-2.0、ACE-Step 1.5 代码与权重 MIT，均允许商用与再分发合成结果；生成参数与 seed 已入库以便复现或重新生成。
 
 ## 4. 资产管线预留（尚未引入外部文件）
 

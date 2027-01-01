@@ -1,0 +1,262 @@
+/* global window, document */
+/**
+ * v1.10.0: live GitHub Pages probe for the audio upgrade build.
+ * Verifies deployment of the Kokoro voice re-render + ACE-Step looping BGM:
+ * v1.10.0 bundle, voice manifest (131 clips, backend kokoro-82m-v1.1-zh) + sample MP3s,
+ * music manifest (6 tracks) + all 6 MP3s return 200 with audio bytes/mime/ID3 magic and
+ * byte sizes matching the manifest, title screen auto-starts the title track and fades in,
+ * entering the world crossfades to the region track, a keeper dialogue line plays real voice
+ * (music ducked while it plays, restored on close, X skips), reload restores gameplay with
+ * schema 6, graybox unpublished, no console/page errors. Automated browser probe only.
+ * Usage: node scripts/pages-v110-live-probe.mjs [url]
+ */
+import { existsSync } from 'node:fs';
+import { mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import process from 'node:process';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright-core';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const evidenceDir = path.join(root, 'docs', 'evidence');
+const url = process.argv[2] ?? 'https://ghjxyc.github.io/Project-Everworld/';
+const executablePath = [
+  process.env.EVERWORLD_BROWSER_PATH,
+  'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+  'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+  'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+].filter(Boolean).find((candidate) => existsSync(candidate));
+if (!executablePath) {
+  console.error('No Chromium-based browser found.');
+  process.exit(1);
+}
+
+const consoleErrors = [];
+const pageErrors = [];
+const failedRequests = [];
+const abortedAudioRequests = [];
+const nativeDialogs = [];
+const startedAt = new Date().toISOString();
+const isMp3AudioMime = (t) => /^audio\/(mpeg|mp3)\b/i.test(String(t || ''));
+const fetchWithRetry = async (target) => {
+  let lastErr;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try { return await fetch(target, { cache: 'no-store' }); } catch (err) { lastErr = err; await new Promise((r) => setTimeout(r, 400)); }
+  }
+  throw lastErr;
+};
+const isId3 = (buf) => buf.byteLength > 4 && String.fromCharCode(...new Uint8Array(buf.slice(0, 3))) === 'ID3';
+
+let grayboxStatus;
+let grayboxPublished = false;
+try {
+  const r = await fetchWithRetry(new URL('graybox.html', url));
+  grayboxStatus = r.status;
+  const body = await r.text();
+  grayboxPublished = r.status === 200 && /graybox/i.test(body) && !body.includes('Project Everworld');
+} catch { grayboxStatus = 0; }
+
+// ---------- static asset probes ----------
+const voiceProbe = { status: 0, lines: 0, backend: null, contentType: null, error: null };
+const voiceMp3 = [];
+try {
+  const res = await fetchWithRetry(new URL('audio/voice/manifest.json', url).href);
+  voiceProbe.status = res.status;
+  voiceProbe.contentType = res.headers.get('content-type');
+  const json = await res.json();
+  voiceProbe.backend = json.backend ?? null;
+  voiceProbe.lines = Object.keys(json.lines ?? {}).length;
+  const keys = Object.keys(json.lines ?? {});
+  const pick = ['keeper', 'artisan', 'ranger', 'boss-mire'].map((sp) => keys.find((k) => json.lines[k].speaker === sp)).filter(Boolean);
+  for (const key of pick) {
+    const entry = json.lines[key];
+    const r = await fetchWithRetry(new URL(`audio/voice/${entry.file}`, url).href);
+    const buf = await r.arrayBuffer();
+    voiceMp3.push({
+      key, file: entry.file, status: r.status, contentType: r.headers.get('content-type'),
+      bytes: buf.byteLength, manifestBytes: entry.bytes, magicOk: isId3(buf),
+    });
+  }
+} catch (err) {
+  voiceProbe.error = String(err);
+}
+
+const musicProbe = { status: 0, tracks: 0, backend: null, license: null, baseUrl: null, totalBytes: 0, contentType: null, ids: [], error: null };
+const musicFiles = [];
+try {
+  const res = await fetchWithRetry(new URL('audio/music/manifest.json', url).href);
+  musicProbe.status = res.status;
+  musicProbe.contentType = res.headers.get('content-type');
+  const json = await res.json();
+  musicProbe.tracks = Object.keys(json.tracks ?? {}).length;
+  musicProbe.ids = Object.keys(json.tracks ?? {});
+  musicProbe.backend = json.backend ?? null;
+  musicProbe.license = json.license ?? null;
+  musicProbe.baseUrl = json.baseUrl ?? null;
+  for (const id of musicProbe.ids) {
+    const entry = json.tracks[id];
+    const r = await fetchWithRetry(new URL(`audio/music/${entry.file}`, url).href);
+    const buf = await r.arrayBuffer();
+    musicProbe.totalBytes += buf.byteLength;
+    musicFiles.push({
+      id, file: entry.file, status: r.status, contentType: r.headers.get('content-type'),
+      bytes: buf.byteLength, manifestBytes: entry.bytes, manifestDur: entry.dur, magicOk: isId3(buf),
+    });
+  }
+} catch (err) {
+  musicProbe.error = String(err);
+}
+
+const browser = await chromium.launch({ executablePath, headless: true, args: ['--autoplay-policy=no-user-gesture-required'] });
+try {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  const page = await context.newPage();
+  page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
+  page.on('pageerror', (e) => pageErrors.push(String(e)));
+  page.on('requestfailed', (r) => {
+    const errText = r.failure()?.errorText ?? 'failed';
+    // Skipping a dialogue or crossfading a track intentionally cancels an in-flight audio request;
+    // Chromium reports that as net::ERR_ABORTED. Record separately, keep every other failure an error.
+    if (/\/audio\/(voice|music)\/.*\.mp3(\?|$)/.test(r.url()) && errText === 'net::ERR_ABORTED') {
+      abortedAudioRequests.push(`${r.method()} ${r.url()}`);
+      return;
+    }
+    failedRequests.push(`${r.method()} ${r.url()} :: ${errText}`);
+  });
+  page.on('dialog', async (d) => { nativeDialogs.push(`${d.type()}:${d.message()}`); await d.dismiss(); });
+  const snap = () => page.evaluate(() => window.__EVERWORLD__.getSnapshot());
+  const musicState = () => page.evaluate(() => window.__EVERWORLD__.getMusicState());
+
+  const response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60_000 });
+  const httpStatus = response?.status() ?? null;
+  await page.waitForFunction(() => Boolean(window.__EVERWORLD__), null, { timeout: 60_000 });
+  await page.waitForFunction(() => window.__EVERWORLD__.getSnapshot().mode === 'title', null, { timeout: 30_000 });
+  await mkdir(evidenceDir, { recursive: true });
+  const titleInfo = { title: await page.title(), mode: (await snap()).mode, schemaVersion: (await snap()).save?.schemaVersion ?? null };
+
+  // Title BGM: manifest ready, title track active, fades in to full level.
+  await page.waitForFunction(() => {
+    const m = window.__EVERWORLD__.getMusicState();
+    return m.manifestState === 'ready' && m.active === 'title' && m.phase === 'hold' && m.level >= 0.99 && m.state === 'playing';
+  }, null, { timeout: 15_000 }).catch(() => {});
+  const titleMusic = await musicState();
+  await page.screenshot({ path: path.join(evidenceDir, 'v110-pages-live-title.png') });
+
+  const bundleUrls = await page.evaluate(() => performance.getEntriesByType('resource').map((e) => e.name).filter((n) => /\.js(\?|$)/.test(n)));
+  let bundleHasV110 = false;
+  for (const u of bundleUrls) {
+    let text = '';
+    try { const res = await fetchWithRetry(u); text = await res.text(); } catch { /* fall back to in-page fetch */ }
+    if (!text.includes('v1.10.0 正式结局')) {
+      try {
+        text = await page.evaluate(async (target) => {
+          const r = await fetch(target, { cache: 'no-store' });
+          return r.ok ? await r.text() : '';
+        }, u);
+      } catch { /* ignore individual bundle fetch errors */ }
+    }
+    if (text.includes('v1.10.0 正式结局')) { bundleHasV110 = true; break; }
+  }
+
+  await page.click('#btn-start');
+  await page.waitForFunction(() => ['intro', 'playing'].includes(window.__EVERWORLD__.getSnapshot().mode), null, { timeout: 20_000 });
+  if ((await snap()).mode === 'intro') {
+    await page.click('#btn-intro-skip');
+    await page.waitForFunction(() => window.__EVERWORLD__.getSnapshot().mode === 'playing', null, { timeout: 30_000 });
+  }
+  await page.waitForFunction(() => {
+    const m = window.__EVERWORLD__.getMusicState();
+    return m.active === 'xinglan' && m.phase === 'hold' && m.level >= 0.99;
+  }, null, { timeout: 12_000 }).catch(() => {});
+  await page.waitForFunction(() => window.__EVERWORLD__.getVoiceState().manifestState === 'ready', null, { timeout: 10_000 }).catch(() => {});
+  const playMusic = await musicState();
+  const voiceReady = await page.evaluate(() => window.__EVERWORLD__.getVoiceState());
+
+  // Keeper dialogue: voice plays and ducks the music; X skips; Escape closes and restores music.
+  await page.evaluate(() => window.__EVERWORLD__.teleportToNpc('keeper'));
+  await page.waitForTimeout(450);
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => window.__EVERWORLD__.getSnapshot().ui.dialogueOpen === true, null, { timeout: 5000 });
+  await page.waitForTimeout(550);
+  const dlg = await page.evaluate(() => ({
+    text: window.__EVERWORLD__.getSnapshot().dialogue.text,
+    voice: window.__EVERWORLD__.getVoiceState(),
+    music: window.__EVERWORLD__.getMusicState(),
+    status: document.getElementById('dialogue-voice-status')?.dataset.state ?? '',
+    avatar: document.getElementById('dialogue-avatar')?.textContent ?? '',
+  }));
+  await page.screenshot({ path: path.join(evidenceDir, 'v110-pages-live-dialogue.png') });
+  await page.keyboard.press('KeyX');
+  await page.waitForTimeout(200);
+  const afterX = await page.evaluate(() => ({ v: window.__EVERWORLD__.getVoiceState(), open: window.__EVERWORLD__.getSnapshot().ui.dialogueOpen }));
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(350);
+  const afterClose = await page.evaluate(() => ({ v: window.__EVERWORLD__.getVoiceState(), m: window.__EVERWORLD__.getMusicState(), open: window.__EVERWORLD__.getSnapshot().ui.dialogueOpen }));
+
+  // Save → reload → continue: gameplay restored, schema 6, region music returns.
+  await page.evaluate(() => window.__EVERWORLD__.saveNow());
+  await page.waitForTimeout(350);
+  await page.reload({ waitUntil: 'domcontentloaded', timeout: 60_000 });
+  await page.waitForFunction(() => Boolean(window.__EVERWORLD__) && window.__EVERWORLD__.getSnapshot().mode === 'title', null, { timeout: 60_000 });
+  await page.click('#btn-continue');
+  await page.waitForFunction(() => ['intro', 'playing'].includes(window.__EVERWORLD__.getSnapshot().mode), null, { timeout: 20_000 });
+  if ((await snap()).mode === 'intro') {
+    await page.click('#btn-intro-skip');
+    await page.waitForFunction(() => window.__EVERWORLD__.getSnapshot().mode === 'playing', null, { timeout: 30_000 });
+  }
+  await page.waitForFunction(() => {
+    const m = window.__EVERWORLD__.getMusicState();
+    return m.active === 'xinglan' && m.phase === 'hold' && m.level >= 0.99;
+  }, null, { timeout: 12_000 }).catch(() => {});
+  const restored = await page.evaluate(() => ({
+    mode: window.__EVERWORLD__.getSnapshot().mode,
+    schema: window.__EVERWORLD__.getSnapshot().save?.schemaVersion ?? null,
+    music: window.__EVERWORLD__.getMusicState(),
+    voice: window.__EVERWORLD__.getVoiceState(),
+  }));
+
+  const checks = {
+    httpOk: httpStatus === 200,
+    noConsoleErrors: consoleErrors.length === 0,
+    noPageErrors: pageErrors.length === 0,
+    noFailedRequests: failedRequests.length === 0,
+    noNativeDialogs: nativeDialogs.length === 0,
+    titleMode: titleInfo.mode === 'title',
+    bundleHasV110: bundleHasV110,
+    titleBgmPlaysAndFadesIn: titleMusic.manifestState === 'ready' && titleMusic.trackCount === 6 && titleMusic.requested === 'title' && titleMusic.active === 'title' && titleMusic.state === 'playing' && titleMusic.phase === 'hold' && titleMusic.level >= 0.99 && titleMusic.errors === 0,
+    regionBgmAfterEnteringWorld: playMusic.requested === 'xinglan' && playMusic.active === 'xinglan' && playMusic.state === 'playing' && playMusic.phase === 'hold' && playMusic.switches >= 2,
+    voiceManifestKokoro131: voiceProbe.status === 200 && voiceProbe.lines === 131 && voiceProbe.backend === 'kokoro-82m-v1.1-zh' && voiceReady.manifestState === 'ready' && voiceReady.lineCount === 131,
+    voiceMp3sOk: voiceMp3.length === 4 && voiceMp3.every((p) => p.status === 200 && isMp3AudioMime(p.contentType) && p.bytes === p.manifestBytes && p.bytes > 12000 && p.magicOk),
+    musicManifestSixTracks: musicProbe.status === 200 && musicProbe.tracks === 6 && musicProbe.baseUrl === './audio/music/' && musicProbe.ids.join(',') === 'title,xinglan,wetland,frostveil,boss,ending',
+    musicMp3sOk: musicFiles.length === 6 && musicFiles.every((p) => p.status === 200 && isMp3AudioMime(p.contentType) && p.bytes === p.manifestBytes && p.bytes > 300000 && p.magicOk),
+    musicBudgetUnder32MB: musicProbe.totalBytes > 2_500_000 && musicProbe.totalBytes <= 3_200_000,
+    keeperVoicePlaysAndDucksMusic: dlg.text.length > 0 && dlg.voice.state === 'playing' && dlg.status === 'playing' && dlg.avatar === '岑' && dlg.music.ducked === true && dlg.music.state === 'playing',
+    xSkipsVoiceWithoutAdvancing: afterX.v.state === 'idle' && afterX.v.currentKey === null && afterX.open === true,
+    closeRestoresMusic: afterClose.open === false && afterClose.v.state !== 'playing' && afterClose.m.ducked === false && afterClose.m.active === 'xinglan',
+    reloadRestoresWithSchema6AndRegionMusic: restored.mode === 'playing' && restored.schema === 6 && restored.music.active === 'xinglan' && restored.music.state === 'playing' && restored.voice.manifestState === 'ready',
+    grayboxNotPublished: !grayboxPublished,
+  };
+  const evidence = {
+    phase: 'v1.10.0-audio', url, startedAt, httpStatus, grayboxStatus, titleInfo, bundleUrls: bundleUrls.length, bundleHasV110,
+    voiceProbe, voiceMp3, musicProbe, musicFiles, titleMusic, playMusic, voiceReady, dlg, afterX, afterClose, restored, checks,
+    consoleErrors, pageErrors, failedRequests, abortedAudioRequests, nativeDialogs,
+    screenshots: ['v110-pages-live-title.png', 'v110-pages-live-dialogue.png'],
+    passed: Object.values(checks).every(Boolean),
+  };
+  await writeFile(path.join(evidenceDir, 'v110-pages-live.json'), `${JSON.stringify(evidence, null, 2)}\n`, 'utf8');
+  console.log(JSON.stringify({
+    passed: evidence.passed,
+    failed: Object.entries(checks).filter(([, v]) => !v).map(([k]) => k),
+    httpStatus, grayboxStatus, bundleHasV110,
+    titleMusic: { state: titleMusic.state, active: titleMusic.active, phase: titleMusic.phase, level: titleMusic.level },
+    playMusic: { state: playMusic.state, active: playMusic.active, switches: playMusic.switches },
+    voiceProbe, musicProbe,
+    musicFiles: musicFiles.map((p) => ({ id: p.id, status: p.status, contentType: p.contentType, bytes: p.bytes, magicOk: p.magicOk })),
+    dlg: { voice: dlg.voice.state, ducked: dlg.music.ducked, avatar: dlg.avatar },
+    restored: { mode: restored.mode, schema: restored.schema, music: restored.music.active },
+    consoleErrors, pageErrors, failedRequests,
+  }, null, 2));
+  if (!evidence.passed) process.exitCode = 1;
+} finally {
+  await browser.close();
+}

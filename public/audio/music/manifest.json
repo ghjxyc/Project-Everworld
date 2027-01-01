@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "generatedAt": "2027-01-01T05:34:48Z",
+  "baseUrl": "./audio/music/",
+  "backend": "ace-step-1.5-turbo+ffmpeg",
+  "license": "AI-generated with ACE-Step 1.5 (MIT); see ASSET_MANIFEST.md",
+  "tracks": {
+    "title": {
+      "file": "title.mp3",
+      "title": "长夜有灯（主旋律）",
+      "dur": 58.0,
+      "bytes": 464782
+    },
+    "xinglan": {
+      "file": "xinglan.mp3",
+      "title": "星岚驿的黄昏",
+      "dur": 62.0,
+      "bytes": 496752
+    },
+    "wetland": {
+      "file": "wetland.mp3",
+      "title": "沉星渡的雾",
+      "dur": 64.0,
+      "bytes": 512632
+    },
+    "frostveil": {
+      "file": "frostveil.mp3",
+      "title": "霜垣盐原",
+      "dur": 62.0,
+      "bytes": 496750
+    },
+    "boss": {
+      "file": "boss.mp3",
+      "title": "守夜之敌",
+      "dur": 54.0,
+      "bytes": 432797
+    },
+    "ending": {
+      "file": "ending.mp3",
+      "title": "长夜有灯（长夜尽头）",
+      "dur": 60.0,
+      "bytes": 480668
+    }
+  }
+}

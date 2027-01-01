@@ -1,7 +1,7 @@
 {
   "phase": "16-e2e",
   "kind": "headless-automated-edge",
-  "ranAt": "2026-12-31T01:25:28.735Z",
+  "ranAt": "2027-01-01T05:37:53.348Z",
   "humanPlaytest": false,
   "checks": [
     {
@@ -27,7 +27,7 @@
     {
       "name": "layout pause + volume panel 1024x768",
       "ok": true,
-      "detail": "{\"sliders\":[{\"bus\":\"master\",\"ok\":true,\"w\":160,\"top\":544,\"bottom\":560,\"cardTop\":172,\"cardBottom\":596},{\"bus\":\"music\",\"ok\":true,\"w\":160,\"top\":544,\"bottom\":560,\"cardTop\":172,\"cardBottom\":596},{\"bus\":\"sfx\",\"ok\":true,\"w\":160,\"top\":561,\"bottom\":577,\"cardTop\":172,\"cardBottom\":596},{\"bus\":\"voice\",\"ok\":true,\"w\":160,\"top\":561,\"bottom\":577,\"cardTop\":172,\"cardBottom\":596}]}"
+      "detail": "{\"sliders\":[{\"bus\":\"master\",\"ok\":true,\"w\":160,\"top\":544,\"bottom\":560,\"cardTop\":173,\"cardBottom\":596},{\"bus\":\"music\",\"ok\":true,\"w\":160,\"top\":544,\"bottom\":560,\"cardTop\":173,\"cardBottom\":596},{\"bus\":\"sfx\",\"ok\":true,\"w\":160,\"top\":561,\"bottom\":577,\"cardTop\":173,\"cardBottom\":596},{\"bus\":\"voice\",\"ok\":true,\"w\":160,\"top\":561,\"bottom\":577,\"cardTop\":173,\"cardBottom\":596}]}"
     },
     {
       "name": "layout pause + volume panel 1280x720",
@@ -97,22 +97,22 @@
     {
       "name": "4.1 high quality: hit spawns burst + ring + slash FX with bounded pools",
       "ok": true,
-      "detail": "{\"quality\":\"high\",\"burstsDelta\":2,\"ringsDelta\":2,\"slashesDelta\":2,\"hitStopPeak\":0.042,\"impulseFrames\":30,\"maxAliveParticles\":28,\"maxLiveFx\":3,\"capsuleCap\":true,\"liveFx\":3,\"droppedFx\":0,\"deathFx\":0}"
+      "detail": "{\"quality\":\"high\",\"burstsDelta\":2,\"ringsDelta\":2,\"slashesDelta\":2,\"hitStopPeak\":0.03,\"impulseFrames\":32,\"maxAliveParticles\":20,\"maxLiveFx\":3,\"capsuleCap\":true,\"liveFx\":3,\"droppedFx\":0,\"deathFx\":0}"
     },
     {
       "name": "4.1 high quality: hit triggers camera impulse frames and sub-90ms hit-stop",
       "ok": true,
-      "detail": "{\"impulseFrames\":30,\"hitStopPeak\":0.042}"
+      "detail": "{\"impulseFrames\":32,\"hitStopPeak\":0.03}"
     },
     {
       "name": "4.5 low quality: hit keeps core burst but drops rings/slashes, camera kick zero and hit-stop shorter than high",
       "ok": true,
-      "detail": "{\"quality\":\"low\",\"burstsDelta\":44,\"ringsDelta\":0,\"slashesDelta\":0,\"hitStopPeak\":0.03,\"impulseFrames\":0,\"maxAliveParticles\":21,\"maxLiveFx\":2,\"capsuleCap\":true,\"liveFx\":1,\"droppedFx\":0,\"deathFx\":8}"
+      "detail": "{\"quality\":\"low\",\"burstsDelta\":43,\"ringsDelta\":0,\"slashesDelta\":0,\"hitStopPeak\":0.03,\"impulseFrames\":0,\"maxAliveParticles\":18,\"maxLiveFx\":2,\"capsuleCap\":true,\"liveFx\":1,\"droppedFx\":0,\"deathFx\":8}"
     },
     {
       "name": "5.6 boss-mire alert triggers intro voice cue + subtitle line",
       "ok": true,
-      "detail": "{\"cue\":{\"bossId\":\"boss-mire\",\"elapsed\":0.49160000000000176,\"battleDone\":false,\"hintDone\":false},\"subtitle\":{\"visible\":true,\"speaker\":\"蚀潮沼主\",\"text\":\"潮门已开。留下你的灯火，喂这片雾。\"},\"voice\":\"playing\",\"enemies\":[{\"alive\":true,\"state\":\"chase\"}]}"
+      "detail": "{\"cue\":{\"bossId\":\"boss-mire\",\"elapsed\":0.4997999999999988,\"battleDone\":false,\"hintDone\":false},\"subtitle\":{\"visible\":true,\"speaker\":\"蚀潮沼主\",\"text\":\"潮门已开。留下你的灯火，喂这片雾。\"},\"voice\":\"playing\",\"enemies\":[{\"alive\":true,\"state\":\"chase\"}]}"
     },
     {
       "name": "4.4 boss-mire defeated by real attacks; reward settled before/independently of cinematic",
@@ -122,7 +122,7 @@
     {
       "name": "4.4 boss-mire defeat starts dedicated cinematic + death subtitle + voice",
       "ok": true,
-      "detail": "{\"cinematic\":{\"enemyId\":\"boss-mire\",\"elapsed\":0.8415999999999996,\"duration\":2.2},\"played\":1,\"subtitle\":{\"visible\":true,\"speaker\":\"蚀潮沼主\",\"text\":\"潮……退了。可雾……还会回来……\"},\"voice\":\"playing\"}"
+      "detail": "{\"cinematic\":{\"enemyId\":\"boss-mire\",\"elapsed\":0.8000999999999983,\"duration\":2.2},\"played\":1,\"subtitle\":{\"visible\":true,\"speaker\":\"蚀潮沼主\",\"text\":\"潮……退了。可雾……还会回来……\"},\"voice\":\"playing\"}"
     },
     {
       "name": "4.4 boss-mire cinematic auto-finishes within 2.2 s and returns control",
@@ -132,7 +132,7 @@
     {
       "name": "4.4 player can move again immediately after boss cinematic",
       "ok": true,
-      "detail": "{\"moved\":1.862}"
+      "detail": "{\"moved\":1.934}"
     },
     {
       "name": "4.4 boss-gate defeated; mainline advances to main-15 with rewards claimed",
@@ -142,7 +142,7 @@
     {
       "name": "4.4 boss-gate defeat starts its own cinematic (played count incremented)",
       "ok": true,
-      "detail": "{\"cinematic\":{\"enemyId\":\"boss-gate\",\"elapsed\":0.791600000000005,\"duration\":2.2},\"played\":2,\"subtitle\":{\"visible\":true,\"speaker\":\"守夜残影·无相\",\"text\":\"旧规矩……到今夜为止。长夜之后，自有人在。\"}}"
+      "detail": "{\"cinematic\":{\"enemyId\":\"boss-gate\",\"elapsed\":0.7792000000000037,\"duration\":2.2},\"played\":2,\"subtitle\":{\"visible\":true,\"speaker\":\"守夜残影·无相\",\"text\":\"旧规矩……到今夜为止。长夜之后，自有人在。\"}}"
     },
     {
       "name": "4.4 E skips the boss cinematic early without triggering unrelated overlays",

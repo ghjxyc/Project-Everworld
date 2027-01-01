@@ -1,0 +1,80 @@
+{
+  "phase": "v1.10-music",
+  "kind": "headless-automated-edge",
+  "ranAt": "2027-01-01T05:45:15.320Z",
+  "humanPlaytest": false,
+  "finalState": {
+    "manifestState": "ready",
+    "trackCount": 6,
+    "requested": "title",
+    "active": "title",
+    "phase": "hold",
+    "level": 1,
+    "state": "playing",
+    "ducked": false,
+    "lastError": null,
+    "switches": 3,
+    "blocked": 0,
+    "errors": 0
+  },
+  "consoleErrors": [],
+  "checks": [
+    {
+      "name": "music manifest ready with 6 tracks; title track requested + active on title screen",
+      "ok": true,
+      "detail": "{\"manifestState\":\"ready\",\"trackCount\":6,\"requested\":\"title\",\"active\":\"title\",\"phase\":\"in\",\"level\":0.111,\"state\":\"playing\",\"ducked\":false,\"lastError\":null,\"switches\":1,\"blocked\":0,\"errors\":0}"
+    },
+    {
+      "name": "title track is playing (or autoplay-blocked) with fade-in in progress",
+      "ok": true,
+      "detail": "{\"manifestState\":\"ready\",\"trackCount\":6,\"requested\":\"title\",\"active\":\"title\",\"phase\":\"in\",\"level\":0.111,\"state\":\"playing\",\"ducked\":false,\"lastError\":null,\"switches\":1,\"blocked\":0,\"errors\":0}"
+    },
+    {
+      "name": "fade-in reaches full level and holds",
+      "ok": true,
+      "detail": "{\"manifestState\":\"ready\",\"trackCount\":6,\"requested\":\"title\",\"active\":\"title\",\"phase\":\"hold\",\"level\":1,\"state\":\"playing\",\"ducked\":false,\"lastError\":null,\"switches\":1,\"blocked\":0,\"errors\":0}"
+    },
+    {
+      "name": "title.mp3 fetched over the network by an audio request",
+      "ok": true,
+      "detail": "{\"name\":\"http://127.0.0.1:4173/audio/music/title.mp3\",\"initiatorType\":\"audio\",\"transferSize\":465082,\"duration\":22}"
+    },
+    {
+      "name": "entering the world switches request to region track xinglan and completes fade-in",
+      "ok": true,
+      "detail": "{\"before\":{\"manifestState\":\"ready\",\"trackCount\":6,\"requested\":\"title\",\"active\":\"title\",\"phase\":\"hold\",\"level\":1,\"state\":\"playing\",\"ducked\":false,\"lastError\":null,\"switches\":1,\"blocked\":0,\"errors\":0},\"after\":{\"manifestState\":\"ready\",\"trackCount\":6,\"requested\":\"xinglan\",\"active\":\"xinglan\",\"phase\":\"hold\",\"level\":1,\"state\":\"playing\",\"ducked\":false,\"lastError\":null,\"switches\":2,\"blocked\":0,\"errors\":0}}"
+    },
+    {
+      "name": "xinglan.mp3 fetched over the network by an audio request",
+      "ok": true,
+      "detail": "{\"name\":\"http://127.0.0.1:4173/audio/music/xinglan.mp3\",\"initiatorType\":\"audio\",\"transferSize\":497052,\"duration\":10}"
+    },
+    {
+      "name": "music duck state follows voice playback while dialogue voice is active",
+      "ok": true,
+      "detail": "{\"ducked\":true,\"voice\":\"playing\",\"track\":\"xinglan\"}"
+    },
+    {
+      "name": "closing dialogue stops voice and restores music (not ducked)",
+      "ok": true,
+      "detail": "{\"ducked\":false,\"voice\":\"idle\",\"track\":\"xinglan\"}"
+    },
+    {
+      "name": "paused menu keeps region track requested and active (no switch, still playing)",
+      "ok": true,
+      "detail": "{\"manifestState\":\"ready\",\"trackCount\":6,\"requested\":\"xinglan\",\"active\":\"xinglan\",\"phase\":\"hold\",\"level\":1,\"state\":\"playing\",\"ducked\":false,\"lastError\":null,\"switches\":2,\"blocked\":0,\"errors\":0}"
+    },
+    {
+      "name": "returning to title crossfades back to the title track",
+      "ok": true,
+      "detail": "{\"manifestState\":\"ready\",\"trackCount\":6,\"requested\":\"title\",\"active\":\"title\",\"phase\":\"hold\",\"level\":1,\"state\":\"playing\",\"ducked\":false,\"lastError\":null,\"switches\":3,\"blocked\":0,\"errors\":0}"
+    },
+    {
+      "name": "no music errors during the whole flow",
+      "ok": true,
+      "detail": "{\"manifestState\":\"ready\",\"trackCount\":6,\"requested\":\"title\",\"active\":\"title\",\"phase\":\"hold\",\"level\":1,\"state\":\"playing\",\"ducked\":false,\"lastError\":null,\"switches\":3,\"blocked\":0,\"errors\":0}"
+    }
+  ],
+  "passed": true,
+  "summary": "11/11 passed, consoleErrors=0"
+}

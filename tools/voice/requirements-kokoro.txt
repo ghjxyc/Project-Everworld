@@ -1,0 +1,15 @@
+# Everworld 语音生成环境（Kokoro-82M-v1.1-zh，离线 / Apache-2.0）
+# 仅用于离线生成 public/audio/voice/ 下的静态 MP3；游戏运行时与 npm 构建不依赖本文件。
+# 验证环境：Windows 11 + Python 3.12.3（uv venv），2027-01-01。
+#
+#   uv venv -p 3.12 C:\Users\24818\.everworld-tools\kokoro\venv
+#   uv pip install --python C:\Users\24818\.everworld-tools\kokoro\venv\Scripts\python.exe -r tools/voice/requirements-kokoro.txt
+#
+# 另需模型文件（GitHub release thewh1teagle/kokoro-onnx model-files-v1.1，见 tools/voice/README.md）：
+#   kokoro-v1.1-zh.fp16.onnx  sha256 a628ea5d6fbde96d1a85f691a6a00847829937f9e488021ba2c5359bc6ea08b5
+#   voices-v1.1-zh.bin        sha256 14cb6186c99e4f6016871405f62046c5df863ae27465cbdc4ee08be7dd703acd
+kokoro-onnx==0.7.0
+misaki-fork[zh]==0.9.6
+soundfile==0.14.0
+num2words==0.5.14
+cn2an==0.5.24

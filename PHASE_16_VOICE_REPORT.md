@@ -82,3 +82,37 @@
 2. 尚未做逐句人工听校的发音/多音字校对；构建脚本只校验文件头、大小、时长，不校验语义发音。
 3. Safari / iOS 的自动播放限制在实机上可能让首句进入 `blocked`（需再点一次才出声）；桌面 Edge/Chromium 实测正常。此环境 `NOT_TESTED`（KI-43 延续）。
 4. 动态插值台词无语音（见 §5.1），如需补齐需引入动态文本预渲染，超出本阶段范围。
+
+---
+
+## 8. v1.10.0 补记 — 语音引擎替换为 Kokoro-82M-v1.1-zh（2027-01-01）
+
+v1.9.0 登记的 **KI-51（`edge-tts` 授权边界）** 在 v1.10.0 关闭：131 条语音全部改用 **Kokoro-82M-v1.1-zh**（Apache-2.0，本地离线 ONNX 推理）重渲染替换，游戏代码、台词清单与 clip key 不变。
+
+### 8.1 变更
+
+- **生成器**：新增 `tools/voice/build-voice-kokoro.py`（`kokoro-onnx==0.7.0` + `misaki-fork[zh]==0.9.6` 普通话音素）；`npm run voice:build` 改为 `tools/voice/run-kokoro.mjs`（调用仓库外 venv 的 Python），旧 `tools/voice/build-voice.mjs`（`edge-tts`）保留为 `npm run voice:build:legacy` 仅供追溯，不再用于生成入库素材。
+- **工具位置**：仓库外 `%LOCALAPPDATA%\.everworld-tools\kokoro\`（`venv`、`models`、`probe_voices`、历史日志），不进入 npm 依赖与仓库体积；模型 `kokoro-v1.1-zh.fp16.onnx`（163,528,759 B）与 `voices-v1.1-zh.bin`（53,815,880 B）见 `tools/voice/README.md` 的 sha256。
+- **G2P 修正**：普通话音素读不了 `×` 与 `·`——`speak_text()` 把 `×` 改写为「乘」（再由 cn2an 读成中文数字）、`·` 去掉（「守夜残影·无相」→「守夜残影无相」），显示文本与 key 不变；若音素串仍含未知符号 `❓` 该条判失败并计入 `failures`，不写半成品。首轮 `boss-gate` 两条含 `·` 的台词出现 `❓` 即由此拦截后修复。
+- **声线重定**（`voice-script.json → voices`，6 说话人 / 6 个不同音色，候选由 `tools/voice/voice_probe.py` 试读筛选）：keeper `zf_099` ×0.90、artisan `zm_014` ×0.88、ranger `zm_100` ×1.00、boss-mire `zm_029` ×0.80、boss-frost `zf_087` ×0.88（第二轮由 `zf_097` 换入，原声线偏快）、boss-gate `zm_056` ×0.80。
+- **编码与契约不变**：24 kHz 单声道 MP3 48 kbps（ID3v2.3）、trim 后峰值归一到 0.707、写入前 ffprobe 时长（≥0.35 s）与 `volumedetect` 最大电平校验；`public/audio/voice/manifest.json` 增写 `backend: "kokoro-82m-v1.1-zh"`，`voices` 写 `engine/voice/speed/label`（`src/game/voice.ts` 的 `VoiceManifest` 类型同步补 `backend?/speed?/engine?`，仅构建期元数据，运行时不读）。
+- **运行时代码零改动**：`src/game/voice.ts` 的 `VoiceManager`、对话/Boss 语音接线、四轨音量与 `SAVE_VERSION = 6` 均未动。
+
+### 8.2 重新渲染结果（第二轮全量 `--force`）
+
+| 指标 | v1.9.0（edge-tts） | v1.10.0（Kokoro） |
+| --- | ---: | ---: |
+| 条数 | 131 / 131 | **131 / 131**（failures 0，无 G2P 告警） |
+| 总字节 | 4,936,608 B | **4,946,214 B** |
+| 总时长 | 822.8 s | **813.6 s** |
+| keeper / artisan / ranger | 55 / 28 / 33 | 55 条 362.8 s · 2,204,040 B / 28 条 164.0 s · 997,852 B / 33 条 215.2 s · 1,307,592 B |
+| boss-mire / boss-frost / boss-gate | 5 / 5 / 5 | 22.4 s · 136,983 B / 21.3 s · 130,652 B / 27.7 s · 169,095 B |
+| 旧素材 | — | 备份在仓库外 `%LOCALAPPDATA%\.everworld-tools\backup\voice-edge-tts-v1.9.0\` |
+
+首轮全量 784.0 s 略低于 `tests/phase16.test.ts` 的 `totalDur > 780` 余量要求且 boss-frost 偏快，遂调慢语速并换声线后以 `--force` 重渲，第二轮 813.6 s / 4,946,214 B 通过 `tests/phase16.test.ts` 31/31。
+
+### 8.3 验证与边界
+
+- `npx vitest run tests/phase16.test.ts` **31/31**（131 条清单、key 规则、大小/时长下限、总字节 >4.5 MB、总时长 >780 s、各说话人条数、Boss 各 5 条）。
+- **听感未经人工听校**（KI-54 扩展为语音 + 配乐）：自动校验只覆盖文件头、大小、时长、电平；多音字、断句、情绪与声线辨识度需真人复听。Kokoro 为通用神经音色 + 语速调整，非角色定制声线（B 档边界不变）。
+- `edge-tts` 旧生成器与运行时代码的其它边界（KI-52 覆盖缺口、KI-43 自动播放策略）不变。

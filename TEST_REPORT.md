@@ -1,5 +1,18 @@
 # Test Report
 
+## v1.10.0 — 音频升级：Kokoro 语音替换 + ACE-Step 循环配乐（2027-01-01）
+
+- 证据来源：本地真实执行（Windows 11 / PowerShell 7；本地 Vitest；无头 Edge 自动化 E2E：`music-e2e`、`phase16-e2e`、`phase14-e2e`；`vite preview` 4173 服务 dist）+ GitHub Actions / Pages 线上探针（发布后回填，见 `V1_10_0_AUDIO_UPGRADE_REPORT.md` §A）。**全部为自动化验证：非真人试听/试玩；非 Safari；非真实移动设备；非低端硬件；语音与配乐均无人工听校/复听。** KI-42 保持 `WAITING_FOR_USER_PLAYTEST`。
+- 本地最终 CI（`npm run ci`，bump 1.10.0 后）：ESLint 0、`tsc --noEmit` 0、Vitest **42 文件 / 446 项全部通过**（原 41 文件 434 项 + 新增 `tests/music.test.ts` **12 项**）、Vite build 成功（`main-B-vyLgSn.js` 586.22 kB / gzip 201.75；`three-vendor-Cl66O5D3.js` 632.93 / 156.63；`gltf-loader-DDq2jOy-.js` 44.90 / 13.16；`main-CKax1HrJ.css` 57.95 / 13.13；`dist` 16.3 MiB：语音 131 个 MP3 共 4,946,214 B + 配乐 6 个 MP3 共 2,884,381 B + 两份 manifest）。
+- 语音重渲（Kokoro-82M-v1.1-zh）：`--force` 全量第二轮 **131/131**，failures 0、无 G2P 告警，**813.6 s / 4,946,214 B**（v1.9.0：822.8 s / 4,936,608 B）；`npx vitest run tests/phase16.test.ts` **31/31**；旧 `edge-tts` 素材备份在仓库外 `%LOCALAPPDATA%\.everworld-tools\backup\voice-edge-tts-v1.9.0\`。
+- 配乐渲染（ACE-Step 1.5 `acestep-v15-turbo`，DiT-only 8 步，固定 seed）：6/6 原始 FLAC（`title__s101` 38.6 s、`xinglan__s202` 25.6 s、`wetland__s303` 24.9 s、`frostveil__s404` 39.4 s、`boss__s505` 23.2 s（常驻显存模式首次试渲）、`ending__s606` 36.5 s；每次进程启动 + 加载约 2.5 min）。`build-music.py` 全量构建 6/6：**2,884,381 B / 360.0 s**，单曲 432,797–512,632 B / 54–64 s / 64 kbps 44.1 kHz 立体声，ID3v2.3；响度实测 `loudnessIn` -14.89 ~ -18.84 LUFS → 目标 -15 ~ -19 LUFS，`meanDb` -16.9 ~ -23.1 dB、`maxDb` -1.3 ~ -4.5 dB。渲染期间真实记录：常驻显存布局下 5 曲被引擎显存预检拒绝（`need ~0.8 GB, only 0.8 GB available`）；改 offload-to-CPU 后 4 曲同进程渲染到第 4 曲进程无报错退出（未复现）→ 改为每曲独立进程补齐 `frostveil`/`ending`，全部成功；`build-music.py` 初版两处 bug（loudnorm 量测滤镜少逗号、旧报告 `tracks` 列表当字典）已修。
+- 配乐专项 E2E（`npm run e2e:music` → `scripts/music-e2e.mjs`，证据 `docs/evidence/v1.10-music-e2e.json` + 2 张 png）：**11/11 PASS**，consoleErrors 0 —— manifest 6 曲就绪、标题曲自动起播并淡入至 hold（level ≥ 0.99）、`title.mp3`/`xinglan.mp3` 真实网络拉取（`initiatorType=audio`）、进入世界交叉切到 `xinglan`、语音播放时 `ducked=true` 且关闭对话后恢复、暂停保持区域曲、回标题切回 `title`。首跑 8/11 暴露真实缺陷：`music.update(dt)` 只在 `stepPlaying()` 内调用，标题页/暂停时淡入淡出不推进 → 标题曲 level 恒 0（静音）且回标题不切曲 → 已移到 `frame()` 全模式推进；重跑中一次 10/11 为采样时序（`audio.play()` 异步，700 ms 时 `state` 仍 `idle`）→ 脚本等待 `playing/blocked` 后再断言，修正后连续两次 11/11。
+- 回归：`node scripts/phase16-e2e.mjs` **32/32 PASS**（新 Kokoro 语音 manifest 131 条、语音起播/跳过/不叠音、四轨音量、战斗 FX/过场全部通过）；`node scripts/phase14-e2e.mjs` **26/26 PASS**（v1.10.0 版本字面量、结局 overlay 与后续探索）。**本版未重跑** 17 套全量历史回归与有头性能脚本（v1.10.0 不宣称新 FPS 基线，KI-48/KI-41 见 `KNOWN_ISSUES.md`）。
+- 线上探针（`scripts/pages-v110-live-probe.mjs`）：本地预览干跑 `passed=true`（16/16 项：HTTP 200、无 console/page/failed 请求、bundle 含 `v1.10.0 正式结局`、标题曲自动起播淡入、进入世界 `xinglan`、语音 manifest 131 条且 `backend=kokoro-82m-v1.1-zh`、4 条语音抽样 200/ID3/字节一致、配乐 manifest 6 曲 + 6 个 MP3 200/ID3/字节一致且总量 ≤3.2 MB、岑岚语音播放时配乐 `ducked=true`、X 跳过不推进、关闭恢复配乐、刷新 schema 6 且区域曲恢复、`graybox.html` 404）；线上最终结果见报告 §A。
+- 未验证：KI-54 语音与配乐听感无人工听校/复听；KI-55 整曲淡出淡入循环非无缝、配乐风格贴合度未经人审；KI-56 无手势时标题曲自动播放被拦截的 `blocked → retry()` 在 Safari/iOS 实机未测；KI-42 真人复验与完整通关；KI-43 Safari/真实移动/低端/触屏。
+
+---
+
 ## Phase 16 — 战斗表现与角色声音沉浸升级 / v1.9.0（2026-12-31）
 
 - 证据来源：本地真实执行（Windows 11 / PowerShell 7；本地 Vitest；无头 Edge 自动化 E2E；有头 Edge 1600×900 性能采样；`vite preview` 4173 服务 dist；历史回归 17 套件）+ GitHub Actions / Pages 线上探针（发布后回填，见 `PHASE_16_FINAL_REPORT.md` §A）。**全部为自动化验证：非真人试玩；非 Safari；非真实移动设备；非低端硬件；语音无人工听校。** KI-42 保持 `WAITING_FOR_USER_PLAYTEST`。
