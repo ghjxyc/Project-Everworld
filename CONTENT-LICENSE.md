@@ -1,6 +1,6 @@
 # Project Everworld — 游戏内容许可（Game Content License）
 
-Copyright © 2027 ghjxyc. All rights reserved.
+Copyright © 2027 ghjxyc. **保留所有权利（All rights reserved.）**
 
 本文件适用于 **Project Everworld（星岚驿 / XINGLAN CROSSING）** 的游戏内容（以下简称“内容”），
 该内容**不属于**根目录 `LICENSE`（MIT，仅覆盖源代码）的授权范围。

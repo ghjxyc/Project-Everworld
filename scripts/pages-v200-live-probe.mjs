@@ -75,6 +75,11 @@ try {
     for (let attempt = 0; attempt < 3; attempt += 1) {
       try {
         const res = await context.request.get(target, { failOnStatusCode: false, timeout: 45_000 });
+        // GitHub Pages occasionally answers 503 through the proxy under burst traffic; retry before giving up.
+        if (res.status() >= 500 && attempt < 2) {
+          await new Promise((resolve) => setTimeout(resolve, 1200 * (attempt + 1)));
+          continue;
+        }
         const buf = await res.body();
         const headers = res.headers();
         return { status: res.status(), contentType: headers['content-type'] ?? null, buf };

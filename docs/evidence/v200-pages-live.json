@@ -1,0 +1,281 @@
+{
+  "phase": "v2.0.0-release",
+  "url": "https://ghjxyc.github.io/Project-Everworld/",
+  "startedAt": "2027-01-01T11:08:28.539Z",
+  "httpStatus": 200,
+  "grayboxStatus": 404,
+  "titleInfo": {
+    "title": "Project Everworld · 星岚驿",
+    "mode": "title",
+    "schemaVersion": null,
+    "metaDescription": "Project Everworld（星岚驿）v2.0.0 正式版：浏览器免费游玩的原创 3D 开放世界动作 RPG。三片区域、15 个主线任务、三幕主线《长夜有灯》与完整结局，中文字幕与语音、原创配乐。PC 键鼠操作，单人，无需注册。",
+    "ogImage": "https://ghjxyc.github.io/Project-Everworld/og-cover.png",
+    "footerText": "v2.0.0 正式版 · 三幕主线《长夜有灯》 键鼠操作 · PC 浏览器 · 单人 · 问题反馈",
+    "feedbackHref": "https://github.com/ghjxyc/Project-Everworld/issues"
+  },
+  "bundleUrls": 1,
+  "bundleHasV200": true,
+  "docs": {
+    "LICENSE": {
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "bytes": 1658
+    },
+    "CONTENT-LICENSE.md": {
+      "status": 200,
+      "contentType": "text/markdown; charset=utf-8",
+      "bytes": 2296
+    },
+    "THIRD_PARTY_NOTICES.md": {
+      "status": 200,
+      "contentType": "text/markdown; charset=utf-8",
+      "bytes": 4900
+    },
+    "PRIVACY.md": {
+      "status": 200,
+      "contentType": "text/markdown; charset=utf-8",
+      "bytes": 2856
+    },
+    "RELEASE_NOTES_v2.0.0.md": {
+      "status": 200,
+      "contentType": "text/markdown; charset=utf-8",
+      "bytes": 5266
+    },
+    "og-cover.png": {
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 987193
+    }
+  },
+  "voiceProbe": {
+    "status": 200,
+    "lines": 131,
+    "backend": "kokoro-82m-v1.1-zh",
+    "contentType": "application/json; charset=utf-8",
+    "error": null
+  },
+  "voiceMp3": [
+    {
+      "key": "keeper-011caa8a",
+      "file": "keeper/keeper-011caa8a.mp3",
+      "status": 200,
+      "contentType": "audio/mp3",
+      "bytes": 58584,
+      "manifestBytes": 58584,
+      "magicOk": true
+    },
+    {
+      "key": "artisan-01dc934e",
+      "file": "artisan/artisan-01dc934e.mp3",
+      "status": 200,
+      "contentType": "audio/mp3",
+      "bytes": 52105,
+      "manifestBytes": 52105,
+      "magicOk": true
+    },
+    {
+      "key": "ranger-00bf5428",
+      "file": "ranger/ranger-00bf5428.mp3",
+      "status": 200,
+      "contentType": "audio/mp3",
+      "bytes": 22440,
+      "manifestBytes": 22440,
+      "magicOk": true
+    },
+    {
+      "key": "boss-mire-00d28c9e",
+      "file": "boss-mire/boss-mire-00d28c9e.mp3",
+      "status": 200,
+      "contentType": "audio/mp3",
+      "bytes": 32955,
+      "manifestBytes": 32955,
+      "magicOk": true
+    }
+  ],
+  "musicProbe": {
+    "status": 503,
+    "tracks": 0,
+    "backend": null,
+    "license": null,
+    "baseUrl": null,
+    "totalBytes": 0,
+    "contentType": "text/html; charset=utf-8",
+    "ids": [],
+    "error": "SyntaxError: Unexpected token '<', \"\n<!DOCTYPE \"... is not valid JSON"
+  },
+  "musicFiles": [],
+  "titleMusic": {
+    "manifestState": "ready",
+    "trackCount": 6,
+    "requested": "title",
+    "active": "title",
+    "phase": "hold",
+    "level": 1,
+    "state": "playing",
+    "ducked": false,
+    "lastError": null,
+    "switches": 1,
+    "blocked": 0,
+    "errors": 0
+  },
+  "playMusic": {
+    "manifestState": "ready",
+    "trackCount": 6,
+    "requested": "xinglan",
+    "active": "xinglan",
+    "phase": "hold",
+    "level": 1,
+    "state": "playing",
+    "ducked": false,
+    "lastError": null,
+    "switches": 2,
+    "blocked": 0,
+    "errors": 0
+  },
+  "voiceReady": {
+    "manifestState": "ready",
+    "lineCount": 131,
+    "currentKey": null,
+    "state": "idle",
+    "lastError": null,
+    "played": [],
+    "errors": 0,
+    "blocked": 0
+  },
+  "dlg": {
+    "text": "你是新来的旅人吧。星岚驿的驿火快到换焰的时候了。",
+    "voice": {
+      "manifestState": "ready",
+      "lineCount": 131,
+      "currentKey": "keeper-732dc3b3",
+      "state": "playing",
+      "lastError": null,
+      "played": [
+        "keeper-732dc3b3"
+      ],
+      "errors": 0,
+      "blocked": 0
+    },
+    "music": {
+      "manifestState": "ready",
+      "trackCount": 6,
+      "requested": "xinglan",
+      "active": "xinglan",
+      "phase": "hold",
+      "level": 1,
+      "state": "playing",
+      "ducked": true,
+      "lastError": null,
+      "switches": 2,
+      "blocked": 0,
+      "errors": 0
+    },
+    "status": "playing",
+    "avatar": "岑"
+  },
+  "afterX": {
+    "v": {
+      "manifestState": "ready",
+      "lineCount": 131,
+      "currentKey": null,
+      "state": "idle",
+      "lastError": null,
+      "played": [
+        "keeper-732dc3b3"
+      ],
+      "errors": 0,
+      "blocked": 0
+    },
+    "open": true
+  },
+  "afterClose": {
+    "v": {
+      "manifestState": "ready",
+      "lineCount": 131,
+      "currentKey": null,
+      "state": "idle",
+      "lastError": null,
+      "played": [
+        "keeper-732dc3b3"
+      ],
+      "errors": 0,
+      "blocked": 0
+    },
+    "m": {
+      "manifestState": "ready",
+      "trackCount": 6,
+      "requested": "xinglan",
+      "active": "xinglan",
+      "phase": "hold",
+      "level": 1,
+      "state": "playing",
+      "ducked": false,
+      "lastError": null,
+      "switches": 2,
+      "blocked": 0,
+      "errors": 0
+    },
+    "open": false
+  },
+  "restored": {
+    "mode": "playing",
+    "schema": 6,
+    "music": {
+      "manifestState": "ready",
+      "trackCount": 6,
+      "requested": "xinglan",
+      "active": "xinglan",
+      "phase": "hold",
+      "level": 1,
+      "state": "playing",
+      "ducked": false,
+      "lastError": null,
+      "switches": 2,
+      "blocked": 0,
+      "errors": 0
+    },
+    "voice": {
+      "manifestState": "ready",
+      "lineCount": 131,
+      "currentKey": null,
+      "state": "idle",
+      "lastError": null,
+      "played": [],
+      "errors": 0,
+      "blocked": 0
+    }
+  },
+  "checks": {
+    "httpOk": true,
+    "noConsoleErrors": true,
+    "noPageErrors": true,
+    "noFailedRequests": true,
+    "noNativeDialogs": true,
+    "titleMode": true,
+    "bundleHasV200": true,
+    "titleMetaAndFooter": true,
+    "releaseDocsServed": false,
+    "titleBgmPlaysAndFadesIn": true,
+    "regionBgmAfterEnteringWorld": true,
+    "voiceManifestKokoro131": true,
+    "voiceMp3sOk": true,
+    "musicManifestSixTracks": false,
+    "musicMp3sOk": false,
+    "musicBudgetUnder32MB": false,
+    "keeperVoicePlaysAndDucksMusic": true,
+    "xSkipsVoiceWithoutAdvancing": true,
+    "closeRestoresMusic": true,
+    "reloadRestoresWithSchema6AndRegionMusic": true,
+    "grayboxNotPublished": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "abortedAudioRequests": [],
+  "nativeDialogs": [],
+  "screenshots": [
+    "v200-pages-live-title.png",
+    "v200-pages-live-dialogue.png"
+  ],
+  "passed": false
+}
