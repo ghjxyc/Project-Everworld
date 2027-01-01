@@ -2,7 +2,7 @@
 
 - 更新时间：2027-01-01（Asia/Shanghai）
 - 当前阶段：**音频升级 — Kokoro 语音替换 + ACE-Step 循环配乐（v1.10.0）**
-- 阶段状态：**本地完成并验证（CI / music-e2e / phase16-e2e / phase14-e2e）；发布记录见 `V1_10_0_AUDIO_UPGRADE_REPORT.md` §A**
+- 阶段状态：**已发布并验证（v1.10.0）** — develop `80008c6`（CI `53096687852` success）、main `9ee6ede`（CI `53096788335` success、Deploy Pages `53096788337` success）、线上探针 `passed=true` 19/19（2027-01-01T06:02:16Z，`docs/evidence/v110-pages-live.json`）、tag `v1.10.0`；详见 `V1_10_0_AUDIO_UPGRADE_REPORT.md` §A。
 - 当前版本：`1.10.0` ｜ 存档：`SAVE_VERSION = 6`（未升版）｜ 快照版本：`phase08-visual` ｜ 原创 GLB 仍 8 个 ｜ 地图仍三片 ｜ 音频：131 条 Kokoro-82M-v1.1-zh 语音 MP3（4,946,214 B / 813.6 s，Apache-2.0，KI-51 关闭）+ 6 首 ACE-Step 1.5 循环配乐 MP3（2,884,381 B / 360.0 s，MIT）
 - 可玩状态：**是**（自动化验证）。新增 `MusicDirector`（标题/区域/主线 Boss/结局选曲、交叉淡切、语音压低、失败静默降级）；语音引擎由 `edge-tts` 换为本地离线 Kokoro，运行时代码/清单 key 不变。
 - 本地验证：ESLint 0 / tsc 0 / Vitest **42 文件 446 项** / Vite build v1.10.0（`dist` 16.3 MiB）；`music-e2e` **11/11**；`phase16-e2e` **32/32**；`phase14-e2e` **26/26**；`phase16.test.ts` 31/31；线上探针 `scripts/pages-v110-live-probe.mjs` 结果见报告 §A。
