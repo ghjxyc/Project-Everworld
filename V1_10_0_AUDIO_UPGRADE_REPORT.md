@@ -1,6 +1,6 @@
 # v1.10.0 音频升级报告 — Kokoro 语音替换 + ACE-Step 循环配乐（2027-01-01）
 
-> 状态标签：实现 `IMPLEMENTED`；本地验证 `VERIFIED`（自动化）；**听感质量 `TESTING`（无人工听校/复听，KI-54）**；发布 `IN_PROGRESS`（见 §A）。
+> 状态标签：实现 `IMPLEMENTED`；本地验证 `VERIFIED`（自动化）；**听感质量 `TESTING`（无人工听校/复听，KI-54）**；发布 `VERIFIED`（develop CI / main CI / Deploy Pages 成功、线上探针 19/19、tag `v1.10.0`，见 §A）。
 > 本报告只陈述本轮真实执行过的命令与结果；不写“全部通过”式笼统结论。
 
 ## 0. 摘要
@@ -91,6 +91,17 @@
 - 修改：`src/game/app.ts`（配乐接线 + 版本标识 v1.10.0）、`src/game/music.ts`（本轮新建并修 dispose）、`src/game/voice.ts`（manifest 类型）、`tools/voice/voice-script.json`（声线/语速）、`tools/voice/build-voice-kokoro.py`（G2P 修正）、`package.json`（1.10.0、scripts）、`scripts/phase14-e2e.mjs`（版本字面量）、`public/audio/voice/**` 与 `manifest.json`（131 条重渲）、`tools/voice/voice-build-report.json`。
 - 文档：`CHANGELOG.md`、`KNOWN_ISSUES.md`、`ASSET_MANIFEST.md`、`TEST_REPORT.md`、`README.md`、`PROJECT_STATUS.md`、`PHASE_16_VOICE_REPORT.md`（§8）、本报告。
 
-## §A 发布记录
+## §A 发布记录（2027-01-01）
 
-（发布后回填：feature → develop → main 的提交/CI/Deploy 运行号、annotated tag `v1.10.0`、线上探针结果与证据文件 `docs/evidence/v110-pages-live.json`。）
+| 步骤 | 结果 |
+| --- | --- |
+| 功能分支 | `feature/v1.10-audio` @ `16b42ae`（`feat(audio): v1.10.0 Kokoro voice re-render + ACE-Step looping BGM (closes KI-51)`），已推送；`ci.yml` 仅在针对 `main`/`develop` 的 push 与 PR 触发，功能分支未开 PR |
+| `develop` | merge commit `80008c6`；CI run **53096687852**（push, develop, `80008c6`）`completed / success`（2027-01-01T05:49:22Z → 05:50:36Z） |
+| `main` | merge commit `9ee6ede`；CI run **53096788335**（push, main, `9ee6ede`）`completed / success`（05:50:23Z → 05:51:22Z）；Deploy to GitHub Pages run **53096788337** `completed / success`（05:50:23Z → 05:52:19Z） |
+| 线上产物 | `https://ghjxyc.github.io/Project-Everworld/` 首页引用的主包由 `main-I8o5aWGl.js` 切换为 `main-B-vyLgSn.js`（与本地 `npm run ci` 构建产物同名，13:52:26 CST 观察到）；`graybox.html` 仍 404 |
+| 线上探针 | `PROBE_PROXY=http://127.0.0.1:10808 node scripts/pages-v110-live-probe.mjs` → **`passed=true`，19/19 项，failed=[]**，`startedAt 2027-01-01T06:02:16Z`；证据 `docs/evidence/v110-pages-live.json`、`v110-pages-live-title.png`、`v110-pages-live-dialogue.png` |
+| 探针关键事实 | `httpStatus=200`、`bundleHasV110=true`、`consoleErrors=[]`、`pageErrors=[]`、`failedRequests=[]`、`abortedAudioRequests=[]`；语音 manifest `131` 条 `backend=kokoro-82m-v1.1-zh`、4 条抽样 MP3 200/`audio/mp3`/ID3 头/字节与 manifest 一致；配乐 manifest 6 曲、6 个 MP3 全 200/`audio/mp3`/ID3/字节一致（title 464,782 / xinglan 496,752 / wetland 512,632 / frostveil 496,750 / boss 432,797 / ending 480,668，合计 **2,884,381**）；标题曲 `state=playing, phase=hold, level=1, errors=0`、进入世界后 `active=xinglan, switches=2`；岑岚语音 `state=playing`、`ducked=true`、头像「岑」；X 跳过 → `state=idle, currentKey=null`、对话不推进；关闭 → `ducked=false, active=xinglan`；刷新继续 → `mode=playing, schema=6, active=xinglan, manifestState=ready` |
+| 标签 | annotated tag **`v1.10.0`** → `9ee6ede`（`v1.10.0 - audio upgrade: Kokoro-82M-v1.1-zh voice re-render (closes KI-51) + ACE-Step 1.5 looping BGM (6 tracks), SAVE_VERSION 6, zero gameplay changes`），已推送 |
+| 探针适配说明 | 本机网络访问 GitHub/GitHub Pages 必须经本机代理 `127.0.0.1:10808`；Node 22 内置 `fetch` 不读 `HTTPS_PROXY`，因此探针把资源校验改为走 Chromium `context.request`（与页面共用 `PROBE_PROXY` 指定的浏览器代理）；未设代理时行为与旧探针一致（直连） |
+
+**线上边界**：线上探针是无头 Edge + 代理的自动化验证，不是 Safari/移动真机，也不是真人听感（KI-54/KI-55/KI-56 口径不变）。发布记录文档本身在本表所列运行之后以独立 `docs:` 提交入库（与历史 `d210fa8` 做法一致）。

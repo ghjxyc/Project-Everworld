@@ -14,7 +14,7 @@
 - **KI-43（浏览器/设备覆盖，仍开放）**：本地 Windows + Edge 无头验证；Safari / 真实移动设备 / 低端硬件 / 触屏 `NOT_TESTED` 不变。新增配乐使首页音频资产由 4.71 MiB 增至约 7.55 MiB（`dist` 约 16.3 MiB）。
 - **KI-41 / KI-44 / KI-46 / KI-47 / KI-48 / KI-49 / KI-52 / KI-53**：v1.9.0 口径继续有效（本次未改渲染几何/贴图/点光/主线逻辑；未重建有头 FPS 基线，v1.10.0 不宣称新 FPS 数值；KI-48 的 v1.9.0 基线仍为最近一次有头采样）。新增 `MusicDirector` 运行时的资源边界：单 `<audio>` 实例，切歌时对旧元素 `pause()`+去 `src`+`load()`；DOM 中不插入节点，未单独测 detached 媒体元素。
 - **验证**：CI（ESLint 0 / tsc 0 / Vitest 42 文件 446 项 / Vite build）；`music-e2e` 11/11；`phase16-e2e` 32/32；`phase14-e2e` 26/26；线上探针见 `V1_10_0_AUDIO_UPGRADE_REPORT.md` §A。**不写“全部通过”式笼统结论**：KI-42/KI-43 开放，KI-54/KI-55/KI-56 为观察项；仅 `phase16-e2e`/`phase14-e2e`/`music-e2e` 三套浏览器脚本在本版重跑，全量 17 套历史回归未在本版全量重跑。
-- **发布验证（v1.10.0）**：见 `V1_10_0_AUDIO_UPGRADE_REPORT.md` §A（CI / Deploy Pages / 线上探针 / annotated tag `v1.10.0`）。
+- **发布验证（v1.10.0）**：已发布并核对——develop CI `53096687852` success、main CI `53096788335` success、Deploy Pages `53096788337` success、线上探针 `passed=true` 19/19（`docs/evidence/v110-pages-live.json`）、annotated tag `v1.10.0`；详见 `V1_10_0_AUDIO_UPGRADE_REPORT.md` §A。
 
 ## Phase 16 复核（v1.9.0，2026-12-31）
 

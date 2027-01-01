@@ -8,7 +8,11 @@
  * entering the world crossfades to the region track, a keeper dialogue line plays real voice
  * (music ducked while it plays, restored on close, X skips), reload restores gameplay with
  * schema 6, graybox unpublished, no console/page errors. Automated browser probe only.
+ *
  * Usage: node scripts/pages-v110-live-probe.mjs [url]
+ * Behind a local proxy: PROBE_PROXY=http://127.0.0.1:10808 node scripts/pages-v110-live-probe.mjs
+ * (browser and asset checks all go through the same proxy; Node 22's built-in fetch ignores
+ *  HTTPS_PROXY, so asset checks use Chromium's request context instead.)
  */
 import { existsSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -20,6 +24,7 @@ import { chromium } from 'playwright-core';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const evidenceDir = path.join(root, 'docs', 'evidence');
 const url = process.argv[2] ?? 'https://ghjxyc.github.io/Project-Everworld/';
+const proxyServer = process.env.PROBE_PROXY ?? process.env.HTTPS_PROXY ?? process.env.HTTP_PROXY ?? '';
 const executablePath = [
   process.env.EVERWORLD_BROWSER_PATH,
   'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
@@ -38,76 +43,14 @@ const abortedAudioRequests = [];
 const nativeDialogs = [];
 const startedAt = new Date().toISOString();
 const isMp3AudioMime = (t) => /^audio\/(mpeg|mp3)\b/i.test(String(t || ''));
-const fetchWithRetry = async (target) => {
-  let lastErr;
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    try { return await fetch(target, { cache: 'no-store' }); } catch (err) { lastErr = err; await new Promise((r) => setTimeout(r, 400)); }
-  }
-  throw lastErr;
-};
 const isId3 = (buf) => buf.byteLength > 4 && String.fromCharCode(...new Uint8Array(buf.slice(0, 3))) === 'ID3';
 
-let grayboxStatus;
-let grayboxPublished = false;
-try {
-  const r = await fetchWithRetry(new URL('graybox.html', url));
-  grayboxStatus = r.status;
-  const body = await r.text();
-  grayboxPublished = r.status === 200 && /graybox/i.test(body) && !body.includes('Project Everworld');
-} catch { grayboxStatus = 0; }
-
-// ---------- static asset probes ----------
-const voiceProbe = { status: 0, lines: 0, backend: null, contentType: null, error: null };
-const voiceMp3 = [];
-try {
-  const res = await fetchWithRetry(new URL('audio/voice/manifest.json', url).href);
-  voiceProbe.status = res.status;
-  voiceProbe.contentType = res.headers.get('content-type');
-  const json = await res.json();
-  voiceProbe.backend = json.backend ?? null;
-  voiceProbe.lines = Object.keys(json.lines ?? {}).length;
-  const keys = Object.keys(json.lines ?? {});
-  const pick = ['keeper', 'artisan', 'ranger', 'boss-mire'].map((sp) => keys.find((k) => json.lines[k].speaker === sp)).filter(Boolean);
-  for (const key of pick) {
-    const entry = json.lines[key];
-    const r = await fetchWithRetry(new URL(`audio/voice/${entry.file}`, url).href);
-    const buf = await r.arrayBuffer();
-    voiceMp3.push({
-      key, file: entry.file, status: r.status, contentType: r.headers.get('content-type'),
-      bytes: buf.byteLength, manifestBytes: entry.bytes, magicOk: isId3(buf),
-    });
-  }
-} catch (err) {
-  voiceProbe.error = String(err);
-}
-
-const musicProbe = { status: 0, tracks: 0, backend: null, license: null, baseUrl: null, totalBytes: 0, contentType: null, ids: [], error: null };
-const musicFiles = [];
-try {
-  const res = await fetchWithRetry(new URL('audio/music/manifest.json', url).href);
-  musicProbe.status = res.status;
-  musicProbe.contentType = res.headers.get('content-type');
-  const json = await res.json();
-  musicProbe.tracks = Object.keys(json.tracks ?? {}).length;
-  musicProbe.ids = Object.keys(json.tracks ?? {});
-  musicProbe.backend = json.backend ?? null;
-  musicProbe.license = json.license ?? null;
-  musicProbe.baseUrl = json.baseUrl ?? null;
-  for (const id of musicProbe.ids) {
-    const entry = json.tracks[id];
-    const r = await fetchWithRetry(new URL(`audio/music/${entry.file}`, url).href);
-    const buf = await r.arrayBuffer();
-    musicProbe.totalBytes += buf.byteLength;
-    musicFiles.push({
-      id, file: entry.file, status: r.status, contentType: r.headers.get('content-type'),
-      bytes: buf.byteLength, manifestBytes: entry.bytes, manifestDur: entry.dur, magicOk: isId3(buf),
-    });
-  }
-} catch (err) {
-  musicProbe.error = String(err);
-}
-
-const browser = await chromium.launch({ executablePath, headless: true, args: ['--autoplay-policy=no-user-gesture-required'] });
+const browser = await chromium.launch({
+  executablePath,
+  headless: true,
+  ...(proxyServer ? { proxy: { server: proxyServer } } : {}),
+  args: ['--autoplay-policy=no-user-gesture-required'],
+});
 try {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
   const page = await context.newPage();
@@ -124,12 +67,88 @@ try {
     failedRequests.push(`${r.method()} ${r.url()} :: ${errText}`);
   });
   page.on('dialog', async (d) => { nativeDialogs.push(`${d.type()}:${d.message()}`); await d.dismiss(); });
+
+  // Asset checks go through Chromium's request context so they share the browser proxy.
+  const httpGet = async (target) => {
+    let lastErr;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        const res = await context.request.get(target, { failOnStatusCode: false, timeout: 45_000 });
+        const buf = await res.body();
+        const headers = res.headers();
+        return { status: res.status(), contentType: headers['content-type'] ?? null, buf };
+      } catch (err) {
+        lastErr = err;
+        await new Promise((resolve) => setTimeout(resolve, 500));
+      }
+    }
+    throw lastErr;
+  };
+
+  let grayboxStatus;
+  let grayboxPublished = false;
+  try {
+    const r = await httpGet(new URL('graybox.html', url).href);
+    grayboxStatus = r.status;
+    const body = r.buf.toString('utf8');
+    grayboxPublished = r.status === 200 && /graybox/i.test(body) && !body.includes('Project Everworld');
+  } catch { grayboxStatus = 0; }
+
+  // ---------- static asset probes ----------
+  const voiceProbe = { status: 0, lines: 0, backend: null, contentType: null, error: null };
+  const voiceMp3 = [];
+  try {
+    const res = await httpGet(new URL('audio/voice/manifest.json', url).href);
+    voiceProbe.status = res.status;
+    voiceProbe.contentType = res.contentType;
+    const json = JSON.parse(res.buf.toString('utf8'));
+    voiceProbe.backend = json.backend ?? null;
+    voiceProbe.lines = Object.keys(json.lines ?? {}).length;
+    const keys = Object.keys(json.lines ?? {});
+    const pick = ['keeper', 'artisan', 'ranger', 'boss-mire'].map((sp) => keys.find((k) => json.lines[k].speaker === sp)).filter(Boolean);
+    for (const key of pick) {
+      const entry = json.lines[key];
+      const r = await httpGet(new URL(`audio/voice/${entry.file}`, url).href);
+      voiceMp3.push({
+        key, file: entry.file, status: r.status, contentType: r.contentType,
+        bytes: r.buf.byteLength, manifestBytes: entry.bytes, magicOk: isId3(r.buf),
+      });
+    }
+  } catch (err) {
+    voiceProbe.error = String(err);
+  }
+
+  const musicProbe = { status: 0, tracks: 0, backend: null, license: null, baseUrl: null, totalBytes: 0, contentType: null, ids: [], error: null };
+  const musicFiles = [];
+  try {
+    const res = await httpGet(new URL('audio/music/manifest.json', url).href);
+    musicProbe.status = res.status;
+    musicProbe.contentType = res.contentType;
+    const json = JSON.parse(res.buf.toString('utf8'));
+    musicProbe.tracks = Object.keys(json.tracks ?? {}).length;
+    musicProbe.ids = Object.keys(json.tracks ?? {});
+    musicProbe.backend = json.backend ?? null;
+    musicProbe.license = json.license ?? null;
+    musicProbe.baseUrl = json.baseUrl ?? null;
+    for (const id of musicProbe.ids) {
+      const entry = json.tracks[id];
+      const r = await httpGet(new URL(`audio/music/${entry.file}`, url).href);
+      musicProbe.totalBytes += r.buf.byteLength;
+      musicFiles.push({
+        id, file: entry.file, status: r.status, contentType: r.contentType,
+        bytes: r.buf.byteLength, manifestBytes: entry.bytes, manifestDur: entry.dur, magicOk: isId3(r.buf),
+      });
+    }
+  } catch (err) {
+    musicProbe.error = String(err);
+  }
+
   const snap = () => page.evaluate(() => window.__EVERWORLD__.getSnapshot());
   const musicState = () => page.evaluate(() => window.__EVERWORLD__.getMusicState());
 
-  const response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60_000 });
+  const response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 90_000 });
   const httpStatus = response?.status() ?? null;
-  await page.waitForFunction(() => Boolean(window.__EVERWORLD__), null, { timeout: 60_000 });
+  await page.waitForFunction(() => Boolean(window.__EVERWORLD__), null, { timeout: 90_000 });
   await page.waitForFunction(() => window.__EVERWORLD__.getSnapshot().mode === 'title', null, { timeout: 30_000 });
   await mkdir(evidenceDir, { recursive: true });
   const titleInfo = { title: await page.title(), mode: (await snap()).mode, schemaVersion: (await snap()).save?.schemaVersion ?? null };
@@ -138,24 +157,17 @@ try {
   await page.waitForFunction(() => {
     const m = window.__EVERWORLD__.getMusicState();
     return m.manifestState === 'ready' && m.active === 'title' && m.phase === 'hold' && m.level >= 0.99 && m.state === 'playing';
-  }, null, { timeout: 15_000 }).catch(() => {});
+  }, null, { timeout: 20_000 }).catch(() => {});
   const titleMusic = await musicState();
   await page.screenshot({ path: path.join(evidenceDir, 'v110-pages-live-title.png') });
 
-  const bundleUrls = await page.evaluate(() => performance.getEntriesByType('resource').map((e) => e.name).filter((n) => /\.js(\?|$)/.test(n)));
+  const bundleUrls = await page.evaluate(() => performance.getEntriesByType('resource').map((e) => e.name).filter((n) => /\/assets\/main-[^/]+\.js(\?|$)/.test(n)));
   let bundleHasV110 = false;
   for (const u of bundleUrls) {
-    let text = '';
-    try { const res = await fetchWithRetry(u); text = await res.text(); } catch { /* fall back to in-page fetch */ }
-    if (!text.includes('v1.10.0 正式结局')) {
-      try {
-        text = await page.evaluate(async (target) => {
-          const r = await fetch(target, { cache: 'no-store' });
-          return r.ok ? await r.text() : '';
-        }, u);
-      } catch { /* ignore individual bundle fetch errors */ }
-    }
-    if (text.includes('v1.10.0 正式结局')) { bundleHasV110 = true; break; }
+    try {
+      const r = await httpGet(u);
+      if (r.status === 200 && r.buf.toString('utf8').includes('v1.10.0 正式结局')) { bundleHasV110 = true; break; }
+    } catch { /* ignore individual bundle fetch errors */ }
   }
 
   await page.click('#btn-start');
@@ -196,8 +208,8 @@ try {
   // Save → reload → continue: gameplay restored, schema 6, region music returns.
   await page.evaluate(() => window.__EVERWORLD__.saveNow());
   await page.waitForTimeout(350);
-  await page.reload({ waitUntil: 'domcontentloaded', timeout: 60_000 });
-  await page.waitForFunction(() => Boolean(window.__EVERWORLD__) && window.__EVERWORLD__.getSnapshot().mode === 'title', null, { timeout: 60_000 });
+  await page.reload({ waitUntil: 'domcontentloaded', timeout: 90_000 });
+  await page.waitForFunction(() => Boolean(window.__EVERWORLD__) && window.__EVERWORLD__.getSnapshot().mode === 'title', null, { timeout: 90_000 });
   await page.click('#btn-continue');
   await page.waitForFunction(() => ['intro', 'playing'].includes(window.__EVERWORLD__.getSnapshot().mode), null, { timeout: 20_000 });
   if ((await snap()).mode === 'intro') {

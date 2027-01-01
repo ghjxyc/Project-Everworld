@@ -1,0 +1,311 @@
+{
+  "phase": "v1.10.0-audio",
+  "url": "https://ghjxyc.github.io/Project-Everworld/",
+  "startedAt": "2027-01-01T06:02:16.806Z",
+  "httpStatus": 200,
+  "grayboxStatus": 404,
+  "titleInfo": {
+    "title": "Project Everworld · 星岚驿",
+    "mode": "title",
+    "schemaVersion": null
+  },
+  "bundleUrls": 1,
+  "bundleHasV110": true,
+  "voiceProbe": {
+    "status": 200,
+    "lines": 131,
+    "backend": "kokoro-82m-v1.1-zh",
+    "contentType": "application/json; charset=utf-8",
+    "error": null
+  },
+  "voiceMp3": [
+    {
+      "key": "keeper-011caa8a",
+      "file": "keeper/keeper-011caa8a.mp3",
+      "status": 200,
+      "contentType": "audio/mp3",
+      "bytes": 58584,
+      "manifestBytes": 58584,
+      "magicOk": true
+    },
+    {
+      "key": "artisan-01dc934e",
+      "file": "artisan/artisan-01dc934e.mp3",
+      "status": 200,
+      "contentType": "audio/mp3",
+      "bytes": 52105,
+      "manifestBytes": 52105,
+      "magicOk": true
+    },
+    {
+      "key": "ranger-00bf5428",
+      "file": "ranger/ranger-00bf5428.mp3",
+      "status": 200,
+      "contentType": "audio/mp3",
+      "bytes": 22440,
+      "manifestBytes": 22440,
+      "magicOk": true
+    },
+    {
+      "key": "boss-mire-00d28c9e",
+      "file": "boss-mire/boss-mire-00d28c9e.mp3",
+      "status": 200,
+      "contentType": "audio/mp3",
+      "bytes": 32955,
+      "manifestBytes": 32955,
+      "magicOk": true
+    }
+  ],
+  "musicProbe": {
+    "status": 200,
+    "tracks": 6,
+    "backend": "ace-step-1.5-turbo+ffmpeg",
+    "license": "AI-generated with ACE-Step 1.5 (MIT); see ASSET_MANIFEST.md",
+    "baseUrl": "./audio/music/",
+    "totalBytes": 2884381,
+    "contentType": "application/json; charset=utf-8",
+    "ids": [
+      "title",
+      "xinglan",
+      "wetland",
+      "frostveil",
+      "boss",
+      "ending"
+    ],
+    "error": null
+  },
+  "musicFiles": [
+    {
+      "id": "title",
+      "file": "title.mp3",
+      "status": 200,
+      "contentType": "audio/mp3",
+      "bytes": 464782,
+      "manifestBytes": 464782,
+      "manifestDur": 58,
+      "magicOk": true
+    },
+    {
+      "id": "xinglan",
+      "file": "xinglan.mp3",
+      "status": 200,
+      "contentType": "audio/mp3",
+      "bytes": 496752,
+      "manifestBytes": 496752,
+      "manifestDur": 62,
+      "magicOk": true
+    },
+    {
+      "id": "wetland",
+      "file": "wetland.mp3",
+      "status": 200,
+      "contentType": "audio/mp3",
+      "bytes": 512632,
+      "manifestBytes": 512632,
+      "manifestDur": 64,
+      "magicOk": true
+    },
+    {
+      "id": "frostveil",
+      "file": "frostveil.mp3",
+      "status": 200,
+      "contentType": "audio/mp3",
+      "bytes": 496750,
+      "manifestBytes": 496750,
+      "manifestDur": 62,
+      "magicOk": true
+    },
+    {
+      "id": "boss",
+      "file": "boss.mp3",
+      "status": 200,
+      "contentType": "audio/mp3",
+      "bytes": 432797,
+      "manifestBytes": 432797,
+      "manifestDur": 54,
+      "magicOk": true
+    },
+    {
+      "id": "ending",
+      "file": "ending.mp3",
+      "status": 200,
+      "contentType": "audio/mp3",
+      "bytes": 480668,
+      "manifestBytes": 480668,
+      "manifestDur": 60,
+      "magicOk": true
+    }
+  ],
+  "titleMusic": {
+    "manifestState": "ready",
+    "trackCount": 6,
+    "requested": "title",
+    "active": "title",
+    "phase": "hold",
+    "level": 1,
+    "state": "playing",
+    "ducked": false,
+    "lastError": null,
+    "switches": 1,
+    "blocked": 0,
+    "errors": 0
+  },
+  "playMusic": {
+    "manifestState": "ready",
+    "trackCount": 6,
+    "requested": "xinglan",
+    "active": "xinglan",
+    "phase": "hold",
+    "level": 1,
+    "state": "playing",
+    "ducked": false,
+    "lastError": null,
+    "switches": 2,
+    "blocked": 0,
+    "errors": 0
+  },
+  "voiceReady": {
+    "manifestState": "ready",
+    "lineCount": 131,
+    "currentKey": null,
+    "state": "idle",
+    "lastError": null,
+    "played": [],
+    "errors": 0,
+    "blocked": 0
+  },
+  "dlg": {
+    "text": "你是新来的旅人吧。星岚驿的驿火快到换焰的时候了。",
+    "voice": {
+      "manifestState": "ready",
+      "lineCount": 131,
+      "currentKey": "keeper-732dc3b3",
+      "state": "playing",
+      "lastError": null,
+      "played": [
+        "keeper-732dc3b3"
+      ],
+      "errors": 0,
+      "blocked": 0
+    },
+    "music": {
+      "manifestState": "ready",
+      "trackCount": 6,
+      "requested": "xinglan",
+      "active": "xinglan",
+      "phase": "hold",
+      "level": 1,
+      "state": "playing",
+      "ducked": true,
+      "lastError": null,
+      "switches": 2,
+      "blocked": 0,
+      "errors": 0
+    },
+    "status": "playing",
+    "avatar": "岑"
+  },
+  "afterX": {
+    "v": {
+      "manifestState": "ready",
+      "lineCount": 131,
+      "currentKey": null,
+      "state": "idle",
+      "lastError": null,
+      "played": [
+        "keeper-732dc3b3"
+      ],
+      "errors": 0,
+      "blocked": 0
+    },
+    "open": true
+  },
+  "afterClose": {
+    "v": {
+      "manifestState": "ready",
+      "lineCount": 131,
+      "currentKey": null,
+      "state": "idle",
+      "lastError": null,
+      "played": [
+        "keeper-732dc3b3"
+      ],
+      "errors": 0,
+      "blocked": 0
+    },
+    "m": {
+      "manifestState": "ready",
+      "trackCount": 6,
+      "requested": "xinglan",
+      "active": "xinglan",
+      "phase": "hold",
+      "level": 1,
+      "state": "playing",
+      "ducked": false,
+      "lastError": null,
+      "switches": 2,
+      "blocked": 0,
+      "errors": 0
+    },
+    "open": false
+  },
+  "restored": {
+    "mode": "playing",
+    "schema": 6,
+    "music": {
+      "manifestState": "ready",
+      "trackCount": 6,
+      "requested": "xinglan",
+      "active": "xinglan",
+      "phase": "hold",
+      "level": 1,
+      "state": "playing",
+      "ducked": false,
+      "lastError": null,
+      "switches": 2,
+      "blocked": 0,
+      "errors": 0
+    },
+    "voice": {
+      "manifestState": "ready",
+      "lineCount": 131,
+      "currentKey": null,
+      "state": "idle",
+      "lastError": null,
+      "played": [],
+      "errors": 0,
+      "blocked": 0
+    }
+  },
+  "checks": {
+    "httpOk": true,
+    "noConsoleErrors": true,
+    "noPageErrors": true,
+    "noFailedRequests": true,
+    "noNativeDialogs": true,
+    "titleMode": true,
+    "bundleHasV110": true,
+    "titleBgmPlaysAndFadesIn": true,
+    "regionBgmAfterEnteringWorld": true,
+    "voiceManifestKokoro131": true,
+    "voiceMp3sOk": true,
+    "musicManifestSixTracks": true,
+    "musicMp3sOk": true,
+    "musicBudgetUnder32MB": true,
+    "keeperVoicePlaysAndDucksMusic": true,
+    "xSkipsVoiceWithoutAdvancing": true,
+    "closeRestoresMusic": true,
+    "reloadRestoresWithSchema6AndRegionMusic": true,
+    "grayboxNotPublished": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "abortedAudioRequests": [],
+  "nativeDialogs": [],
+  "screenshots": [
+    "v110-pages-live-title.png",
+    "v110-pages-live-dialogue.png"
+  ],
+  "passed": true
+}
