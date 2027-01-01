@@ -1,5 +1,29 @@
 # Changelog
 
+## [1.10.0] — 2027-01-01（音频升级：Kokoro 语音替换 + ACE-Step 循环配乐）
+
+### Added
+- **循环配乐运行时**：`src/game/music.ts`（`MusicDirector`：单 `<audio loop>`、`loadManifest()` 非阻塞加载 `./audio/music/manifest.json`、`setTrack(id|null)` 幂等请求、`update(dt)` 推进 1.1 s 淡出 → 1.8 s 淡入交叉切换、`setDucked(on)` 语音播放时压低到 45%、`retry()` 在用户手势内重试被拦截的自动播放、`dispose()`、`getDebugState()`；manifest/文件缺失或播放失败静默退回程序化环境音）。`app.ts` 接线：`syncMusicTarget()` 按 `mode / ending overlay / currentBiome / 主线 Boss aggro` 选曲（title/intro/loading→`title`；playing/paused→Boss 战 `boss` 否则区域曲 `xinglan`/`wetland`/`frostveil`；结局→`ending`）；主循环 `frame()` **在所有模式下**调用 `music.update(dt)`；语音 `onStatus` 驱动 `setDucked`；`onToggleSound`/`applyVolumeSettings` 调 `music.sync()`；三处 `audio.unlock()` 后 `music.retry()`；`pagehide` 调 `music.dispose()`；debug API 新增 `getMusicState()`。
+- **6 首循环 BGM**：`public/audio/music/{title,xinglan,wetland,frostveil,boss,ending}.mp3` + `manifest.json`（schema 1、`backend "ace-step-1.5-turbo+ffmpeg"`、`baseUrl "./audio/music/"`），合计 **2,884,381 B / 360.0 s**（64 kbps 联合立体声 44.1 kHz，两遍 EBU R128 loudnorm，首尾淡入淡出；各曲 54–64 s）。`tools/music/`：`music-plan.json`（caption/BPM/调/seed/take/响度）、`generate-music.py`（ACE-Step 1.5 `acestep-v15-turbo` DiT-only 8 步，固定 seed，默认 offload-to-CPU 以适配 8 GB 显卡）、`build-music.py`（仅需 python+ffmpeg：atrim/afade/loudnorm/libmp3lame + ffprobe/volumedetect 校验 + manifest/报告）、`music-build-report.json`、`README.md`。npm scripts 新增 `music:build`、`e2e:music`。
+- **语音引擎替换（关闭 KI-51）**：131 条语音由 `edge-tts` 全部改为 **Kokoro-82M-v1.1-zh**（Apache-2.0，本地离线 ONNX）重渲染，条数/文件 key 不变，**4,936,608 B / 822.8 s → 4,946,214 B / 813.6 s**；`public/audio/voice/manifest.json` 增写 `backend: "kokoro-82m-v1.1-zh"` 与每说话人 `engine/voice/speed/label`。新增 `tools/voice/build-voice-kokoro.py`、`run-kokoro.mjs`（`npm run voice:build`）、`requirements-kokoro.txt`、`voice_probe.py`、`README.md`；旧 `build-voice.mjs` 降级为 `npm run voice:build:legacy`（仅追溯，不用于入库素材）。G2P：`×`→「乘」、`·`→去掉，音素含未知符号 `❓` 判失败不写半成品。
+- **测试**：`tests/music.test.ts`（12 项：6 曲资产契约 + 报告/manifest/plan/磁盘一致 + `MusicDirector` 9 个状态机用例）；`scripts/music-e2e.mjs`（11 项无头 Edge：标题曲自动起播并淡入至 hold、真实网络拉取、进入世界交叉切到区域曲、语音播放压低/关闭恢复、暂停保持、回标题切回）；`scripts/pages-v110-live-probe.mjs`（v1.10.0 线上探针）。
+
+### Changed
+- 版本 `1.9.0 → 1.10.0`；结局屏幕版本标识 `v1.10.0 正式结局`，`scripts/phase14-e2e.mjs` 版本字面量同步；`package.json` 的 `voice:build` 改指 `run-kokoro.mjs`。
+- `src/game/voice.ts` 的 `VoiceManifest` 类型补 `backend?` 与 `voices[].speed?/engine?`（仅构建期元数据）；`VoiceManager` 运行时代码未改。
+- 存档保持 `SAVE_VERSION = 6`；未改剧情/任务/地图/敌人数值/Boss 机制/昼夜周期/结局文本；语音「音乐」滑杆同时控制配乐与程序化环境底噪。
+
+### Fixed
+- **KI-51（`edge-tts` 授权边界，已解决并关闭）**：语音改由 Apache-2.0 的 Kokoro 离线生成，仓库不再分发无明确再分发授权的 `edge-tts` 产物（旧素材备份在仓库外）。
+- `MusicDirector.dispose()` 未清空 `active`（单测发现）；`music.update(dt)` 原先只在 `stepPlaying()` 内调用导致标题页配乐淡入不推进、标题曲静音（E2E 发现）——已移到 `frame()` 全模式推进。
+- `tools/music/build-music.py` 初版 loudnorm 量测滤镜缺分隔符、复用旧报告时把 `tracks` 列表当字典；`generate-music.py` 在 8 GB 显存上常驻布局导致 62–68 s 曲目被显存预检拒绝（改默认 offload-to-CPU）。
+
+### Known limitations
+- **听感未经人工听校/复听**：Kokoro 语音（多音字/断句/声线辨识度）与 ACE-Step 配乐（风格贴合、旋律质量、循环接缝）只有自动校验（文件头/大小/时长/响度/非静音）与浏览器运行验证（KI-54 扩展）。
+- 配乐为整曲淡入淡出后 `loop` 循环，**不是音乐级无缝循环**；6 首为通用器乐生成，未按场景逐段编排（观察项 KI-55）。
+- KI-42 真人试玩 `WAITING_FOR_USER_PLAYTEST` 仍开放；KI-43（Safari/真实移动/低端/触屏）、KI-52、KI-53 不变。
+- 以上均为自动化验证（Vitest + 无头 Edge E2E + 线上探针），不等同于真人试听或真人游玩。
+
 ## [1.9.0] — 2026-12-31（Phase 16：战斗表现与角色声音沉浸升级）
 
 ### Added

@@ -24,9 +24,11 @@ export interface VoiceLineEntry {
 
 export interface VoiceManifest {
   schema: number;
+  backend?: string;
   generatedAt?: string;
   baseUrl?: string;
-  voices?: Record<string, { voice: string; rate?: string; pitch?: string; label?: string }>;
+  /** Build-time metadata only; the legacy edge-tts generator wrote rate/pitch, the Kokoro generator writes engine/speed. */
+  voices?: Record<string, { voice: string; rate?: string; pitch?: string; speed?: number; engine?: string; label?: string }>;
   lines: Record<string, VoiceLineEntry>;
 }
 

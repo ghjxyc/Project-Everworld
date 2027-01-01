@@ -1,7 +1,7 @@
 {
   "phase": "14-e2e",
   "kind": "headless-automated-edge",
-  "ranAt": "2026-12-30T11:21:04.155Z",
+  "ranAt": "2027-01-01T05:39:24.490Z",
   "humanPlaytest": false,
   "checks": [
     {
@@ -12,7 +12,7 @@
     {
       "name": "14-B guidance: minimap uses active mainline target",
       "ok": true,
-      "detail": "{\"source\":\"main-quest\",\"targetId\":\"wetland-entry\",\"x\":0,\"z\":68}"
+      "detail": "{\"source\":\"main-quest\",\"targetId\":\"wetland-entry\",\"x\":0,\"z\":68,\"label\":\"南坡缺口 · 沉星渡渡口\"}"
     },
     {
       "name": "14-B guidance: HUD objective detail includes distance text",
@@ -32,7 +32,7 @@
     {
       "name": "14-B transition: defeating elite-grove advances to main-06 with real combat",
       "ok": true,
-      "detail": "{\"fight\":{\"ok\":true,\"observed\":{\"role\":\"elite\",\"maxHp\":120,\"startHp\":120,\"sawWindup\":false,\"sawTelegraphPattern\":[],\"reachedPhase2\":false,\"maxPhase\":1,\"playerHpMin\":120,\"samples\":21,\"elapsedMs\":1618}},\"active\":\"main-06\"}"
+      "detail": "{\"fight\":{\"ok\":true,\"observed\":{\"role\":\"elite\",\"maxHp\":120,\"startHp\":120,\"sawWindup\":false,\"sawTelegraphPattern\":[],\"reachedPhase2\":false,\"maxPhase\":1,\"playerHpMin\":120,\"samples\":23,\"elapsedMs\":1789}},\"active\":\"main-06\"}"
     },
     {
       "name": "14-B transition: act-2 toast appears once on entering main-06",
@@ -80,9 +80,9 @@
       "detail": "{\"phase\":\"idle\",\"hp\":74,\"active\":\"main-15\"}"
     },
     {
-      "name": "14-D ending: overlay opens with chapter + v1.7.0 subtitle and credits",
+      "name": "14-D ending: overlay opens with chapter + v1.10.0 subtitle and credits",
       "ok": true,
-      "detail": "{\"visible\":true,\"chapter\":\"终章 · 长夜有灯\",\"subtitle\":\"Project Everworld · v1.7.0 正式结局\",\"title\":\"长夜有灯\",\"continueLabel\":\"继续探索\",\"continueHint\":\"通关标记已保存 · 世界已转入清晨，仍可自由探索三域\",\"credits\":[\"Project Everworld · v1.7.0 正式结局《长夜有灯》\",\"游戏设计 / 程序 / 世界与文本：Project Everworld 开发组（AI 协作开发）\",\"测试与发布：自动化回归 · 浏览器验证 · GitHub Actions · GitHub Pages\",\"特别致谢：每一位仍在探索星岚驿、沉星渡与霜垣盐原的旅人。\"]}"
+      "detail": "{\"visible\":true,\"chapter\":\"终章 · 长夜有灯\",\"subtitle\":\"Project Everworld · v1.10.0 正式结局\",\"title\":\"长夜有灯\",\"continueLabel\":\"继续探索\",\"continueHint\":\"通关标记已保存 · 世界已转入清晨，仍可自由探索三域\",\"credits\":[\"Project Everworld · v1.10.0 正式结局《长夜有灯》\",\"游戏设计 / 程序 / 世界与文本：Project Everworld 开发组（AI 协作开发）\",\"测试与发布：自动化回归 · 浏览器验证 · GitHub Actions · GitHub Pages\",\"特别致谢：每一位仍在探索星岚驿、沉星渡与霜垣盐原的旅人。\"]}"
     },
     {
       "name": "14-D ending: staged dawn entry animation class is applied",

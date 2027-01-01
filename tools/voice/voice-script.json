@@ -3,39 +3,39 @@
   "note": "Phase 16 角色语音脚本（唯一数据源）。运行时按 speaker + 原文（FNV-1a 32 位）定位音频；修改任何 text 都会生成新 key，旧资源自动失配并退回纯文字。",
   "voices": {
     "keeper": {
-      "voice": "zh-CN-XiaoxiaoNeural",
-      "rate": "-6%",
-      "pitch": "-3Hz",
+      "engine": "kokoro-82m-v1.1-zh",
+      "voice": "zf_099",
+      "speed": 0.90,
       "label": "岑岚 · 星岚守望者（沉稳温和的女声）"
     },
     "artisan": {
-      "voice": "zh-CN-YunxiNeural",
-      "rate": "-4%",
-      "pitch": "-2Hz",
+      "engine": "kokoro-82m-v1.1-zh",
+      "voice": "zm_014",
+      "speed": 0.88,
       "label": "闻砚 · 星岚匠人（年轻沉稳的男声）"
     },
     "ranger": {
-      "voice": "zh-CN-YunjianNeural",
-      "rate": "-2%",
-      "pitch": "-4Hz",
+      "engine": "kokoro-82m-v1.1-zh",
+      "voice": "zm_100",
+      "speed": 1.0,
       "label": "云朔 · 巡林人（爽朗风尘的男声）"
     },
     "boss-mire": {
-      "voice": "zh-CN-YunyangNeural",
-      "rate": "-14%",
-      "pitch": "-12Hz",
+      "engine": "kokoro-82m-v1.1-zh",
+      "voice": "zm_029",
+      "speed": 0.80,
       "label": "蚀潮沼主（低沉厚重的男声）"
     },
     "boss-frost": {
-      "voice": "zh-CN-XiaoyiNeural",
-      "rate": "-8%",
-      "pitch": "-6Hz",
+      "engine": "kokoro-82m-v1.1-zh",
+      "voice": "zf_087",
+      "speed": 0.88,
       "label": "霜镜司辰（清冷空灵的女声）"
     },
     "boss-gate": {
-      "voice": "zh-CN-YunxiaNeural",
-      "rate": "-16%",
-      "pitch": "-10Hz",
+      "engine": "kokoro-82m-v1.1-zh",
+      "voice": "zm_056",
+      "speed": 0.80,
       "label": "守夜残影·无相（幽远空无的少年声）"
     }
   },
