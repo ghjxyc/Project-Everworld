@@ -1,7 +1,8 @@
 {
   "name": "project-everworld",
-  "version": "1.10.0",
+  "version": "2.0.0",
   "private": true,
+  "license": "MIT",
   "description": "Project Everworld - browser-first 3D open-world game.",
   "type": "module",
   "scripts": {
@@ -10,7 +11,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "build": "vite build",
+    "build": "vite build && node scripts/copy-release-docs.mjs",
     "ci": "npm run lint && npm run typecheck && npm run test && npm run build",
     "assets:build": "node tools/assetgen/build-assets.mjs && node tools/assetgen/build-frostveil.mjs",
     "smoke": "node scripts/browser-phase05a-e2e.mjs",
@@ -105,7 +106,8 @@
     "e2e:phase16": "node scripts/phase16-e2e.mjs",
     "regression:phase16:history": "node scripts/phase16-history-regression.mjs",
     "pages:probe:phase16": "node scripts/pages-phase16-live-probe.mjs",
-    "perf:phase16": "node scripts/phase16-perf.mjs"
+    "perf:phase16": "node scripts/phase16-perf.mjs",
+    "pages:probe:v200": "node scripts/pages-v200-live-probe.mjs"
   },
   "dependencies": {
     "three": "^0.188.0"

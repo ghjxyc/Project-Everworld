@@ -1,15 +1,14 @@
 # Project Status
 
 - 更新时间：2027-01-01（Asia/Shanghai）
-- 当前阶段：**音频升级 — Kokoro 语音替换 + ACE-Step 循环配乐（v1.10.0）**
-- 阶段状态：**已发布并验证（v1.10.0）** — develop `80008c6`（CI `53096687852` success）、main `9ee6ede`（CI `53096788335` success、Deploy Pages `53096788337` success）、线上探针 `passed=true` 19/19（2027-01-01T06:02:16Z，`docs/evidence/v110-pages-live.json`）、tag `v1.10.0`；详见 `V1_10_0_AUDIO_UPGRADE_REPORT.md` §A。
-- 当前版本：`1.10.0` ｜ 存档：`SAVE_VERSION = 6`（未升版）｜ 快照版本：`phase08-visual` ｜ 原创 GLB 仍 8 个 ｜ 地图仍三片 ｜ 音频：131 条 Kokoro-82M-v1.1-zh 语音 MP3（4,946,214 B / 813.6 s，Apache-2.0，KI-51 关闭）+ 6 首 ACE-Step 1.5 循环配乐 MP3（2,884,381 B / 360.0 s，MIT）
-- 可玩状态：**是**（自动化验证）。新增 `MusicDirector`（标题/区域/主线 Boss/结局选曲、交叉淡切、语音压低、失败静默降级）；语音引擎由 `edge-tts` 换为本地离线 Kokoro，运行时代码/清单 key 不变。
-- 本地验证：ESLint 0 / tsc 0 / Vitest **42 文件 446 项** / Vite build v1.10.0（`dist` 16.3 MiB）；`music-e2e` **11/11**；`phase16-e2e` **32/32**；`phase14-e2e` **26/26**；`phase16.test.ts` 31/31；线上探针 `scripts/pages-v110-live-probe.mjs` 结果见报告 §A。
-- 开放问题：KI-42 真人试玩 `WAITING_FOR_USER_PLAYTEST`；KI-43 Safari/真实移动/低端/触屏 `NOT_TESTED`；KI-54 语音与配乐无人工听校/复听；KI-55 配乐整曲淡出淡入循环非无缝、风格贴合未人审；KI-56 autoplay blocked→retry 未在 Safari 实机测；KI-41/44/46/47/48/49/52/53 沿用 v1.9.0 口径（本版未重建有头 FPS 基线）。
-- 关键证据与报告：`V1_10_0_AUDIO_UPGRADE_REPORT.md`、`PHASE_16_VOICE_REPORT.md` §8、`tools/voice/README.md`、`tools/music/README.md`、`tools/music/music-build-report.json`、`tools/voice/voice-build-report.json`、`docs/evidence/v1.10-music-e2e.json`、`docs/evidence/v1.10-*.png`、`docs/evidence/v110-pages-live.json`。
-- Phase 15 硬目标：见 `PROJECT_PHASE15_ROADMAP.md`（真人完整通关仍是最大缺口；v1.10.0 不改变主线内容）。
-
+- 当前阶段：**v2.0.0 正式版上线**（正式版发布 — 合规包、玩家向文案、反馈入口、真人完整通关验收）
+- 阶段状态：**已发布并验证（v2.0.0）** — 见 `V2_0_0_RELEASE_REPORT.md` §3（develop/main CI、Deploy Pages、线上探针、tag v2.0.0）。
+- 当前版本：`2.0.0` ｜ 存档：`SAVE_VERSION = 6`（未升版）｜ 快照版本：`phase08-visual` ｜ 原创 GLB 仍 8 个 ｜ 地图仍三片 ｜ 相对 v1.10.0 无玩法/剧情/数值改动
+- 可玩状态：**是，正式版**。用户本人 2027-01-01 完成一次从标题页到正式结局《长夜有灯》的真人完整通关，反馈「我玩了一遍感觉已经很可以了」，无 A/B/C 类问题（PF14-001）；**Phase 15 门禁 #14 满足，KI-42 / KI-54 关闭**。上线决策：现有三区域为正式版 1.0 内容规模；代码 MIT + 内容保留；先 PC 键鼠上线，移动端触屏后续更新。
+- 正式版收尾交付：`LICENSE`（代码 MIT）、`CONTENT-LICENSE.md`（内容保留）、`THIRD_PARTY_NOTICES.md`（Three.js MIT 全文 + Kokoro-82M / ACE-Step 1.5 声明）、`PRIVACY.md`、`RELEASE_NOTES_v2.0.0.md`、Issue 模板、README 玩家入口、标题页 meta/og/反馈链接与 v2.0.0 文案、`scripts/copy-release-docs.mjs` 构建随附合规文档、`scripts/pages-v200-live-probe.mjs` 线上探针。
+- 本地验证与线上验证：见 `V2_0_0_RELEASE_REPORT.md` §2/§3（CI、`phase14-e2e`/`phase16-e2e`/`music-e2e`、全量历史回归 17 套件、有头性能、线上探针）。
+- 开放/观察项：KI-43（Safari / 移动 / 低端未测；移动端触屏后续更新）、KI-56（Safari 自动播放未测）、KI-52（部分对白无语音）、KI-53、KI-41/44/46/47/48/49 观察；均已写入 `RELEASE_NOTES_v2.0.0.md` §5 或 `KNOWN_ISSUES.md`。
+- Phase 15 硬目标：`PROJECT_PHASE15_ROADMAP.md` 15 项验收全部满足（#14 于 2027-01-01 满足）。
 ## 历史阶段（v1.9.0 / Phase 16 及更早）
 
 - 说明：下方为历史状态记录。v1.9.0（Phase 16 — 战斗表现与角色声音沉浸升级，2026-12-31，已发布）详见 `PHASE_16_FINAL_REPORT.md`；更早阶段见 `PHASE_15_FINAL_REPORT.md`、`PHASE_14_FINAL_REPORT.md` 等。

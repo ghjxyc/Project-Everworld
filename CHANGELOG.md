@@ -1,5 +1,23 @@
 # Changelog
 
+## [2.0.0] — 2027-01-01（正式版上线：合规包、玩家向说明、反馈入口、真人完整通关验收）
+
+### Added
+- **合规与许可**：根目录 `LICENSE`（**代码 MIT**，明确范围不含游戏内容）、`CONTENT-LICENSE.md`（游戏内容 © 2027 ghjxyc 保留所有权利）、`THIRD_PARTY_NOTICES.md`（Three.js MIT 全文；Kokoro-82M Apache-2.0 / ACE-Step 1.5 MIT 离线生成声明与来源；开发工具链许可；无外部素材入库）、`PRIVACY.md`（无账号/无遥测/无后端，仅浏览器本地存储：IndexedDB `everworld-save` + localStorage 镜像 `everworld-save-slot-1`、画质 `everworld.settings.quality.v1`、音量 `everworld.settings.volume.v1`）。
+- **玩家向文档**：`RELEASE_NOTES_v2.0.0.md`（内容清单、操作表、运行环境、已知限制、反馈方式、致谢与 AI 声明）、`V2_0_0_RELEASE_REPORT.md`（上线决策、验证、发布记录）、README 顶部新增「立即游玩 / 许可 / 隐私」入口。
+- **反馈入口**：`.github/ISSUE_TEMPLATE/bug_report.yml`（含 A/B/C/建议分级与浏览器/画质字段）+ `config.yml`；标题页页脚新增「问题反馈」链接（指向 GitHub Issues）。
+- **发布页元信息**：`index.html` 新增 `description`、`theme-color`、`og:*` / `twitter:*` 分享卡片（`public/og-cover.png` 987,193 B 标题页截图封面）、`author`；`scripts/pages-v200-live-probe.mjs` 线上探针（新增元信息/页脚/合规文档 served 检查）。
+- **构建**：`build` 脚本追加 `node scripts/copy-release-docs.mjs`，将 `LICENSE` / `CONTENT-LICENSE.md` / `THIRD_PARTY_NOTICES.md` / `PRIVACY.md` / `RELEASE_NOTES_v2.0.0.md` 复制进 `dist/` 随 GitHub Pages 发布；`package.json` 增加 `"license": "MIT"` 与 `pages:probe:v200`。
+- **真人试玩记录**：`docs/evidence/v2.0-playtest-user.md`、`PHASE_14_FEEDBACK_LOG.md` PF14-001 —— 用户本人 2027-01-01 完成一次从标题页到正式结局《长夜有灯》的真人完整通关，反馈「我玩了一遍感觉已经很可以了」，无 A/B/C 类问题报告；**Phase 15 门禁 #14（KI-42）满足并关闭**。
+
+### Changed
+- 版本 `1.10.0 → 2.0.0`（`package.json` / `package-lock.json`）；结局字幕与制作名单改为 `v2.0.0 正式版结局` / `v2.0.0 正式版《长夜有灯》`，制作名单新增语音/配乐/引擎许可行；`scripts/phase14-e2e.mjs` 版本字面量同步为 `v2.0.0`。
+- 标题页页脚由开发阶段文案 `Phase 16 · 战斗表现升级与角色中文语音` 改为 `v2.0.0 正式版 · 三幕主线《长夜有灯》` 并追加「问题反馈」链接；`src/style.css` 新增 `.title-footer a` 样式。
+- **上线定位（用户 2027-01-01 拍板）**：以现有三区域 + 15 主线内容作为正式版（1.0 内容规模）；**代码 MIT、内容保留**；**先 PC 键鼠上线，移动端触屏后续更新**。相对 v1.10.0 **无玩法/剧情/数值/存档改动**，`SAVE_VERSION = 6` 不变。
+
+### Known limitations（正式版发布说明已写明）
+- 仅 PC 键鼠；移动端触屏未实现；Safari/iOS、低端硬件的部分行为未实测（KI-43 / KI-56）。
+- 动态插值台词、多说话者对白、拼接对白、见闻录/结局旁白无语音（KI-52）；配乐为 54–64 s 整曲淡入淡出循环而非无缝（KI-55）；`hitsLanded` 恒 0 仅 QA 指标（KI-53）；首屏长帧/资源观察项见 `KNOWN_ISSUES.md`。
 ## [1.10.0] — 2027-01-01（音频升级：Kokoro 语音替换 + ACE-Step 循环配乐）
 
 ### Added

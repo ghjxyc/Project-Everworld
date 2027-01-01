@@ -1,8 +1,30 @@
-# Project Everworld
+# Project Everworld · 星岚驿
 
 浏览器首发的原创 3D 开放世界游戏：**3D 开放世界动作 RPG + 生活模拟 + 沙盒冒险**。原创东西方融合幻想世界，第三人称越肩视角，TypeScript + Three.js + WebGL。
 
-> **当前状态：音频升级（v1.10.0，2027-01-01，存档 v6 未升版；旧档兼容）。** 不新增玩法/地图/剧情/数值，只升级声音：**① 循环配乐（新增）**——6 首离线生成的器乐 BGM（`title` 长夜有灯 / `xinglan` 星岚驿的黄昏 / `wetland` 沉星渡的雾 / `frostveil` 霜垣盐原 / `boss` 守夜之敌 / `ending` 长夜有灯·长夜尽头；共 **2,884,381 B / 360.0 s**，64 kbps 立体声 MP3）由 **ACE-Step 1.5**（`acestep-v15-turbo`，MIT，本地离线 8 步 DiT）按 `tools/music/music-plan.json` 生成、ffmpeg 两遍响度归一；`src/game/music.ts` 的 `MusicDirector` 单 `<audio loop>` 交叉淡切（1.1 s 淡出 / 1.8 s 淡入），按标题/区域/主线 Boss 战/结局选曲，语音播放时压低到 45%，「音乐」滑杆同时控制配乐与程序化环境底噪，缺失/失败静默退回环境音。**② 角色语音引擎替换（关闭 KI-51）**——131 条语音由无再分发授权的 `edge-tts` 全部改为 **Kokoro-82M-v1.1-zh**（Apache-2.0，本地离线 ONNX + `misaki-fork[zh]`）重渲染，条数与文件 key 不变（**4,946,214 B / 813.6 s**），6 个说话人重新定声线/语速（`voice-script.json → voices`），修掉 `×`/`·` 的音素问题（`❓` 判失败）。**不新增地图/主线/Boss/玩法；剧情、数值、Boss 机制、昼夜周期、存档 v6 不改。** 验证：CI（Vitest **42 文件 446 项**）、`music-e2e` 11/11、`phase16-e2e` 32/32、`phase14-e2e` 26/26、线上探针见报告 §A。**全部为自动化验证：语音听感与配乐听感均未经人工听校/复听（KI-54），配乐为整曲淡入淡出循环而非无缝（KI-55），KI-42 真人试玩仍 `WAITING_FOR_USER_PLAYTEST`，Safari/真实移动/低端设备 `NOT_TESTED`。**
+---
+
+## 🎮 立即游玩（v2.0.0 正式版）
+
+**在线游玩：<https://ghjxyc.github.io/Project-Everworld/>** — 免费、单人、无需注册，PC 桌面浏览器 + 键鼠打开即玩。
+
+- **内容**：三片区域（星岚驿 / 沉星渡湿地 / 霜垣盐原）、三幕主线 15 个任务《长夜有灯》与正式结局（结局后可继续自由探索）、9 种普通敌人 + 3 个精英 + 3 个两阶段 Boss、6 件唯一装备、采集/制作/强化/生活站、24 条见闻录、驿使委托、2 条可选支线；131 条中文角色语音 + 6 首原创循环配乐；三档画质、四轨音量、自动存档。主线约 35–60 分钟。
+- **操作**：`WASD` 移动、鼠标视角、`Shift` 疾行、`Space` 跳跃、左键/`J` 轻击、右键/`K` 重击、`F` 翻滚、`E` 互动/采集/交谈、`B` 背包、`L` 札记、`V` 见闻录、`Esc` 暂停；对话中 `X` 跳过当前语音。
+- **环境**：PC 桌面浏览器（Windows 11 + Edge 实测；Chrome / Firefox 桌面稳定版未逐一实测）；**手机/平板触屏未实现，将在后续更新加入**；Safari/iOS 未实测。首次加载约 16 MB 静态资源。
+- **存档**：仅保存在当前浏览器本地（IndexedDB `everworld-save` + localStorage 镜像 `everworld-save-slot-1`）；清站点数据/换浏览器/换设备会丢档，请勿在无痕窗口长时间游玩。
+- **反馈**：<https://github.com/ghjxyc/Project-Everworld/issues>（有 Issue 模板；标题页页脚也有「问题反馈」链接）。
+- **发布说明与已知问题**：[`RELEASE_NOTES_v2.0.0.md`](./RELEASE_NOTES_v2.0.0.md)｜**上线报告**：[`V2_0_0_RELEASE_REPORT.md`](./V2_0_0_RELEASE_REPORT.md)｜**开发与验证记录**：[`CHANGELOG.md`](./CHANGELOG.md)、[`KNOWN_ISSUES.md`](./KNOWN_ISSUES.md)
+
+### 许可、隐私与 AI 声明
+
+- **代码**（`src/`、`scripts/`、`tools/` 与根部配置）：**MIT** — [`LICENSE`](./LICENSE)
+- **游戏内容**（剧情/对白/角色/世界观/美术/模型/音频/名称）：**© 2027 ghjxyc，保留所有权利** — [`CONTENT-LICENSE.md`](./CONTENT-LICENSE.md)
+- **第三方与 AI 生成**：Three.js（MIT）；中文语音 Kokoro-82M-v1.1-zh（Apache-2.0，离线生成）；配乐 ACE-Step 1.5（MIT，离线生成）— [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md)
+- **隐私**：无账号、无遥测、无广告、无后端，运行时不向外部服务发起请求 — [`PRIVACY.md`](./PRIVACY.md)
+
+---
+
+> **上一版本：音频升级（v1.10.0，2027-01-01，存档 v6 未升版；旧档兼容）。** 不新增玩法/地图/剧情/数值，只升级声音：**① 循环配乐（新增）**——6 首离线生成的器乐 BGM（`title` 长夜有灯 / `xinglan` 星岚驿的黄昏 / `wetland` 沉星渡的雾 / `frostveil` 霜垣盐原 / `boss` 守夜之敌 / `ending` 长夜有灯·长夜尽头；共 **2,884,381 B / 360.0 s**，64 kbps 立体声 MP3）由 **ACE-Step 1.5**（`acestep-v15-turbo`，MIT，本地离线 8 步 DiT）按 `tools/music/music-plan.json` 生成、ffmpeg 两遍响度归一；`src/game/music.ts` 的 `MusicDirector` 单 `<audio loop>` 交叉淡切（1.1 s 淡出 / 1.8 s 淡入），按标题/区域/主线 Boss 战/结局选曲，语音播放时压低到 45%，「音乐」滑杆同时控制配乐与程序化环境底噪，缺失/失败静默退回环境音。**② 角色语音引擎替换（关闭 KI-51）**——131 条语音由无再分发授权的 `edge-tts` 全部改为 **Kokoro-82M-v1.1-zh**（Apache-2.0，本地离线 ONNX + `misaki-fork[zh]`）重渲染，条数与文件 key 不变（**4,946,214 B / 813.6 s**），6 个说话人重新定声线/语速（`voice-script.json → voices`），修掉 `×`/`·` 的音素问题（`❓` 判失败）。**不新增地图/主线/Boss/玩法；剧情、数值、Boss 机制、昼夜周期、存档 v6 不改。** 验证：CI（Vitest **42 文件 446 项**）、`music-e2e` 11/11、`phase16-e2e` 32/32、`phase14-e2e` 26/26、线上探针见报告 §A。**全部为自动化验证：语音听感与配乐听感均未经人工听校/复听（KI-54），配乐为整曲淡入淡出循环而非无缝（KI-55），KI-42 真人试玩仍 `WAITING_FOR_USER_PLAYTEST`，Safari/真实移动/低端设备 `NOT_TESTED`。**
 
 ### 版本与验证摘要（v1.10.0 / 音频升级）
 
