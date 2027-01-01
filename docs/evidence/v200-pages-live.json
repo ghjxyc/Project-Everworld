@@ -1,7 +1,7 @@
 {
   "phase": "v2.0.0-release",
   "url": "https://ghjxyc.github.io/Project-Everworld/",
-  "startedAt": "2027-01-01T11:08:28.539Z",
+  "startedAt": "2027-01-01T11:19:49.383Z",
   "httpStatus": 200,
   "grayboxStatus": 404,
   "titleInfo": {
@@ -24,7 +24,7 @@
     "CONTENT-LICENSE.md": {
       "status": 200,
       "contentType": "text/markdown; charset=utf-8",
-      "bytes": 2296
+      "bytes": 2324
     },
     "THIRD_PARTY_NOTICES.md": {
       "status": 200,
@@ -93,17 +93,85 @@
     }
   ],
   "musicProbe": {
-    "status": 503,
-    "tracks": 0,
-    "backend": null,
-    "license": null,
-    "baseUrl": null,
-    "totalBytes": 0,
-    "contentType": "text/html; charset=utf-8",
-    "ids": [],
-    "error": "SyntaxError: Unexpected token '<', \"\n<!DOCTYPE \"... is not valid JSON"
+    "status": 200,
+    "tracks": 6,
+    "backend": "ace-step-1.5-turbo+ffmpeg",
+    "license": "AI-generated with ACE-Step 1.5 (MIT); see ASSET_MANIFEST.md",
+    "baseUrl": "./audio/music/",
+    "totalBytes": 2884381,
+    "contentType": "application/json; charset=utf-8",
+    "ids": [
+      "title",
+      "xinglan",
+      "wetland",
+      "frostveil",
+      "boss",
+      "ending"
+    ],
+    "error": null
   },
-  "musicFiles": [],
+  "musicFiles": [
+    {
+      "id": "title",
+      "file": "title.mp3",
+      "status": 200,
+      "contentType": "audio/mp3",
+      "bytes": 464782,
+      "manifestBytes": 464782,
+      "manifestDur": 58,
+      "magicOk": true
+    },
+    {
+      "id": "xinglan",
+      "file": "xinglan.mp3",
+      "status": 200,
+      "contentType": "audio/mp3",
+      "bytes": 496752,
+      "manifestBytes": 496752,
+      "manifestDur": 62,
+      "magicOk": true
+    },
+    {
+      "id": "wetland",
+      "file": "wetland.mp3",
+      "status": 200,
+      "contentType": "audio/mp3",
+      "bytes": 512632,
+      "manifestBytes": 512632,
+      "manifestDur": 64,
+      "magicOk": true
+    },
+    {
+      "id": "frostveil",
+      "file": "frostveil.mp3",
+      "status": 200,
+      "contentType": "audio/mp3",
+      "bytes": 496750,
+      "manifestBytes": 496750,
+      "manifestDur": 62,
+      "magicOk": true
+    },
+    {
+      "id": "boss",
+      "file": "boss.mp3",
+      "status": 200,
+      "contentType": "audio/mp3",
+      "bytes": 432797,
+      "manifestBytes": 432797,
+      "manifestDur": 54,
+      "magicOk": true
+    },
+    {
+      "id": "ending",
+      "file": "ending.mp3",
+      "status": 200,
+      "contentType": "audio/mp3",
+      "bytes": 480668,
+      "manifestBytes": 480668,
+      "manifestDur": 60,
+      "magicOk": true
+    }
+  ],
   "titleMusic": {
     "manifestState": "ready",
     "trackCount": 6,
@@ -254,14 +322,14 @@
     "titleMode": true,
     "bundleHasV200": true,
     "titleMetaAndFooter": true,
-    "releaseDocsServed": false,
+    "releaseDocsServed": true,
     "titleBgmPlaysAndFadesIn": true,
     "regionBgmAfterEnteringWorld": true,
     "voiceManifestKokoro131": true,
     "voiceMp3sOk": true,
-    "musicManifestSixTracks": false,
-    "musicMp3sOk": false,
-    "musicBudgetUnder32MB": false,
+    "musicManifestSixTracks": true,
+    "musicMp3sOk": true,
+    "musicBudgetUnder32MB": true,
     "keeperVoicePlaysAndDucksMusic": true,
     "xSkipsVoiceWithoutAdvancing": true,
     "closeRestoresMusic": true,
@@ -277,5 +345,5 @@
     "v200-pages-live-title.png",
     "v200-pages-live-dialogue.png"
   ],
-  "passed": false
+  "passed": true
 }

@@ -44,7 +44,15 @@
 
 ## 3. 发布记录（发布后回填）
 
-{{RELEASE}}
+- **分支与提交**：`feature/v2.0.0-launch` @ `0bdaf47`（发布内容提交）→ `develop` 合并 `aa181c6` → `main` 合并 `25d6427`（annotated tag **`v2.0.0`** 指向 `25d6427`，已推送 origin）。
+- **GitHub Actions（首轮）**：develop CI **53128708246** ✅ success（`aa181c6`）；main CI **53129453964** ✅ success、main Deploy to GitHub Pages **53129453966** ✅ success（`25d6427`）。
+- **首次线上探针（`scripts/pages-v200-live-probe.mjs`）**：`passed=false`，失败 4 项——`releaseDocsServed`（`CONTENT-LICENSE.md` 中缺少探针断言的中文「保留所有权利」字样，文件本身 200/2,296 B）、`musicManifestSixTracks` / `musicMp3sOk` / `musicBudgetUnder32MB`（`audio/music/manifest.json` 经本机代理偶发返回 GitHub Pages 503 HTML；页面内标题曲/区域曲实际正常播放）。其余 17 项全部通过（含 `bundleHasV200`、`titleMetaAndFooter`、`voiceManifestKokoro131` 等）。
+- **修复提交 `f52e5ff`**（`CONTENT-LICENSE.md` 版权行补充「保留所有权利（All rights reserved.）」；探针 `httpGet` 对 5xx 增加最多 3 次重试）：develop CI **53130917345** ✅ success、main CI **53130932708** ✅ success、main Deploy to GitHub Pages **53130932323** ✅ success。
+- **修复后线上探针**：**`passed=true`，21/21 检查项全部通过**（`startedAt 2027-01-01T11:19:49Z`，目标 `https://ghjxyc.github.io/Project-Everworld/`）：HTTP 200、`graybox.html` 404 未发布、`bundleHasV200=true`、`titleMetaAndFooter=true`（meta description / og:image / 页脚 `v2.0.0 正式版 · 三幕主线《长夜有灯》`、无 `Phase 16`、问题反馈链接指向 GitHub Issues）、`releaseDocsServed=true`（`LICENSE` 1,658 B、`CONTENT-LICENSE.md` 2,296 B、`THIRD_PARTY_NOTICES.md` 4,900 B、`PRIVACY.md` 2,856 B、`RELEASE_NOTES_v2.0.0.md` 5,266 B、`og-cover.png` 987,193 B 全部 200 且内容匹配）、语音清单 131 条 `kokoro-82m-v1.1-zh` + 4 条抽样 MP3 200/ID3、配乐清单 6 首 `ace-step-1.5-turbo+ffmpeg` + 6 条 MP3 200/ID3/字节数与清单一致、标题曲 `playing`（level 1）、进入世界切 `xinglan`、岑岚对话语音播放且配乐压低、`X` 跳过不推进对白、关闭后配乐恢复、刷新后 `schema 6` + `xinglan` 恢复、`consoleErrors` / `pageErrors` / `failedRequests` 均为空。
+- **线上证据**：`docs/evidence/v200-pages-live.json`、`docs/evidence/v200-pages-live-title.png`（1440×900 线上标题页截图，可见页脚 `v2.0.0 正式版 · 三幕主线《长夜有灯》　键鼠操作 · PC 浏览器 · 单人 · 问题反馈`）。
+- **线上页面**：<https://ghjxyc.github.io/Project-Everworld/>（v2.0.0 正式版）；发布说明 <https://ghjxyc.github.io/Project-Everworld/RELEASE_NOTES_v2.0.0.md>；许可/第三方/隐私文档根路径同名 URL 可直接访问。
+- **回滚点**：上一稳定 tag `v1.10.0`（main `9ee6ede` / 文档记录 `75ad37e`）；回滚只需将 main 还原到 `25d6427` 之前的 `75ad37e` 并重新部署（Pages 由 main push 自动触发）。
+- **说明**：本次发布记录以 docs 提交合并 develop → main 收尾（沿用 v1.10.0 的做法：tag 指向发布合并提交，记录提交随后入库）；本轮合并触发的 CI / Deploy 与线上探针结果以交付消息为准。
 
 ## 4. 仍开放 / 观察项（不阻断正式版上线）
 
