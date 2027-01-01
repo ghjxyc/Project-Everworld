@@ -67,6 +67,7 @@ import {
   type VoiceDebugState,
   type VoiceStatus,
 } from './voice';
+import { MusicDirector, type MusicDebugState } from './music';
 import { createSaveStorage } from './storage';
 import { createMinimap } from './minimap';
 import {
@@ -921,6 +922,7 @@ interface EverworldDebugApi {
   clearSave(): Promise<DebugSnapshot>;
   /** Phase 16: voice / volume / combat presentation QA probes (read-only). */
   getVoiceState(): VoiceDebugState;
+  getMusicState(): MusicDebugState;
   getVolumeSettings(): VolumeSettings;
   getCombatPresentationState(): CombatPresentationDebugState;
   skipBossCinematic(): DebugSnapshot;
@@ -1443,16 +1445,41 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
 
   let volumeSettings: VolumeSettings = loadVolumeSettings();
 
+  // v1.10.0: looping BGM (ACE-Step offline-composed static MP3s). Shares the master/music
+  // bus with the procedural ambient bed; ducks under voice lines.
+  const music = new MusicDirector({
+    getGain: () => (audio.isEnabled() ? effectiveGain(volumeSettings, 'music') : 0),
+  });
+
   const voice = new VoiceManager({
     getGain: () => (audio.isEnabled() ? effectiveGain(volumeSettings, 'voice') : 0),
     onStatus: (status: VoiceStatus) => {
       ui.updateVoiceStatus(status);
+      music.setDucked(status.state === 'playing');
     },
   });
+
+  /** v1.10.0: pick the looping BGM track for the current mode / region / boss state. */
+  function syncMusicTarget(): void {
+    let track: string | null = null;
+    const endingOpen = overlays.isOpen('ending');
+    if (mode === 'complete' || endingOpen) {
+      track = 'ending';
+    } else if (mode === 'title' || mode === 'intro' || mode === 'loading') {
+      track = 'title';
+    } else if (mode === 'playing' || mode === 'paused') {
+      const bossEngaged = enemySystem
+        .getEnemies()
+        .some((enemy) => enemy.alive && enemy.role === 'boss' && enemy.group === 'mainline' && enemy.aggro);
+      track = bossEngaged ? 'boss' : currentBiome;
+    }
+    music.setTrack(track);
+  }
 
   function applyVolumeSettings(persist = true): void {
     audio.setBusVolume(volumeSettings);
     voice.applyGain();
+    music.sync();
     ui.setVolumeSettings(volumeSettings);
     if (persist) volumeSettings = saveVolumeSettings(volumeSettings);
   }
@@ -1465,6 +1492,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
 
   applyVolumeSettings(false);
   void voice.loadManifest();
+  void music.loadManifest();
   ui.setVolumeSettings(volumeSettings);
 
   const DIALOGUE_VOICE_SPEAKERS = new Set<string>(['keeper', 'artisan', 'ranger']);
@@ -1704,6 +1732,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     setModeState(gameStore, nextMode);
     mirrorFromStore(gameStore.getState());
     ui.setMode(nextMode);
+    syncMusicTarget();
   }
 
   const playerCombat = createPlayerCombat(
@@ -3003,7 +3032,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     return {
       chapter: '终章 · 长夜有灯',
       title: '长夜有灯',
-      subtitle: 'Project Everworld · v1.9.0 正式结局',
+      subtitle: 'Project Everworld · v1.10.0 正式结局',
       paragraphs: [
         '星门不再只是勉强亮着。星岚驿的驿火、沉星渡的潮灯、霜垣盐原的镜光沿环心汇到一处，像三股细流终于找到同一片河床。',
         '守夜残影在光里停了一瞬。它没有脸，却像终于确认了什么，缓缓散成无数细小的光点。旧观测队留下的誓言没有消失，只是被重新写下：三域共守，不必再由一个人留在门里。',
@@ -3022,7 +3051,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         { label: '行程', value: `${Math.round(stats.distanceTraveled)} m` },
       ],
       credits: [
-        'Project Everworld · v1.9.0 正式结局《长夜有灯》',
+        'Project Everworld · v1.10.0 正式结局《长夜有灯》',
         '游戏设计 / 程序 / 世界与文本：Project Everworld 开发组（AI 协作开发）',
         '测试与发布：自动化回归 · 浏览器验证 · GitHub Actions · GitHub Pages',
         '特别致谢：每一位仍在探索星岚驿、沉星渡与霜垣盐原的旅人。',
@@ -3041,6 +3070,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     endBossDefeatCinematic();
     overlays.open('ending');
     syncOverlayMirrors();
+    syncMusicTarget();
     hideInteractionPrompt();
     input.setEnabled(false);
     input.clearTransient();
@@ -3052,6 +3082,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     if (overlays.top()?.kind !== 'ending') return;
     overlays.closeTop();
     syncOverlayMirrors();
+    syncMusicTarget();
     ui.hideEnding();
     restoreGameplayInput();
     audio.playUiClick();
@@ -5475,6 +5506,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     refreshDayNightEnvironment();
     npcSystem.snapToSchedule(save.worldTime.minuteOfDay);
     audio.setEnabled(save.settings.soundEnabled);
+    music.sync();
     updateSoundUI();
     player.placeAt(save.player.x, save.player.z, save.player.yaw);
     player.exhausted = false;
@@ -6552,6 +6584,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       activeWeatherKind = weather?.kind ?? 'calm';
       audio.setWeatherAmbience(weather?.kind ?? 'calm', windProximity);
       audio.setBiomeAmbience(regionKey);
+      syncMusicTarget();
     }
     audio.update(worldTime, dt, {
       speed: player.speed,
@@ -6647,6 +6680,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
   ui.bind({
     onStartNew() {
       void audio.unlock();
+      music.retry();
       audio.playUiClick();
       if (savedGameCache) {
         // Phase 15-A: in-game confirmation instead of window.confirm (blocked
@@ -6670,6 +6704,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     },
     onContinue() {
       void audio.unlock();
+      music.retry();
       audio.playUiClick();
       if (!savedGameCache) {
         ui.toast('未找到存档', '可以开始一段新的旅程。', 'warn');
@@ -6693,8 +6728,10 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     },
     onToggleSound() {
       void audio.unlock();
+      music.retry();
       const next = !audio.isEnabled();
       audio.setEnabled(next);
+      music.sync();
       updateSoundUI();
       return next;
     },
@@ -6931,6 +6968,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
   window.addEventListener('pagehide', () => {
     voice.stop();
     voice.dispose();
+    music.dispose();
     combatFx.dispose();
     if (mode === 'playing' || mode === 'paused' || mode === 'complete') {
       // Phase 15-A: flush synchronously first — an async IDB write started here
@@ -7998,6 +8036,9 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     getVoiceState() {
       return voice.getDebugState();
     },
+    getMusicState() {
+      return music.getDebugState();
+    },
     getVolumeSettings() {
       return { ...volumeSettings };
     },
@@ -8069,6 +8110,9 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
 
     const visualDt = mode === 'paused' ? 0 : dt;
     if (mode !== 'paused') worldTime += dt;
+    // v1.10.0: the BGM crossfade advances in every mode (title / intro / paused / complete too);
+    // stepPlaying() only runs while 'playing', so updating the fade there left the title track silent.
+    music.update(dt);
 
     if (mode === 'playing') {
       const clockDt = Number.isFinite(rawDt) ? Math.min(Math.max(rawDt, 0), 0.25) : dt;
@@ -8303,6 +8347,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       refreshDayNightEnvironment();
       npcSystem.snapToSchedule(loaded.worldTime.minuteOfDay);
       audio.setEnabled(loaded.settings.soundEnabled);
+      music.sync();
       updateSoundUI();
       syncWorldFromProgress(true);
       enemySystem.resetAll(true);

@@ -1,8 +1,20 @@
 # Known Issues
 
-- 更新时间：2026-12-31（Asia/Shanghai）
-- 适用版本：v1.9.0（Phase 16 — 战斗表现与角色声音沉浸升级；存档 v6 保持；仍为 8 个原创 GLB；新增 131 条静态语音 MP3）
-- 说明：以下 Phase 16 复核为当前真实状态；历史 Phase 15 及更早条目保留为历史记录。
+- 更新时间：2027-01-01（Asia/Shanghai）
+- 适用版本：v1.10.0（音频升级 — Kokoro 语音替换 + ACE-Step 循环配乐；存档 v6 保持；8 个原创 GLB；131 条 Kokoro 语音 MP3 + 6 首循环配乐 MP3）
+- 说明：以下 v1.10.0 段为当前真实状态；历史 Phase 16 及更早条目保留为历史记录。
+
+## v1.10.0 复核（2027-01-01）
+
+- **KI-51（`edge-tts` 授权边界，已解决并关闭）**：131 条语音已全部由 **Kokoro-82M-v1.1-zh**（Apache-2.0，本地离线 ONNX，`kokoro-onnx 0.7.0` + `misaki-fork[zh] 0.9.6`）重渲染替换，仓库内不再包含 `edge-tts` 生成的 MP3；旧素材仅存于仓库外备份 `%LOCALAPPDATA%\.everworld-tools\backup\voice-edge-tts-v1.9.0\`，不随仓库/GitHub Pages 分发。结果为 131/131、4,946,214 B / 813.6 s（原 4,936,608 B / 822.8 s），`tests/phase16.test.ts` 31/31。旧生成器 `tools/voice/build-voice.mjs` 保留为 `npm run voice:build:legacy` 仅供追溯。详见 `PHASE_16_VOICE_REPORT.md` §8。
+- **KI-54（更新，P3）：语音与配乐均无人工听校/复听**。Kokoro 语音只经文件头/大小/时长/电平自动校验与 `voice_probe.py` 候选筛选（时长 + 自相关 F0），未逐句听校多音字、断句、情绪与 6 个音色的辨识度；配乐只经 ffprobe 时长、两遍 R128 loudnorm、volumedetect 非静音、ID3 头与浏览器真实播放校验，未人工复听风格贴合度与旋律质量。听感需真人复听。
+- **KI-55（新登记，P3，观察）：配乐形态与生成边界**。6 首 BGM 为 ACE-Step 1.5 `acestep-v15-turbo`（MIT，DiT-only 8 步、固定 seed）生成的 54–64 s 器乐，预生成时长本身较短，按整曲 `afade` 淡入淡出后 `<audio loop>` 循环，**不是音乐级无缝循环**（循环接缝处有淡出/淡入）；每首为一次性生成（未做多候选试听挑选），风格贴合度与是否出现生成器常见的旋律重复/音色漂移未经人审。切换配乐为交叉淡出/淡入（1.1 s / 1.8 s），不叠播。
+- **KI-56（新登记，P3，观察）：配乐自动播放策略**。与语音同源：浏览器在无用户手势时可能拦截标题曲 `play()`，此时 `state=blocked`、记 `blocked` 计数，在「开始新的旅程 / 继续 / 声音开关」的手势内 `retry()`；桌面 Edge 自动化实测 `playing`，Safari/iOS 实机 `NOT_TESTED`（并入 KI-43 口径）。
+- **KI-42（真人试玩，仍开放）**：`WAITING_FOR_USER_PLAYTEST` 不变；本轮新增语音与配乐仍只有自动化验证（`music-e2e` 11/11、`phase16-e2e` 32/32、`phase14-e2e` 26/26、线上探针），不等于真人听感或完整通关体验。
+- **KI-43（浏览器/设备覆盖，仍开放）**：本地 Windows + Edge 无头验证；Safari / 真实移动设备 / 低端硬件 / 触屏 `NOT_TESTED` 不变。新增配乐使首页音频资产由 4.71 MiB 增至约 7.55 MiB（`dist` 约 16.3 MiB）。
+- **KI-41 / KI-44 / KI-46 / KI-47 / KI-48 / KI-49 / KI-52 / KI-53**：v1.9.0 口径继续有效（本次未改渲染几何/贴图/点光/主线逻辑；未重建有头 FPS 基线，v1.10.0 不宣称新 FPS 数值；KI-48 的 v1.9.0 基线仍为最近一次有头采样）。新增 `MusicDirector` 运行时的资源边界：单 `<audio>` 实例，切歌时对旧元素 `pause()`+去 `src`+`load()`；DOM 中不插入节点，未单独测 detached 媒体元素。
+- **验证**：CI（ESLint 0 / tsc 0 / Vitest 42 文件 446 项 / Vite build）；`music-e2e` 11/11；`phase16-e2e` 32/32；`phase14-e2e` 26/26；线上探针见 `V1_10_0_AUDIO_UPGRADE_REPORT.md` §A。**不写“全部通过”式笼统结论**：KI-42/KI-43 开放，KI-54/KI-55/KI-56 为观察项；仅 `phase16-e2e`/`phase14-e2e`/`music-e2e` 三套浏览器脚本在本版重跑，全量 17 套历史回归未在本版全量重跑。
+- **发布验证（v1.10.0）**：见 `V1_10_0_AUDIO_UPGRADE_REPORT.md` §A（CI / Deploy Pages / 线上探针 / annotated tag `v1.10.0`）。
 
 ## Phase 16 复核（v1.9.0，2026-12-31）
 
