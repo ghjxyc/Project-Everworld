@@ -1,0 +1,64 @@
+name: 问题反馈 / Bug report
+description: 游玩中遇到卡住、报错、显示异常或体验问题，请填这个表
+title: "[反馈] "
+labels: ["feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢游玩 Project Everworld！请尽量写清楚**在哪里、做了什么、发生了什么**。
+        提交前请勿填写任何隐私信息（真实姓名、邮箱、住址等）。
+  - type: dropdown
+    id: severity
+    attributes:
+      label: 影响程度
+      options:
+        - "A 阻断：卡死 / 黑屏 / 报错 / 存档丢失，无法继续"
+        - "B 体验：卡关、Boss 太难/太糊、指路错误、操作不适"
+        - "C 轻微：错别字、UI 遮挡、穿模、音量偏小"
+        - "建议：新增功能或优化想法"
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 发生了什么
+      description: 简单描述你遇到的问题或建议
+      placeholder: 例如：在沉星渡湿地的三镜谜题附近迷路了，小地图没有指向……
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开 https://ghjxyc.github.io/Project-Everworld/
+        2. 开始新的旅程 …
+        3. …
+    validations:
+      required: false
+  - type: input
+    id: environment
+    attributes:
+      label: 浏览器与设备
+      placeholder: 例如：Windows 11 + Edge 131，1920×1080；或 macOS + Chrome
+    validations:
+      required: true
+  - type: dropdown
+    id: quality
+    attributes:
+      label: 画质档位
+      options:
+        - "高画质"
+        - "标准画质"
+        - "低画质"
+        - "不确定"
+    validations:
+      required: false
+  - type: textarea
+    id: extra
+    attributes:
+      label: 截图 / 补充信息
+      description: 可粘贴截图（直接拖进输入框），或写上前一步在做什么、是否刚刷新过页面
+    validations:
+      required: false

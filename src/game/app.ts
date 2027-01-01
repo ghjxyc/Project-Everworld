@@ -3032,7 +3032,7 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     return {
       chapter: '终章 · 长夜有灯',
       title: '长夜有灯',
-      subtitle: 'Project Everworld · v1.10.0 正式结局',
+      subtitle: 'Project Everworld · v2.0.0 正式版结局',
       paragraphs: [
         '星门不再只是勉强亮着。星岚驿的驿火、沉星渡的潮灯、霜垣盐原的镜光沿环心汇到一处，像三股细流终于找到同一片河床。',
         '守夜残影在光里停了一瞬。它没有脸，却像终于确认了什么，缓缓散成无数细小的光点。旧观测队留下的誓言没有消失，只是被重新写下：三域共守，不必再由一个人留在门里。',
@@ -3051,8 +3051,9 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
         { label: '行程', value: `${Math.round(stats.distanceTraveled)} m` },
       ],
       credits: [
-        'Project Everworld · v1.10.0 正式结局《长夜有灯》',
+        'Project Everworld · v2.0.0 正式版《长夜有灯》',
         '游戏设计 / 程序 / 世界与文本：Project Everworld 开发组（AI 协作开发）',
+        '语音 Kokoro-82M（Apache-2.0）· 配乐 ACE-Step 1.5（MIT）离线生成 · 引擎 Three.js（MIT）',
         '测试与发布：自动化回归 · 浏览器验证 · GitHub Actions · GitHub Pages',
         '特别致谢：每一位仍在探索星岚驿、沉星渡与霜垣盐原的旅人。',
       ],

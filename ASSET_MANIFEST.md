@@ -1,6 +1,6 @@
 # Asset Manifest
 
-- 更新时间：2027-01-01（v1.10.0 / 音频升级 — Kokoro 语音替换 + ACE-Step 循环配乐）
+- 更新时间：2027-01-01（v2.0.0 正式版 — 合规与许可文件落地；资产基线沿用 v1.10.0 / 音频升级）
 - 当前阶段：v1.10.0 — 音频资源升级（不改玩法/剧情/存档；`SAVE_VERSION = 6`）
 - 当前资产事实（以此为准，下方 §1 表格为 Phase 03-C 历史快照）：仓库内共有 **8 个原创 GLB**（`traveler-rigged.glb`、`wetland-reed-cluster.glb`、`wetland-stone-lantern.glb`、`npc-keeper.glb`、`npc-artisan.glb`、`mire-marauder.glb`、`frostveil-salt-spire.glb`、`frostveil-observatory-arch.glb`，全部 author-owned，由 `tools/assetgen/` 生成，详见 `public/assets/models/ASSET_SOURCES.md` 与 `public/assets/models/asset-manifest.generated.json`）＋ **131 条静态语音 MP3**（v1.10.0 起由 Kokoro-82M-v1.1-zh 离线生成，Apache-2.0）＋ **6 首循环配乐 MP3**（ACE-Step 1.5 `acestep-v15-turbo` 离线生成，MIT）；其余场景/植被/生态/UI/程序化环境音与反馈音均为仓库内代码程序化生成或 WebAudio 合成；**无任何外部模型、贴图、字体文件入库；无第三方采样/素材**。
 
@@ -77,8 +77,9 @@
 - Phase 03-B 的 `bakeStaticGroup` 仅使用 `three` 自带 `BufferGeometryUtils.mergeGeometries`，无新增依赖；后续接入真实 GLB/PBR 时，节点/站点/角色可保持相同实体与组件接口替换表现层。
 - 未来引入真实 GLB、HDRI、压缩贴图、音效/音乐或字体时，必须先登记到本清单（来源、作者、许可证、商业使用、署名与限制）并更新发布前合规待办。
 
-## 5. 发布前合规待办
+## 5. 发布合规状态（2027-01-01，v2.0.0 正式版已关闭）
 
-- 打包产物包含 Three.js，发布前生成并随附 `THIRD_PARTY_NOTICES`（至少包含 Three.js MIT 版权与许可全文）。
-- 后续每新增模型、贴图、音频、字体或工具，都在本表登记来源、作者、许可证、商业使用、署名与限制。
-- 禁止将来源不明或仅“网上可下载”的素材直接放入项目；若后续考虑引入外部资产，需先评估许可、包体与风格一致性，重大采购需用户确认。
+- ✅ `THIRD_PARTY_NOTICES.md` 已生成并随构建复制进 `dist/`（Three.js MIT 版权与许可全文；Kokoro-82M-v1.1-zh Apache-2.0 与 ACE-Step 1.5 MIT 的离线生成来源、模型与授权声明、AI 生成披露；开发工具链许可；无外部素材入库）。
+- ✅ `LICENSE`（**代码 MIT**，仅覆盖源码配置，明确不含游戏内容）、`CONTENT-LICENSE.md`（游戏内容 © 2027 ghjxyc 保留所有权利）、`PRIVACY.md`（无账号/无遥测/无后端，仅浏览器本地存储）已随 `scripts/copy-release-docs.mjs` 复制进 `dist/` 并随 GitHub Pages 发布。
+- ✅ 后续每新增模型、贴图、音频、字体或工具，仍须在本表登记来源、作者、许可证、商业使用、署名与限制。
+- ✅ 禁止将来源不明或仅“网上可下载”的素材直接放入项目；若后续引入外部资产，需先评估许可、包体与风格一致性，重大采购需用户确认。
