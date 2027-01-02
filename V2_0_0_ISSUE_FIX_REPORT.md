@@ -176,3 +176,4 @@
 - GitHub Actions：`CI`（main）53262095863 **success**、`Deploy to GitHub Pages`（main）53262095733 **success**、`CI`（develop）53262106611 **success**。
 - 线上复核：`https://ghjxyc.github.io/Project-Everworld/` 返回的入口脚本为 `assets/main-kyKC8NSU.js`，与本地最终构建一致；页面元描述已含触屏文案；线上 `RELEASE_NOTES_v2.0.0.md` 已含「维护更新（2027-01-02）」段。
 - 未做：未在本地重跑完整线上探针 `scripts/pages-v200-live-probe.mjs`（此前本机 240 s 内跑不完，结果文件未更新）；线上只做了首页 HTML 与发布说明的文本核对，未做线上实机试玩。
+- 追加修复提交 `4a8e213`（`fix(ui): stack toasts below objective compass…`，含上一提交报告文档 `54d7813`）已推送 main / develop；线上复核：`assets/main-DPAdHd3Q.css` 与本地最终构建同名，且样式含 `.toast-layer{…top:48px}` 与 `.objective-compass{…top:10px}`，即线上已生效。
