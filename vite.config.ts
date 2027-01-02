@@ -4,7 +4,9 @@ export default defineConfig({
   base: './',
   build: {
     target: 'es2022',
-    sourcemap: true,
+    // EW-07: release builds ship no source maps (Pages artifact stays lean).
+    // Opt in locally for debugging with EVERWORLD_SOURCEMAP=1 npm run build.
+    sourcemap: process.env.EVERWORLD_SOURCEMAP === '1',
     // Phase 03-D (D4)：把 Three.js 引擎代码拆到独立的长缓存 vendor chunk，应用代码单独成块，
     // 首屏并行下载、且更新玩法代码时玩家不必重新下载引擎。
     rolldownOptions: {

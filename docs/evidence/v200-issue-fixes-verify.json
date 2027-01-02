@@ -1,0 +1,2606 @@
+{
+  "title": "v2.0.0 issue-list fixes (EW-01/02/03/05/06/07) — headless Edge automated verification",
+  "ranAt": "2027-01-02T06:40:54.813Z",
+  "kind": "headless-automated-edge",
+  "humanPlaytest": false,
+  "checks": [
+    {
+      "name": "EW-01 树冠相机障碍已注册",
+      "ok": true,
+      "detail": "obstacles=76"
+    },
+    {
+      "name": "EW-01 每个树冠有 6 层高度切片且轮廓非空",
+      "ok": true,
+      "detail": "malformed=0 sample={}"
+    },
+    {
+      "name": "EW-01 多数树冠底层半径 ≥ 1m",
+      "ok": true,
+      "detail": "broad=52/76"
+    },
+    {
+      "name": "EW-01 找到测试树（期望镜头位深入树冠 ≥ 0.25m）",
+      "ok": true,
+      "detail": "{\"tried\":[{\"x\":10,\"z\":-15.3,\"depth\":0},{\"x\":16.1,\"z\":-14,\"depth\":0},{\"x\":23.8,\"z\":-2.1,\"depth\":0.57}]}"
+    },
+    {
+      "name": "EW-01 未修复时期望镜头位会落入树冠（测试场景有效）",
+      "ok": true,
+      "detail": "depth=0.57 desired={\"x\":23.793100482124668,\"y\":3.1744027854543724,\"z\":-2.30816485129162} tree={\"x\":23.793100482124668,\"z\":-2.082844660685291,\"baseY\":2.991456105118244,\"stepY\":1.0317610595574422,\"radii\":[0.3527138895533455,2.8262659464942814,3.402698673365642,3.574234592385986,2.7496914692550005,1.3278443520117882]}"
+    },
+    {
+      "name": "EW-01 对照：镜头背向树冠时不被遮挡",
+      "ok": true,
+      "detail": "{\"occ\":{\"shoulderOffset\":0.56,\"focusActive\":false,\"occlusionRatio\":1,\"occluded\":false,\"playerFade\":1},\"cam\":{\"x\":24.353100482124667,\"y\":3.1744027854543724,\"z\":6.142475529921038,\"yaw\":0,\"pitch\":0.24,\"distance\":4.35,\"fov\":56},\"clearInside\":false}"
+    },
+    {
+      "name": "EW-01 树冠遮挡时 sampleBoomOcclusion 触发（occluded=true 且 occlusionRatio<1）",
+      "ok": true,
+      "detail": "{\"occ\":{\"shoulderOffset\":0.56,\"focusActive\":false,\"occlusionRatio\":0.8076923076923077,\"occluded\":true,\"playerFade\":1},\"desiredDepth\":0.5659915053519721}"
+    },
+    {
+      "name": "EW-01 实际镜头被拉到树冠外且臂长缩短",
+      "ok": true,
+      "detail": "{\"actualDepth\":0,\"boomLength\":3.56,\"cam\":{\"x\":23.23310048212467,\"y\":2.9755553960393657,\"z\":-1.4956032761750184,\"yaw\":3.141592653589793,\"pitch\":0.24,\"distance\":4.35,\"fov\":56}}"
+    },
+    {
+      "name": "EW-03 暂停面板含导出/导入控件",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "EW-03 导出生成 EWSAVE1: 存档码并提示",
+      "ok": true,
+      "detail": "len=3252 status=已生成存档码（3252 字符，复制到文本框并已尝试复制到剪贴板）。请妥善保存，任何拿到它的人都能读取你的存档。"
+    },
+    {
+      "name": "EW-03 导出后角色位置已改变（导入前状态不同）",
+      "ok": true,
+      "detail": "moved=22.00,40.00 before=23.79,1.92"
+    },
+    {
+      "name": "EW-03 导入成功提示",
+      "ok": true,
+      "detail": "good 导入成功：已恢复到第 1 日，并写回本机存档。"
+    },
+    {
+      "name": "EW-03 导入恢复位置/视角/时间/熟练度",
+      "ok": true,
+      "detail": "{\"yawDeltaPlayer\":2.4492935982947064e-16,\"yawDeltaCamera\":2.4492935982947064e-16,\"player\":{\"x\":23.793100482124668,\"y\":0.6603963604963367,\"z\":1.917155339314709,\"yaw\":-3.141592653589793,\"speed\":0,\"stamina\":100,\"exhausted\":false,\"grounded\":true,\"verticalVelocity\":0,\"wading\":false},\"beforePlayer\":{\"x\":23.793100482124668,\"y\":0.6603963604963367,\"z\":1.917155339314709,\"yaw\":3.141592653589793,\"speed\":0,\"stamina\":100,\"exhausted\":false,\"grounded\":true,\"verticalVelocity\":0,\"wading\":false},\"day\":1,\"beforeDay\":1}"
+    },
+    {
+      "name": "EW-03 非法导入码被拒绝并有明确提示",
+      "ok": true,
+      "detail": "warn 导入失败：存档码已损坏或不完整，请重新复制整段导出码。"
+    },
+    {
+      "name": "EW-03 非法导入不覆盖现有存档/状态",
+      "ok": true,
+      "detail": "afterBad=23.793100482124668,1.917155339314709"
+    },
+    {
+      "name": "EW-03 本机存档键仍存在",
+      "ok": true,
+      "detail": "{\"storedBefore\":null,\"storedAfter\":[[\"everworld.settings.quality.v1\",4],[\"everworld-save-slot-1\",2432]]}"
+    },
+    {
+      "name": "EW-05 熟练度面板默认折叠为 3 个等级数字",
+      "ok": true,
+      "detail": "{\"collapsed\":\"true\",\"summary\":\"探索 Lv.1 · 战斗 Lv.1 · 生活 Lv.1\",\"rowDisplay\":\"none\",\"questButton\":true,\"combat\":\"false\",\"controlsHint\":\"flex\"}"
+    },
+    {
+      "name": "EW-05 探索时指针锁定（折叠控件需键盘可达）",
+      "ok": true,
+      "detail": "pointerLocked=true"
+    },
+    {
+      "name": "EW-05 按 C 展开熟练度进度条",
+      "ok": true,
+      "detail": "{\"collapsed\":\"false\",\"rowDisplay\":\"flex\",\"aria\":\"true\"}"
+    },
+    {
+      "name": "EW-05 再按 C 折叠回数字行",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "EW-05 折叠按钮点击处理已绑定",
+      "ok": true,
+      "detail": "{\"afterFirst\":\"false\",\"afterSecond\":\"true\"}"
+    },
+    {
+      "name": "EW-05 按 T 折叠星岚札记",
+      "ok": true,
+      "detail": "{\"cls\":true,\"titleDisplay\":\"none\",\"aria\":\"false\"}"
+    },
+    {
+      "name": "EW-05 札记折叠按钮点击处理已绑定",
+      "ok": true,
+      "detail": "{\"afterFirst\":false,\"afterSecond\":true}"
+    },
+    {
+      "name": "EW-05 找到可测试敌人",
+      "ok": true,
+      "detail": "marauder-1"
+    },
+    {
+      "name": "EW-05 进入战斗后 HUD 标记 data-combat=true",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "EW-05 战斗中非紧急通知被延后（不抢占顶部）",
+      "ok": true,
+      "detail": "{\"visible\":0,\"queued\":4,\"priorities\":[],\"titles\":[],\"limit\":2,\"combat\":true}"
+    },
+    {
+      "name": "EW-05 战斗中顶部可见 toast ≤ 2 张且 DOM 同步",
+      "ok": true,
+      "detail": "{\"afterHigh\":{\"visible\":2,\"queued\":5,\"priorities\":[2,2],\"titles\":[\"战利品提示 1-0\",\"战利品提示 1-1\"],\"limit\":2,\"combat\":true},\"domCount\":2}"
+    },
+    {
+      "name": "EW-05 战斗中隐藏底部键位提示条",
+      "ok": true,
+      "detail": "display=none"
+    },
+    {
+      "name": "EW-05 1920×1080 战斗态：左侧常驻面板 ≤ 3 块、toast ≤ 2 张、中心窗口无 HUD 侵占",
+      "ok": true,
+      "detail": "{\"viewport\":\"1920x1080\",\"leftBlocks\":[{\"tag\":\".locale-card\",\"left\":28,\"top\":26,\"right\":223,\"bottom\":85,\"height\":59},{\"tag\":\"#world-clock\",\"left\":28,\"top\":93,\"right\":207,\"bottom\":118,\"height\":25},{\"tag\":\".objective-card\",\"left\":28,\"top\":126,\"right\":400,\"bottom\":199,\"height\":73},{\"tag\":\"#quest-tracker\",\"left\":28,\"top\":207,\"right\":308,\"bottom\":242,\"height\":35},{\"tag\":\"#proficiency-hud\",\"left\":28,\"top\":250,\"right\":264,\"bottom\":278,\"height\":28},{\"tag\":\"#enemy-bar\",\"left\":28,\"top\":286,\"right\":264,\"bottom\":337,\"height\":51}],\"panelCount\":3,\"panels\":[{\"tag\":\".objective-card\",\"left\":28,\"top\":126,\"right\":400,\"bottom\":199,\"height\":73},{\"tag\":\"#quest-tracker\",\"left\":28,\"top\":207,\"right\":308,\"bottom\":242,\"height\":35},{\"tag\":\"#proficiency-hud\",\"left\":28,\"top\":250,\"right\":264,\"bottom\":278,\"height\":28}],\"hudLeftBottom\":337,\"toastCount\":2,\"toastState\":{\"visible\":2,\"queued\":5,\"priorities\":[2,2],\"titles\":[\"战利品提示 1-0\",\"战利品提示 1-1\"],\"limit\":2,\"combat\":true},\"offenders\":[],\"hintDisplay\":\"none\"}"
+    },
+    {
+      "name": "EW-05 1080p 截图时刻：toast 层实有 2 张（高优先级）、不透明且 DOM 同步",
+      "ok": true,
+      "detail": "{\"afterHigh\":{\"visible\":2,\"queued\":5,\"priorities\":[2,2],\"titles\":[\"战利品提示 2-0\",\"战利品提示 2-1\"],\"limit\":2,\"combat\":true},\"domCount\":2,\"after1080\":{\"state\":{\"visible\":2,\"queued\":7,\"priorities\":[2,2],\"titles\":[\"战利品提示 2-0\",\"战利品提示 2-1\"],\"limit\":2,\"combat\":true},\"dom\":[{\"top\":22,\"left\":840,\"w\":240,\"h\":67,\"opacity\":\"1\",\"display\":\"block\"},{\"top\":97,\"left\":840,\"w\":240,\"h\":67,\"opacity\":\"1\",\"display\":\"block\"}]}}"
+    },
+    {
+      "name": "EW-05 1280×720 战斗态：左侧常驻面板 ≤ 3 块、toast ≤ 2 张、中心窗口无 HUD 侵占",
+      "ok": true,
+      "detail": "{\"density720\":{\"viewport\":\"1280x720\",\"leftBlocks\":[{\"tag\":\".locale-card\",\"left\":28,\"top\":26,\"right\":223,\"bottom\":85,\"height\":59},{\"tag\":\"#world-clock\",\"left\":28,\"top\":93,\"right\":207,\"bottom\":118,\"height\":25},{\"tag\":\".objective-card\",\"left\":28,\"top\":126,\"right\":400,\"bottom\":199,\"height\":73},{\"tag\":\"#quest-tracker\",\"left\":28,\"top\":207,\"right\":308,\"bottom\":242,\"height\":35},{\"tag\":\"#proficiency-hud\",\"left\":28,\"top\":250,\"right\":264,\"bottom\":278,\"height\":28},{\"tag\":\"#enemy-bar\",\"left\":28,\"top\":286,\"right\":264,\"bottom\":337,\"height\":51}],\"panelCount\":3,\"panels\":[{\"tag\":\".objective-card\",\"left\":28,\"top\":126,\"right\":400,\"bottom\":199,\"height\":73},{\"tag\":\"#quest-tracker\",\"left\":28,\"top\":207,\"right\":308,\"bottom\":242,\"height\":35},{\"tag\":\"#proficiency-hud\",\"left\":28,\"top\":250,\"right\":264,\"bottom\":278,\"height\":28}],\"hudLeftBottom\":337,\"toastCount\":2,\"toastState\":{\"visible\":2,\"queued\":5,\"priorities\":[2,2],\"titles\":[\"战利品提示 3-0\",\"战利品提示 3-1\"],\"limit\":2,\"combat\":true},\"offenders\":[],\"hintDisplay\":\"none\"},\"toasts720\":{\"visible\":2,\"queued\":5,\"priorities\":[2,2],\"titles\":[\"战利品提示 3-0\",\"战利品提示 3-1\"],\"limit\":2,\"combat\":true}}"
+    },
+    {
+      "name": "EW-05 720p 截图时刻：toast 层实有 2 张（高优先级）且 DOM 同步",
+      "ok": true,
+      "detail": "{\"afterHigh\":{\"visible\":2,\"queued\":5,\"priorities\":[2,2],\"titles\":[\"战利品提示 4-0\",\"战利品提示 4-1\"],\"limit\":2,\"combat\":true},\"domCount\":2}"
+    },
+    {
+      "name": "EW-05 脱战后恢复正常上限并放出延后通知",
+      "ok": true,
+      "detail": "{\"calmOk\":true,\"calm\":{\"visible\":3,\"queued\":3,\"priorities\":[2,2,2],\"titles\":[\"战利品提示 5-0\",\"战利品提示 5-1\",\"战利品提示 5-2\"],\"limit\":3,\"combat\":false}}"
+    },
+    {
+      "name": "EW-06 霜垣盐原 10:30 高画质截图已采集",
+      "ok": true,
+      "detail": "{\"quality\":\"high\",\"weather\":{\"kind\":\"cold-wind\",\"label\":\"风寒\",\"fogMultiplier\":1.08,\"exposureMultiplier\":0.9,\"bloomMultiplier\":0.82,\"slotId\":\"d1-s1\",\"minutesRemaining\":328},\"exposure\":1.004061429361065,\"inside\":true}"
+    },
+    {
+      "name": "EW-06 同机位同时间：画面过曝显著下降（高亮像素占比下降、平均亮度回落、暗部与高光均未压死）",
+      "ok": true,
+      "detail": "{\"before\":{\"width\":1920,\"height\":1080,\"meanLuma\":199.1,\"clippedPct\":0,\"brightPct\":60.57,\"darkPct\":0.94,\"min\":26.9,\"max\":251.8},\"after\":{\"width\":1920,\"height\":1080,\"meanLuma\":159.5,\"clippedPct\":0,\"brightPct\":0.41,\"darkPct\":5.49,\"min\":9.3,\"max\":252.8}}"
+    },
+    {
+      "name": "EW-02 触屏设备默认画质为 low（无已保存偏好时）",
+      "ok": true,
+      "detail": "profile=low"
+    },
+    {
+      "name": "EW-02 触屏环境下显示虚拟摇杆与动作按钮",
+      "ok": true,
+      "detail": "{\"touchState\":{\"available\":true,\"visible\":true,\"axes\":{\"x\":0,\"z\":0},\"sprint\":false},\"dom\":{\"controls\":true,\"hidden\":false,\"buttons\":[\"interact\",\"jump\",\"light\",\"heavy\",\"dodge\",\"pause\"],\"bodyClass\":true,\"display\":\"block\"}}"
+    },
+    {
+      "name": "EW-02 最小按键集齐备（轻击/重击/翻滚/跳跃/互动/暂停）",
+      "ok": true,
+      "detail": "[\"interact\",\"jump\",\"light\",\"heavy\",\"dodge\",\"pause\"]"
+    },
+    {
+      "name": "EW-02 摇杆推动产生前进轴并移动角色",
+      "ok": true,
+      "detail": "{\"axes\":{\"x\":0,\"z\":0.9230769230769231},\"movedDistance\":0.42358862802739594,\"moved\":true,\"speed\":2.8801655639245856}"
+    },
+    {
+      "name": "EW-02 双击方向键进入疾行",
+      "ok": true,
+      "detail": "{\"available\":true,\"visible\":true,\"axes\":{\"x\":0,\"z\":0.9615384615384616},\"sprint\":true}"
+    },
+    {
+      "name": "EW-02 松开摇杆后轴与疾行清零",
+      "ok": true,
+      "detail": "{\"available\":true,\"visible\":true,\"axes\":{\"x\":0,\"z\":0},\"sprint\":false}"
+    },
+    {
+      "name": "EW-02 拖动屏幕转动视角",
+      "ok": true,
+      "detail": "yaw 0.000 -> -0.423"
+    },
+    {
+      "name": "EW-02 轻击按钮触发攻击",
+      "ok": true,
+      "detail": "attackCount 0 -> 1"
+    },
+    {
+      "name": "EW-02 传送到苔金林信标后出现可用交互提示",
+      "ok": true,
+      "detail": "{\"kind\":\"beacon\",\"id\":\"grove\",\"x\":40,\"z\":4,\"radius\":3.6,\"distance\":2.5397240317385643,\"text\":\"唤醒 · 东林信标\",\"priority\":10,\"tied\":false,\"baseText\":\"唤醒 · 东林信标\",\"allowed\":true,\"blockReason\":null,\"inCombatThreat\":false}"
+    },
+    {
+      "name": "EW-02 互动按钮唤醒第一座信标",
+      "ok": true,
+      "detail": "{\"activatedBeacons\":[\"grove\"],\"gateCompleted\":false}"
+    },
+    {
+      "name": "EW-02 暂停按钮打开暂停面板",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "EW-02 暂停时隐藏触屏按键层",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "EW-02 继续游戏后触屏按键层恢复",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "EW-02 640×360 横屏：摇杆 / 6 个按钮 / 状态卡（及在屏的教学提示卡）全部在视口内且两两不重叠",
+      "ok": true,
+      "detail": "{\"viewport\":\"640x360\",\"items\":[{\"name\":\"stick\",\"left\":22,\"top\":210,\"right\":150,\"bottom\":338},{\"name\":\"btn:interact\",\"left\":398,\"top\":272,\"right\":466,\"bottom\":340},{\"name\":\"btn:jump\",\"left\":476,\"top\":272,\"right\":544,\"bottom\":340},{\"name\":\"btn:light\",\"left\":554,\"top\":272,\"right\":622,\"bottom\":340},{\"name\":\"btn:heavy\",\"left\":554,\"top\":194,\"right\":622,\"bottom\":262},{\"name\":\"btn:dodge\",\"left\":476,\"top\":194,\"right\":544,\"bottom\":262},{\"name\":\"btn:pause\",\"left\":398,\"top\":194,\"right\":466,\"bottom\":262},{\"name\":\"vital\",\"left\":162,\"top\":281,\"right\":367,\"bottom\":350}],\"pairs\":[],\"outside\":[]}"
+    }
+  ],
+  "consoleErrors": [],
+  "cameraCanopy": {
+    "tree": {
+      "x": 23.793100482124668,
+      "z": -2.082844660685291,
+      "baseY": 2.991456105118244,
+      "stepY": 1.0317610595574422,
+      "radii": [
+        0.3527138895533455,
+        2.8262659464942814,
+        3.402698673365642,
+        3.574234592385986,
+        2.7496914692550005,
+        1.3278443520117882
+      ]
+    },
+    "desired": {
+      "x": 23.793100482124668,
+      "y": 3.1744027854543724,
+      "z": -2.30816485129162
+    },
+    "desiredDepth": 0.57,
+    "actualDepth": 0,
+    "boomLength": 3.56,
+    "clearSnap": {
+      "shoulderOffset": 0.56,
+      "focusActive": false,
+      "occlusionRatio": 1,
+      "occluded": false,
+      "playerFade": 1
+    },
+    "occludedSnap": {
+      "shoulderOffset": 0.56,
+      "focusActive": false,
+      "occlusionRatio": 0.8076923076923077,
+      "occluded": true,
+      "playerFade": 1
+    },
+    "tried": [
+      {
+        "x": 10,
+        "z": -15.3,
+        "depth": 0
+      },
+      {
+        "x": 16.1,
+        "z": -14,
+        "depth": 0
+      },
+      {
+        "x": 23.8,
+        "z": -2.1,
+        "depth": 0.57
+      }
+    ]
+  },
+  "saveTransfer": {
+    "before": {
+      "version": "phase08-visual",
+      "mode": "playing",
+      "player": {
+        "x": 23.793100482124668,
+        "y": 0.6603963604963367,
+        "z": 1.917155339314709,
+        "yaw": 3.141592653589793,
+        "speed": 0,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": 23.23310048212467,
+        "y": 2.9755553960393657,
+        "z": -1.4956032761750184,
+        "yaw": 3.141592653589793,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "cameraOcclusion": {
+        "shoulderOffset": 0.56,
+        "focusActive": false,
+        "occlusionRatio": 0.8076923076923077,
+        "occluded": true,
+        "playerFade": 1
+      },
+      "quality": {
+        "profile": "high",
+        "pixelRatio": 1,
+        "cameraFar": 460,
+        "shadows": true,
+        "shadowPassActive": true,
+        "bloom": true,
+        "fogDensity": 0.005801731569531962,
+        "vegetationScale": 1,
+        "lodBias": 1,
+        "shadowExtent": 44,
+        "vegetation": {
+          "wetlandReedsCastShadow": false,
+          "wetlandReedInstances": 680,
+          "wetlandSedgeInstances": 3600,
+          "reedSource": "glb",
+          "reedTrianglesPerClump": 98,
+          "reedShadowProxy": true,
+          "reedShadowTrianglesPerClump": 6,
+          "vegetationScale": 1,
+          "lodBias": 1,
+          "activeWetlandReeds": 680,
+          "activeWetlandSedge": 3600,
+          "activeGrass": 14500,
+          "activeTrees": 76,
+          "reedShadowShowDistance": 26,
+          "wetlandEcology": {
+            "reedWind": true,
+            "sedgeCount": 3600,
+            "fireflies": 64,
+            "firefliesVisible": false,
+            "ripplesVisible": 0
+          }
+        }
+      },
+      "frostveil": {
+        "active": false,
+        "playerInside": false,
+        "state": {
+          "visited": false,
+          "gateClue": false,
+          "basinClue": false,
+          "ridgeClue": false,
+          "observatoryLit": false,
+          "rewardClaimed": false,
+          "saltArchiveStage": 0,
+          "windVowStage": 0,
+          "mirrorA": 0,
+          "mirrorB": 0,
+          "mirrorC": 0,
+          "mirrorSolved": false,
+          "mirrorRewardClaimed": false
+        },
+        "clues": 0,
+        "observatoryReady": false,
+        "weather": {
+          "kind": "calm",
+          "label": "风歇",
+          "fogMultiplier": 1,
+          "exposureMultiplier": 1,
+          "bloomMultiplier": 1,
+          "slotId": "d1-s2",
+          "minutesRemaining": 388
+        },
+        "questSummary": "盐镜旧影 · 未接 · 听风遗愿 · 未接 · 星光三镜 · 未解",
+        "system": {
+          "status": "unloaded",
+          "loaded": false,
+          "saltSpireSource": "none",
+          "observatorySource": "none",
+          "saltSpires": 0,
+          "windRocks": 0,
+          "triangles": 0,
+          "drawCalls": 0,
+          "questObjects": 0,
+          "puzzleMirrors": [
+            0,
+            0,
+            0
+          ],
+          "puzzleSolved": false,
+          "weatherKind": "calm",
+          "weatherParticlesVisible": 0,
+          "windAngle": 0.342,
+          "windGust": 0.994,
+          "particleScale": 1,
+          "activeDust": 150,
+          "activeWind": 90,
+          "scope": {
+            "id": "frostveil-region-inactive",
+            "liveResources": 0,
+            "liveByKind": {},
+            "acquired": 0,
+            "released": 0,
+            "disposed": 0
+          },
+          "loadMs": 0,
+          "error": null
+        }
+      },
+      "progress": {
+        "activatedBeacons": [],
+        "gateCompleted": false
+      },
+      "mainline": {
+        "state": {
+          "started": false,
+          "activeTaskId": null,
+          "completed": [],
+          "claimedRewards": [],
+          "pendingRewards": [],
+          "defeatedElites": [],
+          "defeatedBosses": [],
+          "endingSeen": false,
+          "endingCount": 0,
+          "sideKeeperStage": 0,
+          "sideRangerStage": 0
+        },
+        "view": {
+          "taskId": "main-01",
+          "name": "驿火重燃",
+          "chapter": "act1",
+          "actLabel": "第一幕 · 星岚驿",
+          "objective": "完成星岚驿的三件旧委托",
+          "detail": "完成驿火重燃、高地驱扰、夜巡星岚，星岚驿的异象会逐渐显露。",
+          "rewardText": "旧委托奖励",
+          "progressText": "序章委托 0 / 3",
+          "completedCount": 0,
+          "totalCount": 15,
+          "started": false,
+          "endingSeen": false,
+          "offerLabel": null
+        },
+        "activeEnemyIds": []
+      },
+      "mainlineGuidance": null,
+      "bossBanner": {
+        "visible": false,
+        "kicker": "BOSS",
+        "title": "",
+        "hint": "",
+        "tone": "boss"
+      },
+      "ending": {
+        "visible": false,
+        "chapter": "终章 · 长夜有灯",
+        "subtitle": "PROJECT EVERWORLD · 正式结局",
+        "title": "长夜有灯",
+        "continueLabel": "继续探索",
+        "continueHint": "",
+        "credits": []
+      },
+      "stats": {
+        "playTime": 0.5499999999999999,
+        "distanceTraveled": 0
+      },
+      "structures": {
+        "beacons": {
+          "grove": 0,
+          "pool": 0,
+          "ridge": 0,
+          "wetland": 0
+        },
+        "gateAwake": 0,
+        "gateUnlock": 0,
+        "gateComplete": 0,
+        "gateReject": 0
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2027-01-02T06:41:26.393Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true,
+        "schemaVersion": 6
+      },
+      "combat": {
+        "playerHp": 120,
+        "playerMaxHp": 120,
+        "phase": "idle",
+        "invulnerable": false,
+        "attackSpecId": null,
+        "comboIndex": 0,
+        "attackCount": 0,
+        "dodgeCount": 0,
+        "enemiesDefeated": 0,
+        "campCleared": false,
+        "enemies": [
+          {
+            "id": "marauder-1",
+            "kind": "marauder",
+            "name": "苔铠游荡者",
+            "hp": 48,
+            "maxHp": 48,
+            "state": "idle",
+            "x": -14.4,
+            "y": 0.28,
+            "z": 16.4,
+            "yaw": 0,
+            "aggro": false,
+            "alive": true,
+            "homeX": -14.4,
+            "homeZ": 16.4,
+            "group": "old-camp",
+            "respawnRemaining": 0
+          },
+          {
+            "id": "marauder-2",
+            "kind": "marauder",
+            "name": "苔铠游荡者",
+            "hp": 48,
+            "maxHp": 48,
+            "state": "idle",
+            "x": -18.3,
+            "y": 0.21,
+            "z": 12.3,
+            "yaw": 0,
+            "aggro": false,
+            "alive": true,
+            "homeX": -18.3,
+            "homeZ": 12.3,
+            "group": "old-camp",
+            "respawnRemaining": 0
+          },
+          {
+            "id": "sentinel-1",
+            "kind": "sentinel",
+            "name": "星辉哨兵",
+            "hp": 40,
+            "maxHp": 40,
+            "state": "idle",
+            "x": -13.5,
+            "y": 0.12,
+            "z": 12,
+            "yaw": 0,
+            "aggro": false,
+            "alive": true,
+            "homeX": -13.5,
+            "homeZ": 12,
+            "group": "old-camp",
+            "respawnRemaining": 0
+          },
+          {
+            "id": "mire-1",
+            "kind": "mire-marauder",
+            "name": "湿地游荡者",
+            "hp": 54,
+            "maxHp": 54,
+            "state": "idle",
+            "x": 17,
+            "y": 0.16,
+            "z": 90,
+            "yaw": 0,
+            "aggro": false,
+            "alive": true,
+            "homeX": 17,
+            "homeZ": 90,
+            "group": "wetland-wild",
+            "respawnRemaining": 0
+          },
+          {
+            "id": "mire-2",
+            "kind": "mire-marauder",
+            "name": "湿地游荡者",
+            "hp": 54,
+            "maxHp": 54,
+            "state": "idle",
+            "x": -12.89,
+            "y": 1.45,
+            "z": 102.56,
+            "yaw": 0,
+            "aggro": false,
+            "alive": true,
+            "homeX": -12.886489126825886,
+            "homeZ": 102.55801767762595,
+            "group": "wetland-camp",
+            "respawnRemaining": 0
+          },
+          {
+            "id": "mire-3",
+            "kind": "mire-marauder",
+            "name": "湿地游荡者",
+            "hp": 54,
+            "maxHp": 54,
+            "state": "idle",
+            "x": -8.2,
+            "y": 1.45,
+            "z": 104.6,
+            "yaw": 0,
+            "aggro": false,
+            "alive": true,
+            "homeX": -8.2,
+            "homeZ": 104.6,
+            "group": "wetland-camp",
+            "respawnRemaining": 0
+          },
+          {
+            "id": "sentinel-2",
+            "kind": "sentinel",
+            "name": "星辉哨兵",
+            "hp": 40,
+            "maxHp": 40,
+            "state": "idle",
+            "x": -6,
+            "y": 1.45,
+            "z": 101.2,
+            "yaw": 0,
+            "aggro": false,
+            "alive": true,
+            "homeX": -6,
+            "homeZ": 101.2,
+            "group": "wetland-camp",
+            "respawnRemaining": 0
+          },
+          {
+            "id": "captain-1",
+            "kind": "sentinel-captain",
+            "name": "哨兵队长",
+            "hp": 150,
+            "maxHp": 150,
+            "state": "idle",
+            "x": 34.14,
+            "y": 2.69,
+            "z": 106.89,
+            "yaw": 0,
+            "aggro": false,
+            "alive": true,
+            "homeX": 34.13769597008879,
+            "homeZ": 106.8894041937282,
+            "group": "captain",
+            "respawnRemaining": 0
+          },
+          {
+            "id": "mire-4",
+            "kind": "mire-marauder",
+            "name": "湿地游荡者",
+            "hp": 54,
+            "maxHp": 54,
+            "state": "idle",
+            "x": 30,
+            "y": 2.5,
+            "z": 104,
+            "yaw": 0,
+            "aggro": false,
+            "alive": true,
+            "homeX": 30,
+            "homeZ": 104,
+            "group": "tower-front",
+            "respawnRemaining": 0
+          }
+        ],
+        "ecsEntities": 26,
+        "projectiles": 0,
+        "threatDistance": null
+      },
+      "attributes": {
+        "maxHp": 120,
+        "maxStamina": 100,
+        "attack": 18,
+        "defense": 6,
+        "critChance": 0.14,
+        "critMultiplier": 1.65,
+        "moveSpeed": 4.3,
+        "attackSpeed": 1
+      },
+      "inventory": {
+        "capacity": 12,
+        "usedSlots": 0,
+        "slots": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "equipment": {
+          "weapon": null,
+          "charm": null
+        },
+        "selectedIndex": null,
+        "open": false
+      },
+      "life": {
+        "depletedNodes": {},
+        "lanternOilUntil": 0,
+        "lanternActive": false,
+        "lanternRemainingMs": 0,
+        "restCount": 0,
+        "crafts": 0,
+        "totalGathered": 0
+      },
+      "worldTime": {
+        "day": 1,
+        "minuteOfDay": 1052.0400000000002,
+        "timeScale": 0.8,
+        "phase": "dusk",
+        "phaseLabel": "黄昏",
+        "clockLabel": "第 1 日 · 17:32 · 黄昏"
+      },
+      "environment": {
+        "phase": "dusk",
+        "sunIntensity": 3.5964750191670776,
+        "hemiIntensity": 1.4494186873714128,
+        "exposure": 1.0598515797544033,
+        "lampFactor": 0.5504328923829905,
+        "starIntensity": 0.0004328923829904658,
+        "moteIntensity": 1.0001484202455968,
+        "fogDensity": 0.005801731569531962,
+        "sunDirection": {
+          "x": -0.4199010531696022,
+          "y": 0.23975263292400545,
+          "z": -0.8800742101227984
+        }
+      },
+      "npcs": [
+        {
+          "id": "keeper",
+          "name": "岑岚",
+          "role": "星岚守望者",
+          "x": 4.35,
+          "z": 31.85,
+          "activity": "rest",
+          "activityLabel": "在驿火旁添柴",
+          "phase": "dusk",
+          "moving": false,
+          "entityId": 24
+        },
+        {
+          "id": "artisan",
+          "name": "闻砚",
+          "role": "星岚工坊匠人",
+          "x": 3.698288240859561,
+          "z": 31.818754667679105,
+          "activity": "patrol",
+          "activityLabel": "把工具收回东廊工坊间",
+          "phase": "dusk",
+          "moving": false,
+          "entityId": 25
+        },
+        {
+          "id": "ranger",
+          "name": "云朔",
+          "role": "夜巡旅人",
+          "x": 5.165877881624002,
+          "z": 36.12229034273604,
+          "activity": "patrol",
+          "activityLabel": "沿广场东缘巡看",
+          "phase": "dusk",
+          "moving": false,
+          "entityId": 26
+        }
+      ],
+      "dialogue": {
+        "open": false,
+        "npcId": null,
+        "nodeId": null,
+        "lineIndex": 0,
+        "text": "",
+        "isLastLine": false,
+        "choices": []
+      },
+      "overlayTop": null,
+      "quests": {
+        "ember": {
+          "status": "not-started",
+          "step": ""
+        },
+        "highland": {
+          "status": "not-started",
+          "step": ""
+        },
+        "night": {
+          "status": "not-started",
+          "step": ""
+        },
+        "flags": {
+          "campCleared": false,
+          "rewardEmber": false,
+          "rewardHighland": false,
+          "rewardNight": false
+        },
+        "patrolSites": {
+          "square": false,
+          "grove": false,
+          "pool": false
+        },
+        "patrolVisited": 0,
+        "tracker": {
+          "questId": "ember",
+          "title": "待接取 · 驿火重燃",
+          "step": "与岑岚交谈接取委托",
+          "hint": "为星岚驿的驿火熬一瓶灯油：采集星辉草与沉霜木，在工坊制作灯油后交给岑岚。",
+          "status": "available"
+        },
+        "guidance": "最近目标：岑岚 · 约 36 m"
+      },
+      "ui": {
+        "inventoryOpen": false,
+        "stationOpen": false,
+        "stationId": null,
+        "dialogueOpen": false,
+        "questLogOpen": false,
+        "gathering": null,
+        "gatherProgress": 0,
+        "resting": false,
+        "restProgress": 0,
+        "craftingRecipeId": null,
+        "craftingProgress": 0,
+        "stationTab": "craft",
+        "enhancingItemId": null,
+        "enhancingProgress": 0,
+        "feedback": null
+      },
+      "equipmentUpgrades": {},
+      "daily": {
+        "day": 1,
+        "accepted": {
+          "ferryLamp": false,
+          "shallowSample": false
+        },
+        "lit": {
+          "ferryLamp": false
+        },
+        "completed": {
+          "ferryLamp": false,
+          "shallowSample": false
+        }
+      },
+      "npcChoices": {},
+      "dailyStatus": {
+        "ferryLamp": "locked",
+        "shallowSample": "locked"
+      },
+      "artisan": {
+        "sideStage": "not-started",
+        "giftPoints": 0,
+        "giftDay": 0,
+        "giftCount": 0,
+        "giftLastItem": "",
+        "commissionDay": 1,
+        "commissionAccepted": false,
+        "commissionCompleted": false
+      },
+      "wetlandEvent": {
+        "kind": "still-mist",
+        "name": "静雾低潮",
+        "day": 1,
+        "claimed": false,
+        "siteX": 4,
+        "siteZ": 88,
+        "rewardItem": "starlight-grass",
+        "rewardQty": 2
+      },
+      "lore": {
+        "open": false,
+        "id": null,
+        "title": "",
+        "category": ""
+      },
+      "ferryLamp": {
+        "lit": false,
+        "glowVisible": false,
+        "x": -24.2,
+        "z": 87.6
+      },
+      "minimapObjective": {
+        "source": "main-quest",
+        "targetId": "keeper",
+        "x": 4.35,
+        "z": 31.85,
+        "label": "岑岚"
+      },
+      "loreEntries": [
+        {
+          "id": "lore-ferry-stone",
+          "title": "渡口石碑",
+          "category": "地方志",
+          "x": -23.4,
+          "z": 86.6,
+          "read": false,
+          "eventId": "lore:lore-ferry-stone"
+        },
+        {
+          "id": "lore-ferry-log",
+          "title": "半截航簿",
+          "category": "航行日志",
+          "x": -20,
+          "z": 87.5,
+          "read": false,
+          "eventId": "lore:lore-ferry-log"
+        },
+        {
+          "id": "lore-tower-plate",
+          "title": "观测塔铭牌",
+          "category": "地方志",
+          "x": 34.25,
+          "z": 104.25,
+          "read": false,
+          "eventId": "lore:lore-tower-plate"
+        },
+        {
+          "id": "lore-tower-page",
+          "title": "观测日志残页",
+          "category": "观测记录",
+          "x": 34.5,
+          "z": 112,
+          "read": false,
+          "eventId": "lore:lore-tower-page"
+        },
+        {
+          "id": "lore-reed-post",
+          "title": "旧灯柱刻字",
+          "category": "民间刻字",
+          "x": 20.75,
+          "z": 95.55,
+          "read": false,
+          "eventId": "lore:lore-reed-post"
+        }
+      ],
+      "wetlandChests": [
+        {
+          "id": "chest:wetland-camp",
+          "key": "wetland-camp",
+          "name": "沉星营地旧箱",
+          "opened": false,
+          "x": -11.4,
+          "z": 102
+        },
+        {
+          "id": "chest:captain-cache",
+          "key": "captain-cache",
+          "name": "落星台灯匣",
+          "opened": false,
+          "x": 35.6,
+          "z": 104.4
+        }
+      ],
+      "world": {
+        "nodes": [
+          {
+            "id": "herb-1",
+            "kind": "herb",
+            "name": "东径星辉草",
+            "itemId": "starlight-grass",
+            "x": -5.6,
+            "y": 2.15,
+            "z": 39.2,
+            "ready": true,
+            "readyAt": null,
+            "remainingSeconds": 0,
+            "gatherTime": 1.05,
+            "yieldCount": 2,
+            "interactRadius": 2.25
+          },
+          {
+            "id": "herb-2",
+            "kind": "herb",
+            "name": "南坡星辉草",
+            "itemId": "starlight-grass",
+            "x": 6.2,
+            "y": 0.855515138919171,
+            "z": 24.8,
+            "ready": true,
+            "readyAt": null,
+            "remainingSeconds": 0,
+            "gatherTime": 1.05,
+            "yieldCount": 2,
+            "interactRadius": 2.25
+          },
+          {
+            "id": "herb-3",
+            "kind": "herb",
+            "name": "林缘星辉草",
+            "itemId": "starlight-grass",
+            "x": 33.5,
+            "y": 2.0611545766065404,
+            "z": 7.6,
+            "ready": true,
+            "readyAt": null,
+            "remainingSeconds": 0,
+            "gatherTime": 1.15,
+            "yieldCount": 2,
+            "interactRadius": 2.25
+          },
+          {
+            "id": "ore-1",
+            "kind": "ore",
+            "name": "西坡星铁矿",
+            "itemId": "star-ore",
+            "x": -7.8,
+            "y": 0.6928553814574332,
+            "z": 26.8,
+            "ready": true,
+            "readyAt": null,
+            "remainingSeconds": 0,
+            "gatherTime": 1.55,
+            "yieldCount": 2,
+            "interactRadius": 2.35
+          },
+          {
+            "id": "ore-2",
+            "kind": "ore",
+            "name": "东道星铁矿",
+            "itemId": "star-ore",
+            "x": 18.5,
+            "y": 0.9448900810688379,
+            "z": 10.5,
+            "ready": true,
+            "readyAt": null,
+            "remainingSeconds": 0,
+            "gatherTime": 1.55,
+            "yieldCount": 2,
+            "interactRadius": 2.35
+          },
+          {
+            "id": "wood-1",
+            "kind": "wood",
+            "name": "南林沉霜木",
+            "itemId": "frostwood",
+            "x": 9.5,
+            "y": 0.7934395636006045,
+            "z": 21.5,
+            "ready": true,
+            "readyAt": null,
+            "remainingSeconds": 0,
+            "gatherTime": 1.35,
+            "yieldCount": 2,
+            "interactRadius": 2.35
+          },
+          {
+            "id": "wood-2",
+            "kind": "wood",
+            "name": "林径沉霜木",
+            "itemId": "frostwood",
+            "x": 26.5,
+            "y": 0.808274731502405,
+            "z": 2.5,
+            "ready": true,
+            "readyAt": null,
+            "remainingSeconds": 0,
+            "gatherTime": 1.35,
+            "yieldCount": 2,
+            "interactRadius": 2.35
+          },
+          {
+            "id": "herb-4",
+            "kind": "herb",
+            "name": "芦苇星辉草",
+            "itemId": "starlight-grass",
+            "x": 18,
+            "y": 0.16000000000000014,
+            "z": 91,
+            "ready": true,
+            "readyAt": null,
+            "remainingSeconds": 0,
+            "gatherTime": 1.2,
+            "yieldCount": 1,
+            "interactRadius": 2.25
+          },
+          {
+            "id": "ore-3",
+            "kind": "ore",
+            "name": "浅滩沉星砂",
+            "itemId": "sunken-sand",
+            "x": 26,
+            "y": 0.21999999999999975,
+            "z": 99,
+            "ready": true,
+            "readyAt": null,
+            "remainingSeconds": 0,
+            "gatherTime": 1.7,
+            "yieldCount": 1,
+            "interactRadius": 2.35
+          },
+          {
+            "id": "ore-4",
+            "kind": "ore",
+            "name": "西塘沉星砂",
+            "itemId": "sunken-sand",
+            "x": -38,
+            "y": 0.25,
+            "z": 98,
+            "ready": true,
+            "readyAt": null,
+            "remainingSeconds": 0,
+            "gatherTime": 1.7,
+            "yieldCount": 1,
+            "interactRadius": 2.35
+          },
+          {
+            "id": "frost-salt-1",
+            "kind": "ore",
+            "name": "盐镜霜盐晶",
+            "itemId": "frost-salt",
+            "x": 14,
+            "y": 1.2288460241969137,
+            "z": -100,
+            "ready": true,
+            "readyAt": null,
+            "remainingSeconds": 0,
+            "gatherTime": 1.15,
+            "yieldCount": 1,
+            "interactRadius": 2.4
+          },
+          {
+            "id": "frost-salt-2",
+            "kind": "ore",
+            "name": "听风脊霜盐晶",
+            "itemId": "frost-salt",
+            "x": 32,
+            "y": 9.10839949708162,
+            "z": -137,
+            "ready": true,
+            "readyAt": null,
+            "remainingSeconds": 0,
+            "gatherTime": 1.2,
+            "yieldCount": 1,
+            "interactRadius": 2.4
+          }
+        ],
+        "stations": [
+          {
+            "id": "workbench",
+            "kind": "workbench",
+            "name": "星岚工坊",
+            "x": -5.2,
+            "z": 33.4
+          },
+          {
+            "id": "rest",
+            "kind": "rest",
+            "name": "驿火休憩处",
+            "x": 6.8,
+            "z": 30
+          }
+        ]
+      },
+      "state": {
+        "mode": "playing",
+        "defeatedEnemyIds": [],
+        "worldFlags": {},
+        "quests": {
+          "ember": {
+            "status": "not-started",
+            "step": ""
+          },
+          "highland": {
+            "status": "not-started",
+            "step": ""
+          },
+          "night": {
+            "status": "not-started",
+            "step": ""
+          },
+          "flags": {
+            "campCleared": false,
+            "rewardEmber": false,
+            "rewardHighland": false,
+            "rewardNight": false
+          },
+          "patrolSites": {
+            "square": false,
+            "grove": false,
+            "pool": false
+          }
+        },
+        "npcs": {
+          "talked": {}
+        },
+        "proficiency": {
+          "exploration": {
+            "xp": 25,
+            "level": 1
+          },
+          "combat": {
+            "xp": 0,
+            "level": 1
+          },
+          "life": {
+            "xp": 0,
+            "level": 1
+          },
+          "claimedEvents": [
+            "landmark:square"
+          ],
+          "daily": {
+            "day": 1,
+            "exploration": 0,
+            "combat": 0,
+            "life": 0
+          }
+        },
+        "wetland": {
+          "visited": false,
+          "loreRead": [],
+          "campCleared": false,
+          "captainDefeated": false,
+          "openedChests": [],
+          "dailyDrops": {
+            "day": 0,
+            "mireKills": 0,
+            "captainDay": 0
+          },
+          "eventDay": 0,
+          "eventClaims": 0
+        },
+        "equipmentUpgrades": {},
+        "daily": {
+          "day": 1,
+          "accepted": {
+            "ferryLamp": false,
+            "shallowSample": false
+          },
+          "lit": {
+            "ferryLamp": false
+          },
+          "completed": {
+            "ferryLamp": false,
+            "shallowSample": false
+          }
+        },
+        "npcChoices": {}
+      },
+      "proficiency": {
+        "exploration": {
+          "xp": 25,
+          "level": 1
+        },
+        "combat": {
+          "xp": 0,
+          "level": 1
+        },
+        "life": {
+          "xp": 0,
+          "level": 1
+        },
+        "claimedEvents": [
+          "landmark:square"
+        ],
+        "daily": {
+          "day": 1,
+          "exploration": 0,
+          "combat": 0,
+          "life": 0
+        },
+        "views": [
+          {
+            "track": "exploration",
+            "level": 1,
+            "xp": 25,
+            "progress": 0.5,
+            "maxLevel": false
+          },
+          {
+            "track": "combat",
+            "level": 1,
+            "xp": 0,
+            "progress": 0,
+            "maxLevel": false
+          },
+          {
+            "track": "life",
+            "level": 1,
+            "xp": 0,
+            "progress": 0,
+            "maxLevel": false
+          }
+        ],
+        "dailyCaps": {
+          "exploration": 30,
+          "combat": 48,
+          "life": 60
+        },
+        "landmarks": [
+          {
+            "id": "square",
+            "name": "星道广场",
+            "claimed": true
+          },
+          {
+            "id": "grove",
+            "name": "苔金林",
+            "claimed": false
+          },
+          {
+            "id": "pool",
+            "name": "镜池",
+            "claimed": false
+          },
+          {
+            "id": "camp",
+            "name": "星风营地",
+            "claimed": false
+          },
+          {
+            "id": "gate",
+            "name": "北侧星门",
+            "claimed": false
+          },
+          {
+            "id": "observatory",
+            "name": "观星台",
+            "claimed": false
+          },
+          {
+            "id": "ridge",
+            "name": "残垣台",
+            "claimed": false
+          },
+          {
+            "id": "wetland",
+            "name": "沉星渡湿地",
+            "claimed": false
+          },
+          {
+            "id": "ancient-ferry",
+            "name": "古渡口",
+            "claimed": false
+          },
+          {
+            "id": "lost-tower",
+            "name": "落星台",
+            "claimed": false
+          }
+        ]
+      },
+      "perf": {
+        "sampleCount": 28,
+        "elapsedSeconds": 59.94,
+        "fps": 0.5,
+        "frameMsAvg": 723.22,
+        "frameMsP50": 1000,
+        "frameMsP95": 1000,
+        "frameMsP99": 1000,
+        "frameMsMax": 1000,
+        "framesOver16_67": 26,
+        "framesOver33_33": 26,
+        "framesOver16_67Ratio": 0.9286,
+        "framesOver33_33Ratio": 0.9286,
+        "cpuFrameMsAvg": 217.11,
+        "cpuFrameMsP95": 1568.2,
+        "renderMsAvg": 214.56,
+        "renderMsP95": 1566.1,
+        "drawCalls": 508,
+        "triangles": 674472,
+        "points": 260,
+        "geometries": 599,
+        "textures": 77,
+        "jsHeapMb": 30.96,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 20,
+        "heapTrendMb": {
+          "first": 30.22,
+          "last": 30.91,
+          "min": 29.14,
+          "max": 33.49,
+          "delta": 0.69
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 3934.5,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 508,
+        "triangles": 674472,
+        "points": 260,
+        "geometries": 599,
+        "textures": 77,
+        "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": true,
+      "colliders": 203,
+      "playableRadius": 64,
+      "fps": 25.75962962820979
+    },
+    "restored": {
+      "version": "phase08-visual",
+      "mode": "paused",
+      "player": {
+        "x": 23.793100482124668,
+        "y": 0.6603963604963367,
+        "z": 1.917155339314709,
+        "yaw": -3.141592653589793,
+        "speed": 0,
+        "stamina": 100,
+        "exhausted": false,
+        "grounded": true,
+        "verticalVelocity": 0,
+        "wading": false
+      },
+      "camera": {
+        "x": 23.23310048212467,
+        "y": 2.9755553960393657,
+        "z": -1.4956032761750184,
+        "yaw": -3.141592653589793,
+        "pitch": 0.24,
+        "distance": 4.35,
+        "fov": 56
+      },
+      "cameraOcclusion": {
+        "shoulderOffset": 0.56,
+        "focusActive": false,
+        "occlusionRatio": 0.8076923076923077,
+        "occluded": true,
+        "playerFade": 1
+      },
+      "quality": {
+        "profile": "high",
+        "pixelRatio": 1,
+        "cameraFar": 460,
+        "shadows": true,
+        "shadowPassActive": true,
+        "bloom": true,
+        "fogDensity": 0.005802125258903704,
+        "vegetationScale": 1,
+        "lodBias": 1,
+        "shadowExtent": 44,
+        "vegetation": {
+          "wetlandReedsCastShadow": false,
+          "wetlandReedInstances": 680,
+          "wetlandSedgeInstances": 3600,
+          "reedSource": "glb",
+          "reedTrianglesPerClump": 98,
+          "reedShadowProxy": true,
+          "reedShadowTrianglesPerClump": 6,
+          "vegetationScale": 1,
+          "lodBias": 1,
+          "activeWetlandReeds": 680,
+          "activeWetlandSedge": 3600,
+          "activeGrass": 14500,
+          "activeTrees": 76,
+          "reedShadowShowDistance": 26,
+          "wetlandEcology": {
+            "reedWind": true,
+            "sedgeCount": 3600,
+            "fireflies": 64,
+            "firefliesVisible": false,
+            "ripplesVisible": 0
+          }
+        }
+      },
+      "frostveil": {
+        "active": false,
+        "playerInside": false,
+        "state": {
+          "visited": false,
+          "gateClue": false,
+          "basinClue": false,
+          "ridgeClue": false,
+          "observatoryLit": false,
+          "rewardClaimed": false,
+          "saltArchiveStage": 0,
+          "windVowStage": 0,
+          "mirrorA": 0,
+          "mirrorB": 0,
+          "mirrorC": 0,
+          "mirrorSolved": false,
+          "mirrorRewardClaimed": false
+        },
+        "clues": 0,
+        "observatoryReady": false,
+        "weather": {
+          "kind": "calm",
+          "label": "风歇",
+          "fogMultiplier": 1,
+          "exposureMultiplier": 1,
+          "bloomMultiplier": 1,
+          "slotId": "d1-s2",
+          "minutesRemaining": 388
+        },
+        "questSummary": "盐镜旧影 · 未接 · 听风遗愿 · 未接 · 星光三镜 · 未解",
+        "system": {
+          "status": "unloaded",
+          "loaded": false,
+          "saltSpireSource": "none",
+          "observatorySource": "none",
+          "saltSpires": 0,
+          "windRocks": 0,
+          "triangles": 0,
+          "drawCalls": 0,
+          "questObjects": 0,
+          "puzzleMirrors": [
+            0,
+            0,
+            0
+          ],
+          "puzzleSolved": false,
+          "weatherKind": "calm",
+          "weatherParticlesVisible": 0,
+          "windAngle": 0.346,
+          "windGust": 0.991,
+          "particleScale": 1,
+          "activeDust": 150,
+          "activeWind": 90,
+          "scope": {
+            "id": "frostveil-region-inactive",
+            "liveResources": 0,
+            "liveByKind": {},
+            "acquired": 0,
+            "released": 0,
+            "disposed": 0
+          },
+          "loadMs": 0,
+          "error": null
+        }
+      },
+      "progress": {
+        "activatedBeacons": [],
+        "gateCompleted": false
+      },
+      "mainline": {
+        "state": {
+          "started": false,
+          "activeTaskId": null,
+          "completed": [],
+          "claimedRewards": [],
+          "pendingRewards": [],
+          "defeatedElites": [],
+          "defeatedBosses": [],
+          "endingSeen": false,
+          "endingCount": 0,
+          "sideKeeperStage": 0,
+          "sideRangerStage": 0
+        },
+        "view": {
+          "taskId": "main-01",
+          "name": "驿火重燃",
+          "chapter": "act1",
+          "actLabel": "第一幕 · 星岚驿",
+          "objective": "完成星岚驿的三件旧委托",
+          "detail": "完成驿火重燃、高地驱扰、夜巡星岚，星岚驿的异象会逐渐显露。",
+          "rewardText": "旧委托奖励",
+          "progressText": "序章委托 0 / 3",
+          "completedCount": 0,
+          "totalCount": 15,
+          "started": false,
+          "endingSeen": false,
+          "offerLabel": null
+        },
+        "activeEnemyIds": []
+      },
+      "mainlineGuidance": null,
+      "bossBanner": {
+        "visible": false,
+        "kicker": "BOSS",
+        "title": "",
+        "hint": "",
+        "tone": "boss"
+      },
+      "ending": {
+        "visible": false,
+        "chapter": "终章 · 长夜有灯",
+        "subtitle": "PROJECT EVERWORLD · 正式结局",
+        "title": "长夜有灯",
+        "continueLabel": "继续探索",
+        "continueHint": "",
+        "credits": []
+      },
+      "stats": {
+        "playTime": 0.5499999999999999,
+        "distanceTraveled": 0
+      },
+      "structures": {
+        "beacons": {
+          "grove": 0,
+          "pool": 0,
+          "ridge": 0,
+          "wetland": 0
+        },
+        "gateAwake": 0,
+        "gateUnlock": 0,
+        "gateComplete": 0,
+        "gateReject": 0
+      },
+      "interaction": null,
+      "promptVisible": false,
+      "save": {
+        "lastSavedAt": "2027-01-02T06:43:06.489Z",
+        "backend": "indexeddb",
+        "hasCachedSave": true,
+        "schemaVersion": 6
+      },
+      "combat": {
+        "playerHp": 120,
+        "playerMaxHp": 120,
+        "phase": "idle",
+        "invulnerable": false,
+        "attackSpecId": null,
+        "comboIndex": 0,
+        "attackCount": 0,
+        "dodgeCount": 0,
+        "enemiesDefeated": 0,
+        "campCleared": false,
+        "enemies": [
+          {
+            "id": "marauder-1",
+            "kind": "marauder",
+            "name": "苔铠游荡者",
+            "hp": 48,
+            "maxHp": 48,
+            "state": "idle",
+            "x": -14.4,
+            "y": 0.28,
+            "z": 16.4,
+            "yaw": 0,
+            "aggro": false,
+            "alive": true,
+            "homeX": -14.4,
+            "homeZ": 16.4,
+            "group": "old-camp",
+            "respawnRemaining": 0
+          },
+          {
+            "id": "marauder-2",
+            "kind": "marauder",
+            "name": "苔铠游荡者",
+            "hp": 48,
+            "maxHp": 48,
+            "state": "idle",
+            "x": -18.3,
+            "y": 0.21,
+            "z": 12.3,
+            "yaw": 0,
+            "aggro": false,
+            "alive": true,
+            "homeX": -18.3,
+            "homeZ": 12.3,
+            "group": "old-camp",
+            "respawnRemaining": 0
+          },
+          {
+            "id": "sentinel-1",
+            "kind": "sentinel",
+            "name": "星辉哨兵",
+            "hp": 40,
+            "maxHp": 40,
+            "state": "idle",
+            "x": -13.5,
+            "y": 0.12,
+            "z": 12,
+            "yaw": 0,
+            "aggro": false,
+            "alive": true,
+            "homeX": -13.5,
+            "homeZ": 12,
+            "group": "old-camp",
+            "respawnRemaining": 0
+          },
+          {
+            "id": "mire-1",
+            "kind": "mire-marauder",
+            "name": "湿地游荡者",
+            "hp": 54,
+            "maxHp": 54,
+            "state": "idle",
+            "x": 17,
+            "y": 0.16,
+            "z": 90,
+            "yaw": 0,
+            "aggro": false,
+            "alive": true,
+            "homeX": 17,
+            "homeZ": 90,
+            "group": "wetland-wild",
+            "respawnRemaining": 0
+          },
+          {
+            "id": "mire-2",
+            "kind": "mire-marauder",
+            "name": "湿地游荡者",
+            "hp": 54,
+            "maxHp": 54,
+            "state": "idle",
+            "x": -12.89,
+            "y": 1.45,
+            "z": 102.56,
+            "yaw": 0,
+            "aggro": false,
+            "alive": true,
+            "homeX": -12.886489126825886,
+            "homeZ": 102.55801767762595,
+            "group": "wetland-camp",
+            "respawnRemaining": 0
+          },
+          {
+            "id": "mire-3",
+            "kind": "mire-marauder",
+            "name": "湿地游荡者",
+            "hp": 54,
+            "maxHp": 54,
+            "state": "idle",
+            "x": -8.2,
+            "y": 1.45,
+            "z": 104.6,
+            "yaw": 0,
+            "aggro": false,
+            "alive": true,
+            "homeX": -8.2,
+            "homeZ": 104.6,
+            "group": "wetland-camp",
+            "respawnRemaining": 0
+          },
+          {
+            "id": "sentinel-2",
+            "kind": "sentinel",
+            "name": "星辉哨兵",
+            "hp": 40,
+            "maxHp": 40,
+            "state": "idle",
+            "x": -6,
+            "y": 1.45,
+            "z": 101.2,
+            "yaw": 0,
+            "aggro": false,
+            "alive": true,
+            "homeX": -6,
+            "homeZ": 101.2,
+            "group": "wetland-camp",
+            "respawnRemaining": 0
+          },
+          {
+            "id": "captain-1",
+            "kind": "sentinel-captain",
+            "name": "哨兵队长",
+            "hp": 150,
+            "maxHp": 150,
+            "state": "idle",
+            "x": 34.14,
+            "y": 2.69,
+            "z": 106.89,
+            "yaw": 0,
+            "aggro": false,
+            "alive": true,
+            "homeX": 34.13769597008879,
+            "homeZ": 106.8894041937282,
+            "group": "captain",
+            "respawnRemaining": 0
+          },
+          {
+            "id": "mire-4",
+            "kind": "mire-marauder",
+            "name": "湿地游荡者",
+            "hp": 54,
+            "maxHp": 54,
+            "state": "idle",
+            "x": 30,
+            "y": 2.5,
+            "z": 104,
+            "yaw": 0,
+            "aggro": false,
+            "alive": true,
+            "homeX": 30,
+            "homeZ": 104,
+            "group": "tower-front",
+            "respawnRemaining": 0
+          }
+        ],
+        "ecsEntities": 26,
+        "projectiles": 0,
+        "threatDistance": null
+      },
+      "attributes": {
+        "maxHp": 120,
+        "maxStamina": 100,
+        "attack": 18,
+        "defense": 6,
+        "critChance": 0.14,
+        "critMultiplier": 1.65,
+        "moveSpeed": 4.3,
+        "attackSpeed": 1
+      },
+      "inventory": {
+        "capacity": 12,
+        "usedSlots": 0,
+        "slots": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "equipment": {
+          "weapon": null,
+          "charm": null
+        },
+        "selectedIndex": null,
+        "open": false
+      },
+      "life": {
+        "depletedNodes": {},
+        "lanternOilUntil": 0,
+        "lanternActive": false,
+        "lanternRemainingMs": 0,
+        "restCount": 0,
+        "crafts": 0,
+        "totalGathered": 0
+      },
+      "worldTime": {
+        "day": 1,
+        "minuteOfDay": 1052.0400000000002,
+        "timeScale": 0.8,
+        "phase": "dusk",
+        "phaseLabel": "黄昏",
+        "clockLabel": "第 1 日 · 17:32 · 黄昏"
+      },
+      "environment": {
+        "phase": "dusk",
+        "sunIntensity": 3.595673580088888,
+        "hemiIntensity": 1.449286520225185,
+        "exposure": 1.0598178349511111,
+        "lampFactor": 0.5505313147259261,
+        "starIntensity": 0.0005313147259260245,
+        "moteIntensity": 1.000182165048889,
+        "fogDensity": 0.005802125258903704,
+        "sunDirection": {
+          "x": -0.41987855663407403,
+          "y": 0.23969639158518513,
+          "z": -0.8800910825244445
+        }
+      },
+      "npcs": [
+        {
+          "id": "keeper",
+          "name": "岑岚",
+          "role": "星岚守望者",
+          "x": 4.35,
+          "z": 31.85,
+          "activity": "rest",
+          "activityLabel": "在驿火旁添柴",
+          "phase": "dusk",
+          "moving": false,
+          "entityId": 24
+        },
+        {
+          "id": "artisan",
+          "name": "闻砚",
+          "role": "星岚工坊匠人",
+          "x": 3.7574400000000256,
+          "z": 31.780479999999983,
+          "activity": "patrol",
+          "activityLabel": "把工具收回东廊工坊间",
+          "phase": "dusk",
+          "moving": false,
+          "entityId": 25
+        },
+        {
+          "id": "ranger",
+          "name": "云朔",
+          "role": "夜巡旅人",
+          "x": 5.170880000000001,
+          "z": 36.19232000000002,
+          "activity": "patrol",
+          "activityLabel": "沿广场东缘巡看",
+          "phase": "dusk",
+          "moving": false,
+          "entityId": 26
+        }
+      ],
+      "dialogue": {
+        "open": false,
+        "npcId": null,
+        "nodeId": null,
+        "lineIndex": 0,
+        "text": "",
+        "isLastLine": false,
+        "choices": []
+      },
+      "overlayTop": null,
+      "quests": {
+        "ember": {
+          "status": "not-started",
+          "step": ""
+        },
+        "highland": {
+          "status": "not-started",
+          "step": ""
+        },
+        "night": {
+          "status": "not-started",
+          "step": ""
+        },
+        "flags": {
+          "campCleared": false,
+          "rewardEmber": false,
+          "rewardHighland": false,
+          "rewardNight": false
+        },
+        "patrolSites": {
+          "square": false,
+          "grove": false,
+          "pool": false
+        },
+        "patrolVisited": 0,
+        "tracker": {
+          "questId": "ember",
+          "title": "待接取 · 驿火重燃",
+          "step": "与岑岚交谈接取委托",
+          "hint": "为星岚驿的驿火熬一瓶灯油：采集星辉草与沉霜木，在工坊制作灯油后交给岑岚。",
+          "status": "available"
+        },
+        "guidance": "最近目标：岑岚 · 约 36 m"
+      },
+      "ui": {
+        "inventoryOpen": false,
+        "stationOpen": false,
+        "stationId": null,
+        "dialogueOpen": false,
+        "questLogOpen": false,
+        "gathering": null,
+        "gatherProgress": 0,
+        "resting": false,
+        "restProgress": 0,
+        "craftingRecipeId": null,
+        "craftingProgress": 0,
+        "stationTab": "craft",
+        "enhancingItemId": null,
+        "enhancingProgress": 0,
+        "feedback": null
+      },
+      "equipmentUpgrades": {},
+      "daily": {
+        "day": 1,
+        "accepted": {
+          "ferryLamp": false,
+          "shallowSample": false
+        },
+        "lit": {
+          "ferryLamp": false
+        },
+        "completed": {
+          "ferryLamp": false,
+          "shallowSample": false
+        }
+      },
+      "npcChoices": {},
+      "dailyStatus": {
+        "ferryLamp": "locked",
+        "shallowSample": "locked"
+      },
+      "artisan": {
+        "sideStage": "not-started",
+        "giftPoints": 0,
+        "giftDay": 0,
+        "giftCount": 0,
+        "giftLastItem": "",
+        "commissionDay": 1,
+        "commissionAccepted": false,
+        "commissionCompleted": false
+      },
+      "wetlandEvent": {
+        "kind": "still-mist",
+        "name": "静雾低潮",
+        "day": 1,
+        "claimed": false,
+        "siteX": 4,
+        "siteZ": 88,
+        "rewardItem": "starlight-grass",
+        "rewardQty": 2
+      },
+      "lore": {
+        "open": false,
+        "id": null,
+        "title": "",
+        "category": ""
+      },
+      "ferryLamp": {
+        "lit": false,
+        "glowVisible": false,
+        "x": -24.2,
+        "z": 87.6
+      },
+      "minimapObjective": {
+        "source": "main-quest",
+        "targetId": "keeper",
+        "x": 4.35,
+        "z": 31.85,
+        "label": "岑岚"
+      },
+      "loreEntries": [
+        {
+          "id": "lore-ferry-stone",
+          "title": "渡口石碑",
+          "category": "地方志",
+          "x": -23.4,
+          "z": 86.6,
+          "read": false,
+          "eventId": "lore:lore-ferry-stone"
+        },
+        {
+          "id": "lore-ferry-log",
+          "title": "半截航簿",
+          "category": "航行日志",
+          "x": -20,
+          "z": 87.5,
+          "read": false,
+          "eventId": "lore:lore-ferry-log"
+        },
+        {
+          "id": "lore-tower-plate",
+          "title": "观测塔铭牌",
+          "category": "地方志",
+          "x": 34.25,
+          "z": 104.25,
+          "read": false,
+          "eventId": "lore:lore-tower-plate"
+        },
+        {
+          "id": "lore-tower-page",
+          "title": "观测日志残页",
+          "category": "观测记录",
+          "x": 34.5,
+          "z": 112,
+          "read": false,
+          "eventId": "lore:lore-tower-page"
+        },
+        {
+          "id": "lore-reed-post",
+          "title": "旧灯柱刻字",
+          "category": "民间刻字",
+          "x": 20.75,
+          "z": 95.55,
+          "read": false,
+          "eventId": "lore:lore-reed-post"
+        }
+      ],
+      "wetlandChests": [
+        {
+          "id": "chest:wetland-camp",
+          "key": "wetland-camp",
+          "name": "沉星营地旧箱",
+          "opened": false,
+          "x": -11.4,
+          "z": 102
+        },
+        {
+          "id": "chest:captain-cache",
+          "key": "captain-cache",
+          "name": "落星台灯匣",
+          "opened": false,
+          "x": 35.6,
+          "z": 104.4
+        }
+      ],
+      "world": {
+        "nodes": [
+          {
+            "id": "herb-1",
+            "kind": "herb",
+            "name": "东径星辉草",
+            "itemId": "starlight-grass",
+            "x": -5.6,
+            "y": 2.15,
+            "z": 39.2,
+            "ready": true,
+            "readyAt": null,
+            "remainingSeconds": 0,
+            "gatherTime": 1.05,
+            "yieldCount": 2,
+            "interactRadius": 2.25
+          },
+          {
+            "id": "herb-2",
+            "kind": "herb",
+            "name": "南坡星辉草",
+            "itemId": "starlight-grass",
+            "x": 6.2,
+            "y": 0.855515138919171,
+            "z": 24.8,
+            "ready": true,
+            "readyAt": null,
+            "remainingSeconds": 0,
+            "gatherTime": 1.05,
+            "yieldCount": 2,
+            "interactRadius": 2.25
+          },
+          {
+            "id": "herb-3",
+            "kind": "herb",
+            "name": "林缘星辉草",
+            "itemId": "starlight-grass",
+            "x": 33.5,
+            "y": 2.0611545766065404,
+            "z": 7.6,
+            "ready": true,
+            "readyAt": null,
+            "remainingSeconds": 0,
+            "gatherTime": 1.15,
+            "yieldCount": 2,
+            "interactRadius": 2.25
+          },
+          {
+            "id": "ore-1",
+            "kind": "ore",
+            "name": "西坡星铁矿",
+            "itemId": "star-ore",
+            "x": -7.8,
+            "y": 0.6928553814574332,
+            "z": 26.8,
+            "ready": true,
+            "readyAt": null,
+            "remainingSeconds": 0,
+            "gatherTime": 1.55,
+            "yieldCount": 2,
+            "interactRadius": 2.35
+          },
+          {
+            "id": "ore-2",
+            "kind": "ore",
+            "name": "东道星铁矿",
+            "itemId": "star-ore",
+            "x": 18.5,
+            "y": 0.9448900810688379,
+            "z": 10.5,
+            "ready": true,
+            "readyAt": null,
+            "remainingSeconds": 0,
+            "gatherTime": 1.55,
+            "yieldCount": 2,
+            "interactRadius": 2.35
+          },
+          {
+            "id": "wood-1",
+            "kind": "wood",
+            "name": "南林沉霜木",
+            "itemId": "frostwood",
+            "x": 9.5,
+            "y": 0.7934395636006045,
+            "z": 21.5,
+            "ready": true,
+            "readyAt": null,
+            "remainingSeconds": 0,
+            "gatherTime": 1.35,
+            "yieldCount": 2,
+            "interactRadius": 2.35
+          },
+          {
+            "id": "wood-2",
+            "kind": "wood",
+            "name": "林径沉霜木",
+            "itemId": "frostwood",
+            "x": 26.5,
+            "y": 0.808274731502405,
+            "z": 2.5,
+            "ready": true,
+            "readyAt": null,
+            "remainingSeconds": 0,
+            "gatherTime": 1.35,
+            "yieldCount": 2,
+            "interactRadius": 2.35
+          },
+          {
+            "id": "herb-4",
+            "kind": "herb",
+            "name": "芦苇星辉草",
+            "itemId": "starlight-grass",
+            "x": 18,
+            "y": 0.16000000000000014,
+            "z": 91,
+            "ready": true,
+            "readyAt": null,
+            "remainingSeconds": 0,
+            "gatherTime": 1.2,
+            "yieldCount": 1,
+            "interactRadius": 2.25
+          },
+          {
+            "id": "ore-3",
+            "kind": "ore",
+            "name": "浅滩沉星砂",
+            "itemId": "sunken-sand",
+            "x": 26,
+            "y": 0.21999999999999975,
+            "z": 99,
+            "ready": true,
+            "readyAt": null,
+            "remainingSeconds": 0,
+            "gatherTime": 1.7,
+            "yieldCount": 1,
+            "interactRadius": 2.35
+          },
+          {
+            "id": "ore-4",
+            "kind": "ore",
+            "name": "西塘沉星砂",
+            "itemId": "sunken-sand",
+            "x": -38,
+            "y": 0.25,
+            "z": 98,
+            "ready": true,
+            "readyAt": null,
+            "remainingSeconds": 0,
+            "gatherTime": 1.7,
+            "yieldCount": 1,
+            "interactRadius": 2.35
+          },
+          {
+            "id": "frost-salt-1",
+            "kind": "ore",
+            "name": "盐镜霜盐晶",
+            "itemId": "frost-salt",
+            "x": 14,
+            "y": 1.2288460241969137,
+            "z": -100,
+            "ready": true,
+            "readyAt": null,
+            "remainingSeconds": 0,
+            "gatherTime": 1.15,
+            "yieldCount": 1,
+            "interactRadius": 2.4
+          },
+          {
+            "id": "frost-salt-2",
+            "kind": "ore",
+            "name": "听风脊霜盐晶",
+            "itemId": "frost-salt",
+            "x": 32,
+            "y": 9.10839949708162,
+            "z": -137,
+            "ready": true,
+            "readyAt": null,
+            "remainingSeconds": 0,
+            "gatherTime": 1.2,
+            "yieldCount": 1,
+            "interactRadius": 2.4
+          }
+        ],
+        "stations": [
+          {
+            "id": "workbench",
+            "kind": "workbench",
+            "name": "星岚工坊",
+            "x": -5.2,
+            "z": 33.4
+          },
+          {
+            "id": "rest",
+            "kind": "rest",
+            "name": "驿火休憩处",
+            "x": 6.8,
+            "z": 30
+          }
+        ]
+      },
+      "state": {
+        "mode": "paused",
+        "defeatedEnemyIds": [],
+        "worldFlags": {},
+        "quests": {
+          "ember": {
+            "status": "not-started",
+            "step": ""
+          },
+          "highland": {
+            "status": "not-started",
+            "step": ""
+          },
+          "night": {
+            "status": "not-started",
+            "step": ""
+          },
+          "flags": {
+            "campCleared": false,
+            "rewardEmber": false,
+            "rewardHighland": false,
+            "rewardNight": false
+          },
+          "patrolSites": {
+            "square": false,
+            "grove": false,
+            "pool": false
+          }
+        },
+        "npcs": {
+          "talked": {}
+        },
+        "proficiency": {
+          "exploration": {
+            "xp": 25,
+            "level": 1
+          },
+          "combat": {
+            "xp": 0,
+            "level": 1
+          },
+          "life": {
+            "xp": 0,
+            "level": 1
+          },
+          "claimedEvents": [
+            "landmark:square"
+          ],
+          "daily": {
+            "day": 1,
+            "exploration": 0,
+            "combat": 0,
+            "life": 0
+          }
+        },
+        "wetland": {
+          "visited": false,
+          "loreRead": [],
+          "campCleared": false,
+          "captainDefeated": false,
+          "openedChests": [],
+          "dailyDrops": {
+            "day": 0,
+            "mireKills": 0,
+            "captainDay": 0
+          },
+          "eventDay": 0,
+          "eventClaims": 0
+        },
+        "equipmentUpgrades": {},
+        "daily": {
+          "day": 1,
+          "accepted": {
+            "ferryLamp": false,
+            "shallowSample": false
+          },
+          "lit": {
+            "ferryLamp": false
+          },
+          "completed": {
+            "ferryLamp": false,
+            "shallowSample": false
+          }
+        },
+        "npcChoices": {}
+      },
+      "proficiency": {
+        "exploration": {
+          "xp": 25,
+          "level": 1
+        },
+        "combat": {
+          "xp": 0,
+          "level": 1
+        },
+        "life": {
+          "xp": 0,
+          "level": 1
+        },
+        "claimedEvents": [
+          "landmark:square"
+        ],
+        "daily": {
+          "day": 1,
+          "exploration": 0,
+          "combat": 0,
+          "life": 0
+        },
+        "views": [
+          {
+            "track": "exploration",
+            "level": 1,
+            "xp": 25,
+            "progress": 0.5,
+            "maxLevel": false
+          },
+          {
+            "track": "combat",
+            "level": 1,
+            "xp": 0,
+            "progress": 0,
+            "maxLevel": false
+          },
+          {
+            "track": "life",
+            "level": 1,
+            "xp": 0,
+            "progress": 0,
+            "maxLevel": false
+          }
+        ],
+        "dailyCaps": {
+          "exploration": 30,
+          "combat": 48,
+          "life": 60
+        },
+        "landmarks": [
+          {
+            "id": "square",
+            "name": "星道广场",
+            "claimed": true
+          },
+          {
+            "id": "grove",
+            "name": "苔金林",
+            "claimed": false
+          },
+          {
+            "id": "pool",
+            "name": "镜池",
+            "claimed": false
+          },
+          {
+            "id": "camp",
+            "name": "星风营地",
+            "claimed": false
+          },
+          {
+            "id": "gate",
+            "name": "北侧星门",
+            "claimed": false
+          },
+          {
+            "id": "observatory",
+            "name": "观星台",
+            "claimed": false
+          },
+          {
+            "id": "ridge",
+            "name": "残垣台",
+            "claimed": false
+          },
+          {
+            "id": "wetland",
+            "name": "沉星渡湿地",
+            "claimed": false
+          },
+          {
+            "id": "ancient-ferry",
+            "name": "古渡口",
+            "claimed": false
+          },
+          {
+            "id": "lost-tower",
+            "name": "落星台",
+            "claimed": false
+          }
+        ]
+      },
+      "perf": {
+        "sampleCount": 48,
+        "elapsedSeconds": 132.98,
+        "fps": 0.4,
+        "frameMsAvg": 808.42,
+        "frameMsP50": 1000,
+        "frameMsP95": 1000,
+        "frameMsP99": 1000,
+        "frameMsMax": 1000,
+        "framesOver16_67": 46,
+        "framesOver33_33": 46,
+        "framesOver16_67Ratio": 0.9583,
+        "framesOver33_33Ratio": 0.9583,
+        "cpuFrameMsAvg": 133.89,
+        "cpuFrameMsP95": 277.9,
+        "renderMsAvg": 132.16,
+        "renderMsP95": 276.6,
+        "drawCalls": 664,
+        "triangles": 698688,
+        "points": 260,
+        "geometries": 599,
+        "textures": 77,
+        "jsHeapMb": 31.55,
+        "jsHeapLimitMb": 4192,
+        "heapSamples": 38,
+        "heapTrendMb": {
+          "first": 30.22,
+          "last": 31.55,
+          "min": 29.14,
+          "max": 33.49,
+          "delta": 1.33
+        },
+        "gpuFrameMs": null,
+        "gpuTimerSupported": false,
+        "gpuMemoryMb": null,
+        "sceneLoadMs": 3934.5,
+        "notes": {
+          "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
+          "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
+          "jsHeap": "来自 performance.memory.usedJSHeapSize（Chromium 非标准接口）。"
+        }
+      },
+      "audio": {
+        "enabled": true,
+        "contextState": "running"
+      },
+      "render": {
+        "calls": 664,
+        "triangles": 698688,
+        "points": 260,
+        "geometries": 599,
+        "textures": 77,
+        "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "pointerLocked": false,
+      "colliders": 203,
+      "playableRadius": 64,
+      "fps": 21.08680368929161
+    },
+    "codeLength": 3252
+  },
+  "hud": {
+    "collapsed": "true",
+    "summary": "探索 Lv.1 · 战斗 Lv.1 · 生活 Lv.1",
+    "rowDisplay": "none",
+    "questButton": true,
+    "combat": "false",
+    "controlsHint": "flex"
+  },
+  "frostveil": {
+    "quality": "high",
+    "weather": {
+      "kind": "cold-wind",
+      "label": "风寒",
+      "fogMultiplier": 1.08,
+      "exposureMultiplier": 0.9,
+      "bloomMultiplier": 0.82,
+      "slotId": "d1-s1",
+      "minutesRemaining": 328
+    },
+    "exposure": 1.004061429361065,
+    "inside": true
+  },
+  "frostveilLuminance": {
+    "before": {
+      "width": 1920,
+      "height": 1080,
+      "meanLuma": 199.1,
+      "clippedPct": 0,
+      "brightPct": 60.57,
+      "darkPct": 0.94,
+      "min": 26.9,
+      "max": 251.8
+    },
+    "after": {
+      "width": 1920,
+      "height": 1080,
+      "meanLuma": 159.5,
+      "clippedPct": 0,
+      "brightPct": 0.41,
+      "darkPct": 5.49,
+      "min": 9.3,
+      "max": 252.8
+    }
+  },
+  "passed": true,
+  "summary": "49/49 passed, consoleErrors=0"
+}

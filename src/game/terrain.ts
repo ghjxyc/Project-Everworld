@@ -372,11 +372,15 @@ const ROCK: Rgb = [0.42, 0.41, 0.37];
 const POND_BED: Rgb = [0.2, 0.27, 0.24];
 const MARSH_GREEN: Rgb = [0.22, 0.31, 0.23];
 const MARSH_BED: Rgb = [0.16, 0.24, 0.23];
-const SALT_CRUST: Rgb = [0.82, 0.86, 0.87];
-const SALT_CRUST_SHADE: Rgb = [0.63, 0.72, 0.78];
-const SALT_MIRROR: Rgb = [0.58, 0.74, 0.8];
-const FROST_ROCK: Rgb = [0.43, 0.48, 0.55];
-const FROST_PATH: Rgb = [0.73, 0.77, 0.81];
+// EW-06: Frostveil salt palette recalibrated against the high-quality capture
+// (docs/evidence/phase10d-perf-frostveil-basin-high.png): the old near-white
+// crust clipped to pure white under the day sun and erased the character
+// silhouette. Mid-highlights now sit below clipping with a cooler shadow tone.
+const SALT_CRUST: Rgb = [0.6, 0.66, 0.7];
+const SALT_CRUST_SHADE: Rgb = [0.44, 0.53, 0.6];
+const SALT_MIRROR: Rgb = [0.38, 0.53, 0.61];
+const FROST_ROCK: Rgb = [0.34, 0.39, 0.47];
+const FROST_PATH: Rgb = [0.52, 0.56, 0.61];
 
 export function terrainColorAt(x: number, z: number, height: number, slope: number): Rgb {
   const variation = fbm2D(x * 0.09 + 3.7, z * 0.09 - 8.1, 3) * 0.5 + 0.5;

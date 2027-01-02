@@ -1,5 +1,29 @@
 # Changelog
 
+## [2.0.0] — 2027-01-02（维护更新：问题清单 EW-01～EW-09 修复；版本号与存档 v6 不变）
+
+### Added
+- **EW-02 触屏操作（最小集）**：`src/game/touchControls.ts`（`isTouchUiPreferred`、`computeStickAxes`（死区 0.14 / 半径 52px / 上推为前进）、`TOUCH_DOUBLE_TAP_MS = 320` 双击摇杆疾行、虚拟摇杆与 6 键：轻击 light / 重击 heavy / 翻滚 dodge / 跳跃 jump / 互动 interact / 暂停 pause）；`src/game/input.ts` 新增虚拟输入通道（`setVirtualAxes / setVirtualSprint / queueVirtualAction / addLookDelta / onEnabledChange`），触屏指针不走 pointer lock 而走拖动视角（`dragPointerId`，松手/失能/reset/blur/失锁时清零）；`app.ts` 挂载并暴露 `getTouchState()`；`index.html` 元描述改为 PC 键鼠或手机横屏触屏。触屏设备首次默认画质「low」。
+- **EW-03 存档导出 / 导入**：`src/game/save.ts` 新增 `SAVE_CODE_PREFIX = 'EWSAVE1:'`、`encodeSaveCode / decodeSaveCode / saveCodeErrorMessage`（错误分类：空 / 格式错 / 损坏 / 不支持的版本 / 内容非法），解码结果直接走既有 `migrateSaveGame → parseSaveGame`；暂停面板新增 `#save-transfer` 区块（文本框 + 导出/导入按钮 + 状态行），`ui.ts` hooks `onExportSave / onImportSave` 与 `setSaveTransferStatus`；`app.ts` 的 `exportSaveCode() / importSaveCode()`（导出自动选中文本码并尝试写剪贴板；导入重盖 `savedAt` → `applySaveToGame` → 写回存储 → toast；失败不改动现有存档）。
+- **EW-01 相机树冠障碍**：`src/game/camera.ts` 新增 `CanopyObstacle { x, z, baseY, stepY, radii }`、`canopyRadiusAt()`、`hitsCanopy()`；`sampleBoomOcclusion(pivot, desired, colliders, radius, steps, canopies)` 在每个采样点检测树冠（包围 pivot 的树冠跳过），`CameraController.setObstacles()`；`src/game/nature.ts` 新增 `measureCanopyProfile(geometry)`（`CANOPY_MIN_LOCAL_Y = 1.9`、`CANOPY_SLICE_COUNT = 6`，轮廓由顶点量取而非手填），`createNature(scene, colliders, cameraObstacles?)` 为 76 棵树注册障碍；`world.ts` 暴露 `WorldSystem.cameraObstacles` 并由 `app.ts` 交给相机；调试 API 新增 `getCameraObstacles()`。
+- **EW-05 折叠控件**：`ui.ts` `toggleProficiencyExpanded() / toggleQuestCollapsed() / getPanelCollapseState()`；`index.html` `#btn-proficiency-toggle` 内加 `C` 角标、`#btn-quest-collapse` 加 `T` 角标（`title` 写明热键）；`.controls-hint` 增加 `C 熟练度详情`、`T 折叠札记`。
+- **调试接口**：`window.__EVERWORLD__` 新增 `getToastState()`（含 `limit / combat`）、`debugClearToasts()`、`debugToast(title, msg, tone, hold?)`（`hold = true` 时跳过自动消失计时，仅用于慢速软件渲染下的截图取证）、`getCameraObstacles()`、`getTouchState()`、`teleportToFrostveil('basin')` 等验收所需入口。
+- **测试**：`tests/camera-canopy.test.ts`（5 项）、`tests/save-transfer.test.ts`（6 项）、`tests/touch-controls.test.ts`（7 项）；`scripts/v200-issue-fixes-verify.mjs`（真实浏览器验收 49 项：树冠遮挡、触屏 12 项 + 640×360 布局、存档导出/导入、HUD 密度 1080p/720p、霜垣过曝前后亮度统计、截图像素复核）。
+
+### Changed
+- **EW-05 战斗 HUD 降密度**：`#hud[data-combat="true"]` 时顶部 toast 上限 3 → **2**，优先级 < 2 的非紧急通知（见闻录、拾取、自动存档等）延后到脱战后放出，脱战恢复上限 3；战斗时隐藏 `.objective-detail` 与底部键位提示条；`#proficiency-hud` 默认 `data-collapsed="true"`（摘要「探索 Lv.x · 战斗 Lv.x · 生活 Lv.x」），星岚札记可折叠。因探索中指针锁定使鼠标点击落到画布（与 11A-01 同因），新增键盘热键 `C` / `T` 操作折叠。
+- **EW-06 霜垣盐原过曝**：`terrain.ts` 下调 `SALT_CRUST / SALT_CRUST_SHADE / SALT_MIRROR / FROST_ROCK / FROST_PATH` 基色；`app.ts` 新增 `FROSTVEIL_REGION_EXPOSURE_TRIM = 0.9`、`FROSTVEIL_REGION_BLOOM_TRIM = 0.6` 叠加到 `weatherExposureMult / weatherBloomMult`。
+- **EW-07 构建**：`vite.config.ts` `sourcemap: process.env.EVERWORLD_SOURCEMAP === '1'`（默认不产 `.map`；`dist` 由 164 文件 / 含约 5.5 MB map 变为 161 文件 / 12,538,367 B / 0 map）。
+- **EW-02 样式**：`style.css` 新增触屏层（`body.touch-ui`、`.touch-controls`、`.touch-stick`、`.touch-actions` 3×2 网格，暂停键 `grid-column: 1; grid-row: 1`）、`touch-action: none`、`(pointer: coarse) and (max-height: 560px)` 下 `hud-left` 缩放、触屏紧凑样式，并把 `.tutorial-hint` 改泊中上（避免压住触屏按钮簇）。
+- **EW-08 文档**：`GAME_OVERVIEW.md`（约 4.5 万行 / 45,428 行、84 文件、Vitest 45 文件 463 项、`dist` 161 文件 11.95 MiB、脚本 93 个）入库并列入 README 文档索引；`README.md`、`RELEASE_NOTES_v2.0.0.md`、`KNOWN_ISSUES.md` 同步触屏、存档码、`C`/`T` 热键与验证边界；新增 `V2_0_0_ISSUE_FIX_REPORT.md`。
+
+### Not done / Known limitations
+- **EW-04 延后**：`src/game/app.ts` 未拆分（8,500 行，较基线 8,382 行 +118）。
+- **EW-09 未改名**：公开检索见 Steam 游戏 `EverWorld`（Light Up Game Studios，2022）与 K.A. Applegate 小说系列 `Everworld`；中文名「星岚驿」未见重名；未做官方商标检索，待用户定夺。
+- **触屏验证边界**：只在无头 Chromium 移动视口模拟（844×390、640×360）下验证；真实 Android Chrome / iOS Safari、真实手机性能未测（KI-43 仍开放）。
+- **EW-06 验证边界**：只对高画质做同机位前后量化；中/低画质未做前后对照，未经真人观感复评。
+- 本轮未重跑 17 套历史回归，未重采样有头 FPS / 内存。
+
 ## [2.0.0] — 2027-01-01（正式版上线：合规包、玩家向说明、反馈入口、真人完整通关验收）
 
 ### Added

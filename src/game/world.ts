@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Collider } from '../core/collision';
+import type { CanopyObstacle } from './camera';
 import { createNature, type NatureSystem } from './nature';
 import { createSkyAndAtmosphere, type SkySystem } from './sky';
 import { createStructures, type StructuresSystem } from './structures';
@@ -10,6 +11,8 @@ import type { DayNightSample } from './timeOfDay';
 export interface WorldSystem {
   scene: THREE.Scene;
   colliders: Collider[];
+  /** EW-01: camera-only crown obstacles; never passed to movement code. */
+  cameraObstacles: CanopyObstacle[];
   sky: SkySystem;
   nature: NatureSystem;
   structures: StructuresSystem;
@@ -225,6 +228,7 @@ export function createWorld(onStage?: (stage: string) => void): WorldSystem {
   scene.background = new THREE.Color('#1a2c3c');
 
   const colliders: Collider[] = [];
+  const cameraObstacles: CanopyObstacle[] = [];
   const terrain = createTerrainMesh();
   scene.add(terrain);
   onStage?.('terrain');
@@ -233,7 +237,7 @@ export function createWorld(onStage?: (stage: string) => void): WorldSystem {
 
   const sky = createSkyAndAtmosphere(scene);
   onStage?.('sky');
-  const nature = createNature(scene, colliders);
+  const nature = createNature(scene, colliders, cameraObstacles);
   onStage?.('nature');
   const structures = createStructures(scene, colliders);
   onStage?.('structures');
@@ -241,6 +245,7 @@ export function createWorld(onStage?: (stage: string) => void): WorldSystem {
   return {
     scene,
     colliders,
+    cameraObstacles,
     sky,
     nature,
     structures,

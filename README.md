@@ -6,14 +6,14 @@
 
 ## 🎮 立即游玩（v2.0.0 正式版）
 
-**在线游玩：<https://ghjxyc.github.io/Project-Everworld/>** — 免费、单人、无需注册，PC 桌面浏览器 + 键鼠打开即玩。
+**在线游玩：<https://ghjxyc.github.io/Project-Everworld/>** — 免费、单人、无需注册，PC 桌面浏览器 + 键鼠打开即玩；手机/平板横屏触屏也可玩（虚拟摇杆 + 动作键，见下）。
 
 - **内容**：三片区域（星岚驿 / 沉星渡湿地 / 霜垣盐原）、三幕主线 15 个任务《长夜有灯》与正式结局（结局后可继续自由探索）、9 种普通敌人 + 3 个精英 + 3 个两阶段 Boss、6 件唯一装备、采集/制作/强化/生活站、24 条见闻录、驿使委托、2 条可选支线；131 条中文角色语音 + 6 首原创循环配乐；三档画质、四轨音量、自动存档。主线约 35–60 分钟。
-- **操作**：`WASD` 移动、鼠标视角、`Shift` 疾行、`Space` 跳跃、左键/`J` 轻击、右键/`K` 重击、`F` 翻滚、`E` 互动/采集/交谈、`B` 背包、`L` 札记、`V` 见闻录、`Esc` 暂停；对话中 `X` 跳过当前语音。
-- **环境**：PC 桌面浏览器（Windows 11 + Edge 实测；Chrome / Firefox 桌面稳定版未逐一实测）；**手机/平板触屏未实现，将在后续更新加入**；Safari/iOS 未实测。首次加载约 16 MB 静态资源。
-- **存档**：仅保存在当前浏览器本地（IndexedDB `everworld-save` + localStorage 镜像 `everworld-save-slot-1`）；清站点数据/换浏览器/换设备会丢档，请勿在无痕窗口长时间游玩。
+- **操作**：`WASD` 移动、鼠标视角、`Shift` 疾行、`Space` 跳跃、左键/`J` 轻击、右键/`K` 重击、`F` 翻滚、`E` 互动/采集/交谈、`B` 背包、`L` 札记、`V` 见闻录、`C` 熟练度详情、`T` 折叠札记、`Esc` 暂停；对话中 `X` 跳过当前语音。**触屏（手机/平板横屏）**：左下虚拟摇杆移动、双击摇杆疾行、拖动屏幕转视角、右下动作键（轻击/重击/翻滚/跳跃/互动/暂停），触屏默认画质「低」。
+- **环境**：PC 桌面浏览器（Windows 11 + Edge 实测；Chrome / Firefox 桌面稳定版未逐一实测）；**触屏已在 Chromium 移动视口模拟（844×390、640×360）自动化验证，真实 Android / iOS 实机未测**；Safari/iOS 未实测。首次加载约 16 MB 静态资源。
+- **存档**：保存在当前浏览器本地（IndexedDB `everworld-save` + localStorage 镜像 `everworld-save-slot-1`）；暂停面板可**导出 / 导入存档码**（`EWSAVE1:` 文本码）用于换浏览器或换设备迁移；清站点数据前请先导出，请勿在无痕窗口长时间游玩。
 - **反馈**：<https://github.com/ghjxyc/Project-Everworld/issues>（有 Issue 模板；标题页页脚也有「问题反馈」链接）。
-- **发布说明与已知问题**：[`RELEASE_NOTES_v2.0.0.md`](./RELEASE_NOTES_v2.0.0.md)｜**上线报告**：[`V2_0_0_RELEASE_REPORT.md`](./V2_0_0_RELEASE_REPORT.md)｜**开发与验证记录**：[`CHANGELOG.md`](./CHANGELOG.md)、[`KNOWN_ISSUES.md`](./KNOWN_ISSUES.md)
+- **发布说明与已知问题**：[`RELEASE_NOTES_v2.0.0.md`](./RELEASE_NOTES_v2.0.0.md)｜**上线报告**：[`V2_0_0_RELEASE_REPORT.md`](./V2_0_0_RELEASE_REPORT.md)｜**问题清单修复报告**：[`V2_0_0_ISSUE_FIX_REPORT.md`](./V2_0_0_ISSUE_FIX_REPORT.md)｜**游戏总览**：[`GAME_OVERVIEW.md`](./GAME_OVERVIEW.md)｜**开发与验证记录**：[`CHANGELOG.md`](./CHANGELOG.md)、[`KNOWN_ISSUES.md`](./KNOWN_ISSUES.md)
 
 ### 许可、隐私与 AI 声明
 
@@ -23,6 +23,15 @@
 - **隐私**：无账号、无遥测、无广告、无后端，运行时不向外部服务发起请求 — [`PRIVACY.md`](./PRIVACY.md)
 
 ---
+
+### 版本与验证摘要（v2.0.0 维护更新 2027-01-02 / 问题清单 EW-01～EW-09）
+
+- 版本：`2.0.0`（未升版）｜ 存档：`SAVE_VERSION = 6`（未升版，旧档兼容）｜ 原始清单：`ISSUE_LIST_v2.0.0_2027-01-02.md` ｜ 修复报告：`V2_0_0_ISSUE_FIX_REPORT.md`
+- 已落地：EW-01 相机树冠遮挡（镜头臂被树冠挡住时收短到树冠外，76 棵树注册为仅相机使用的障碍）；EW-02 触屏最小集（虚拟摇杆、轻击/重击/翻滚/跳跃/互动/暂停 6 键、拖动转视角、双击疾行、触屏默认低画质）；EW-03 存档导出/导入码（`EWSAVE1:` + `migrateSaveGame/parseSaveGame` 校验链）；EW-05 战斗 HUD 降密度（战斗 toast ≤ 2、非紧急通知延后到脱战、熟练度默认折叠、札记可折叠、`C`/`T` 热键、战斗隐藏键位条）；EW-06 霜垣盐原过曝（盐壳基色下调 + 霜垣区域曝光 0.9 / 泛光 0.6）；EW-07 生产构建默认不带 sourcemap；EW-08 文档口径与 `GAME_OVERVIEW.md` 入库
+- 未落地：EW-04 `app.ts` 拆分（8,500 行，延后为后续迭代）；EW-09 名称评估（公开检索见海外同名游戏与小说，`星岚驿` 未见重名，未改名，待定夺）
+- 本地 CI：ESLint 0、`tsc` 0、Vitest **45 文件 / 463 项**（新增 `tests/camera-canopy.test.ts` 5 项、`tests/save-transfer.test.ts` 6 项、`tests/touch-controls.test.ts` 7 项）、Vite build 成功（`dist` 161 文件 / 11.95 MiB，0 个 `.map`）
+- 浏览器验收：`node scripts/v200-issue-fixes-verify.mjs` **49/49 PASS**、consoleErrors=0，证据 `docs/evidence/v200-issue-fixes-verify.json` 与 `v200fix-*.png` 共 7 张
+- 重要边界：触屏只在无头 Chromium 移动视口模拟下验证（真实 Android / iOS 未测）；霜垣过曝只对高画质做了同机位前后量化；17 套历史回归本轮未重跑
 
 > **上一版本：音频升级（v1.10.0，2027-01-01，存档 v6 未升版；旧档兼容）。** 不新增玩法/地图/剧情/数值，只升级声音：**① 循环配乐（新增）**——6 首离线生成的器乐 BGM（`title` 长夜有灯 / `xinglan` 星岚驿的黄昏 / `wetland` 沉星渡的雾 / `frostveil` 霜垣盐原 / `boss` 守夜之敌 / `ending` 长夜有灯·长夜尽头；共 **2,884,381 B / 360.0 s**，64 kbps 立体声 MP3）由 **ACE-Step 1.5**（`acestep-v15-turbo`，MIT，本地离线 8 步 DiT）按 `tools/music/music-plan.json` 生成、ffmpeg 两遍响度归一；`src/game/music.ts` 的 `MusicDirector` 单 `<audio loop>` 交叉淡切（1.1 s 淡出 / 1.8 s 淡入），按标题/区域/主线 Boss 战/结局选曲，语音播放时压低到 45%，「音乐」滑杆同时控制配乐与程序化环境底噪，缺失/失败静默退回环境音。**② 角色语音引擎替换（关闭 KI-51）**——131 条语音由无再分发授权的 `edge-tts` 全部改为 **Kokoro-82M-v1.1-zh**（Apache-2.0，本地离线 ONNX + `misaki-fork[zh]`）重渲染，条数与文件 key 不变（**4,946,214 B / 813.6 s**），6 个说话人重新定声线/语速（`voice-script.json → voices`），修掉 `×`/`·` 的音素问题（`❓` 判失败）。**不新增地图/主线/Boss/玩法；剧情、数值、Boss 机制、昼夜周期、存档 v6 不改。** 验证：CI（Vitest **42 文件 446 项**）、`music-e2e` 11/11、`phase16-e2e` 32/32、`phase14-e2e` 26/26、线上探针见报告 §A。**全部为自动化验证：语音听感与配乐听感均未经人工听校/复听（KI-54），配乐为整曲淡入淡出循环而非无缝（KI-55），KI-42 真人试玩仍 `WAITING_FOR_USER_PLAYTEST`，Safari/真实移动/低端设备 `NOT_TESTED`。**
 

@@ -23,6 +23,40 @@ export interface CameraController {
   readonly occlusionRatio: number;
   /** Phase 08-B: true when a collider/terrain shortened the boom this frame. */
   readonly occluded: boolean;
+  /**
+   * EW-01: camera-only obstacles (tree canopies) checked by the boom probe in
+   * addition to terrain and gameplay colliders. Never fed to movement code.
+   */
+  setObstacles(obstacles: readonly CanopyObstacle[]): void;
+}
+
+/**
+ * EW-01: a camera-only canopy volume — a vertical stack of horizontal circles
+ * sampled from the rendered tree geometry. `radii[i]` is the canopy radius at
+ * height `baseY + i * stepY`; outside [baseY, baseY + (radii.length - 1) * stepY]
+ * the canopy does not exist. Trees are InstancedMeshes and gameplay colliders
+ * only cover the trunk, so this is what keeps the third-person boom outside
+ * the crown.
+ */
+export interface CanopyObstacle {
+  x: number;
+  z: number;
+  baseY: number;
+  stepY: number;
+  radii: readonly number[];
+}
+
+/** Horizontal canopy radius at world height `y` (0 when outside the canopy). */
+export function canopyRadiusAt(obstacle: CanopyObstacle, y: number): number {
+  const { radii, baseY, stepY } = obstacle;
+  if (radii.length === 0 || stepY <= 0) return 0;
+  const topIndex = radii.length - 1;
+  const t = (y - baseY) / stepY;
+  if (t < 0 || t > topIndex) return 0;
+  if (topIndex === 0) return radii[0] ?? 0;
+  const index = Math.min(topIndex - 1, Math.floor(t));
+  const frac = t - index;
+  return (radii[index] ?? 0) + ((radii[index + 1] ?? 0) - (radii[index] ?? 0)) * frac;
 }
 
 const SHOULDER_OFFSET = 0.56;
@@ -50,8 +84,22 @@ export function sampleBoomOcclusion(
   colliders: Collider[],
   radius = CAMERA_PROBE_RADIUS,
   steps = BOOM_STEPS,
+  canopies: readonly CanopyObstacle[] = [],
 ): BoomSample {
   const clearance = 0.2 + radius;
+  // EW-01: a canopy that already encloses the pivot cannot be escaped by
+  // shortening the boom, so it is ignored for this frame (pulling the lens in
+  // would only move it deeper or keep it inside the crown).
+  const activeCanopies = canopies.length === 0
+    ? canopies
+    : canopies.filter((canopy) => {
+        const canopyRadius = canopyRadiusAt(canopy, pivot.y);
+        if (canopyRadius <= 0) return true;
+        const dx = pivot.x - canopy.x;
+        const dz = pivot.z - canopy.z;
+        const reach = canopyRadius + clearance;
+        return dx * dx + dz * dz >= reach * reach;
+      });
   for (let i = 1; i <= steps; i += 1) {
     const t = i / steps;
     const x = pivot.x + (desired.x - pivot.x) * t;
@@ -63,8 +111,29 @@ export function sampleBoomOcclusion(
     if (hitsCameraObstacle(x, z, colliders, clearance)) {
       return { allowed: Math.max(0.12, (i - 1) / steps), blocked: true };
     }
+    if (activeCanopies.length > 0 && hitsCanopy(x, y, z, activeCanopies, clearance)) {
+      return { allowed: Math.max(0.12, (i - 1) / steps), blocked: true };
+    }
   }
   return { allowed: 1, blocked: false };
+}
+
+function hitsCanopy(
+  x: number,
+  y: number,
+  z: number,
+  canopies: readonly CanopyObstacle[],
+  clearance: number,
+): boolean {
+  for (const canopy of canopies) {
+    const canopyRadius = canopyRadiusAt(canopy, y);
+    if (canopyRadius <= 0) continue;
+    const dx = x - canopy.x;
+    const dz = z - canopy.z;
+    const reach = canopyRadius + clearance;
+    if (dx * dx + dz * dz < reach * reach) return true;
+  }
+  return false;
 }
 
 /**
@@ -115,6 +184,7 @@ export function createThirdPersonCamera(): CameraController {
   let smoothedBoom = 1;
   let currentOcclusionRatio = 1;
   let currentOccluded = false;
+  let canopyObstacles: readonly CanopyObstacle[] = [];
 
   const controller: CameraController = {
     camera,
@@ -129,6 +199,9 @@ export function createThirdPersonCamera(): CameraController {
     },
     get occluded() {
       return currentOccluded;
+    },
+    setObstacles(obstacles) {
+      canopyObstacles = obstacles;
     },
     setFocusPoint(point) {
       if (!point) {
@@ -205,7 +278,7 @@ export function createThirdPersonCamera(): CameraController {
       // Pull camera forward when a large obstacle or terrain blocks the boom.
       // Phase 08-B: swept-sphere probe + asymmetric smoothing — snap inward
       // quickly to never clip, recover outward gently to avoid camera pops.
-      const sample = sampleBoomOcclusion(smoothedPivot, desired, colliders);
+      const sample = sampleBoomOcclusion(smoothedPivot, desired, colliders, CAMERA_PROBE_RADIUS, BOOM_STEPS, canopyObstacles);
       currentOcclusionRatio = sample.allowed;
       currentOccluded = sample.blocked;
       if (immediate || !hasPivot) {

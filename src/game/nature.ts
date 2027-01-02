@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createRng, fbm2D } from '../core/math';
 import type { Collider } from '../core/collision';
+import type { CanopyObstacle } from './camera';
 import {
   ASTRAL_GATE,
   BEACONS,
@@ -141,8 +142,53 @@ function buildTreeGeometry(kind: 'ginkgo' | 'pine' | 'blossom'): THREE.BufferGeo
   return mergeParts(parts);
 }
 
-function createGrassGeometry(): THREE.BufferGeometry {
-  const positions: number[] = [];
+/** Below this local height a tree geometry is trunk/root only (no crown). */
+const CANOPY_MIN_LOCAL_Y = 1.9;
+/** Vertical slices sampled from the crown to build a camera-only obstacle. */
+export const CANOPY_SLICE_COUNT = 6;
+
+export interface CanopyProfile {
+  minY: number;
+  maxY: number;
+  /** Max horizontal crown radius around each evenly spaced height slice. */
+  radii: number[];
+}
+
+/**
+ * EW-01: measure the crown of a tree geometry so the camera boom can treat it
+ * as a real obstacle. The trunk is instanced together with the crown and the
+ * gameplay collider only covers the trunk, so the crown silhouette is derived
+ * from the rendered vertices instead of hand-tuned constants.
+ */
+export function measureCanopyProfile(geometry: THREE.BufferGeometry): CanopyProfile {
+  const position = geometry.getAttribute('position');
+  if (!position || position.count === 0) return { minY: 0, maxY: 0, radii: [] };
+  let minY = Number.POSITIVE_INFINITY;
+  let maxY = Number.NEGATIVE_INFINITY;
+  for (let i = 0; i < position.count; i += 1) {
+    const y = position.getY(i);
+    if (y < CANOPY_MIN_LOCAL_Y) continue;
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+  }
+  if (!Number.isFinite(minY) || !Number.isFinite(maxY) || maxY - minY < 0.01) {
+    return { minY: 0, maxY: 0, radii: [] };
+  }
+  const radii = new Array<number>(CANOPY_SLICE_COUNT).fill(0);
+  const step = (maxY - minY) / (CANOPY_SLICE_COUNT - 1);
+  for (let i = 0; i < position.count; i += 1) {
+    const x = position.getX(i);
+    const y = position.getY(i);
+    const z = position.getZ(i);
+    if (y < CANOPY_MIN_LOCAL_Y) continue;
+    const slice = Math.max(0, Math.min(CANOPY_SLICE_COUNT - 1, Math.round((y - minY) / step)));
+    const radius = Math.hypot(x, z);
+    if (radius > radii[slice]!) radii[slice] = radius;
+  }
+  return { minY, maxY, radii };
+}
+
+function createGrassGeometry(): THREE.BufferGeometry {  const positions: number[] = [];
   const colors: number[] = [];
   const indices: number[] = [];
   const bladeAngles = [0, Math.PI / 3, (Math.PI * 2) / 3];
@@ -248,7 +294,11 @@ export interface NatureSystem {
   };
 }
 
-export function createNature(scene: THREE.Scene, colliders: Collider[]): NatureSystem {
+export function createNature(
+  scene: THREE.Scene,
+  colliders: Collider[],
+  cameraObstacles?: CanopyObstacle[],
+): NatureSystem {
   const rng = createRng(42077);
   const dummy = new THREE.Object3D();
   const windUniform = { value: 0 };
@@ -281,6 +331,11 @@ export function createNature(scene: THREE.Scene, colliders: Collider[]): NatureS
     ginkgo: buildTreeGeometry('ginkgo'),
     pine: buildTreeGeometry('pine'),
     blossom: buildTreeGeometry('blossom'),
+  };
+  const treeCanopies = {
+    ginkgo: measureCanopyProfile(treeGeometries.ginkgo),
+    pine: measureCanopyProfile(treeGeometries.pine),
+    blossom: measureCanopyProfile(treeGeometries.blossom),
   };
   const treeMaterial = new THREE.MeshStandardMaterial({
     vertexColors: true,
@@ -340,6 +395,20 @@ export function createNature(scene: THREE.Scene, colliders: Collider[]): NatureS
     placedTrees.push({ x, z });
     if (Math.hypot(x, z) < PLAYABLE_RADIUS) {
       colliders.push({ kind: 'circle', x, z, radius: 0.48 * scale });
+    }
+    // EW-01: camera-only crown obstacle (never blocks walking). The crown is
+    // instanced, so it cannot be faded separately; the boom is kept outside it.
+    if (cameraObstacles) {
+      const canopy = treeCanopies[kind];
+      if (canopy.radii.length > 0) {
+        cameraObstacles.push({
+          x,
+          z,
+          baseY: terrainHeightAt(x, z) - 0.05 + canopy.minY * scale,
+          stepY: ((canopy.maxY - canopy.minY) * scale) / Math.max(1, canopy.radii.length - 1),
+          radii: canopy.radii.map((radius) => radius * scale),
+        });
+      }
     }
   }
 

@@ -1,3 +1,5 @@
+export type VirtualInputAction = 'jump' | 'interact' | 'pause' | 'light' | 'heavy' | 'dodge';
+
 export interface InputController {
   attach(): void;
   detach(): void;
@@ -20,6 +22,16 @@ export interface InputController {
   clearTransient(): void;
   /** Clears held keys, drag state and every transient queue (focus recovery). */
   resetState(): void;
+  /** EW-02: virtual (touch) movement axes in -1..1, merged with keyboard axes. */
+  setVirtualAxes(x: number, z: number): void;
+  /** EW-02: virtual sprint latch (touch double-tap on the stick). */
+  setVirtualSprint(active: boolean): void;
+  /** EW-02: queue a one-shot action from the touch buttons. */
+  queueVirtualAction(action: VirtualInputAction): void;
+  /** EW-02: add a touch-drag look delta (pixels, same units as mouse drag). */
+  addLookDelta(dx: number, dy: number): void;
+  /** EW-02: fires whenever setEnabled() actually changes state. */
+  onEnabledChange: ((enabled: boolean) => void) | null;
   onPointerLockLost: (() => void) | null;
 }
 
@@ -27,6 +39,7 @@ export function createInput(canvas: HTMLCanvasElement): InputController {
   const keys = new Set<string>();
   let enabled = false;
   let dragging = false;
+  let dragPointerId: number | null = null;
   let lastPointerX = 0;
   let lastPointerY = 0;
   let jumpQueued = false;
@@ -40,9 +53,14 @@ export function createInput(canvas: HTMLCanvasElement): InputController {
   let lookY = 0;
   let zoom = 0;
   let suppressingLockLoss = false;
+  // EW-02: touch/virtual input state (always zero when no touch UI is active).
+  let virtualX = 0;
+  let virtualZ = 0;
+  let virtualSprint = false;
 
   const controller: InputController = {
     onPointerLockLost: null,
+    onEnabledChange: null,
     attach() {
       window.addEventListener('keydown', onKeyDown);
       window.addEventListener('keyup', onKeyUp);
@@ -75,7 +93,12 @@ export function createInput(canvas: HTMLCanvasElement): InputController {
       if (!value) {
         keys.clear();
         dragging = false;
+        dragPointerId = null;
+        virtualX = 0;
+        virtualZ = 0;
+        virtualSprint = false;
       }
+      controller.onEnabledChange?.(value);
     },
     isEnabled() {
       return enabled;
@@ -104,8 +127,8 @@ export function createInput(canvas: HTMLCanvasElement): InputController {
     },
     getMoveAxes() {
       if (!enabled) return { x: 0, z: 0 };
-      let x = 0;
-      let z = 0;
+      let x = virtualX;
+      let z = virtualZ;
       if (keys.has('KeyW') || keys.has('ArrowUp')) z += 1;
       if (keys.has('KeyS') || keys.has('ArrowDown')) z -= 1;
       if (keys.has('KeyD') || keys.has('ArrowRight')) x += 1;
@@ -118,7 +141,7 @@ export function createInput(canvas: HTMLCanvasElement): InputController {
       return { x, z };
     },
     isSprinting() {
-      return enabled && (keys.has('ShiftLeft') || keys.has('ShiftRight'));
+      return enabled && (keys.has('ShiftLeft') || keys.has('ShiftRight') || virtualSprint);
     },
     consumeJump() {
       const result = jumpQueued;
@@ -172,7 +195,32 @@ export function createInput(canvas: HTMLCanvasElement): InputController {
     resetState() {
       keys.clear();
       dragging = false;
+      dragPointerId = null;
+      virtualX = 0;
+      virtualZ = 0;
+      virtualSprint = false;
       clearTransientQueue();
+    },
+    setVirtualAxes(x, z) {
+      virtualX = Number.isFinite(x) ? Math.max(-1, Math.min(1, x)) : 0;
+      virtualZ = Number.isFinite(z) ? Math.max(-1, Math.min(1, z)) : 0;
+    },
+    setVirtualSprint(active) {
+      virtualSprint = active === true;
+    },
+    queueVirtualAction(action) {
+      if (!enabled) return;
+      if (action === 'jump') jumpQueued = true;
+      else if (action === 'interact') interactQueued = true;
+      else if (action === 'pause') pauseQueued = true;
+      else if (action === 'light') lightQueued = true;
+      else if (action === 'heavy') heavyQueued = true;
+      else if (action === 'dodge') dodgeQueued = true;
+    },
+    addLookDelta(dx, dy) {
+      if (!enabled) return;
+      if (Number.isFinite(dx)) lookX += dx;
+      if (Number.isFinite(dy)) lookY += dy;
     },
   };
 
@@ -230,10 +278,21 @@ export function createInput(canvas: HTMLCanvasElement): InputController {
   function onBlur(): void {
     keys.clear();
     dragging = false;
+    dragPointerId = null;
   }
 
   function onPointerDown(event: PointerEvent): void {
     if (!enabled) return;
+    // EW-02: touch drag-look. Touch pointers never take pointer lock (meaningless on
+    // phones, and the synthetic lock acquired in tests would zero out movementX), so
+    // the look delta is always derived from client coordinates.
+    if (event.pointerType === 'touch') {
+      dragging = true;
+      dragPointerId = event.pointerId;
+      lastPointerX = event.clientX;
+      lastPointerY = event.clientY;
+      return;
+    }
     if (document.pointerLockElement === canvas) {
       if (event.button === 0) lightQueued = true;
       if (event.button === 2) heavyQueued = true;
@@ -241,6 +300,7 @@ export function createInput(canvas: HTMLCanvasElement): InputController {
     }
     if (event.button !== 0) return;
     dragging = true;
+    dragPointerId = event.pointerId;
     lastPointerX = event.clientX;
     lastPointerY = event.clientY;
     controller.requestPointerLock();
@@ -248,20 +308,23 @@ export function createInput(canvas: HTMLCanvasElement): InputController {
 
   function onPointerMove(event: PointerEvent): void {
     if (!enabled) return;
-    if (document.pointerLockElement === canvas) {
+    if (event.pointerType !== 'touch' && document.pointerLockElement === canvas) {
       lookX += event.movementX;
       lookY += event.movementY;
       return;
     }
-    if (!dragging) return;
+    if (!dragging || event.pointerId !== dragPointerId) return;
     lookX += event.clientX - lastPointerX;
     lookY += event.clientY - lastPointerY;
     lastPointerX = event.clientX;
     lastPointerY = event.clientY;
   }
 
-  function onPointerUp(): void {
-    dragging = false;
+  function onPointerUp(event: PointerEvent): void {
+    if (event.pointerId === dragPointerId) {
+      dragging = false;
+      dragPointerId = null;
+    }
   }
 
   function onWheel(event: WheelEvent): void {
@@ -290,6 +353,7 @@ export function createInput(canvas: HTMLCanvasElement): InputController {
     // keys so no stale movement survives the pause.
     keys.clear();
     dragging = false;
+    dragPointerId = null;
     controller.onPointerLockLost?.();
   }
 

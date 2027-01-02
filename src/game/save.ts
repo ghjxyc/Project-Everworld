@@ -562,3 +562,84 @@ export function migrateSaveGame(raw: unknown, now = Date.now()): { save: SaveGam
   if (!save) return null;
   return { save, fromVersion: version };
 }
+
+// ---------------------------------------------------------------------------
+// EW-03: portable save codes (export / import). The payload is the same
+// SaveGame object that is written to IndexedDB, JSON-encoded, UTF-8 bytes in
+// base64, behind a short version prefix so pasted/garbled text is rejected
+// with a clear reason. Import always goes through migrateSaveGame(), so an
+// exported v1–v6 save takes the existing migration chain instead of a second
+// parser.
+// ---------------------------------------------------------------------------
+
+export const SAVE_CODE_PREFIX = 'EWSAVE1:';
+
+export type SaveCodeFailure = 'empty' | 'format' | 'corrupt' | 'unsupported-version' | 'invalid-save';
+
+export type SaveCodeDecodeResult =
+  | { ok: true; save: SaveGame; fromVersion: number }
+  | { ok: false; reason: SaveCodeFailure };
+
+export function saveCodeErrorMessage(reason: SaveCodeFailure): string {
+  switch (reason) {
+    case 'empty':
+      return '请先粘贴存档码。';
+    case 'format':
+      return '这不是有效的星岚驿存档码（应以 EWSAVE1: 开头）。';
+    case 'corrupt':
+      return '存档码已损坏或不完整，请重新复制整段导出码。';
+    case 'unsupported-version':
+      return '存档码来自更新版本的游戏，当前版本无法读取。';
+    default:
+      return '存档码内容不完整，未能通过校验；现有存档未改动。';
+  }
+}
+
+function bytesToBase64(bytes: Uint8Array): string {
+  let binary = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
+
+function base64ToBytes(text: string): Uint8Array {
+  const binary = atob(text);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+export function encodeSaveCode(save: SaveGame): string {
+  const bytes = new TextEncoder().encode(JSON.stringify(save));
+  return `${SAVE_CODE_PREFIX}${bytesToBase64(bytes)}`;
+}
+
+export function decodeSaveCode(input: string, now = Date.now()): SaveCodeDecodeResult {
+  const compact = typeof input === 'string' ? input.replace(/\s+/g, '') : '';
+  if (!compact) return { ok: false, reason: 'empty' };
+  if (!compact.startsWith(SAVE_CODE_PREFIX)) return { ok: false, reason: 'format' };
+  const payload = compact.slice(SAVE_CODE_PREFIX.length);
+  if (payload.length === 0 || payload.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(payload)) {
+    return { ok: false, reason: 'corrupt' };
+  }
+  let parsed: unknown;
+  try {
+    const text = new TextDecoder('utf-8', { fatal: true }).decode(base64ToBytes(payload));
+    parsed = JSON.parse(text) as unknown;
+  } catch {
+    return { ok: false, reason: 'corrupt' };
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return { ok: false, reason: 'invalid-save' };
+  }
+  const version = (parsed as Record<string, unknown>).version;
+  if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) {
+    return { ok: false, reason: 'invalid-save' };
+  }
+  if (version > SAVE_VERSION) return { ok: false, reason: 'unsupported-version' };
+  const migrated = migrateSaveGame(parsed, now);
+  if (!migrated) return { ok: false, reason: 'invalid-save' };
+  return { ok: true, save: migrated.save, fromVersion: migrated.fromVersion };
+}

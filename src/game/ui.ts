@@ -232,6 +232,13 @@ export interface PauseData {
   defeatedEnemies: number;
 }
 
+/** EW-03: result of an export / import action in the pause menu. */
+export interface SaveTransferResult {
+  ok: boolean;
+  message: string;
+  tone?: 'normal' | 'good' | 'warn';
+}
+
 export interface EndingView {
   chapter?: string;
   title: string;
@@ -291,6 +298,10 @@ export interface UIHooks {
   onVolumeChange?(bus: 'master' | 'music' | 'sfx' | 'voice', value: number): void;
   /** Phase 16-C: skip the currently playing dialogue voice without advancing. */
   onDialogueVoiceSkip?(): void;
+  /** EW-03: build an export code for the current save (pause menu 「导出存档」). */
+  onExportSave?(): { ok: boolean; code?: string; message: string };
+  /** EW-03: validate and apply a pasted save code (pause menu 「导入存档」). */
+  onImportSave?(code: string): Promise<SaveTransferResult> | SaveTransferResult;
 }
 
 export interface ConfirmDialogOptions {
@@ -342,11 +353,15 @@ export interface UISystem {
   showConfirm(options: ConfirmDialogOptions): Promise<boolean>;
   updateObjectiveCompass(view: ObjectiveCompassView): void;
   updateNpcNameplates(plates: NpcNameplateView[]): void;
-  toast(title: string, message?: string, tone?: 'normal' | 'good' | 'warn'): void;
+  toast(title: string, message?: string, tone?: 'normal' | 'good' | 'warn', hold?: boolean): void;
   /** Phase 10-B: clears queued/visible toasts (region switch, reset, title). */
   clearToasts(): void;
   /** Phase 10-B: observability for automated QA. */
-  getToastState(): { visible: number; queued: number; priorities: number[]; titles: string[] };
+  getToastState(): { visible: number; queued: number; priorities: number[]; titles: string[]; limit: number; combat: boolean };
+  /** EW-05: fold controls for the left HUD column (mouse click + C / T hotkeys). */
+  toggleProficiencyExpanded(): boolean;
+  toggleQuestCollapsed(): boolean;
+  getPanelCollapseState(): { proficiencyExpanded: boolean; questCollapsed: boolean };
   showPause(data: PauseData): void;
   hidePause(): void;
   updateSound(enabled: boolean): void;
@@ -523,11 +538,18 @@ export function createUI(): UISystem {
     tone: ToastTone;
     title: string;
     message: string;
+    /** Debug-only: skip the auto-dismiss timer so evidence screenshots can outlive it. */
+    hold?: boolean;
     element?: HTMLDivElement;
     timer?: number;
     leaveTimer?: number;
   }
   const TOAST_MAX_VISIBLE = 3;
+  // EW-05: in combat only two notices may share the top strip with the enemy
+  // bar, and non-urgent notices (lore unlocks, proficiency gains, pickups)
+  // wait until combat ends instead of stacking over the fight.
+  const TOAST_COMBAT_MAX_VISIBLE = 2;
+  const TOAST_COMBAT_MIN_PRIORITY: ToastPriority = 2;
   const TOAST_QUEUE_CAPACITY = 12;
   const TOAST_DURATION_MS: Record<ToastPriority, number> = { 0: 2300, 1: 3200, 2: 3900, 3: 4700 };
   const TOAST_DEDUPE_MS = 1600;
@@ -535,6 +557,8 @@ export function createUI(): UISystem {
   const activeToasts: ToastEntry[] = [];
   const toastRecent = new Map<string, number>();
   let toastSequence = 0;
+  // EW-05: true while the enemy bar is showing (an enemy is engaged/targeted).
+  let combatActive = false;
 
   function toastPriority(title: string, message: string, tone: ToastTone): ToastPriority {
     const text = `${title} ${message}`;
@@ -583,7 +607,9 @@ export function createUI(): UISystem {
     toastLayer.appendChild(element);
     entry.element = element;
     activeToasts.push(entry);
-    entry.timer = window.setTimeout(() => dismissToast(entry), TOAST_DURATION_MS[entry.priority]);
+    if (!entry.hold) {
+      entry.timer = window.setTimeout(() => dismissToast(entry), TOAST_DURATION_MS[entry.priority]);
+    }
   }
 
   function pumpToasts(): void {
@@ -591,14 +617,26 @@ export function createUI(): UISystem {
     for (const child of Array.from(toastLayer.children)) {
       if (!activeToasts.some((entry) => entry.element === child)) child.remove();
     }
-    while (activeToasts.length > TOAST_MAX_VISIBLE) {
+    const limit = combatActive ? TOAST_COMBAT_MAX_VISIBLE : TOAST_MAX_VISIBLE;
+    while (activeToasts.length > limit) {
       const victim = activeToasts.reduce((a, b) => (a.priority <= b.priority && a.id < b.id ? a : b));
       removeToastEntry(victim);
     }
-    while (activeToasts.length < TOAST_MAX_VISIBLE && toastQueue.length > 0) {
-      showToastEntry(toastQueue.shift()!);
+    while (activeToasts.length < limit && toastQueue.length > 0) {
+      let nextIndex = 0;
+      if (combatActive) {
+        nextIndex = toastQueue.findIndex((entry) => entry.priority >= TOAST_COMBAT_MIN_PRIORITY);
+        // Non-urgent notices wait for combat to end unless the bounded queue is
+        // nearly full (then they are shown normally instead of being dropped).
+        if (nextIndex < 0) {
+          if (toastQueue.length < TOAST_QUEUE_CAPACITY - 1) break;
+          nextIndex = 0;
+        }
+      }
+      const [next] = toastQueue.splice(nextIndex, 1);
+      if (next) showToastEntry(next);
     }
-    if (activeToasts.length >= TOAST_MAX_VISIBLE && toastQueue.length > 0) {
+    if (activeToasts.length >= limit && toastQueue.length > 0) {
       // Higher-priority queued message preempts the lowest-priority visible one.
       const next = toastQueue.reduce((a, b) => (a.priority > b.priority || (a.priority === b.priority && a.id < b.id) ? a : b));
       const victim = activeToasts.reduce((a, b) => (a.priority <= b.priority && a.id < b.id ? a : b));
@@ -618,6 +656,14 @@ export function createUI(): UISystem {
     toastRecent.clear();
     toastLayer.replaceChildren();
   }
+
+  /** EW-05: switches the toast strip between normal (3) and combat (2) density. */
+  function setCombatActive(active: boolean): void {
+    if (combatActive === active) return;
+    combatActive = active;
+    hud.dataset.combat = active ? 'true' : 'false';
+    pumpToasts();
+  }
   const saveIndicator = requireElement<HTMLDivElement>('save-indicator');
 
   const btnHudSound = requireElement<HTMLButtonElement>('btn-hud-sound');
@@ -634,6 +680,10 @@ export function createUI(): UISystem {
   const pauseTime = requireElement<HTMLElement>('pause-time');
   const pauseDefeated = requireElement<HTMLElement>('pause-defeated');
   const pauseSaveStatus = requireElement<HTMLDivElement>('pause-save-status');
+  const saveTransferCode = requireElement<HTMLTextAreaElement>('save-transfer-code');
+  const saveTransferStatus = requireElement<HTMLDivElement>('save-transfer-status');
+  const btnSaveExport = requireElement<HTMLButtonElement>('btn-save-export');
+  const btnSaveImport = requireElement<HTMLButtonElement>('btn-save-import');
 
   const completeTime = requireElement<HTMLElement>('complete-time');
   const completeDistance = requireElement<HTMLElement>('complete-distance');
@@ -727,6 +777,10 @@ export function createUI(): UISystem {
   const btnTutorialDisable = requireElement<HTMLButtonElement>('btn-tutorial-disable');
   const btnPauseTutorial = requireElement<HTMLButtonElement>('btn-pause-tutorial');
   const qualityRecommendations = Array.from(document.querySelectorAll<HTMLElement>('.quality-recommendation'));
+  // EW-05: collapsible left-column panels (proficiency line + quest tracker).
+  const btnProficiencyToggle = requireElement<HTMLButtonElement>('btn-proficiency-toggle');
+  const profSummary = requireElement<HTMLSpanElement>('prof-summary');
+  const btnQuestCollapse = requireElement<HTMLButtonElement>('btn-quest-collapse');
 
   let hooks: UIHooks | null = null;
   let mode: AppMode = 'loading';
@@ -744,6 +798,28 @@ export function createUI(): UISystem {
   let lastRecommendation: DeviceRecommendationView | null = null;
   let restFlashTimer: number | null = null;
   let subtitleTimer: number | null = null;
+  let proficiencyExpanded = false;
+  let questCollapsed = false;
+  hud.dataset.combat = 'false';
+
+  function setProficiencyExpanded(expanded: boolean): void {
+    proficiencyExpanded = expanded;
+    proficiencyHud.dataset.collapsed = expanded ? 'false' : 'true';
+    btnProficiencyToggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    btnProficiencyToggle.setAttribute('aria-label', expanded ? '收起熟练度详情' : '展开熟练度详情');
+  }
+
+  function setQuestCollapsed(collapsed: boolean): void {
+    questCollapsed = collapsed;
+    questTrackerElement.classList.toggle('collapsed', collapsed);
+    btnQuestCollapse.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    btnQuestCollapse.setAttribute('aria-label', collapsed ? '展开星岚札记' : '折叠星岚札记');
+  }
+
+  function setSaveTransferStatus(message: string, tone: 'normal' | 'good' | 'warn' = 'normal'): void {
+    saveTransferStatus.textContent = message;
+    saveTransferStatus.dataset.tone = tone;
+  }
 
   const VOICE_STATUS_TEXT: Record<string, string> = {
     idle: '',
@@ -1438,6 +1514,36 @@ export function createUI(): UISystem {
       });
       btnResume.addEventListener('click', () => hooks?.onResume());
       btnSave.addEventListener('click', () => hooks?.onSave());
+      btnSaveExport.addEventListener('click', () => {
+        const result = hooks?.onExportSave?.();
+        if (!result) return;
+        if (result.ok && result.code) {
+          saveTransferCode.value = result.code;
+          saveTransferCode.focus();
+          saveTransferCode.select();
+          try {
+            void navigator.clipboard?.writeText(result.code).catch(() => undefined);
+          } catch {
+            // Clipboard may be unavailable (insecure context); the code stays selected for manual copy.
+          }
+        }
+        setSaveTransferStatus(result.message, result.ok ? 'good' : 'warn');
+      });
+      btnSaveImport.addEventListener('click', () => {
+        if (!hooks?.onImportSave) return;
+        const code = saveTransferCode.value;
+        btnSaveImport.disabled = true;
+        void Promise.resolve(hooks.onImportSave(code))
+          .then((result) => {
+            setSaveTransferStatus(result.message, result.tone ?? (result.ok ? 'good' : 'warn'));
+            if (result.ok) saveTransferCode.value = '';
+          })
+          .catch(() => setSaveTransferStatus('导入失败：存档码无法读取，现有存档未改动。', 'warn'))
+          .finally(() => {
+            btnSaveImport.disabled = false;
+          });
+      });
+      saveTransferCode.addEventListener('click', (event) => event.stopPropagation());
       btnReturnTitle.addEventListener('click', () => hooks?.onReturnTitle());
       btnContinueExplore.addEventListener('click', () => hooks?.onContinueExplore());
       btnCompleteTitle.addEventListener('click', () => hooks?.onReturnTitle());
@@ -1532,6 +1638,14 @@ export function createUI(): UISystem {
       btnPauseTutorial.addEventListener('click', () => {
         const next = hooks?.onTutorialToggle?.();
         if (typeof next === 'boolean') system.setTutorialEnabled(next);
+      });
+      btnProficiencyToggle.addEventListener('click', (event) => {
+        event.stopPropagation();
+        setProficiencyExpanded(!proficiencyExpanded);
+      });
+      btnQuestCollapse.addEventListener('click', (event) => {
+        event.stopPropagation();
+        setQuestCollapsed(!questCollapsed);
       });
       dialogueCard.addEventListener('click', (event) => {
         const target = event.target instanceof Element ? event.target.closest('.dialogue-choice') : null;
@@ -1701,6 +1815,9 @@ export function createUI(): UISystem {
         row.row.title = view.detail;
         row.row.setAttribute('aria-label', `${view.shortName} ${view.levelLabel}`);
       }
+      if (data.proficiency.length > 0) {
+        profSummary.textContent = data.proficiency.map((view) => `${view.shortName} Lv.${view.level}`).join(' · ');
+      }
       if (data.lanternRemainingMs > 0) {
         hudLampStatus.classList.remove('hidden');
         hudLampStatus.textContent = `✦ 提灯强化 ${formatDuration(Math.ceil(data.lanternRemainingMs / 1000))}`;
@@ -1715,12 +1832,14 @@ export function createUI(): UISystem {
         if (lastEnemyVisible !== false) {
           enemyBar.classList.add('hidden');
           lastEnemyVisible = false;
+          setCombatActive(false);
         }
         return;
       }
       if (lastEnemyVisible !== true) {
         enemyBar.classList.remove('hidden');
         lastEnemyVisible = true;
+        setCombatActive(true);
       }
       if (enemyName.textContent !== data.name) enemyName.textContent = data.name;
       if (enemyState.textContent !== data.stateLabel) enemyState.textContent = data.stateLabel;
@@ -1811,7 +1930,7 @@ export function createUI(): UISystem {
       }
     },
 
-    toast(title, message = '', tone = 'normal') {
+    toast(title, message = '', tone = 'normal', hold = false) {
       const now = Date.now();
       const key = `${tone}|${title}|${message}`;
       const lastShown = toastRecent.get(key) ?? -Infinity;
@@ -1823,7 +1942,7 @@ export function createUI(): UISystem {
         for (const [k, t] of toastRecent) if (now - t > TOAST_DEDUPE_MS * 4) toastRecent.delete(k);
       }
       const priority = toastPriority(title, message, tone);
-      const entry: ToastEntry = { id: ++toastSequence, key, priority, tone, title, message };
+      const entry: ToastEntry = { id: ++toastSequence, key, priority, tone, title, message, hold };
       if (toastQueue.length >= TOAST_QUEUE_CAPACITY) {
         // Bounded queue: drop the oldest lowest-priority item; discard the new
         // item entirely if it is lower priority than everything queued.
@@ -1846,7 +1965,25 @@ export function createUI(): UISystem {
         queued: toastQueue.length,
         priorities: activeToasts.map((entry) => entry.priority),
         titles: activeToasts.map((entry) => entry.title),
+        limit: combatActive ? TOAST_COMBAT_MAX_VISIBLE : TOAST_MAX_VISIBLE,
+        combat: combatActive,
       };
+    },
+
+    // EW-05: pointer lock routes mouse clicks to the canvas while exploring
+    // (same constraint as 11A-01), so both fold controls also have hotkeys.
+    toggleProficiencyExpanded() {
+      setProficiencyExpanded(!proficiencyExpanded);
+      return proficiencyExpanded;
+    },
+
+    toggleQuestCollapsed() {
+      setQuestCollapsed(!questCollapsed);
+      return questCollapsed;
+    },
+
+    getPanelCollapseState() {
+      return { proficiencyExpanded, questCollapsed };
     },
 
     showPause(data) {
@@ -1856,6 +1993,8 @@ export function createUI(): UISystem {
       pauseTime.textContent = formatDuration(data.playTime);
       pauseDefeated.textContent = String(data.defeatedEnemies);
       pauseSaveStatus.textContent = `上次存档：${data.saveStatus}`;
+      saveTransferStatus.textContent = '';
+      saveTransferStatus.dataset.tone = 'normal';
       pauseScreen.classList.remove('hidden');
     },
 

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Project Everworld（星岚驿）v2.0.0 正式版：浏览器免费游玩的原创 3D 开放世界动作 RPG。三片区域、15 个主线任务、三幕主线《长夜有灯》与完整结局，中文字幕与语音、原创配乐。PC 键鼠操作，单人，无需注册。" />
+    <meta name="description" content="Project Everworld（星岚驿）v2.0.0 正式版：浏览器免费游玩的原创 3D 开放世界动作 RPG。三片区域、15 个主线任务、三幕主线《长夜有灯》与完整结局，中文字幕与语音、原创配乐。PC 键鼠与手机横屏触屏（虚拟摇杆 + 动作键）均可游玩，单人，无需注册。" />
     <meta name="author" content="ghjxyc" />
     <meta name="theme-color" content="#0b1418" />
     <meta property="og:type" content="website" />
@@ -14,7 +14,7 @@
     <meta property="og:image" content="https://ghjxyc.github.io/Project-Everworld/og-cover.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Project Everworld · 星岚驿 v2.0.0 正式版" />
-    <meta name="twitter:description" content="浏览器免费游玩的原创 3D 开放世界动作 RPG：三幕主线《长夜有灯》与完整结局。PC 键鼠，单人。" />
+    <meta name="twitter:description" content="浏览器免费游玩的原创 3D 开放世界动作 RPG：三幕主线《长夜有灯》与完整结局。PC 键鼠或手机横屏触屏，单人。" />
     <meta name="twitter:image" content="https://ghjxyc.github.io/Project-Everworld/og-cover.png" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <title>Project Everworld · 星岚驿</title>
@@ -56,14 +56,19 @@
           </div>
 
           <div id="quest-tracker" class="quest-tracker hidden" aria-live="polite">
-            <div class="quest-tracker-head"><span class="panel-kicker">星岚札记</span><span id="quest-tracker-status" class="quest-tracker-status">进行中</span></div>
+            <div class="quest-tracker-head"><span class="panel-kicker">星岚札记</span><span id="quest-tracker-status" class="quest-tracker-status">进行中</span><button id="btn-quest-collapse" class="panel-collapse-btn" type="button" aria-expanded="true" aria-label="折叠星岚札记" title="折叠 / 展开星岚札记（T）">▾</button></div>
             <div id="quest-tracker-title" class="quest-tracker-title">驿火重燃</div>
             <div id="quest-tracker-step" class="quest-tracker-step">与守望者岑岚交谈</div>
             <div id="quest-tracker-guidance" class="quest-tracker-guidance hidden"></div>
             <div class="quest-tracker-more">按 <kbd>L</kbd> 查看札记</div>
           </div>
 
-          <div id="proficiency-hud" class="proficiency-hud" aria-label="熟练度">
+          <div id="proficiency-hud" class="proficiency-hud" data-collapsed="true" aria-label="熟练度">
+            <button id="btn-proficiency-toggle" class="prof-toggle" type="button" aria-expanded="false" aria-label="展开熟练度详情" title="展开 / 收起熟练度详情（C）">
+              <span id="prof-summary" class="prof-summary">探索 Lv.1 · 战斗 Lv.1 · 生活 Lv.1</span>
+              <span class="prof-caret" aria-hidden="true">▾</span>
+              <kbd class="prof-hotkey" aria-hidden="true">C</kbd>
+            </button>
             <div class="proficiency-row" data-track="exploration">
               <span class="prof-name">探索</span>
               <span class="prof-level">Lv.1</span>
@@ -126,6 +131,8 @@
             <span><kbd>B</kbd> 背包</span>
             <span><kbd>L</kbd> 札记</span>
             <span><kbd>V</kbd> 见闻录</span>
+            <span><kbd>C</kbd> 熟练度详情</span>
+            <span><kbd>T</kbd> 折叠札记</span>
             <span><kbd>鼠标</kbd> 观察</span>
             <span><kbd>Esc</kbd> 暂停 / 关闭面板</span>
           </div>
@@ -258,6 +265,15 @@
             </div>
           </div>
           <div id="pause-save-status" class="modal-note">上次存档：—</div>
+          <div id="save-transfer" class="save-transfer" role="group" aria-label="存档导出与导入">
+            <div class="save-transfer-head"><span>存档备份</span><span class="save-transfer-note">清理站点数据、换浏览器或换设备前，先导出存档码</span></div>
+            <textarea id="save-transfer-code" class="save-transfer-code" rows="2" spellcheck="false" autocomplete="off" placeholder="点「导出存档」生成存档码；或粘贴存档码后点「导入存档」"></textarea>
+            <div class="save-transfer-actions">
+              <button id="btn-save-export" class="btn btn-secondary" type="button">导出存档</button>
+              <button id="btn-save-import" class="btn btn-secondary" type="button">导入存档</button>
+            </div>
+            <div id="save-transfer-status" class="save-transfer-status" aria-live="polite"></div>
+          </div>
           <div class="volume-panel" id="volume-panel" role="group" aria-label="音量设置">
             <div class="volume-panel-head"><span>音量</span><span class="volume-panel-note">独立保存 · 不影响存档</span></div>
             <label class="volume-row" for="volume-master">

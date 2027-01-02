@@ -32,6 +32,7 @@ import { loadEnvironmentAssets,
 import { getAssetPipelineStats, preloadGltfLoader, prefetchGltf } from './assetPipeline';
 import { createPlayer, type PlayerMoveOverride } from './player';
 import { createInput } from './input';
+import { createTouchControls, type TouchDebugState } from './touchControls';
 import { createAudio } from './audio';
 import { createCombatFx, type CombatFxDebugState } from './combatFx';
 import {
@@ -345,7 +346,10 @@ import {
   type GameProgress,
 } from './progression';
 import {
+  decodeSaveCode,
+  encodeSaveCode,
   parseSaveGame,
+  saveCodeErrorMessage,
   type SaveGame,
   type SaveWetland,
 } from './save';
@@ -837,9 +841,9 @@ interface EverworldDebugApi {
   resetPerf(keepHeap?: boolean): PerfSummary;
   getBootProfile(): BootProfile;
     getScenePrewarmState(): { state: 'idle' | 'scheduled' | 'done' | 'failed' | 'skipped'; durationMs: number | null };
-  debugToast(title: string, message?: string, tone?: 'normal' | 'good' | 'warn'): { visible: number; queued: number; priorities: number[]; titles: string[] };
-  getToastState(): { visible: number; queued: number; priorities: number[]; titles: string[] };
-  debugClearToasts(): { visible: number; queued: number; priorities: number[]; titles: string[] };
+  debugToast(title: string, message?: string, tone?: 'normal' | 'good' | 'warn', hold?: boolean): ToastDebugState;
+  getToastState(): ToastDebugState;
+  debugClearToasts(): ToastDebugState;
   getLivelinessDebug(): {
     region: string;
     weatherKind: string;
@@ -926,6 +930,20 @@ interface EverworldDebugApi {
   getVolumeSettings(): VolumeSettings;
   getCombatPresentationState(): CombatPresentationDebugState;
   skipBossCinematic(): DebugSnapshot;
+  /** EW-01: camera-only tree crown obstacles (read-only QA probe). */
+  getCameraObstacles(): { x: number; z: number; baseY: number; stepY: number; radii: number[] }[];
+  /** EW-02: touch overlay state (read-only QA probe). */
+  getTouchState(): TouchDebugState;
+}
+
+interface ToastDebugState {
+  visible: number;
+  queued: number;
+  priorities: number[];
+  titles: string[];
+  /** EW-05: simultaneous toast cap (3 normally, 2 during combat). */
+  limit: number;
+  combat: boolean;
 }
 
 interface CombatPresentationDebugState {
@@ -1033,6 +1051,9 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
   }
   bootProfiler.mark('environment-pmrem');
   const cameraController = createThirdPersonCamera();
+  // EW-01: tree crowns are invisible to gameplay colliders; the boom probe gets
+  // its own camera-only obstacle list so the lens never parks inside a canopy.
+  cameraController.setObstacles(world.cameraObstacles);
   const character = createCharacter();
   /** Phase 08-B: materials are prepared once so camera-proximity fading never recompiles at runtime. */
   const fadeMaterials = new Set<THREE.MeshStandardMaterial | THREE.MeshPhysicalMaterial>();
@@ -1223,6 +1244,9 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
   let ambientChatLast: string | null = null;
   let weatherExposureMult = 1;
   let weatherBloomMult = 1;
+  // EW-06: Frostveil region trims layered on top of the weather multipliers.
+  const FROSTVEIL_REGION_EXPOSURE_TRIM = 0.9;
+  const FROSTVEIL_REGION_BLOOM_TRIM = 0.6;
   function startPhase05AssetLoad(): void {
     if (phase05AssetLoadStarted) return;
     phase05AssetLoadStarted = true;
@@ -1330,6 +1354,10 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
   }
 
   const input = createInput(canvas);
+  // EW-02: touch overlay (stick + action buttons + pause). Inert on mouse/keyboard
+  // devices; on coarse-pointer devices the existing DOM overlays stay in charge
+  // of title / intro / dialogue / inventory / pause.
+  const touchControls = createTouchControls(input);
   const audio = createAudio();
   const storage = createSaveStorage();
   const minimap = createMinimap(minimapCanvas);
@@ -6563,8 +6591,11 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     const weather = inFrostveil
       ? frostveilWeatherAt(liveState.worldTime.day, liveState.worldTime.minuteOfDay)
       : null;
-    weatherExposureMult = weather?.exposureMultiplier ?? 1;
-    weatherBloomMult = weather?.bloomMultiplier ?? 1;
+    // EW-06: Frostveil's bright salt pan also gets a region-level exposure /
+    // bloom trim (on top of the Phase 10-B weather multipliers) so the high
+    // quality tier keeps the character silhouette and distant ridges readable.
+    weatherExposureMult = weather ? weather.exposureMultiplier * FROSTVEIL_REGION_EXPOSURE_TRIM : 1;
+    weatherBloomMult = weather ? weather.bloomMultiplier * FROSTVEIL_REGION_BLOOM_TRIM : 1;
     {
       const px = player.position.x;
       const pz = player.position.z;
@@ -6724,6 +6755,12 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     onSave() {
       void saveGameManually();
     },
+    onExportSave() {
+      return exportSaveCode();
+    },
+    onImportSave(code) {
+      return importSaveCode(code);
+    },
     onReturnTitle() {
       void returnToTitle();
     },
@@ -6851,7 +6888,64 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     }
   }
 
+  /**
+   * EW-03: pause-menu save backup. Export serializes the live save snapshot into
+   * a portable code; import validates the code, runs the standard migration /
+   * sanitize chain and only then replaces the current save — a bad code throws
+   * nothing away.
+   */
+  function exportSaveCode(): { ok: boolean; code?: string; message: string } {
+    try {
+      const save = buildSaveGame('导出存档');
+      const code = encodeSaveCode(save);
+      return {
+        ok: true,
+        code,
+        message: `已生成存档码（${code.length} 字符，复制到文本框并已尝试复制到剪贴板）。请妥善保存，任何拿到它的人都能读取你的存档。`,
+      };
+    } catch (error) {
+      console.error('[Everworld] Save export failed:', error);
+      return { ok: false, message: '导出失败：当前存档状态无法序列化，现有存档未改动。' };
+    }
+  }
+
+  async function importSaveCode(code: string): Promise<{ ok: boolean; message: string; tone?: 'normal' | 'good' | 'warn' }> {
+    const decoded = decodeSaveCode(code);
+    if (!decoded.ok) {
+      return { ok: false, message: `导入失败：${saveCodeErrorMessage(decoded.reason)}`, tone: 'warn' };
+    }
+    try {
+      // Re-stamp savedAt so the imported copy is newer than whatever this
+      // browser currently mirrors, and the storage layer accepts it.
+      const imported: SaveGame = { ...decoded.save, savedAt: new Date().toISOString() };
+      applySaveToGame(imported);
+      const backend = await storage.save(imported);
+      savedGameCache = imported;
+      lastSaveAt = imported.savedAt;
+      lastSaveBackend = backend;
+      lastSaveLabel = `导入存档 · ${formatSavedAtLabel(imported.savedAt)}`;
+      ui.setSaveStatus(lastSaveLabel, false);
+      if (mode === 'paused') {
+        ui.showPause({
+          objectiveTitle: getHudData().objectiveTitle,
+          distance: stats.distanceTraveled,
+          playTime: stats.playTime,
+          saveStatus: lastSaveLabel,
+          defeatedEnemies: gameStore.getState().combat.enemiesDefeated,
+        });
+      }
+      updateHUDNow();
+      const migratedNote = decoded.fromVersion !== imported.version ? `（已从 v${decoded.fromVersion} 迁移到 v${imported.version}）` : '';
+      ui.toast('存档已导入', `位置、行囊、任务进度与熟练度均已恢复${migratedNote}。`, 'good');
+      return { ok: true, message: `导入成功${migratedNote}：已恢复到第 ${imported.worldTime.day} 日，并写回本机存档。`, tone: 'good' };
+    } catch (error) {
+      console.error('[Everworld] Save import failed:', error);
+      return { ok: false, message: '导入失败：写入本机存档时出错，请重试或检查浏览器存储权限。', tone: 'warn' };
+    }
+  }
+
   input.attach();
+  touchControls.attach();
   input.onPointerLockLost = () => {
     if (mode === 'playing') pauseGame();
   };
@@ -6953,6 +7047,18 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
       // dismissible from the keyboard while playing.
       event.preventDefault();
       dismissTutorialHint();
+      return;
+    }
+    if (event.code === 'KeyC') {
+      // EW-05: the fold buttons live on the HUD, which pointer lock makes mouse-unreachable
+      // (11A-01), so the proficiency detail also opens/closes from the keyboard.
+      event.preventDefault();
+      if (!event.repeat) ui.toggleProficiencyExpanded();
+      return;
+    }
+    if (event.code === 'KeyT') {
+      event.preventDefault();
+      if (!event.repeat) ui.toggleQuestCollapsed();
       return;
     }
     if (event.code === 'KeyB') {
@@ -7482,6 +7588,18 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
 
   window.__EVERWORLD__ = {
     getSnapshot,
+    getTouchState() {
+      return touchControls.getDebugState();
+    },
+    getCameraObstacles() {
+      return world.cameraObstacles.map((obstacle) => ({
+        x: obstacle.x,
+        z: obstacle.z,
+        baseY: obstacle.baseY,
+        stepY: obstacle.stepY,
+        radii: [...obstacle.radii],
+      }));
+    },
     getMainlineState() {
       const mainline = gameStore.getState().mainline;
       return {
@@ -7757,8 +7875,8 @@ function boot(ui: ReturnType<typeof createUI>, bootProfiler: BootProfiler): void
     getScenePrewarmState() {
       return { state: scenePrewarmState, durationMs: scenePrewarmMs };
     },
-    debugToast(title, message = '', tone = 'normal') {
-      ui.toast(title, message, tone);
+    debugToast(title, message = '', tone = 'normal', hold = false) {
+      ui.toast(title, message, tone, hold);
       return ui.getToastState();
     },
     getToastState() {
