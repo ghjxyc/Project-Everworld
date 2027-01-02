@@ -171,7 +171,7 @@
 
 ## 6. 发布
 
-见本次提交与 GitHub Actions（main 推送触发 CI 与 Deploy Pages）；线上地址保持 <https://ghjxyc.github.io/Project-Everworld/>。
-
-- 本次提交：`git log -1 --stat`（见仓库历史）。
-- 部署后复核：`scripts/pages-v200-live-probe.mjs` 的结果记录于 `docs/evidence/`（若线上探针未在本地跑完，则只记为「部署由 Actions 完成，线上未复探」，不代填结果）。
+- 提交：`d7d8057`（`main`，同时快进 `develop`），已推送 `origin/main` 与 `origin/develop`。
+- GitHub Actions：`CI`（main）53262095863 **success**、`Deploy to GitHub Pages`（main）53262095733 **success**、`CI`（develop）53262106611 **success**。
+- 线上复核：`https://ghjxyc.github.io/Project-Everworld/` 返回的入口脚本为 `assets/main-kyKC8NSU.js`，与本地最终构建一致；页面元描述已含触屏文案；线上 `RELEASE_NOTES_v2.0.0.md` 已含「维护更新（2027-01-02）」段。
+- 未做：未在本地重跑完整线上探针 `scripts/pages-v200-live-probe.mjs`（此前本机 240 s 内跑不完，结果文件未更新）；线上只做了首页 HTML 与发布说明的文本核对，未做线上实机试玩。
