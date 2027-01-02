@@ -1,6 +1,6 @@
 {
   "title": "v2.0.0 issue-list fixes (EW-01/02/03/05/06/07) — headless Edge automated verification",
-  "ranAt": "2027-01-02T06:40:54.813Z",
+  "ranAt": "2027-01-02T10:13:25.231Z",
   "kind": "headless-automated-edge",
   "humanPlaytest": false,
   "checks": [
@@ -150,14 +150,24 @@
       "detail": "{\"viewport\":\"1920x1080\",\"leftBlocks\":[{\"tag\":\".locale-card\",\"left\":28,\"top\":26,\"right\":223,\"bottom\":85,\"height\":59},{\"tag\":\"#world-clock\",\"left\":28,\"top\":93,\"right\":207,\"bottom\":118,\"height\":25},{\"tag\":\".objective-card\",\"left\":28,\"top\":126,\"right\":400,\"bottom\":199,\"height\":73},{\"tag\":\"#quest-tracker\",\"left\":28,\"top\":207,\"right\":308,\"bottom\":242,\"height\":35},{\"tag\":\"#proficiency-hud\",\"left\":28,\"top\":250,\"right\":264,\"bottom\":278,\"height\":28},{\"tag\":\"#enemy-bar\",\"left\":28,\"top\":286,\"right\":264,\"bottom\":337,\"height\":51}],\"panelCount\":3,\"panels\":[{\"tag\":\".objective-card\",\"left\":28,\"top\":126,\"right\":400,\"bottom\":199,\"height\":73},{\"tag\":\"#quest-tracker\",\"left\":28,\"top\":207,\"right\":308,\"bottom\":242,\"height\":35},{\"tag\":\"#proficiency-hud\",\"left\":28,\"top\":250,\"right\":264,\"bottom\":278,\"height\":28}],\"hudLeftBottom\":337,\"toastCount\":2,\"toastState\":{\"visible\":2,\"queued\":5,\"priorities\":[2,2],\"titles\":[\"战利品提示 1-0\",\"战利品提示 1-1\"],\"limit\":2,\"combat\":true},\"offenders\":[],\"hintDisplay\":\"none\"}"
     },
     {
+      "name": "EW-05 1920×1080 顶部提示条位于目标指南针下方、不遮挡其文字",
+      "ok": true,
+      "detail": "{\"compass\":{\"top\":10,\"bottom\":39,\"left\":892,\"right\":1028},\"toastCount\":2,\"toastTops\":[48,123],\"overlaps\":0}"
+    },
+    {
       "name": "EW-05 1080p 截图时刻：toast 层实有 2 张（高优先级）、不透明且 DOM 同步",
       "ok": true,
-      "detail": "{\"afterHigh\":{\"visible\":2,\"queued\":5,\"priorities\":[2,2],\"titles\":[\"战利品提示 2-0\",\"战利品提示 2-1\"],\"limit\":2,\"combat\":true},\"domCount\":2,\"after1080\":{\"state\":{\"visible\":2,\"queued\":7,\"priorities\":[2,2],\"titles\":[\"战利品提示 2-0\",\"战利品提示 2-1\"],\"limit\":2,\"combat\":true},\"dom\":[{\"top\":22,\"left\":840,\"w\":240,\"h\":67,\"opacity\":\"1\",\"display\":\"block\"},{\"top\":97,\"left\":840,\"w\":240,\"h\":67,\"opacity\":\"1\",\"display\":\"block\"}]}}"
+      "detail": "{\"afterHigh\":{\"visible\":2,\"queued\":5,\"priorities\":[2,2],\"titles\":[\"战利品提示 2-0\",\"战利品提示 2-1\"],\"limit\":2,\"combat\":true},\"domCount\":2,\"after1080\":{\"state\":{\"visible\":2,\"queued\":7,\"priorities\":[2,2],\"titles\":[\"战利品提示 2-0\",\"战利品提示 2-1\"],\"limit\":2,\"combat\":true},\"dom\":[{\"top\":48,\"left\":840,\"w\":240,\"h\":67,\"opacity\":\"1\",\"display\":\"block\"},{\"top\":123,\"left\":840,\"w\":240,\"h\":67,\"opacity\":\"1\",\"display\":\"block\"}]}}"
     },
     {
       "name": "EW-05 1280×720 战斗态：左侧常驻面板 ≤ 3 块、toast ≤ 2 张、中心窗口无 HUD 侵占",
       "ok": true,
       "detail": "{\"density720\":{\"viewport\":\"1280x720\",\"leftBlocks\":[{\"tag\":\".locale-card\",\"left\":28,\"top\":26,\"right\":223,\"bottom\":85,\"height\":59},{\"tag\":\"#world-clock\",\"left\":28,\"top\":93,\"right\":207,\"bottom\":118,\"height\":25},{\"tag\":\".objective-card\",\"left\":28,\"top\":126,\"right\":400,\"bottom\":199,\"height\":73},{\"tag\":\"#quest-tracker\",\"left\":28,\"top\":207,\"right\":308,\"bottom\":242,\"height\":35},{\"tag\":\"#proficiency-hud\",\"left\":28,\"top\":250,\"right\":264,\"bottom\":278,\"height\":28},{\"tag\":\"#enemy-bar\",\"left\":28,\"top\":286,\"right\":264,\"bottom\":337,\"height\":51}],\"panelCount\":3,\"panels\":[{\"tag\":\".objective-card\",\"left\":28,\"top\":126,\"right\":400,\"bottom\":199,\"height\":73},{\"tag\":\"#quest-tracker\",\"left\":28,\"top\":207,\"right\":308,\"bottom\":242,\"height\":35},{\"tag\":\"#proficiency-hud\",\"left\":28,\"top\":250,\"right\":264,\"bottom\":278,\"height\":28}],\"hudLeftBottom\":337,\"toastCount\":2,\"toastState\":{\"visible\":2,\"queued\":5,\"priorities\":[2,2],\"titles\":[\"战利品提示 3-0\",\"战利品提示 3-1\"],\"limit\":2,\"combat\":true},\"offenders\":[],\"hintDisplay\":\"none\"},\"toasts720\":{\"visible\":2,\"queued\":5,\"priorities\":[2,2],\"titles\":[\"战利品提示 3-0\",\"战利品提示 3-1\"],\"limit\":2,\"combat\":true}}"
+    },
+    {
+      "name": "EW-05 1280×720 顶部提示条位于目标指南针下方、不遮挡其文字",
+      "ok": true,
+      "detail": "{\"compass\":{\"top\":10,\"bottom\":39,\"left\":572,\"right\":708},\"toastCount\":2,\"toastTops\":[48,123],\"overlaps\":0}"
     },
     {
       "name": "EW-05 720p 截图时刻：toast 层实有 2 张（高优先级）且 DOM 同步",
@@ -172,12 +182,12 @@
     {
       "name": "EW-06 霜垣盐原 10:30 高画质截图已采集",
       "ok": true,
-      "detail": "{\"quality\":\"high\",\"weather\":{\"kind\":\"cold-wind\",\"label\":\"风寒\",\"fogMultiplier\":1.08,\"exposureMultiplier\":0.9,\"bloomMultiplier\":0.82,\"slotId\":\"d1-s1\",\"minutesRemaining\":328},\"exposure\":1.004061429361065,\"inside\":true}"
+      "detail": "{\"quality\":\"high\",\"weather\":{\"kind\":\"cold-wind\",\"label\":\"风寒\",\"fogMultiplier\":1.08,\"exposureMultiplier\":0.9,\"bloomMultiplier\":0.82,\"slotId\":\"d1-s1\",\"minutesRemaining\":328},\"exposure\":1.0040595566817327,\"inside\":true}"
     },
     {
       "name": "EW-06 同机位同时间：画面过曝显著下降（高亮像素占比下降、平均亮度回落、暗部与高光均未压死）",
       "ok": true,
-      "detail": "{\"before\":{\"width\":1920,\"height\":1080,\"meanLuma\":199.1,\"clippedPct\":0,\"brightPct\":60.57,\"darkPct\":0.94,\"min\":26.9,\"max\":251.8},\"after\":{\"width\":1920,\"height\":1080,\"meanLuma\":159.5,\"clippedPct\":0,\"brightPct\":0.41,\"darkPct\":5.49,\"min\":9.3,\"max\":252.8}}"
+      "detail": "{\"before\":{\"width\":1920,\"height\":1080,\"meanLuma\":199.1,\"clippedPct\":0,\"brightPct\":60.57,\"darkPct\":0.94,\"min\":26.9,\"max\":251.8},\"after\":{\"width\":1920,\"height\":1080,\"meanLuma\":159.5,\"clippedPct\":0,\"brightPct\":0.42,\"darkPct\":5.53,\"min\":9.5,\"max\":250.9}}"
     },
     {
       "name": "EW-02 触屏设备默认画质为 low（无已保存偏好时）",
@@ -345,7 +355,7 @@
         "shadows": true,
         "shadowPassActive": true,
         "bloom": true,
-        "fogDensity": 0.005801731569531962,
+        "fogDensity": 0.005802468731961592,
         "vegetationScale": 1,
         "lodBias": 1,
         "shadowExtent": 44,
@@ -421,8 +431,8 @@
           "puzzleSolved": false,
           "weatherKind": "calm",
           "weatherParticlesVisible": 0,
-          "windAngle": 0.342,
-          "windGust": 0.994,
+          "windAngle": 0.34,
+          "windGust": 0.995,
           "particleScale": 1,
           "activeDust": 150,
           "activeWind": 90,
@@ -509,7 +519,7 @@
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2027-01-02T06:41:26.393Z",
+        "lastSavedAt": "2027-01-02T10:13:52.729Z",
         "backend": "indexeddb",
         "hasCachedSave": true,
         "schemaVersion": 6
@@ -738,7 +748,7 @@
       },
       "worldTime": {
         "day": 1,
-        "minuteOfDay": 1052.0400000000002,
+        "minuteOfDay": 1052.2000000000005,
         "timeScale": 0.8,
         "phase": "dusk",
         "phaseLabel": "黄昏",
@@ -746,17 +756,17 @@
       },
       "environment": {
         "phase": "dusk",
-        "sunIntensity": 3.5964750191670776,
-        "hemiIntensity": 1.4494186873714128,
-        "exposure": 1.0598515797544033,
-        "lampFactor": 0.5504328923829905,
-        "starIntensity": 0.0004328923829904658,
-        "moteIntensity": 1.0001484202455968,
-        "fogDensity": 0.005801731569531962,
+        "sunIntensity": 3.594974367078187,
+        "hemiIntensity": 1.449171211412894,
+        "exposure": 1.0597883944032922,
+        "lampFactor": 0.5506171829903981,
+        "starIntensity": 0.0006171829903980835,
+        "moteIntensity": 1.0002116055967079,
+        "fogDensity": 0.005802468731961592,
         "sunDirection": {
-          "x": -0.4199010531696022,
-          "y": 0.23975263292400545,
-          "z": -0.8800742101227984
+          "x": -0.41985892960219473,
+          "y": 0.2396473240054868,
+          "z": -0.8801058027983539
         }
       },
       "npcs": [
@@ -776,24 +786,24 @@
           "id": "artisan",
           "name": "闻砚",
           "role": "星岚工坊匠人",
-          "x": 3.698288240859561,
-          "z": 31.818754667679105,
+          "x": 3.7528603010744512,
+          "z": 31.783443334598882,
           "activity": "patrol",
           "activityLabel": "把工具收回东廊工坊间",
           "phase": "dusk",
-          "moving": false,
+          "moving": true,
           "entityId": 25
         },
         {
           "id": "ranger",
           "name": "云朔",
           "role": "夜巡旅人",
-          "x": 5.165877881624002,
-          "z": 36.12229034273604,
+          "x": 5.171733333333336,
+          "z": 36.204266666666705,
           "activity": "patrol",
           "activityLabel": "沿广场东缘巡看",
           "phase": "dusk",
-          "moving": false,
+          "moving": true,
           "entityId": 26
         }
       ],
@@ -1372,41 +1382,41 @@
         ]
       },
       "perf": {
-        "sampleCount": 28,
-        "elapsedSeconds": 59.94,
+        "sampleCount": 27,
+        "elapsedSeconds": 50.26,
         "fps": 0.5,
-        "frameMsAvg": 723.22,
+        "frameMsAvg": 767.54,
         "frameMsP50": 1000,
         "frameMsP95": 1000,
         "frameMsP99": 1000,
         "frameMsMax": 1000,
-        "framesOver16_67": 26,
-        "framesOver33_33": 26,
-        "framesOver16_67Ratio": 0.9286,
-        "framesOver33_33Ratio": 0.9286,
-        "cpuFrameMsAvg": 217.11,
-        "cpuFrameMsP95": 1568.2,
-        "renderMsAvg": 214.56,
-        "renderMsP95": 1566.1,
+        "framesOver16_67": 25,
+        "framesOver33_33": 25,
+        "framesOver16_67Ratio": 0.9259,
+        "framesOver33_33Ratio": 0.9259,
+        "cpuFrameMsAvg": 293.8,
+        "cpuFrameMsP95": 1909.7,
+        "renderMsAvg": 290.61,
+        "renderMsP95": 1905,
         "drawCalls": 508,
         "triangles": 674472,
         "points": 260,
         "geometries": 599,
         "textures": 77,
-        "jsHeapMb": 30.96,
+        "jsHeapMb": 30.92,
         "jsHeapLimitMb": 4192,
         "heapSamples": 20,
         "heapTrendMb": {
-          "first": 30.22,
-          "last": 30.91,
-          "min": 29.14,
-          "max": 33.49,
-          "delta": 0.69
+          "first": 30.28,
+          "last": 30.86,
+          "min": 28.91,
+          "max": 41.46,
+          "delta": 0.58
         },
         "gpuFrameMs": null,
         "gpuTimerSupported": false,
         "gpuMemoryMb": null,
-        "sceneLoadMs": 3934.5,
+        "sceneLoadMs": 4485.200000000186,
         "notes": {
           "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
           "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
@@ -1429,7 +1439,7 @@
       "pointerLocked": true,
       "colliders": 203,
       "playableRadius": 64,
-      "fps": 25.75962962820979
+      "fps": 26.693063682268956
     },
     "restored": {
       "version": "phase08-visual",
@@ -1469,7 +1479,7 @@
         "shadows": true,
         "shadowPassActive": true,
         "bloom": true,
-        "fogDensity": 0.005802125258903704,
+        "fogDensity": 0.005802468731961592,
         "vegetationScale": 1,
         "lodBias": 1,
         "shadowExtent": 44,
@@ -1545,8 +1555,8 @@
           "puzzleSolved": false,
           "weatherKind": "calm",
           "weatherParticlesVisible": 0,
-          "windAngle": 0.346,
-          "windGust": 0.991,
+          "windAngle": 0.344,
+          "windGust": 0.993,
           "particleScale": 1,
           "activeDust": 150,
           "activeWind": 90,
@@ -1633,7 +1643,7 @@
       "interaction": null,
       "promptVisible": false,
       "save": {
-        "lastSavedAt": "2027-01-02T06:43:06.489Z",
+        "lastSavedAt": "2027-01-02T10:15:29.246Z",
         "backend": "indexeddb",
         "hasCachedSave": true,
         "schemaVersion": 6
@@ -1862,7 +1872,7 @@
       },
       "worldTime": {
         "day": 1,
-        "minuteOfDay": 1052.0400000000002,
+        "minuteOfDay": 1052.2000000000005,
         "timeScale": 0.8,
         "phase": "dusk",
         "phaseLabel": "黄昏",
@@ -1870,17 +1880,17 @@
       },
       "environment": {
         "phase": "dusk",
-        "sunIntensity": 3.595673580088888,
-        "hemiIntensity": 1.449286520225185,
-        "exposure": 1.0598178349511111,
-        "lampFactor": 0.5505313147259261,
-        "starIntensity": 0.0005313147259260245,
-        "moteIntensity": 1.000182165048889,
-        "fogDensity": 0.005802125258903704,
+        "sunIntensity": 3.594974367078187,
+        "hemiIntensity": 1.449171211412894,
+        "exposure": 1.0597883944032922,
+        "lampFactor": 0.5506171829903981,
+        "starIntensity": 0.0006171829903980835,
+        "moteIntensity": 1.0002116055967079,
+        "fogDensity": 0.005802468731961592,
         "sunDirection": {
-          "x": -0.41987855663407403,
-          "y": 0.23969639158518513,
-          "z": -0.8800910825244445
+          "x": -0.41985892960219473,
+          "y": 0.2396473240054868,
+          "z": -0.8801058027983539
         }
       },
       "npcs": [
@@ -1900,8 +1910,8 @@
           "id": "artisan",
           "name": "闻砚",
           "role": "星岚工坊匠人",
-          "x": 3.7574400000000256,
-          "z": 31.780479999999983,
+          "x": 3.779200000000068,
+          "z": 31.766399999999955,
           "activity": "patrol",
           "activityLabel": "把工具收回东廊工坊间",
           "phase": "dusk",
@@ -1912,8 +1922,8 @@
           "id": "ranger",
           "name": "云朔",
           "role": "夜巡旅人",
-          "x": 5.170880000000001,
-          "z": 36.19232000000002,
+          "x": 5.171733333333336,
+          "z": 36.204266666666705,
           "activity": "patrol",
           "activityLabel": "沿广场东缘巡看",
           "phase": "dusk",
@@ -2496,41 +2506,41 @@
         ]
       },
       "perf": {
-        "sampleCount": 48,
-        "elapsedSeconds": 132.98,
+        "sampleCount": 47,
+        "elapsedSeconds": 126.91,
         "fps": 0.4,
-        "frameMsAvg": 808.42,
+        "frameMsAvg": 850.15,
         "frameMsP50": 1000,
         "frameMsP95": 1000,
         "frameMsP99": 1000,
         "frameMsMax": 1000,
-        "framesOver16_67": 46,
-        "framesOver33_33": 46,
-        "framesOver16_67Ratio": 0.9583,
-        "framesOver33_33Ratio": 0.9583,
-        "cpuFrameMsAvg": 133.89,
-        "cpuFrameMsP95": 277.9,
-        "renderMsAvg": 132.16,
-        "renderMsP95": 276.6,
+        "framesOver16_67": 45,
+        "framesOver33_33": 45,
+        "framesOver16_67Ratio": 0.9574,
+        "framesOver33_33Ratio": 0.9574,
+        "cpuFrameMsAvg": 178.3,
+        "cpuFrameMsP95": 1704.5,
+        "renderMsAvg": 176.27,
+        "renderMsP95": 1700.7,
         "drawCalls": 664,
         "triangles": 698688,
         "points": 260,
         "geometries": 599,
         "textures": 77,
-        "jsHeapMb": 31.55,
+        "jsHeapMb": 31.89,
         "jsHeapLimitMb": 4192,
-        "heapSamples": 38,
+        "heapSamples": 39,
         "heapTrendMb": {
-          "first": 30.22,
-          "last": 31.55,
-          "min": 29.14,
-          "max": 33.49,
-          "delta": 1.33
+          "first": 30.28,
+          "last": 31.89,
+          "min": 28.91,
+          "max": 41.46,
+          "delta": 1.61
         },
         "gpuFrameMs": null,
         "gpuTimerSupported": false,
         "gpuMemoryMb": null,
-        "sceneLoadMs": 3934.5,
+        "sceneLoadMs": 4485.200000000186,
         "notes": {
           "gpuMemory": "WebGL 不提供可靠的显存占用查询，因此为 null，不以估算值代替。",
           "gpuFrameTime": "当前浏览器/驱动未暴露 EXT_disjoint_timer_query_webgl2，GPU 帧时间标记为 null。",
@@ -2553,7 +2563,7 @@
       "pointerLocked": false,
       "colliders": 203,
       "playableRadius": 64,
-      "fps": 21.08680368929161
+      "fps": 21.262936468505956
     },
     "codeLength": 3252
   },
@@ -2576,7 +2586,7 @@
       "slotId": "d1-s1",
       "minutesRemaining": 328
     },
-    "exposure": 1.004061429361065,
+    "exposure": 1.0040595566817327,
     "inside": true
   },
   "frostveilLuminance": {
@@ -2595,12 +2605,12 @@
       "height": 1080,
       "meanLuma": 159.5,
       "clippedPct": 0,
-      "brightPct": 0.41,
-      "darkPct": 5.49,
-      "min": 9.3,
-      "max": 252.8
+      "brightPct": 0.42,
+      "darkPct": 5.53,
+      "min": 9.5,
+      "max": 250.9
     }
   },
   "passed": true,
-  "summary": "49/49 passed, consoleErrors=0"
+  "summary": "51/51 passed, consoleErrors=0"
 }

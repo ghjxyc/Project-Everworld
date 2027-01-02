@@ -899,7 +899,8 @@ kbd {
 
 .toast-layer {
   position: absolute;
-  top: 22px;
+  /* Sits below the objective compass pill (top: 10px) so notices never cover its text. */
+  top: 48px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -3194,7 +3195,7 @@ kbd {
 /* Objective compass (top centre, under the cinema bar). */
 .objective-compass {
   position: absolute;
-  top: 34px;
+  top: 10px;
   left: 50%;
   transform: translateX(-50%);
   display: inline-flex;
@@ -3569,7 +3570,7 @@ kbd {
   }
 
   .toast-layer {
-    top: 34px;
+    top: 36px;
   }
 
   .toast {

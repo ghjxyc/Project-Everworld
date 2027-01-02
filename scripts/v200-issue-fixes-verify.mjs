@@ -332,6 +332,27 @@ async function measureHudDensity(page) {
   });
 }
 
+/** EW-05 follow-up: top-strip notices must sit below the objective compass pill. */
+async function measureCompassToastOverlap(page) {
+  return page.evaluate(() => {
+    const r = (el) => el.getBoundingClientRect();
+    const cs = (el) => getComputedStyle(el);
+    const vis = (el) => el.getClientRects().length > 0 && cs(el).visibility !== 'hidden' && cs(el).display !== 'none';
+    const compassEl = document.getElementById('objective-compass');
+    const compass = compassEl && vis(compassEl) ? r(compassEl) : null;
+    const toasts = Array.from(document.querySelectorAll('#toast-layer .toast')).filter(vis).map(r);
+    const overlaps = compass
+      ? toasts.filter((t) => t.left < compass.right && t.right > compass.left && t.top < compass.bottom && t.bottom > compass.top).length
+      : 0;
+    return {
+      compass: compass ? { top: Math.round(compass.top), bottom: Math.round(compass.bottom), left: Math.round(compass.left), right: Math.round(compass.right) } : null,
+      toastCount: toasts.length,
+      toastTops: toasts.map((t) => Math.round(t.top)),
+      overlaps,
+    };
+  });
+}
+
 async function verifyHudDensity(page) {
   const hudState = await page.evaluate(() => {
     const prof = document.getElementById('proficiency-hud');
@@ -481,6 +502,12 @@ async function verifyHudDensity(page) {
         .catch(() => {});
     const shot1080 = await pushCombatToasts(true);
     await waitToastsOpaque(); // entrance animation reaches full opacity only after a presented frame
+    const top1080 = await measureCompassToastOverlap(page);
+    check(
+      'EW-05 1920×1080 顶部提示条位于目标指南针下方、不遮挡其文字',
+      top1080.compass !== null && top1080.toastCount === 2 && top1080.overlaps === 0 && top1080.toastTops.every((t) => t >= top1080.compass.bottom),
+      JSON.stringify(top1080),
+    );
     const probeToasts = () =>
       page.evaluate(() => ({
         state: window.__EVERWORLD__.getToastState(),
@@ -520,6 +547,12 @@ async function verifyHudDensity(page) {
     );
     const shot720 = await pushCombatToasts(true);
     await waitToastsOpaque();
+    const top720 = await measureCompassToastOverlap(page);
+    check(
+      'EW-05 1280×720 顶部提示条位于目标指南针下方、不遮挡其文字',
+      top720.compass !== null && top720.toastCount === 2 && top720.overlaps === 0 && top720.toastTops.every((t) => t >= top720.compass.bottom),
+      JSON.stringify(top720),
+    );
     await frozenShot('v200fix-ew05-hud-combat-720p.png');
     check(
       'EW-05 720p 截图时刻：toast 层实有 2 张（高优先级）且 DOM 同步',

@@ -17,7 +17,7 @@
 | EW-04 | P2 | `app.ts` 单文件 8,382 行 | **延后（开放）** | 未拆分，现 8,500 行；清单原本即注明「不单独排期」，建议后续按 `worldAssembly / uiBindings / inputBindings` 分批搬移 |
 | EW-05 | P3 | 战斗时提示条 3 张 + 左侧 5 面板 | **已修复** | 战斗 toast ≤ 2、非紧急通知延后到脱战；熟练度默认折叠、札记可折叠（`C`/`T` 热键）；战斗隐藏键位条；1080p / 720p 实测 |
 | EW-06 | P3 | 霜垣盐原高画质过曝 | **已修复（高画质）** | 盐壳基色下调 + 霜垣区域曝光 ×0.9 / 泛光 ×0.6；同机位高画质 meanLuma 199.1 → 159.5、高亮像素 60.57% → 0.43%、暗部 0.94% → 5.53% |
-| EW-07 | P3 | 生产构建携带 sourcemap | **已修复** | 默认不产 `.map`（`EVERWORLD_SOURCEMAP=1` 才开启）；`dist` 161 文件 / 12,538,367 B / 0 个 `.map` |
+| EW-07 | P3 | 生产构建携带 sourcemap | **已修复** | 默认不产 `.map`（`EVERWORLD_SOURCEMAP=1` 才开启）；`dist` 161 文件 / 12,538,460 B / 0 个 `.map` |
 | EW-08 | P4 | 文档口径不一致 + `GAME_OVERVIEW.md` 未入库 | **已修复** | 口径改为 84 文件 45,428 行（约 4.5 万）、45 文件 463 项测试、`dist` 161 文件 11.95 MiB；总览入库并列入 README 索引 |
 | EW-09 | P4 | “Everworld” 名称未查重 | **已登记，待定夺** | 公开检索见同名 Steam 游戏与小说，中文名「星岚驿」未见重名；未做官方商标检索，未改名 |
 
@@ -78,6 +78,7 @@
   - 1920×1080 与 1280×720 战斗态：左侧常驻面板 3 块（`.objective-card`、`#quest-tracker`、`#proficiency-hud`），顶部可见 toast 2 张且 DOM 同步、`limit = 2`，中心窗口（宽 32%–68% × 高 28%–82%）无任何 HUD / toast 侵占，`.controls-hint` 为 `display: none`；
   - 按 `C` / `T` 切换生效，DOM `.click()` 绑定也已验证；脱战后 `limit` 回到 3 且 `visible ≥ 1`（延后通知被放出）；
   - 截图：`docs/evidence/v200fix-ew05-hud-combat-1080p.png`、`v200fix-ew05-hud-combat-720p.png`（顶部各 2 张高优先级提示、左侧 3 块面板、无底部键位条）。
+- **追加修复（用户反馈，2027-01-02）**：按 `E` 交互后，顶部提示条（toast）与目标指南针（如「星辉信标 · 约 139 m」）上下叠在一起，提示条文字压在罗盘胶囊上影响阅读。原因：`.toast-layer` 原为 `top: 22px`、`.objective-compass` 原为 `top: 34px`，二者在垂直方向重叠。修复：指南针上移至 `top: 10px`（矮屏 ≤560px 仍为 8px），`.toast-layer` 下移至 `top: 48px`（矮屏 36px），提示条始终堆叠在罗盘下方；验收脚本新增 2 项（1920×1080 与 1280×720 下提示条顶边 ≥ 罗盘底边且无矩形相交），总计 **51/51 PASS**，截图 `v200fix-ew05-hud-combat-1080p.png` / `-720p.png` 可见罗盘与提示条分行显示。
 - **残余**：桌面正常游玩时鼠标锁定，折叠按钮仍需用 `C` / `T`；鼠标样式不锁定的场景（暂停、对话等）可点击。
 
 ### EW-06 霜垣盐原过曝（P3，已修复——高画质）
@@ -98,7 +99,7 @@
 ### EW-07 生产构建携带 sourcemap（P3，已修复）
 
 - **改法**：`vite.config.ts` `sourcemap: process.env.EVERWORLD_SOURCEMAP === '1'`。
-- **验证**：最终 `npm run build` 后 `dist` 共 **161 个文件 / 12,538,367 B（11.95 MiB）/ 0 个 `.map`**（清单基线：164 文件，含约 5.5 MB map）；最大资源 `three-vendor-*.js` 618 KB、`main-*.js` 583.7 KB、`main-*.css` 62.5 KB、`gltf-loader-*.js` 43.8 KB。
+- **验证**：最终 `npm run build` 后 `dist` 共 **161 个文件 / 12,538,460 B（11.95 MiB）/ 0 个 `.map`**（清单基线：164 文件，含约 5.5 MB map）；最大资源 `three-vendor-*.js` 618 KB、`main-*.js` 583.7 KB、`main-*.css` 62.5 KB、`gltf-loader-*.js` 43.8 KB。
 
 ### EW-08 文档口径 + `GAME_OVERVIEW.md` 入库（P4，已修复）
 
@@ -122,8 +123,8 @@
 | 类型检查 | `npm run typecheck`（`tsc --noEmit`） | 0 错 |
 | 代码规范 | `npm run lint`（ESLint，含 `scripts/v200-issue-fixes-verify.mjs`） | 0 错 |
 | 单元测试 | `npm run test`（Vitest） | **45 文件 / 463 项全部通过**（基线 42 文件 446 项，新增 3 文件 18 项） |
-| 生产构建 | `npm run build` | 成功；`dist` 161 文件 / 12,538,367 B / 0 map |
-| 浏览器验收 | `node scripts/v200-issue-fixes-verify.mjs` | **49/49 PASS，consoleErrors = 0**（无头 Edge，production preview `http://127.0.0.1:4173/`，数分钟） |
+| 生产构建 | `npm run build` | 成功；`dist` 161 文件 / 12,538,460 B / 0 map |
+| 浏览器验收 | `node scripts/v200-issue-fixes-verify.mjs` | **51/51 PASS，consoleErrors = 0**（无头 Edge，production preview `http://127.0.0.1:4173/`，数分钟） |
 | 证据 | `docs/evidence/v200-issue-fixes-verify.json`、`docs/evidence/v200fix-*.png` × 7 | 已生成并逐张目视复核（与数值统计一致） |
 
 浏览器验收脚本结构（`scripts/v200-issue-fixes-verify.mjs`，可重复运行，运行前需先 `npm run build`）：
@@ -153,7 +154,7 @@
 | `index.html` | EW-03 存档码区块；EW-05 折叠按钮与角标、键位条文案；EW-02 元描述 |
 | `vite.config.ts` | EW-07：sourcemap 改为环境变量开关 |
 | `tests/camera-canopy.test.ts` / `tests/save-transfer.test.ts` / `tests/touch-controls.test.ts`（新建） | 5 + 6 + 7 项单测 |
-| `scripts/v200-issue-fixes-verify.mjs`（新建） | 49 项真实浏览器验收 |
+| `scripts/v200-issue-fixes-verify.mjs`（新建） | 51 项真实浏览器验收 |
 | `docs/evidence/v200-issue-fixes-verify.json`、`v200fix-*.png` × 7 | 验收输出与截图证据 |
 | `GAME_OVERVIEW.md`（新入库）、`README.md`、`RELEASE_NOTES_v2.0.0.md`、`KNOWN_ISSUES.md`、`CHANGELOG.md`、`V2_0_0_ISSUE_FIX_REPORT.md`（新建） | 文档与口径同步 |
 
